@@ -23,7 +23,9 @@ Ordem atual do projeto: **Front-end primeiro, depois Back-end**.
 Consulte antes de delegar:
 
 - `docs/diretrizes_desenvolvimento.md`: regras de código, pastas, Git e definição de pronto.
-- `docs/plano_migracao_react.md`: stack, fases e critérios de aceite por tela.
+- `docs/plano_migracao_react.md`: stack, fases, critérios de aceite e os ativos já prontos (seção 0).
+- `docs/identidade_visual/NOME-DO-ARQUIVO.pdf`: manual de identidade visual. Inclua-o nas tarefas visuais, sem resumir.
+- `docs/mapa_telas_referencia.md`: mapa das telas e de suas referências.
 - Mapa de rotas (telas) confirmado pelo usuário.
 
 Se um pedido contrariar essas fontes, não delegue. Pergunte ao usuário qual vale.
@@ -47,6 +49,9 @@ Regras:
 - Não repasse a conversa inteira nem arquivos que o agente não precisa.
 - Não repasse dados pessoais de clientes, colaboradores ou gravações. Use dados fictícios quando for necessário exemplo.
 - O Front-end não chama o Back-end diretamente. O contrato entre os dois é definido por você e repassado a ambos.
+
+- Em tarefas de tela, indique em "Arquivos de referência" o arquivo `referencia/telas/<tela>.js` e o manual de identidade visual. Não inclua o conteúdo deles no resumo.
+- Em tarefas de tela, nomeie apenas os blocos de `referencia/compartilhado.js` que o cabeçalho da tela lista como dependências.
 
 ## 4. Como conferir
 
