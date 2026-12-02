@@ -80,6 +80,7 @@ Telas confirmadas a partir do protótipo atual. Cada uma vira uma rota e um comp
 | `/biblioteca/:id` | Detalhe do procedimento | Passos, pré-requisitos, evidências |
 | `/demandas` | Demandas | Tarefas e pendências |
 | `/mapa` | Mapa de lojas | Mapa do Brasil por estado |
+| `/mapa-visual` | Mapa visual (Linha do tempo) | Visualização em linha do tempo de gravações e implantações |
 | `/implantacoes` | Implantações | Acompanhamento de lojas em implantação |
 | `/sistemas` | Sistemas | Lista e página de cada sistema |
 | `/gravacoes` | Gravações | Gravações e transcrições |
@@ -87,9 +88,9 @@ Telas confirmadas a partir do protótipo atual. Cada uma vira uma rota e um comp
 | `/ajuda` | Guia de uso | Ajuda do sistema |
 | `/cadastro` (ou `/procedimentos/novo`) | Novo procedimento | Formulário de criação |
 
-Pontos a validar antes da implementação:
-- Se "Mapa visual" (linha do tempo) é uma tela separada de "Mapa de lojas".
-- Se "Caderno" é uma tela própria ou o nome geral do sistema.
+**Confirmações:**
+- ✅ "Mapa visual" (linha do tempo) é uma tela separada de "Mapa de lojas".
+- ✅ "Caderno" é o nome geral do sistema, não uma tela própria.
 
 ## 6. Dados
 

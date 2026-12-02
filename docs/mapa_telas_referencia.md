@@ -17,6 +17,7 @@ Regra de uso: o protótipo é referência de **comportamento e conteúdo**. Não
 | Implantações | `/implantacoes` | `implView` (1630) | lojas em implantação (a definir) |
 | Sistemas | `/sistemas` | `tabSistemas4` (418) | `sistemas` |
 | Gravações | `/gravacoes` | `gravView` (1245) | `gravacoes`, `gravacao_segmentos`, `gravacao_eventos` |
+| Mapa visual (Linha do tempo) | `/mapa-visual` | Funções a localizar | `gravacoes`, `gravacao_segmentos` |
 | Dados e papéis | `/dados` | `tabDados4` (462) | `dados_campos`, `papeis` |
 | Guia de uso | `/ajuda` | `ajudaView` (1052) | a definir |
 | Pendências | `/pendencias` | `tabPendencias4` (475) | `validacoes` |
@@ -27,7 +28,13 @@ Regra de uso: o protótipo é referência de **comportamento e conteúdo**. Não
 - `tabMapa4`: não é chamada em nenhum lugar.
 - `stub` e o ramo `false` de `render`: nunca executados.
 
-## Pendências
+## Confirmações
 
-- Confirmar se Pendências e Cobertura são telas próprias.
+- ✅ Mapa visual é uma tela própria (separada de Mapa de lojas).
+- ✅ Caderno é o nome geral do sistema.
+
+## Pendências (adiadas)
+
+- Pendências (tela): adiada até confirmação.
+- Cobertura (tela): adiada até confirmação.
 - Os dados marcados como "a definir" precisam de mapeamento antes da migração.
