@@ -1,0 +1,27 @@
+.entrar {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco-4);
+  background: var(--cor-fundo-marca);
+}
+
+.entrar__cartao {
+  width: min(100%, 24rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6);
+  border-radius: var(--raio-grande);
+  background: var(--cor-fundo-pagina);
+}
+
+.entrar__marca {
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-titulo);
+  font-size: var(--tamanho-subtitulo);
+}
+
+.entrar__aviso {
+  color: var(--cor-texto-secundario);
+}

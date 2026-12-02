@@ -1,0 +1,116 @@
+/*
+ * Tokens visuais do ZAMP.
+ * Fonte dos valores: css/style.css (protótipo), que é a referência visual do projeto.
+ * O manual de identidade visual (docs/identidade_visual/identidade_visual_faiston.pdf) serve
+ * só como guia da paleta; onde os dois divergem, vale css/style.css (ver docs/decisoes/0007).
+ * Componentes devem usar apenas estas variáveis, nunca cores ou fontes fixas.
+ */
+
+:root {
+  /* ------------------------------------------------------------------
+   * Paleta da marca. Origem: manual, página 5, "As cores da Faiston".
+   * Usada no logotipo (mesmas cores do SVG do protótipo, js/app.js linha 306).
+   * ------------------------------------------------------------------ */
+  --cor-azul-escuro: #2226c0;
+  --cor-azul: #0054ec;
+  --cor-ciano: #00fafb;
+  --cor-magenta-escuro: #960a9c;
+  --cor-magenta: #fd11a4;
+  --cor-coral: #fd5665;
+  --cor-branco: #ffffff;
+  --cor-fundo-marca: #151720; /* "Cor de fundo"; também .lg-brand da tela de entrada */
+
+  /* Gradiente de destaque do protótipo (--rd-g em css/style.css, seção "v12").
+   * Usado no item ativo do menu e no avatar do usuário. */
+  --gradiente-destaque: linear-gradient(135deg, #6a3df0 0%, #2f6bff 100%);
+  --sombra-item-ativo: 0 10px 24px -10px rgba(79, 70, 240, 0.85);
+
+  /* ------------------------------------------------------------------
+   * Tipografia. Origem: css/style.css (--f3 da seção "Identidade Faiston",
+   * fonte dos títulos e da marca em .r3-wm b; --m3 para kbd).
+   * ------------------------------------------------------------------ */
+  --fonte-texto: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+  --fonte-titulo: 'Roboto Slab', Georgia, serif;
+  --fonte-mono: 'Geist Mono', ui-monospace, monospace;
+
+  /* Corpo do protótipo: 14px com altura de linha de 22px (body em css/style.css). */
+  --tamanho-texto: 0.875rem;
+  --altura-linha-texto: 1.375rem;
+  --peso-texto: 400;
+  --peso-texto-destaque: 500;
+  --peso-titulo: 700;
+  --peso-subtitulo: 700;
+  --tamanho-titulo: 1.625rem;
+  --tamanho-subtitulo: 1.25rem;
+  --altura-linha-titulo: 1.2;
+
+  /* ------------------------------------------------------------------
+   * Espaçamentos, raios e medidas. Origem: css/style.css.
+   * ------------------------------------------------------------------ */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+  --espaco-7: 2.5rem;
+  --espaco-8: 3rem;
+
+  --raio-minimo: 0.375rem; /* --radius */
+  --raio-pequeno: 0.5rem;
+  --raio-medio: 0.75rem;
+  --raio-grande: 1rem; /* --rd-r */
+
+  --largura-menu: 252px; /* .s3, menu lateral largo */
+  --largura-maxima-conteudo: 1360px; /* .t3 */
+  --espaco-lateral-conteudo: clamp(16px, 3vw, 40px); /* .t3 */
+
+  --transicao-rapida: 0.15s;
+}
+
+/* ------------------------------------------------------------------
+ * Cores de uso por tema. Origem: css/style.css, seção "v12: novo visual",
+ * blocos [data-mode=light] e [data-mode=dark] (os últimos que valem na cascata).
+ * ------------------------------------------------------------------ */
+:root,
+[data-mode='light'] {
+  color-scheme: light;
+  --cor-fundo-pagina: #f5f6fb; /* --background */
+  --cor-cartao: #ffffff; /* --card */
+  --cor-popover: #ffffff; /* --popover */
+  --cor-suave: #f0f1f8; /* --muted */
+  --cor-realce: #e7e9f5; /* --accent */
+  --cor-borda: #e2e4f1; /* --border */
+  --cor-campo: #9a9eb8; /* --input */
+  --cor-texto: #14162b; /* --foreground */
+  --cor-texto-secundario: #5a5e7c; /* --muted-foreground */
+  --cor-primaria: #4f46f0; /* --primary */
+  --cor-foco: #4f46f0; /* --ring */
+  --cor-vidro: #ffffff; /* --rd-glass */
+  --cor-linha: #e2e4f1; /* --rd-line */
+  --fundo-menu: var(--cor-vidro);
+  --fundo-pagina: var(--cor-fundo-pagina);
+  --cor-fundo-sobreposicao: oklch(20% 0.01 255 / 0.35); /* .ck-back */
+}
+
+[data-mode='dark'] {
+  color-scheme: dark;
+  --cor-fundo-pagina: #090a1d;
+  --cor-cartao: rgba(26, 28, 62, 0.62);
+  --cor-popover: #15173a;
+  --cor-suave: rgba(255, 255, 255, 0.055);
+  --cor-realce: rgba(255, 255, 255, 0.1);
+  --cor-borda: rgba(139, 125, 255, 0.24);
+  --cor-campo: #7c80a8;
+  --cor-texto: #f3f4ff;
+  --cor-texto-secundario: #a7abd2;
+  --cor-primaria: #8b7dff;
+  --cor-foco: #8b7dff;
+  --cor-vidro: rgba(26, 28, 62, 0.62);
+  --cor-linha: rgba(139, 125, 255, 0.24);
+  --fundo-menu: linear-gradient(180deg, rgba(18, 20, 52, 0.9), rgba(12, 13, 36, 0.86));
+  --fundo-pagina:
+    radial-gradient(60% 45% at 8% 100%, rgba(150, 40, 200, 0.28), transparent 70%),
+    radial-gradient(55% 45% at 100% 0%, rgba(40, 80, 255, 0.28), transparent 70%),
+    radial-gradient(40% 30% at 55% 110%, rgba(0, 250, 251, 0.08), transparent 70%), #090a1d;
+}

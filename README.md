@@ -27,6 +27,10 @@ ZAMP/
 
 Abra o `index.html` no navegador. A página carrega os scripts da pasta `js/` e o CSS de `css/`.
 
+## Aplicação React
+
+A migração para React está em [`zamp-app/`](zamp-app/). Instalação, scripts e rotas estão no [README do zamp-app](zamp-app/README.md). As decisões técnicas ficam em `docs/decisoes/`.
+
 ## Documentação
 
 - Regras de desenvolvimento: `docs/diretrizes_desenvolvimento.md`

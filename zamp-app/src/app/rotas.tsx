@@ -1,0 +1,38 @@
+import type { RouteObject } from 'react-router';
+import GuiaUso from '../telas/ajuda/GuiaUso.tsx';
+import Biblioteca from '../telas/biblioteca/Biblioteca.tsx';
+import NovoProcedimento from '../telas/cadastro/NovoProcedimento.tsx';
+import DadosPapeis from '../telas/dados/DadosPapeis.tsx';
+import Demandas from '../telas/demandas/Demandas.tsx';
+import DetalheProcedimento from '../telas/detalhe-procedimento/DetalheProcedimento.tsx';
+import Entrar from '../telas/entrar/Entrar.tsx';
+import Gravacoes from '../telas/gravacoes/Gravacoes.tsx';
+import Implantacoes from '../telas/implantacoes/Implantacoes.tsx';
+import Inicio from '../telas/inicio/Inicio.tsx';
+import MapaLojas from '../telas/mapa/MapaLojas.tsx';
+import PaginaNaoEncontrada from '../telas/nao-encontrada/PaginaNaoEncontrada.tsx';
+import Sistemas from '../telas/sistemas/Sistemas.tsx';
+import LayoutPrincipal from './LayoutPrincipal.tsx';
+
+// Mapa de rotas (docs/plano_migracao_react.md, seção 5).
+export const routes: RouteObject[] = [
+  // Fora do layout: tela sem menu.
+  { path: '/entrar', element: <Entrar /> },
+  {
+    element: <LayoutPrincipal />,
+    children: [
+      { index: true, element: <Inicio /> },
+      { path: 'biblioteca', element: <Biblioteca /> },
+      { path: 'biblioteca/:id', element: <DetalheProcedimento /> },
+      { path: 'cadastro', element: <NovoProcedimento /> },
+      { path: 'demandas', element: <Demandas /> },
+      { path: 'mapa', element: <MapaLojas /> },
+      { path: 'implantacoes', element: <Implantacoes /> },
+      { path: 'sistemas', element: <Sistemas /> },
+      { path: 'gravacoes', element: <Gravacoes /> },
+      { path: 'dados', element: <DadosPapeis /> },
+      { path: 'ajuda', element: <GuiaUso /> },
+      { path: '*', element: <PaginaNaoEncontrada /> },
+    ],
+  },
+];

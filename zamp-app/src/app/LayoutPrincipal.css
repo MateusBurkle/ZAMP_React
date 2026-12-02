@@ -1,0 +1,401 @@
+/* Layout compartilhado. Medidas e cores de css/style.css, classes .s3, .r3, .r3-logo, .r3-wm,
+   .r3-nav, .r3-foot, .m3, .t3, .t3-crumb, .t3-r, .t3-search, .rd-user, .rd-av, .rd-un e .pg3
+   (valem as regras da seção "v12", as últimas na cascata). Cores em src/estilos/tokens.css. */
+
+.layout {
+  display: grid;
+  grid-template-columns: var(--largura-menu) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* Link "Pular para o conteúdo": só aparece ao receber foco pelo teclado. */
+.layout__pular {
+  position: absolute;
+  top: var(--espaco-2);
+  left: var(--espaco-2);
+  z-index: 100;
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-cartao);
+  color: var(--cor-primaria);
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+
+.layout__pular:focus {
+  transform: none;
+}
+
+/* ---- menu lateral ---- */
+.menu {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 22px 14px 16px;
+  border-right: 1px solid var(--cor-linha);
+  background: var(--fundo-menu);
+}
+
+[data-mode='dark'] .menu {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.menu__marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 6px 22px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu__logo {
+  display: block;
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+
+.menu__nome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+
+.menu__nome b {
+  font: 700 23px var(--fonte-titulo);
+  letter-spacing: 0.2px;
+  color: var(--cor-texto);
+}
+
+.menu__nome small {
+  margin-top: 3px;
+  font: 400 10.5px var(--fonte-texto);
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.menu__nav,
+.menu__rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.menu__rodape {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--cor-linha);
+}
+
+.menu__item {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: var(--cor-texto-secundario);
+  font: 500 15px var(--fonte-texto);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--transicao-rapida),
+    color var(--transicao-rapida);
+}
+
+.menu__item .icone {
+  width: 21px;
+  height: 21px;
+}
+
+.menu__item:hover {
+  background: var(--cor-suave);
+  color: var(--cor-texto);
+}
+
+/* Item ativo: o mesmo fundo do protótipo (--rd-g). */
+.menu__nav .menu__item[aria-current='page'] {
+  background: var(--gradiente-destaque);
+  color: var(--cor-branco);
+  box-shadow: var(--sombra-item-ativo);
+}
+
+/* ---- área principal ---- */
+/* O protótipo aplica a regra genérica "main" de css/style.css (padding e largura máxima)
+   além de .m3; as medidas abaixo reproduzem as duas. */
+.layout__principal {
+  min-width: 0;
+  max-width: 84rem;
+  padding: 1.5rem 2rem 4rem;
+}
+
+.layout__principal:focus {
+  outline: none;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--largura-maxima-conteudo);
+  margin: 0 auto;
+  padding: 16px var(--espaco-lateral-conteudo) 0;
+}
+
+.topo__trilha {
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.topo__trilha b {
+  margin-left: 4px;
+  font-weight: 500;
+  color: var(--cor-texto);
+}
+
+.topo__direita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 14px 0 6px;
+  border: 1px solid var(--cor-linha);
+  border-radius: 16px;
+  background: var(--cor-vidro);
+}
+
+.usuario__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--gradiente-destaque);
+  color: var(--cor-branco);
+  font: 700 13px var(--fonte-texto);
+}
+
+.usuario__nome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.usuario__nome b {
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.usuario__nome small {
+  font-size: 11.5px;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.topo__busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 260px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--cor-linha);
+  border-radius: 14px;
+  background: var(--cor-vidro);
+  color: var(--cor-texto-secundario);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.topo__busca span {
+  flex: 1;
+  text-align: left;
+}
+
+.topo__busca kbd {
+  border-radius: 7px;
+}
+
+.topo__busca:hover {
+  border-color: var(--cor-campo);
+}
+
+.layout__pagina {
+  max-width: var(--largura-maxima-conteudo);
+  margin: 0 auto;
+  padding: 20px var(--espaco-lateral-conteudo) 72px;
+}
+
+/* ---- modo foco (/biblioteca/:id): menu estreito, sem cabeçalho (.s3.is-focus) ---- */
+.layout[data-foco='true'] {
+  grid-template-columns: 84px minmax(0, 1fr);
+}
+
+.layout[data-foco='true'] .menu {
+  align-items: center;
+  padding: 14px 8px;
+}
+
+.layout[data-foco='true'] .menu__nome {
+  display: none;
+}
+
+.layout[data-foco='true'] .menu__marca {
+  justify-content: center;
+  margin: 0 0 12px;
+}
+
+.layout[data-foco='true'] .menu__logo {
+  width: 36px;
+  height: 36px;
+}
+
+.layout[data-foco='true'] .menu__item {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 2px;
+  font-size: 10.5px;
+  text-align: center;
+}
+
+/* ---- celular e tablet (até 800px): menu vira barra horizontal no topo ---- */
+@media (max-width: 800px) {
+  .layout,
+  .layout[data-foco='true'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .menu {
+    z-index: 30;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .menu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .menu__marca {
+    flex: none;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin: 0 4px 0 0;
+  }
+
+  .menu__logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .menu__nome {
+    display: none;
+  }
+
+  .menu__nav,
+  .menu__rodape {
+    flex-direction: row;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: 2px;
+  }
+
+  .menu__item {
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    padding: 6px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+  }
+
+  .menu__item .icone {
+    width: 16px;
+    height: 16px;
+  }
+
+  .menu__nav .menu__item[aria-current='page'] {
+    box-shadow: none;
+  }
+
+  .layout[data-foco='true'] .menu {
+    display: none;
+  }
+
+  .layout__principal {
+    padding: 1rem;
+  }
+
+  .topo {
+    padding-top: 12px;
+  }
+
+  .topo__trilha {
+    display: none;
+  }
+
+  .topo__direita {
+    flex: 1;
+  }
+
+  .topo__busca {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topo__busca kbd {
+    display: none;
+  }
+
+  .usuario {
+    height: 42px;
+    padding: 0 6px;
+  }
+
+  .usuario__nome {
+    display: none;
+  }
+}
