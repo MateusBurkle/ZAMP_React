@@ -1,0 +1,3013 @@
+[
+  {
+    "id": "PROC-SOMA-USUARIO-LOJA",
+    "system": "soma",
+    "name": "Solicitar usuário de loja",
+    "objective": "Pedir a criação do usuário do portal para uma loja nova (a loja ainda não tem usuário no sistema de chamados).",
+    "prerequisites": [
+      "Acesso ao SOMA com o seu usuário.",
+      "Dados da loja em mãos: número BKN, gerente regional, endereço, cidade, estado, regional, telefone comercial, CEP e CNPJ."
+    ],
+    "category": "Criação de Usuário",
+    "subcategory": "Nova Loja BurgerKing",
+    "path": [
+      "SOMA",
+      "Busca",
+      "Quero SOLICITAR usuário de Loja"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Procure o formulário pela busca",
+        "body": "Na página inicial do SOMA, pesquise pelo nome do formulário e abra o resultado.",
+        "action": "preencher",
+        "value": "Quero SOLICITAR usuário de Loja",
+        "validation": "INFERIDO",
+        "note": "O endereço da página do formulário carrega esse termo de busca, mas a pesquisa em si não aparece inteira na gravação. O formulário também pode estar no menu Serviços."
+      },
+      {
+        "id": "s2",
+        "title": "Confira os dados de quem solicita",
+        "body": "O bloco \"Solicitado para\" mostra o nome do solicitante. E-mail e Centro de Custo aparecem preenchidos e bloqueados; o telefone é um campo editável.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "note": "Quando marcar \"Colaborador não localizado\" não foi explicado na reunião."
+      },
+      {
+        "id": "s3",
+        "title": "Escolha a categoria",
+        "body": "Em Categoria (obrigatória), selecione a opção indicada.",
+        "action": "selecionar",
+        "value": "Criação de Usuário",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s4",
+        "title": "Escolha a subcategoria",
+        "body": "Em Subcategoria (obrigatória), selecione a opção indicada para loja nova BurgerKing.",
+        "action": "selecionar",
+        "value": "Nova Loja BurgerKing",
+        "validation": "CONFIRMADO",
+        "note": "Só foi demonstrada a subcategoria de BurgerKing. Para outras marcas, valide a opção correta."
+      },
+      {
+        "id": "s5",
+        "title": "Preencha os dados da loja",
+        "body": "Todos os campos da loja têm asterisco: número BKN, gerente regional, endereço, cidade, estado, regional, telefone comercial, CEP, CNPJ e descrição. A lista \"Informações necessárias\", ao lado do botão, resume o que falta.",
+        "action": "preencher",
+        "validation": "CONFIRMADO",
+        "note": "Dados reais da loja ficam só no SOMA. Não copie para o ProjectOps."
+      },
+      {
+        "id": "s6",
+        "title": "Envie a solicitação",
+        "body": "O botão Enviar fica no painel lateral. Depois do envio, o chamado passa a aparecer em \"Meus chamados\".",
+        "action": "clicar",
+        "validation": "PENDENTE",
+        "note": "O botão aparece na tela, mas o envio não foi mostrado na amostra de quadros. Confirme o resultado antes de ensinar como definitivo."
+      }
+    ],
+    "videos": [
+      {
+        "part": 0,
+        "startSeconds": 110,
+        "endSeconds": null
+      }
+    ],
+    "sources": [
+      "F-06"
+    ],
+    "reviewedAt": "2026-11-03",
+    "gaps": [
+      "Envio e confirmação do chamado não observados.",
+      "Quando usar \"Colaborador não localizado\" não explicado.",
+      "Subcategorias de outras marcas não mostradas."
+    ],
+    "keywords": [
+      "usuário",
+      "loja nova",
+      "burgerking",
+      "bkn",
+      "criação de usuário",
+      "chamado"
+    ]
+  },
+  {
+    "id": "PROC-SOMA-BANDEIRAS-SITEF",
+    "system": "soma",
+    "name": "Solicitar bandeiras de cartão e ID SITEF",
+    "objective": "Cadastrar bandeiras de cartão, carteiras digitais e o ID SITEF de uma loja nova.",
+    "prerequisites": [
+      "Acesso ao SOMA.",
+      "Marca da loja (BKN, PLK ou SBUX), centro de custo e endereço completo da loja."
+    ],
+    "category": "Bandeiras de cartão, carteiras digitais e ID SITEF",
+    "path": [
+      "SOMA",
+      "Busca",
+      "Bandeiras de cartão, carteiras digitais e ID SITEF"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Procure o formulário pela busca",
+        "body": "Na página inicial, pesquise o nome do formulário e abra o resultado.",
+        "action": "preencher",
+        "value": "Bandeiras de cartão, carteiras digitais e ID SITEF",
+        "validation": "INFERIDO",
+        "note": "O endereço do formulário traz esse termo de busca; a pesquisa em si não foi vista por inteiro."
+      },
+      {
+        "id": "s2",
+        "title": "Leia o aviso de chamados similares",
+        "body": "Se o painel \"Chamados Similares\" listar um chamado seu sobre o mesmo assunto, abra-o para ver status e prazo. Se for outro problema, siga com o preenchimento.",
+        "action": "observar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Preencha o solicitante",
+        "body": "Nome e Centro de Custo são obrigatórios. Telefone é opcional e o e-mail é bloqueado.",
+        "action": "preencher",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s4",
+        "title": "Selecione o motivo da solicitação",
+        "body": "O campo vem sem escolha (\"Nenhum\"). Em chamado já registrado desta categoria, o motivo era o indicado abaixo.",
+        "action": "selecionar",
+        "value": "Cadastro de bandeiras - Novas lojas",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s5",
+        "title": "Escolha a marca",
+        "body": "No campo BKN / PLK / SBUX (obrigatório), selecione a marca da loja.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s6",
+        "title": "Preencha o endereço e a descrição",
+        "body": "CEP, endereço, número, bairro, cidade, estado, divisão e descrição aparecem em \"Informações necessárias\".",
+        "action": "preencher",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s7",
+        "title": "Envie a solicitação",
+        "body": "Use o botão Enviar do painel lateral.",
+        "action": "clicar",
+        "validation": "PENDENTE",
+        "note": "O envio não foi demonstrado na amostra."
+      }
+    ],
+    "videos": [
+      {
+        "part": 1,
+        "startSeconds": 200,
+        "endSeconds": null
+      }
+    ],
+    "sources": [
+      "F-06"
+    ],
+    "reviewedAt": "2026-11-03",
+    "gaps": [
+      "Envio não observado.",
+      "Opções do campo Motivo da Solicitação não listadas."
+    ],
+    "keywords": [
+      "bandeiras",
+      "sitef",
+      "cartão",
+      "carteira digital",
+      "chamado",
+      "id sitef"
+    ]
+  },
+  {
+    "id": "PROC-SOMA-NAVEGAR-INICIO",
+    "system": "soma",
+    "name": "Navegar pela página inicial do SOMA",
+    "objective": "Conhecer onde ficam a busca, as tarefas, os favoritos e a lista de chamados, para achar o que precisa.",
+    "prerequisites": [
+      "Acesso ao SOMA."
+    ],
+    "path": [
+      "SOMA",
+      "Início"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Use o menu superior",
+        "body": "O menu agrupa os serviços em Tecnologia, Gente, Serviços, Operações, Compliance e Manutenção.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "note": "O conteúdo de cada submenu não foi aberto na amostra."
+      },
+      {
+        "id": "s2",
+        "title": "Pesquise pelo nome do formulário",
+        "body": "A caixa \"Como podemos ajudar?\" busca formulários e serviços. A demonstração abriu os formulários por essa busca.",
+        "action": "preencher",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Veja suas tarefas",
+        "body": "No painel \"Minhas tarefas\" há contadores para Tarefas, Pending Requests e Pesquisas.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "note": "O que cada contador abre não foi demonstrado."
+      },
+      {
+        "id": "s4",
+        "title": "Acompanhe seus chamados",
+        "body": "Em \"Meus chamados\", filtre por Área e Estado ou pesquise entre os abertos. A tabela mostra chamado, data de criação, prioridade e estado.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s5",
+        "title": "Use os favoritos",
+        "body": "O painel Favoritos lista o que foi marcado com o coração dos formulários.",
+        "action": "observar",
+        "validation": "INFERIDO",
+        "note": "Na tela aparece o painel vazio e o coração nos formulários; marcar um favorito não foi mostrado."
+      }
+    ],
+    "videos": [
+      {
+        "part": 1,
+        "startSeconds": 20,
+        "endSeconds": null
+      }
+    ],
+    "sources": [
+      "F-06"
+    ],
+    "reviewedAt": "2026-11-03",
+    "gaps": [
+      "Submenus do topo não explorados.",
+      "Marcação de favoritos não demonstrada."
+    ],
+    "keywords": [
+      "início",
+      "home",
+      "meus chamados",
+      "tarefas",
+      "favoritos",
+      "busca"
+    ]
+  },
+  {
+    "id": "PROC-SOMA-ACOMPANHAR-CHAMADO",
+    "system": "soma",
+    "name": "Acompanhar um chamado registrado",
+    "objective": "Ver em que etapa está uma solicitação e consultar o que foi preenchido nela.",
+    "prerequisites": [
+      "Um chamado já aberto no seu nome."
+    ],
+    "path": [
+      "SOMA",
+      "Meus chamados",
+      "Chamado"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abra o chamado",
+        "body": "Em \"Meus chamados\", clique no título do chamado na lista.",
+        "action": "clicar",
+        "validation": "INFERIDO",
+        "note": "A tela do chamado foi mostrada, mas o clique que levou até ela não."
+      },
+      {
+        "id": "s2",
+        "title": "Leia a trilha de status",
+        "body": "A trilha vai de Aguardando Atendimento até Encerrado, passando por Aprovação, Pendente(s), Em andamento e Resolvido. A etapa atual fica sublinhada.",
+        "action": "observar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Abra \"Detalhes adicionais\"",
+        "body": "A aba mostra tudo que foi preenchido na solicitação. Os campos aparecem bloqueados.",
+        "action": "clicar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s4",
+        "title": "Atividade e Anexos",
+        "body": "As abas Atividade e Anexos existem no chamado.",
+        "action": "observar",
+        "validation": "PENDENTE",
+        "note": "O conteúdo dessas duas abas não foi mostrado. Não há instrução sobre elas ainda."
+      }
+    ],
+    "videos": [
+      {
+        "part": 1,
+        "startSeconds": 570,
+        "endSeconds": null
+      }
+    ],
+    "sources": [
+      "F-06"
+    ],
+    "reviewedAt": "2026-11-03",
+    "gaps": [
+      "Conteúdo das abas Atividade e Anexos.",
+      "Como o chamado é aberto a partir da lista."
+    ],
+    "keywords": [
+      "chamado",
+      "status",
+      "detalhes adicionais",
+      "anexos",
+      "acompanhar",
+      "atividade"
+    ]
+  },
+  {
+    "id": "PROC-SOMA-EQUIPAMENTOS",
+    "system": "soma",
+    "name": "Solicitar equipamentos de uma abertura de loja",
+    "objective": "Pedir os equipamentos de TI de uma loja nova, ligando o pedido ao elemento PEP e à loja.",
+    "prerequisites": [
+      "Acesso ao SOMA.",
+      "Marca, elemento PEP / ordem interna, DIV, número da loja e ano do elemento PEP.",
+      "Nome e telefone de quem solicita, e centro de custo."
+    ],
+    "category": "Solicitação de Equipamentos — Gestão de Ativos",
+    "subcategory": "Abertura de Loja",
+    "path": [
+      "SOMA",
+      "Busca",
+      "Solicitação de Equipamentos — Gestão de Ativos"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Procure o formulário pela busca",
+        "body": "Pesquise o nome do formulário na página inicial e abra o resultado.",
+        "action": "preencher",
+        "value": "Solicitação de Equipamentos - Gestão de Ativos",
+        "validation": "INFERIDO",
+        "note": "O endereço do formulário indica abertura pelo catálogo de serviços; a pesquisa não foi vista por inteiro."
+      },
+      {
+        "id": "s2",
+        "title": "Identifique quem solicita",
+        "body": "Nome, Centro de Custo, Telefone do solicitante e Nome do solicitante são obrigatórios. E-mail e telefone do cadastro aparecem bloqueados.",
+        "action": "preencher",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Escolha o tipo de solicitação",
+        "body": "Em Tipo de Solicitação (obrigatório), selecione a opção da abertura de loja.",
+        "action": "selecionar",
+        "value": "Abertura de Loja",
+        "validation": "CONFIRMADO",
+        "note": "Outras opções do campo não foram mostradas."
+      },
+      {
+        "id": "s4",
+        "title": "Informe os dados financeiros",
+        "body": "Selecione a Marca (obrigatória; Popeyes e Starbucks foram usadas na reunião). Preencha DIV e Loja (obrigatórios), o Elemento PEP / Ordem Interna e o Ano do Elemento PEP.",
+        "action": "preencher",
+        "validation": "CONFIRMADO",
+        "note": "Consulte o PEP da loja no relatório de Saldo PEP antes de preencher."
+      },
+      {
+        "id": "s5",
+        "title": "Confira a lista de equipamentos",
+        "body": "A página mostra uma lista de equipamentos, cada um com campo Quantidade, e a pergunta \"Gostaria de adicionar algum item que não consta na listagem acima?\" (obrigatória: Nenhum ou Sim).",
+        "action": "observar",
+        "validation": "INFERIDO",
+        "note": "Tudo indica que a lista vem pronta conforme a marca e o tipo, mas a origem dela e a edição das quantidades não foram mostradas."
+      },
+      {
+        "id": "s6",
+        "title": "Adicione itens fora da lista",
+        "body": "Com a resposta Sim, aparece a tabela \"Gestão de Ativos — Equipamentos\". O botão Adicionar inclui itens (colunas Ações, Categoria, Equipamento, Código e Elemento PEP) e Remover tudo limpa a tabela. Categorias vistas: celular, gaveta, impressora e monitor.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "note": "O que abre ao clicar em Adicionar não foi mostrado, apenas a tabela já preenchida."
+      },
+      {
+        "id": "s7",
+        "title": "Envie a solicitação",
+        "body": "O botão Enviar fica no painel lateral, junto das \"Informações necessárias\".",
+        "action": "clicar",
+        "validation": "PENDENTE",
+        "note": "O envio não foi demonstrado na amostra."
+      }
+    ],
+    "videos": [
+      {
+        "part": 3,
+        "startSeconds": 800,
+        "endSeconds": null
+      },
+      {
+        "part": 4,
+        "startSeconds": 385,
+        "endSeconds": null
+      },
+      {
+        "part": 6,
+        "startSeconds": 380,
+        "endSeconds": null
+      }
+    ],
+    "sources": [
+      "F-06"
+    ],
+    "reviewedAt": "2026-11-03",
+    "gaps": [
+      "Origem da lista pronta de equipamentos.",
+      "Tela de inclusão de item (botão Adicionar).",
+      "Envio não observado.",
+      "Outros tipos de solicitação."
+    ],
+    "keywords": [
+      "equipamentos",
+      "gestão de ativos",
+      "abertura de loja",
+      "pep",
+      "ordem interna",
+      "popeyes",
+      "starbucks",
+      "ti"
+    ]
+  },
+  {
+    "id": "PROC-PBI-ACOMPANHAMENTO-PROJETOS",
+    "system": "power-bi",
+    "name": "Consultar o acompanhamento de projetos (cronograma)",
+    "objective": "Ver os marcos de cada loja em abertura: inauguração, contrato, kickoff, PEP, licenças e obra.",
+    "prerequisites": [
+      "Acesso ao relatório \"Acompanhamento | Projetos\" no Power BI da ZAMP.",
+      "Se aparecer a mensagem de relatório não encontrado, peça permissão ao time de PMO."
+    ],
+    "path": [
+      "Power BI",
+      "Gestão de Projetos",
+      "Projetos"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abra o relatório",
+        "body": "Abra o relatório Acompanhamento | Projetos no aplicativo Gestão de Projetos.",
+        "action": "abrir",
+        "validation": "PENDENTE",
+        "note": "O caminho até o relatório (link ou aplicativo) não foi mostrado."
+      },
+      {
+        "id": "s2",
+        "title": "Se aparecer o aviso de acesso",
+        "body": "A mensagem \"não conseguimos encontrar relatório\" indica relatório removido ou falta de permissão. Clique em OK e peça acesso ao time responsável.",
+        "action": "clicar",
+        "value": "OK",
+        "validation": "CONFIRMADO",
+        "note": "Aconteceu durante a demonstração; a causa exata não foi esclarecida."
+      },
+      {
+        "id": "s3",
+        "title": "Vá para \"Projetos\"",
+        "body": "No menu lateral, a opção Projetos mostra o cronograma. As demais opções são Meta, Tarefas, Info e EAP.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "note": "O conteúdo de Meta, Tarefas, Info e EAP não foi aberto."
+      },
+      {
+        "id": "s4",
+        "title": "Escolha a marca e o tipo",
+        "body": "Os ícones de marca filtram o painel. O seletor alterna entre Franqueados e Próprias.",
+        "action": "clicar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s5",
+        "title": "Refine pelos filtros",
+        "body": "Use Tipo de projeto, Ano Inauguração e Formato para reduzir a lista.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "note": "A tela mostra um quarto filtro cortado; não foi identificado."
+      },
+      {
+        "id": "s6",
+        "title": "Procure uma loja",
+        "body": "Digite o nome da loja em \"Pesquise a Loja\". Os botões Site e Etapa mudam a forma de agrupar a tabela.",
+        "action": "preencher",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s7",
+        "title": "Leia os marcos da loja",
+        "body": "A tabela traz inauguração, CINV, CIMP, assinatura do contrato, kickoff, PEP principal, protocolo e licença de obra, liberação de obra e início do projeto. Datas atrasadas ou críticas aparecem com cor de destaque.",
+        "action": "observar",
+        "validation": "INFERIDO",
+        "note": "O significado das cores não foi explicado na reunião."
+      }
+    ],
+    "videos": [
+      {
+        "part": 1,
+        "startSeconds": 650,
+        "endSeconds": null
+      }
+    ],
+    "sources": [
+      "F-06"
+    ],
+    "reviewedAt": "2026-11-03",
+    "gaps": [
+      "Como chegar ao relatório.",
+      "Significado das cores da tabela.",
+      "Abas Meta, Tarefas, Info e EAP."
+    ],
+    "keywords": [
+      "power bi",
+      "cronograma",
+      "marcos",
+      "inauguração",
+      "kickoff",
+      "licença",
+      "pmo"
+    ]
+  },
+  {
+    "id": "PROC-PBI-SALDO-PEP",
+    "system": "power-bi",
+    "name": "Consultar o saldo de PEP (Capex) de uma loja",
+    "objective": "Achar o elemento PEP de uma loja e ver realizado, compromisso e saldo disponível.",
+    "prerequisites": [
+      "Acesso ao relatório \"Saldo PEP | Capex\" (Gestão de Capex) no Power BI."
+    ],
+    "path": [
+      "Power BI",
+      "Gestão de Capex",
+      "Saldo PEP"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abra o relatório de Capex",
+        "body": "Abra o relatório Saldo PEP | Capex no aplicativo Gestão de Capex.",
+        "action": "abrir",
+        "validation": "PENDENTE",
+        "note": "O caminho até o relatório não foi mostrado."
+      },
+      {
+        "id": "s2",
+        "title": "Selecione \"Saldo PEP\"",
+        "body": "No menu lateral escolha Saldo PEP. As outras opções são Gestão, Pedidos, Monthly, Meta Capex e Mº Capex.",
+        "action": "clicar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Escolha a marca",
+        "body": "Os ícones de marca, no alto, filtram o relatório.",
+        "action": "clicar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s4",
+        "title": "Pesquise a loja",
+        "body": "Digite o nome da loja na caixa de pesquisa acima da tabela.",
+        "action": "preencher",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s5",
+        "title": "Agrupe por Site ou Divisão",
+        "body": "Os botões Site e Divisão trocam o agrupamento da tabela.",
+        "action": "clicar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s6",
+        "title": "Expanda a loja até o elemento PEP",
+        "body": "Cada linha de loja abre o PEP principal e, dentro dele, os elementos de detalhe. Colunas: Saldo PEP, Realizado, Compromisso e Saldo do Disponível.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "note": "Copie só o código do PEP para o formulário de equipamentos. Os valores financeiros ficam no relatório."
+      },
+      {
+        "id": "s7",
+        "title": "Leia o aviso sobre \"BK É FOGO\"",
+        "body": "O relatório avisa que valores de BK É FOGO são considerados apenas na aba Saldo PEP.",
+        "action": "observar",
+        "validation": "CONFIRMADO"
+      }
+    ],
+    "videos": [
+      {
+        "part": 3,
+        "startSeconds": 640,
+        "endSeconds": null
+      }
+    ],
+    "sources": [
+      "F-06"
+    ],
+    "reviewedAt": "2026-11-03",
+    "gaps": [
+      "Como chegar ao relatório.",
+      "Função do botão Abertura.",
+      "Significado de \"Mº Capex\" e \"BK É FOGO\"."
+    ],
+    "keywords": [
+      "capex",
+      "pep",
+      "saldo",
+      "power bi",
+      "realizado",
+      "compromisso",
+      "elemento pep"
+    ]
+  },
+  {
+    "id": "PROC-VISI-LISTAGEM",
+    "system": "visi",
+    "name": "Navegar pela listagem de sites virtuais",
+    "objective": "Achar uma loja entre os sites virtuais e ver progresso, apontamentos e última captura.",
+    "prerequisites": [
+      "Acesso ao VISI / INSIDE."
+    ],
+    "path": [
+      "VISI",
+      "Virtual Sites"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Escolha entre Ativos e Arquivados",
+        "body": "As abas separam os sites em uso dos arquivados, cada uma com contagem.",
+        "action": "clicar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s2",
+        "title": "Pesquise a loja",
+        "body": "Use a caixa de pesquisa acima dos cartões.",
+        "action": "preencher",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Mude entre grade e lista",
+        "body": "Os dois ícones à direita alternam a visualização.",
+        "action": "clicar",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s4",
+        "title": "Leia o cartão da loja",
+        "body": "Cada cartão mostra nome e endereço, apontamentos abertos, data da última captura e o tempo decorrido em porcentagem.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "note": "O significado exato de \"tempo decorrido\" não foi explicado."
+      },
+      {
+        "id": "s5",
+        "title": "Crie um site virtual",
+        "body": "O botão Criar Virtual Site fica no canto superior direito da lista.",
+        "action": "clicar",
+        "validation": "PENDENTE",
+        "note": "O botão foi visto, mas o fluxo de criação não foi demonstrado."
+      },
+      {
+        "id": "s6",
+        "title": "Abra o tour 360",
+        "body": "Ao abrir uma loja, a reunião mostrou o tour panorâmico do interior.",
+        "action": "clicar",
+        "validation": "INFERIDO",
+        "note": "O tour 360 foi mostrado depois, mas o clique no cartão não foi capturado. Veja o marco 15 da linha do tempo."
+      }
+    ],
+    "videos": [
+      {
+        "part": 4,
+        "startSeconds": 920,
+        "endSeconds": null
+      }
+    ],
+    "sources": [
+      "F-06"
+    ],
+    "reviewedAt": "2026-11-03",
+    "gaps": [
+      "Fluxo de criação de site virtual.",
+      "Abertura do tour 360 e hotspots.",
+      "Relação com a Loja 360 do ProjectOps."
+    ],
+    "keywords": [
+      "visi",
+      "inside",
+      "virtual site",
+      "tour 360",
+      "loja",
+      "captura",
+      "apontamentos"
+    ]
+  },
+  {
+    "id": "PROC-CZ-LOCALIZAR-LOJA",
+    "system": "excel",
+    "name": "Localizar a loja e conferir os dados cadastrais",
+    "objective": "A demonstração alterna entre uma planilha de itens do projeto e a base DimensaoOficialBKN. O identificador da loja é usado para localizar os registros correspondentes.",
+    "prerequisites": [
+      "Acesso autorizado aos arquivos SharePoint",
+      "Identificador BKN/loja informado na demanda"
+    ],
+    "category": "Consulta",
+    "path": [
+      "Excel Online",
+      "Cronograma e Dimensão BKN"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir a planilha “Cronograma Tech BK é Fogo 2026” no SharePoint e localizar os dados da loja.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:29:25",
+        "origin": "Identificador BKN/loja",
+        "destination": "Linha da loja no cronograma",
+        "captureId": "01-planilha-origem"
+      },
+      {
+        "id": "s2",
+        "title": "Examinar colunas de item/equipamento, descrição, referência interna e quantidade nas abas de separação.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:29:25",
+        "origin": "Linhas de equipamentos do cronograma",
+        "destination": "Informações para o pedido de ativos",
+        "captureId": "01-planilha-origem"
+      },
+      {
+        "id": "s3",
+        "title": "Abrir a planilha “DimensaoOficialBKN” e utilizar o filtro da coluna BKN para buscar o identificador da loja.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:32:30",
+        "origin": "BKN da loja",
+        "destination": "Linha filtrada da dimensão",
+        "captureId": "04-filtro-dimensao"
+      },
+      {
+        "id": "s4",
+        "title": "Conferir informações exibidas como restaurante, apelido, tipo, setor, regional e diretoria.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:32:30",
+        "origin": "DimensaoOficialBKN",
+        "destination": "Validação de identidade da loja",
+        "captureId": "04-filtro-dimensao"
+      },
+      {
+        "id": "s5",
+        "title": "Voltar ao formulário do SOMA para prosseguir com a unidade correta.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:33:00",
+        "origin": "Dados verificados no SharePoint",
+        "destination": "Solicitação SOMA",
+        "captureId": "03-selecao-loja"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quem é responsável por resolver divergências cadastrais?",
+      "Qual das planilhas é a fonte mestre para centro de custo e DIV?"
+    ],
+    "keywords": [
+      "bkn",
+      "dimensao oficial bkn",
+      "cronograma",
+      "sharepoint",
+      "identificador da loja",
+      "restaurante",
+      "regional",
+      "setor",
+      "cadastro da loja"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "transversal",
+    "kind": "Consulta",
+    "role": "Operador / responsável pelo acionamento (confirmar dono da atividade)",
+    "timeRange": "00:29:25–00:33:20",
+    "decisions": [
+      "Se o BKN retornar mais de uma correspondência, interromper e conferir a unidade (regra proposta; não demonstrada).",
+      "Se houver divergência entre cronograma e dimensão, encaminhar para validação antes de submeter (regra proposta)."
+    ]
+  },
+  {
+    "id": "PROC-CZ-SOMA-PROJETO",
+    "system": "soma",
+    "name": "Montar uma solicitação de equipamentos do tipo Projeto",
+    "objective": "Foi exibida a configuração de uma requisição para projeto, com seleção da loja, identificação do solicitante, tipo Projeto, marca, PEP, ano, projeto BK É FOGO e inclusão de equipamentos em uma grade.",
+    "prerequisites": [
+      "Identificação da loja conferida",
+      "Centro de custo e contato válidos",
+      "Relação de equipamentos e quantidades obtida do cronograma"
+    ],
+    "category": "Execução",
+    "path": [
+      "SOMA",
+      "Gestão de Ativos",
+      "Projeto"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir o catálogo “Solicitação de Equipamentos - Gestão de Ativos” no SOMA.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:30:30",
+        "origin": "Portal de catálogo de serviços",
+        "destination": "Formulário de solicitação",
+        "captureId": "02-formulario-soma"
+      },
+      {
+        "id": "s2",
+        "title": "Em “Solicitado Para > Nome”, localizar e selecionar a loja/unidade. Conferir o e-mail preenchido automaticamente.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:31:30",
+        "origin": "Identificador da loja / DimensaoOficialBKN",
+        "destination": "Nome e e-mail no SOMA",
+        "captureId": "03-selecao-loja"
+      },
+      {
+        "id": "s3",
+        "title": "Conferir o campo “Centro de custo”, além de “Telefone do solicitante” e “Nome do solicitante” quando exibidos como obrigatórios.",
+        "action": "observar",
+        "validation": "INFERIDO",
+        "evidence": "inferencia-fonte",
+        "time": "00:31:30",
+        "origin": "Cadastros corporativos / contato responsável (fonte exata não demonstrada)",
+        "destination": "Campos financeiros e contato SOMA",
+        "captureId": "03-selecao-loja",
+        "note": "A fonte do centro de custo e dos dados de contato não foi demonstrada (VAL-02). Confirme com quem mantém o cadastro."
+      },
+      {
+        "id": "s4",
+        "title": "Abrir “Tipo de Solicitação” e escolher “Projeto”. Outras opções visíveis: Abertura de Loja, Desmobilização de Loja, Solicitação Corporativo e Sustentação.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:33:30",
+        "origin": "Classificação do pedido",
+        "destination": "Tipo de Solicitação SOMA",
+        "captureId": "05-tipo-solicitacao"
+      },
+      {
+        "id": "s5",
+        "title": "Selecionar “Marca = Burger king”, informar a referência PEP/Ordem Interna e o “Ano Elemento PEP” correspondente.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:34:00",
+        "origin": "Cronograma / planejamento financeiro",
+        "destination": "Campos financeiros SOMA",
+        "captureId": "06-dados-projeto"
+      },
+      {
+        "id": "s6",
+        "title": "Em “Tipo do Projeto”, escolher “BK É FOGO”.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:34:15",
+        "origin": "Plano de implantação",
+        "destination": "Tipo do Projeto SOMA",
+        "captureId": "06-dados-projeto"
+      },
+      {
+        "id": "s7",
+        "title": "Consultar a lista de itens na planilha de separação do cronograma para identificar equipamento e quantidade.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:35:30",
+        "origin": "Cronograma Tech BK é Fogo 2026",
+        "destination": "Lista planejada de ativos SOMA",
+        "captureId": "07-planilha-itens"
+      },
+      {
+        "id": "s8",
+        "title": "Na grade “Gestão de Ativos - Equipamentos”, clicar em “Add” para abrir “Add Row”.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:36:00",
+        "origin": "Formulário de Projeto",
+        "destination": "Modal Add Row SOMA",
+        "captureId": "08-add-row"
+      },
+      {
+        "id": "s9",
+        "title": "Definir “Categoria” e “Equipamento”; observar campos “Código”, “Tem elemento PEP” e demais opções. Confirmar “Add”.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:36:00",
+        "origin": "Tipo/modelo na planilha",
+        "destination": "Linha de equipamento SOMA",
+        "captureId": "08-add-row"
+      },
+      {
+        "id": "s10",
+        "title": "Repetir para os itens e conferir as quantidades, inclusive por rolagem horizontal da grade.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:36:30",
+        "origin": "Quantidades do cronograma",
+        "destination": "Grade de ativos SOMA",
+        "captureId": "09-grid-ativos"
+      },
+      {
+        "id": "s11",
+        "title": "Preencher a “Descrição” com motivo e contexto necessários, revisar a solicitação e anexos. O envio definitivo não está comprovado nesta sequência.",
+        "action": "preencher",
+        "validation": "PENDENTE",
+        "evidence": "parcial",
+        "time": "00:37:00",
+        "origin": "Contexto do projeto / solicitação",
+        "destination": "Descrição e anexos SOMA",
+        "captureId": "09-grid-ativos",
+        "note": "O envio definitivo não está comprovado (VAL-03). Rascunho ou anexo não é pedido enviado."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "O cadastro de PEP vem de qual coluna/célula oficial?",
+      "Quem aprova o pedido após envio?",
+      "Há regra de uma RITM por loja ou por lote?",
+      "Quem confirma os quantitativos antes do Submit?"
+    ],
+    "keywords": [
+      "projeto",
+      "bk e fogo",
+      "pep",
+      "ordem interna",
+      "centro de custo",
+      "tipo de solicitacao",
+      "add row",
+      "gestao de ativos",
+      "equipamentos",
+      "categoria",
+      "quantidade",
+      "solicitado para",
+      "chamados similares"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "projeto",
+    "kind": "Execução",
+    "role": "Pessoa solicitante com acesso ao portal SOMA (titular a confirmar)",
+    "timeRange": "00:30:30–00:38:00",
+    "decisions": [
+      "A lista de “Chamados Similares” aparece ao lado: revisar se já há uma requisição para o mesmo assunto.",
+      "A seleção de Projeto altera os campos apresentados pelo formulário.",
+      "O campo com * exige preenchimento antes do envio."
+    ]
+  },
+  {
+    "id": "PROC-CZ-ACOMPANHAR-RITM",
+    "system": "soma",
+    "name": "Consultar o RITM e acompanhar o ciclo do pedido",
+    "objective": "O registro Requested Item contém identificador RITM, solicitante, colaborador/loja, tipo de item, categoria, subcategoria, aprovação, estágio, estado, prioridade e anexos.",
+    "prerequisites": [
+      "Existe um RITM previamente cadastrado",
+      "Permissão de leitura do registro"
+    ],
+    "category": "Controle",
+    "path": [
+      "SOMA",
+      "Requested Item"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir um item RITM existente pela pesquisa do SOMA.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:38:30",
+        "origin": "Identificador RITM",
+        "destination": "Requested Item no SOMA",
+        "captureId": "10-registro-ritm"
+      },
+      {
+        "id": "s2",
+        "title": "Conferir Number, Requester, Collaborator, Catalog Item, Category e Subcategory.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:38:30",
+        "origin": "Registro SOMA",
+        "destination": "Validação de loja e tipo",
+        "captureId": "10-registro-ritm"
+      },
+      {
+        "id": "s3",
+        "title": "Conferir Approval, Stage, State e Priority. Estados visíveis incluem “Waiting for Attendance” e “Closed” em registros distintos.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:39:00",
+        "origin": "Registro SOMA",
+        "destination": "Monitoramento de status",
+        "captureId": "10-registro-ritm"
+      },
+      {
+        "id": "s4",
+        "title": "Abrir “Manage Attachments” (ícone de clipe) para inspecionar planilha e PDF vinculados.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:53:00",
+        "origin": "RITM existente",
+        "destination": "Documentos vinculados ao chamado",
+        "captureId": "17-historico-anexos"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quais status dispararão atualização no ProjectOps?",
+      "Há endpoint de integração autorizado ou o acompanhamento será manual?"
+    ],
+    "keywords": [
+      "ritm",
+      "requested item",
+      "aprovacao",
+      "estado",
+      "stage",
+      "prioridade",
+      "waiting for attendance",
+      "closed",
+      "acompanhar pedido"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "transversal",
+    "kind": "Controle",
+    "role": "Solicitante / gestor de ativos (responsabilidade a confirmar)",
+    "timeRange": "00:38:30–00:40:15 / 00:53:00",
+    "decisions": [
+      "Os status exibidos pertencem a registros de exemplo diferentes; não representaram uma mesma transição de estado.",
+      "Não confundir solicitação submetida, solicitação aprovada e atendimento finalizado."
+    ]
+  },
+  {
+    "id": "PROC-CZ-CRONOGRAMA-AVANCO",
+    "system": "excel",
+    "name": "Conferir o avanço das lojas no cronograma",
+    "objective": "São exibidos percentuais de progresso, situação macro da loja, responsável, riscos, pendências e controles de assessment, separação e desmobilização.",
+    "prerequisites": [
+      "Loja identificada no cronograma",
+      "Acesso autorizado à planilha de acompanhamento"
+    ],
+    "category": "Controle",
+    "path": [
+      "Excel Online",
+      "Cronograma"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir a visualização do cronograma com cabeçalhos “Identificação Loja”, “Informações Obra”, “Planejamento Execução Tech” e “Status Loja (Macro)”.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:42:30",
+        "origin": "Cronograma SharePoint",
+        "destination": "Visão consolidada da loja",
+        "captureId": "11-cronograma-status"
+      },
+      {
+        "id": "s2",
+        "title": "Verificar % de progresso, status macro, risco, tipo de obra e liderança técnica exibida.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:42:30",
+        "origin": "Linha da loja no cronograma",
+        "destination": "Situação macro do ProjectOps",
+        "captureId": "11-cronograma-status"
+      },
+      {
+        "id": "s3",
+        "title": "Deslocar horizontalmente para colunas ligadas a assessment, saldo PEP, separação de equipamentos, entrega na loja e desmobilização.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:48:15",
+        "origin": "Mesmo cronograma",
+        "destination": "Checklist de execução logística",
+        "captureId": "12-planejamento-macro"
+      },
+      {
+        "id": "s4",
+        "title": "Relacionar campos do cronograma com solicitação, NF e planilha de desmobilização. A regra exata de atualização é pendente.",
+        "action": "observar",
+        "validation": "INFERIDO",
+        "evidence": "inferencia-fonte",
+        "time": "00:49:00",
+        "origin": "Cronograma e documentos",
+        "destination": "Mapa de validação no ProjectOps",
+        "captureId": "12-planejamento-macro",
+        "note": "A regra que liga cronograma, solicitação, NF e planilha não foi demonstrada (VAL-05)."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Qual equipe alimenta cada coluna?",
+      "O que significa cada cor, símbolo e marcador?",
+      "Em que estágio uma loja pode ser marcada como concluída com pendência?"
+    ],
+    "keywords": [
+      "cronograma",
+      "progresso",
+      "status macro",
+      "risco",
+      "assessment",
+      "separacao",
+      "saldo pep",
+      "entrega na loja",
+      "desmobilizacao"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "transversal",
+    "kind": "Controle",
+    "role": "Coordenação / planejamento técnico (papel a validar)",
+    "timeRange": "00:40:30–00:49:00",
+    "decisions": [
+      "Não usar cor ou porcentagem isolada como prova de conclusão: confrontar evidências e responsáveis (recomendação para o ProjectOps)."
+    ]
+  },
+  {
+    "id": "PROC-CZ-NOTA-FISCAL",
+    "system": "nota-fiscal",
+    "name": "Consultar nota fiscal e documentação de movimentação",
+    "objective": "A gravação mostra uma NF em PDF com destinatário, itens, quantidades e informações fiscais, usada como documento de referência.",
+    "prerequisites": [
+      "NF disponibilizada por área responsável",
+      "Dados do pedido e loja para conciliação"
+    ],
+    "category": "Documentos",
+    "path": [
+      "Nota fiscal (PDF)",
+      "Conferência"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir o PDF da nota fiscal, identificando se se refere à loja e movimentação em questão.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:44:30",
+        "origin": "Arquivo PDF/NF",
+        "destination": "Documento de conferência",
+        "captureId": "13-nota-fiscal"
+      },
+      {
+        "id": "s2",
+        "title": "Conferir campos de destinatário/remetente, itens, quantidade e total, sem transcrever dados fiscais sigilosos no Caderno Técnico.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:44:30",
+        "origin": "NF original",
+        "destination": "Checklist de conformidade",
+        "captureId": "13-nota-fiscal"
+      },
+      {
+        "id": "s3",
+        "title": "No RITM, consultar a NF PDF em anexo para confrontar com a planilha da movimentação.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:54:00",
+        "origin": "Anexos do RITM",
+        "destination": "Validação documental",
+        "captureId": "17-historico-anexos"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quem emite a NF e quando?",
+      "Qual campo indica a NF de retorno?",
+      "Há necessidade de série/serial por item?"
+    ],
+    "keywords": [
+      "nota fiscal",
+      "nf",
+      "pdf",
+      "fiscal",
+      "devolucao",
+      "conferencia"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "desmobilizacao",
+    "kind": "Documentos",
+    "role": "Responsável por documentação fiscal / gestão de ativos (validar)",
+    "timeRange": "00:44:30 / 00:54:00",
+    "decisions": [
+      "Não considerar um PDF aberto como comprovante de emissão no processo atual: pode ser documento histórico de exemplo."
+    ]
+  },
+  {
+    "id": "PROC-CZ-SOMA-DESMOBILIZACAO",
+    "system": "soma",
+    "name": "Preparar uma solicitação de desmobilização de loja",
+    "objective": "Uma planilha-modelo de desmobilização é consultada e anexada ao formulário SOMA com campos específicos de marca, DIV, loja e declaração de preenchimento.",
+    "prerequisites": [
+      "Inventário dos ativos desmobilizados",
+      "Modelo vigente da planilha de desmobilização",
+      "Dados de marca, loja e DIV"
+    ],
+    "category": "Execução",
+    "path": [
+      "SOMA",
+      "Gestão de Ativos",
+      "Desmobilização de Loja"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir “Planilha de Desmobilização (Exemplo)” no Excel.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:49:15",
+        "origin": "Modelo de planilha da equipe",
+        "destination": "Relação de ativos desmobilizados",
+        "captureId": "14-template-desmobilizacao"
+      },
+      {
+        "id": "s2",
+        "title": "Identificar colunas como Data, Descrição do Equipamento, Marca, Código SAP, QTD, Valor Unitário, BKN, Divisão, Informações Complementares e Empresa.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:49:15",
+        "origin": "Modelo Excel",
+        "destination": "Estrutura exigida para anexar",
+        "captureId": "14-template-desmobilizacao"
+      },
+      {
+        "id": "s3",
+        "title": "No SOMA, selecionar o fluxo de “Desmobilização de Loja” no catálogo de gestão de ativos.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:50:45",
+        "origin": "Pedido de devolução",
+        "destination": "Formulário específico SOMA",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s4",
+        "title": "Conferir “Marca”, “Elemento PEP/Ordem Interna”, “DIV”, “Loja” e “Ano Elemento PEP” exibidos no formulário.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:51:15",
+        "origin": "Cadastro da loja / documento de planejamento",
+        "destination": "Campos SOMA",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s5",
+        "title": "Utilizar o link “Baixar planilha de Desmobilização de Loja e anexar no chamado” e conferir o preenchimento antes do upload.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:51:15",
+        "origin": "Modelo oficial disponibilizado no SOMA",
+        "destination": "Planilha completa",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s6",
+        "title": "Marcar a declaração de ciência de que a planilha deve estar devidamente preenchida.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:51:15",
+        "origin": "Planilha revisada",
+        "destination": "Confirmação SOMA",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s7",
+        "title": "Preencher “Descrição”, selecionar “Add attachments” e anexar o arquivo.",
+        "action": "preencher",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:51:15",
+        "origin": "Planilha final / motivação da movimentação",
+        "destination": "Anexo de solicitação SOMA",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s8",
+        "title": "Conferir a faixa verde de confirmação do anexo (Attached). A gravação não comprova a conclusão do Submit dessa requisição.",
+        "action": "observar",
+        "validation": "PENDENTE",
+        "evidence": "parcial",
+        "time": "00:51:45",
+        "origin": "Arquivo local .xlsx",
+        "destination": "Registro de anexo temporário/solicitação",
+        "captureId": "16-anexo-concluido",
+        "note": "A faixa “Attached” prova só o upload do anexo, não o envio do pedido (VAL-03)."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Qual versão oficial da planilha deve ser usada?",
+      "Quando PEP pode ser N/A?",
+      "Como são informados serial, tag e BKN quando pertinentes?",
+      "Quem valida a integridade da planilha antes de submetê-la?"
+    ],
+    "keywords": [
+      "desmobilizacao",
+      "devolucao",
+      "div",
+      "divisao",
+      "loja",
+      "planilha de desmobilizacao",
+      "codigo sap",
+      "anexo",
+      "add attachments",
+      "attached",
+      "submit"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "desmobilizacao",
+    "kind": "Execução",
+    "role": "Solicitante de devolução de equipamentos (responsável a validar)",
+    "timeRange": "00:49:15–00:52:00",
+    "decisions": [
+      "Sem a planilha devidamente preenchida, não prosseguir para envio (exigência visível do formulário).",
+      "O exemplo mostrou PEP como “N/A” para o caso apresentado; não generalizar sem confirmação.",
+      "Não enviar o pedido apenas porque o upload foi concluído: falta confirmar o envio."
+    ]
+  },
+  {
+    "id": "PROC-CZ-ANEXOS-RITM",
+    "system": "soma",
+    "name": "Verificar os anexos do pedido existente",
+    "objective": "Um registro histórico mostra anexos de planilha de desmobilização e nota fiscal, além de situações do chamado.",
+    "prerequisites": [
+      "RITM existente e autorizado"
+    ],
+    "category": "Consulta",
+    "path": [
+      "SOMA",
+      "Requested Item",
+      "Anexos"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Pesquisar ou abrir um RITM.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:53:00",
+        "origin": "Número de chamado",
+        "destination": "Registro solicitado",
+        "captureId": "10-registro-ritm"
+      },
+      {
+        "id": "s2",
+        "title": "Selecionar o clipe “Manage Attachments”; conferir os arquivos e as opções de visualização/renomeação.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:53:00",
+        "origin": "RITM aberto",
+        "destination": "Lista de anexos SOMA",
+        "captureId": "17-historico-anexos"
+      },
+      {
+        "id": "s3",
+        "title": "Abrir a NF e revisar correspondência com a planilha de desmobilização.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:54:00",
+        "origin": "PDF/planilha anexados",
+        "destination": "Checklist fiscal-logístico",
+        "captureId": "13-nota-fiscal"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Existe nomenclatura obrigatória dos arquivos?",
+      "É permitido editar/remover anexos após abertura?"
+    ],
+    "keywords": [
+      "anexos",
+      "manage attachments",
+      "ritm",
+      "nota fiscal",
+      "planilha",
+      "historico"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "desmobilizacao",
+    "kind": "Consulta",
+    "role": "Operação / gestão de ativos",
+    "timeRange": "00:53:00–00:54:30",
+    "decisions": [
+      "Anexos apresentados em um chamado fechado podem funcionar como exemplo histórico, não como prova do envio atual."
+    ]
+  },
+  {
+    "id": "PROC-CZ-EMAIL-DEVOLUCAO",
+    "system": "outlook",
+    "name": "Aplicar as instruções de e-mail para devolução e entrega",
+    "objective": "O e-mail consultado orienta o envio de nota fiscal e o compartilhamento das informações de agendamento da entrega com os destinatários do procedimento.",
+    "prerequisites": [
+      "Nota fiscal emitida e aprovada",
+      "Dados de transporte disponíveis",
+      "Lista de destinatários verificada no procedimento vigente"
+    ],
+    "category": "Comunicação",
+    "path": [
+      "Outlook",
+      "Procedimento de devolução"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Consultar a seção “Envio da Nota Fiscal” na mensagem de procedimento.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "documento-tela",
+        "time": "00:56:00",
+        "origin": "Procedimento Outlook",
+        "destination": "Orientação para comunicação",
+        "captureId": "18-email-instrucoes"
+      },
+      {
+        "id": "s2",
+        "title": "Após emissão da NF, preparar e-mail para destinatários principais e cópias definidos no comunicado vigente; endereços foram omitidos da documentação.",
+        "action": "preencher",
+        "validation": "CONFIRMADO",
+        "evidence": "documento-tela",
+        "time": "00:56:00",
+        "origin": "Comunicado vigente",
+        "destination": "E-mail de envio da NF",
+        "captureId": "18-email-instrucoes"
+      },
+      {
+        "id": "s3",
+        "title": "No mesmo e-mail, informar data da entrega, horário previsto, placa do caminhão, nome do motorista e nome dos ajudantes quando aplicável.",
+        "action": "preencher",
+        "validation": "CONFIRMADO",
+        "evidence": "documento-tela",
+        "time": "00:57:00",
+        "origin": "Transportadora / equipe logística",
+        "destination": "Informações de agendamento por e-mail",
+        "captureId": "19-email-logistica"
+      },
+      {
+        "id": "s4",
+        "title": "Conferir o destino de entrega indicado no procedimento e a necessidade de rastreabilidade do recebimento.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "documento-tela",
+        "time": "00:57:00",
+        "origin": "Comunicado da operação logística",
+        "destination": "Instruções ao transporte",
+        "captureId": "19-email-logistica"
+      },
+      {
+        "id": "s5",
+        "title": "Localizar e revisar a conversa no Outlook como registro do procedimento. Não há evidência de novo e-mail enviado nesta gravação.",
+        "action": "observar",
+        "validation": "PENDENTE",
+        "evidence": "parcial",
+        "time": "00:58:30",
+        "origin": "Caixa de e-mail corporativa",
+        "destination": "Rastreabilidade da comunicação",
+        "captureId": "18-email-instrucoes",
+        "note": "Nenhum e-mail novo foi enviado na gravação; a conversa foi apenas consultada."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quem autoriza agendamento e confirmação de recebimento?",
+      "O operador logístico e endereço de entrega continuam atuais?",
+      "Como registrar comprovante de entrega e divergência?"
+    ],
+    "keywords": [
+      "email",
+      "devolucao",
+      "equipamentos desmobilizados",
+      "agendamento",
+      "entrega",
+      "placa",
+      "motorista",
+      "ajudantes",
+      "operador logistico",
+      "team service"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "desmobilizacao",
+    "kind": "Comunicação",
+    "role": "Responsável pela emissão da NF e coordenação da transportadora (validar)",
+    "timeRange": "00:55:00–00:58:30",
+    "decisions": [
+      "Validar endereços e destinatários antes de usar o procedimento em produção.",
+      "Não copiar dados pessoais ou fiscais da gravação para o repositório."
+    ]
+  },
+  {
+    "id": "PROC-CZ-WHATSAPP-APOIO",
+    "system": "whatsapp",
+    "name": "Usar comunicação instantânea como apoio à operação",
+    "objective": "Uma conversa de grupo relacionada à loja foi consultada. O conteúdo específico não é necessário para o procedimento e foi excluído das capturas.",
+    "prerequisites": [
+      "Contato autorizado com a equipe de campo"
+    ],
+    "category": "Comunicação",
+    "path": [
+      "WhatsApp Web",
+      "Apoio à operação"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir o WhatsApp Web e localizar a conversa ou grupo relacionado ao identificador da loja.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:45:15",
+        "origin": "Nome/código da loja",
+        "destination": "Grupo de coordenação"
+      },
+      {
+        "id": "s2",
+        "title": "Usar a conversa como referência para assuntos de campo e divergências; a gravação não valida um protocolo formal de acionamento.",
+        "action": "observar",
+        "validation": "PENDENTE",
+        "evidence": "parcial",
+        "time": "00:45:15",
+        "origin": "Relatos da equipe",
+        "destination": "Ação de coordenação / pendência",
+        "note": "A gravação não valida protocolo formal de acionamento por conversa (VAL-10)."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quais mensagens têm de ser copiadas para o ProjectOps e por quem?",
+      "Qual autorização existe para manter históricos de conversas?"
+    ],
+    "keywords": [
+      "whatsapp",
+      "grupo",
+      "conversa",
+      "coordenacao",
+      "campo"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "transversal",
+    "kind": "Comunicação",
+    "role": "Equipe de operação e campo",
+    "timeRange": "00:45:15–00:46:00",
+    "decisions": [
+      "Não considerar conversa informal como substituto de documentação, checklist ou evidência oficial (regra de produto recomendada)."
+    ]
+  },
+  {
+    "id": "PROC-ZT-HORSE-BK",
+    "system": "excel",
+    "name": "Preencher a HORSE de loja Burger King e enviá-la à e-Deploy",
+    "objective": "A HORSE é a planilha com todos os dados da loja a implantar. A e-Deploy usa o arquivo para criar o ambiente de software; o que for preenchido aparece no cupom fiscal e na autenticação da nota.",
+    "prerequisites": [
+      "Modelo padrão “BK HORSE” e dados da loja informados pela ZAMP",
+      "Separação de equipamentos já pedida (define as quantidades)",
+      "ID CTF da loja, quando o financeiro já o tiver gerado"
+    ],
+    "category": "Implantação de software",
+    "path": [
+      "Excel",
+      "HORSE (Burger King)",
+      "Formulário"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir uma cópia da planilha “BK HORSE” com o número BK e o nome da loja.",
+        "action": "abrir",
+        "evidence": "observado",
+        "time": "00:03:53",
+        "origin": "Modelo padrão da HORSE",
+        "destination": "Arquivo da loja",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s2",
+        "title": "Preencher BK number, razão social, nome fantasia, CNPJ, inscrição estadual, endereço, número, CEP, estado, cidade e país na aba Formulário.",
+        "action": "preencher",
+        "evidence": "observado",
+        "time": "00:04:27",
+        "origin": "Dados de cadastro passados pela ZAMP",
+        "destination": "Aba Formulário (as demais abas se preenchem sozinhas)",
+        "note": "A razão social e o endereço saem no cupom fiscal.",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Conferir CNPJ, inscrição estadual e endereço em consulta pública antes de enviar; a ZAMP já errou esses dados.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "00:05:13",
+        "origin": "Site de consulta de CNPJ",
+        "note": "CNPJ de outra cidade gera problema fiscal. A fala cita “CNPJ.ia/Sintegra”; a aba vista em outras partes é uma API pública de CNPJ (VALIDAR qual é o padrão).",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s4",
+        "title": "Informar a quantidade de equipamentos: balcão, drive (uma cabine = um PDV), quiosque, dessert, tablets, totens e delivery.",
+        "action": "preencher",
+        "evidence": "observado",
+        "time": "00:06:57",
+        "origin": "Separação de equipamentos já pedida",
+        "destination": "Quantidade de POS e tipos de KDS",
+        "note": "Delivery fica “Sim” mesmo que seja ativado só depois da inauguração. Quiosque e dessert quase não ocorrem.",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s5",
+        "title": "Marcar os tipos de KDS da cozinha; em loja drive os seis primeiros itens são “Sim”. Os nomes antigos da lista são mantidos até a e-Deploy atualizar o modelo.",
+        "action": "selecionar",
+        "evidence": "observado",
+        "time": "00:08:00",
+        "origin": "Padrão da loja drive",
+        "destination": "Tipos de KDS",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s6",
+        "title": "Informar o ID CTF (ID Loja SiTef) fornecido pelo financeiro e o primeiro IP da loja; os demais IPs são calculados pela planilha.",
+        "action": "preencher",
+        "evidence": "observado",
+        "time": "00:09:33",
+        "origin": "Chamado de ID CTF aberto ao financeiro; planilha de IPs",
+        "destination": "ID Loja SiTef, IP da loja e IPs derivados",
+        "note": "O IP do concentrador TEF é o mesmo em todas as lojas BK (declarado).",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s7",
+        "title": "Ignorar o bloco “Dados para BKOffice”: a informação não existe e não é necessária.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "00:10:26",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s8",
+        "title": "Loja drive: 24 horas = Sim e dias de segunda a domingo; o horário de 10h às 22h pode ser mantido. Tipo da loja “FS – Front Store” (as outras opções são food court, in line, rua, supermercado e express).",
+        "action": "selecionar",
+        "evidence": "declarado",
+        "time": "00:10:47",
+        "value": "FS – Front Store",
+        "note": "Só muda o padrão em loja de shopping.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s9",
+        "title": "Usuário e senha do BKOffice seguem a regra padrão da e-Deploy/ZAMP. O valor é credencial: não é registrado no Caderno e o trecho está mascarado no vídeo.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "00:11:42",
+        "note": "Credenciais ficam no cofre; peça à e-Deploy ou ao responsável. Nunca copiar para este Caderno.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s10",
+        "title": "Manter marca e modelo dos equipamentos do modelo padrão (PDV, bump bar, servidor, impressoras, quantidade de discos).",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "00:12:03",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s11",
+        "title": "Método fiscal: NFC-e (SAT e PAF não são mais usados). O token CSC e a senha do certificado vêm do time fiscal; o modelo já traz o CSC e o certificado muda todo ano.",
+        "action": "selecionar",
+        "evidence": "declarado",
+        "time": "00:12:55",
+        "value": "NFC-e",
+        "note": "Os valores não são registrados (credencial); trecho mascarado no vídeo.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s12",
+        "title": "Definir a loja de referência (cópia da base de produtos): pedir à operação da loja em construção uma loja do mesmo bairro/cidade ou consultar a planilha oficial “Busca Lojas”.",
+        "action": "preencher",
+        "evidence": "observado",
+        "time": "00:14:02",
+        "origin": "Operação da loja ou planilha “Busca Lojas”",
+        "destination": "Campo loja de referência",
+        "note": "Pelo nome do gerente regional se vê se a loja é própria ou franqueada (declarado).",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s13",
+        "title": "Projeto Arredondar: responder “Sim” se o estado da loja participa (a fala cita SP, RJ e MG); bloqueio por tempo permanece zerado.",
+        "action": "selecionar",
+        "evidence": "declarado",
+        "time": "00:16:09",
+        "note": "O instrutor diz que quase ninguém usa mais; VALIDAR se o campo ainda importa.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s14",
+        "title": "Salvar uma cópia “BK HORSE <BK number> <nome da loja>” e enviar por e-mail à e-Deploy.",
+        "action": "clicar",
+        "evidence": "documento-tela",
+        "time": "00:17:45",
+        "origin": "HORSE preenchida",
+        "destination": "E-mail para a e-Deploy (ver PROC-ZT-EMAIL-AMBIENTE)",
+        "validation": "CONFIRMADO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Valores de credenciais e do token fiscal não são registrados (política de segurança).",
+      "Quem substitui a HORSE quando as lojas BK migrarem para o 3S não foi definido.",
+      "Não foi demonstrado o que acontece se a e-Deploy devolver divergência."
+    ],
+    "keywords": [
+      "horse",
+      "bk",
+      "burger king",
+      "e-deploy",
+      "nfc-e",
+      "csc",
+      "ip",
+      "kds",
+      "cnpj",
+      "sitef"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Cadastro",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "00:03:53–00:18:40",
+    "decisions": [
+      "Loja de shopping muda o padrão de horário e tipo; loja drive/rua segue o padrão.",
+      "Estado sem Projeto Arredondar: responder “Não”."
+    ]
+  },
+  {
+    "id": "PROC-ZT-EMAIL-AMBIENTE",
+    "system": "outlook",
+    "name": "Pedir à e-Deploy a proposta de implantação e a criação do ambiente (loja BK)",
+    "objective": "Enviar a HORSE por e-mail para que a e-Deploy crie o ambiente da loja no servidor e prepare o pacote de atualização para o dia da implantação.",
+    "prerequisites": [
+      "HORSE preenchida e salva",
+      "Contatos de implantação da e-Deploy"
+    ],
+    "category": "Comunicação",
+    "path": [
+      "Outlook",
+      "Novo e-mail"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Criar o e-mail com assunto “INAUGURAÇÃO | <BK number> <loja>”, para o coordenador de implantação e o comercial da e-Deploy, com cópia para a equipe ZAMP.",
+        "action": "preencher",
+        "evidence": "documento-tela",
+        "time": "00:19:16",
+        "origin": "Modelo de e-mail do instrutor",
+        "destination": "Caixa de saída",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s2",
+        "title": "Escrever o pedido padrão (“enviar proposta de implantação e gerar ambiente para a loja abaixo”) e, quando houver licença de loja fechada, a tabela restaurante / BKN / nova loja.",
+        "action": "preencher",
+        "evidence": "documento-tela",
+        "time": "00:19:47",
+        "origin": "Planilha de licenças",
+        "note": "O texto “utilizaremos licença de loja fechada” aparece no e-mail de exemplo.",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Anexar a HORSE e enviar.",
+        "action": "clicar",
+        "evidence": "documento-tela",
+        "time": "00:19:52",
+        "destination": "Coordenador da e-Deploy → time interno de implantação",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s4",
+        "title": "Aguardar a proposta de implantação do comercial da e-Deploy; a ZAMP gera então o pedido e o envia de volta.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "00:25:12",
+        "note": "Se só se paga a implantação e não a licença, o valor é apenas o de implantação.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Destinatários exatos e prazos de resposta não são registrados (nomes e e-mails ficam fora do Caderno).",
+      "Se a célula verá valores da proposta ainda não foi decidido (declarado em 00:24:00)."
+    ],
+    "keywords": [
+      "e-mail",
+      "proposta",
+      "ambiente",
+      "e-deploy",
+      "horse",
+      "implantação"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Comunicação",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "00:18:40–00:26:02"
+  },
+  {
+    "id": "PROC-ZT-LICENCAS",
+    "system": "excel",
+    "name": "Consultar e atualizar a planilha de licenças de software das lojas BK",
+    "objective": "Cada loja BK nova consome uma licença de software; a licença de loja fechada pode ser reutilizada. A planilha registra quais licenças foram gastas e quais ainda estão livres.",
+    "prerequisites": [
+      "Acesso à planilha de reutilização de licenças (SharePoint)"
+    ],
+    "category": "Controle",
+    "path": [
+      "Excel Online",
+      "Reutilização de licenças"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir a planilha de licenças e conferir as lojas já atendidas (novas) e as lojas fechadas (reaproveitáveis).",
+        "action": "abrir",
+        "evidence": "documento-tela",
+        "time": "00:21:04",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s2",
+        "title": "Filtrar as linhas vazias para ver quantas licenças ainda estão livres.",
+        "action": "selecionar",
+        "evidence": "declarado",
+        "time": "00:21:50",
+        "note": "O número restante dito em voz alta é ambíguo (VALIDAR).",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s3",
+        "title": "Ao abrir cada loja nova, registrar qual loja fechada cedeu a licença e informar o comercial da e-Deploy no mesmo e-mail do pedido.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "00:23:09",
+        "destination": "Planilha de licenças e e-mail ao comercial da e-Deploy",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Quantidade de licenças remanescentes: o áudio não é claro (VALIDAR com o responsável).",
+      "As lojas BK devem migrar para o 3S; o instrutor diz que a planilha será usada por pouco tempo."
+    ],
+    "keywords": [
+      "licença",
+      "licenças",
+      "planilha",
+      "bk",
+      "quiosque",
+      "cnpj"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Controle",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "00:20:35–00:25:12",
+    "decisions": [
+      "Fora do estado de São Paulo, todo ponto de venda (inclusive quiosque) tem CNPJ e conta como loja nova."
+    ]
+  },
+  {
+    "id": "PROC-ZT-STOREPULSE",
+    "system": "storepulse",
+    "name": "Preencher o formulário StorePulse3S de loja Popeyes ou Subway",
+    "objective": "Informar à e-Deploy os dados da loja e do ambiente de software. Substitui a HORSE nas lojas que usam o 3S Checkout (Popeyes e Subway).",
+    "prerequisites": [
+      "Link do onboarding e PIN recebidos no grupo de gestão de implantação",
+      "Separação de equipamentos pedida (quantidades)",
+      "Planilha de IPs, “Busca Lojas” e arquivo do certificado digital"
+    ],
+    "category": "Implantação de software",
+    "path": [
+      "StorePulse3S",
+      "Onboarding da loja"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir o link do onboarding e informar o PIN de acesso (o valor não é registrado). A tela “Conhecer o processo” lista quatro etapas: Processo, Preparação, Empresa e Dados da loja.",
+        "action": "abrir",
+        "evidence": "observado",
+        "time": "00:26:39",
+        "note": "O link expira; um CNPJ errado invalida o formulário e obriga a pedir novo link.",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s2",
+        "title": "Informar o CNPJ da loja: o formulário puxa razão social, inscrição estadual, CEP, endereço e cidade. Conferir e responder se está correto.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "00:29:07",
+        "origin": "CNPJ da loja (conferido em consulta pública)",
+        "destination": "Etapa Fiscal e Endereço",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s3",
+        "title": "Telefone da loja: normalmente a loja não tem; usa-se o contato do coordenador regional. E-mail da loja segue o padrão “<BK number>@…”; o campo não valida nada.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "00:30:00",
+        "note": "Se a pessoa não tiver o número do regional, o instrutor admite usar o próprio contato. VALIDAR a política.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s4",
+        "title": "Informar “loja própria” (franquia = própria): só se atende lojas próprias.",
+        "action": "selecionar",
+        "evidence": "declarado",
+        "time": "00:31:46",
+        "value": "Própria",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s5",
+        "title": "Preencher os campos com asterisco: código da loja (número PLK/SBW), regime tributário normal, loja de referência (loja recente de estado vizinho quando o estado não tem loja) e token CSC fiscal.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "00:32:03",
+        "origin": "Planilha “Busca Lojas”",
+        "note": "O CSC é o mesmo para todas as marcas; o valor não é registrado e o trecho está mascarado.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s6",
+        "title": "ID CTF: preencher só se o chamado ao financeiro já tiver sido atendido; o campo não é obrigatório e pode ser antecipado em até dois meses.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "00:33:37",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s7",
+        "title": "Delivery: marcar sempre iFood e 99. Grupo de loja e hierarquia: ignorar.",
+        "action": "selecionar",
+        "evidence": "declarado",
+        "time": "00:35:03",
+        "note": "Alguns estados só têm um dos dois; os dois são marcados na dúvida.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s8",
+        "title": "Na etapa Equipamentos: informar o tipo de servidor, o IP do servidor (final .1; o gateway termina em .253), quantidades de PDV balcão, drive, quiosque e delivery, e de totens.",
+        "action": "preencher",
+        "evidence": "observado",
+        "time": "00:36:22",
+        "origin": "Planilha de IPs e separação de equipamentos",
+        "destination": "Etapa Equipamentos",
+        "note": "PDV delivery deve ser 1 mesmo que a loja não o tenha; ele passa a funcionar integrado.",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s9",
+        "title": "Totens: seguir o pedido de separação (no exemplo, 6: quatro de frente e dois laterais). POS mobile e celular: vazio. Tablet: 1.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "00:36:49",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s10",
+        "title": "KDS: um de produção (dentro), um de finalização, um de senha (TMA) e um de balanceamento. Impressoras de produção: 3. Expedição, balança e catraca: indiferente.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "00:37:21",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s11",
+        "title": "Quem terá acesso ao sistema: cadastrar usuários ou enviar planilha (nome completo, CPF e cargo). Só vale pedir quando a equipe da loja estiver contratada; não é obrigatório agora.",
+        "action": "observar",
+        "evidence": "observado",
+        "time": "00:38:09",
+        "note": "CPFs dos colaboradores são dado pessoal: não copiar para o Caderno.",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s12",
+        "title": "Fidelidade: ignorar. Certificado digital: anexar o arquivo único para todas as lojas.",
+        "action": "selecionar",
+        "evidence": "declarado",
+        "time": "00:39:01",
+        "note": "O certificado muda todo ano; fiscal/financeiro avisam. A senha é credencial: trecho mascarado.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s13",
+        "title": "Confirmar os dados e enviar. A tela “Formulário enviado com sucesso” mostra protocolo e data; tirar um print e postar no grupo da e-Deploy como evidência.",
+        "action": "clicar",
+        "evidence": "observado",
+        "time": "00:51:41",
+        "destination": "Equipe técnica da e-Deploy; grupo de implantação (WhatsApp)",
+        "validation": "CONFIRMADO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "O formulário foi preenchido com dados de uma loja de exemplo; o conjunto exato de campos obrigatórios por marca não foi validado.",
+      "Política para o telefone da loja (usar contato regional ou da equipe) a validar."
+    ],
+    "keywords": [
+      "storepulse",
+      "3s",
+      "checkout",
+      "popeyes",
+      "subway",
+      "onboarding",
+      "cnpj",
+      "totem",
+      "kds",
+      "e-deploy"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Cadastro",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "00:26:32–00:52:35",
+    "decisions": [
+      "Popeyes e Subway usam StorePulse + e-mail; Burger King e Starbucks usam HORSE.",
+      "Nenhum campo é totalmente obrigatório exceto os marcados; na dúvida, perguntar antes de enviar um novo link."
+    ]
+  },
+  {
+    "id": "PROC-ZT-EMAIL-PROPOSTA-PLK",
+    "system": "outlook",
+    "name": "Pedir a proposta de implantação de loja Popeyes ou Subway por e-mail",
+    "objective": "Depois do StorePulse, formalizar o pedido de proposta para que a e-Deploy possa ser paga e a entrega da loja fique registrada.",
+    "prerequisites": [
+      "StorePulse enviado",
+      "Data de inauguração, centro de custo e CNPJ"
+    ],
+    "category": "Comunicação",
+    "path": [
+      "Outlook",
+      "Novo e-mail"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Criar o e-mail “Inauguração | implantação” com o nome da loja, para o coordenador, o comercial e o financeiro da e-Deploy, com a equipe ZAMP em cópia.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "01:04:46",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Escrever o texto básico (“precisamos da proposta de implantação para a loja abaixo”) com data de inauguração, centro de custo e CNPJ; os demais dados já estão no StorePulse.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "01:07:00",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s3",
+        "title": "Enviar; a e-Deploy responde com a proposta.",
+        "action": "clicar",
+        "evidence": "declarado",
+        "time": "01:07:32",
+        "note": "O e-mail serve para pagar a e-Deploy e registrar que o processo foi iniciado e concluído.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "O fluxo foi explicado, mas o instrutor não enviou um e-mail real na gravação."
+    ],
+    "keywords": [
+      "proposta",
+      "popeyes",
+      "subway",
+      "storepulse",
+      "e-mail"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Comunicação",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "01:04:46–01:08:00"
+  },
+  {
+    "id": "PROC-ZT-HORSE-STARBUCKS",
+    "system": "excel",
+    "name": "HORSE da Starbucks (Netlogic) — apresentação",
+    "objective": "A implantação de software das lojas Starbucks é da Netlogic e usa uma HORSE própria, mais extensa e sem preenchimento automático.",
+    "prerequisites": [
+      "Definição de quem preenche os campos que a ZAMP não possui"
+    ],
+    "category": "Implantação de software",
+    "path": [
+      "Excel",
+      "HORSE (Starbucks)"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Apresentação da HORSE da Starbucks: formulário recebido da Netlogic, com campos de loja a copiar, endereço, configuração do IEM, fila de preço, classe de impostos, ID CTF e ID My Micros.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "00:54:49",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Identificar quem preencherá fila de preço, classe de impostos e configurações do IEM: a área de tecnologia operacional não tem essa informação.",
+        "action": "observar",
+        "evidence": "a-validar",
+        "time": "00:56:26",
+        "note": "Ainda não definido; o instrutor voltará ao assunto com a equipe.",
+        "validation": "PENDENTE"
+      },
+      {
+        "id": "s3",
+        "title": "Ao concluir, enviar e-mail padrão à Netlogic avisando que a loja inaugurará em determinada data e a implantação deve começar.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "00:57:18",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Procedimento não demonstrado: a HORSE da Starbucks foi só apresentada e não foi preenchida.",
+      "Responsável pelo preenchimento dos campos de preço e imposto indefinido."
+    ],
+    "keywords": [
+      "starbucks",
+      "netlogic",
+      "horse",
+      "my micros",
+      "iem"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Cadastro",
+    "role": "A definir (VALIDAR)",
+    "timeRange": "00:54:49–00:57:39"
+  },
+  {
+    "id": "PROC-ZT-ACESSO-REMOTO",
+    "system": "acesso-remoto",
+    "name": "Consultar PDV, KDS e totem de uma loja por acesso remoto",
+    "objective": "Mostrar como o suporte vê e testa equipamentos de uma loja: PDV, KDS, espelho do PDV do TMA, totem e câmeras.",
+    "prerequisites": [
+      "Acesso à VPN da marca",
+      "Aplicativo de acesso remoto instalado e credenciado"
+    ],
+    "category": "Suporte",
+    "path": [
+      "VPN",
+      "Aplicativo de acesso remoto"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Conectar à VPN e abrir o aplicativo de acesso remoto (ícone de olho).",
+        "action": "abrir",
+        "evidence": "declarado",
+        "time": "00:42:22",
+        "note": "O instrutor não sabe se a célula receberá esse acesso.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Escolher a loja pelo identificador e abrir o PDV; em loja Popeyes há um único PDV com delivery integrado. A interface do PDV de BK é diferente.",
+        "action": "selecionar",
+        "evidence": "observado",
+        "time": "00:42:59",
+        "destination": "Tela de PDV em modo de serviço",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Abrir os KDS (bebidas drive, sobremesas) e o espelho do PDV do TMA para ver o que o cliente vê.",
+        "action": "selecionar",
+        "evidence": "declarado",
+        "time": "00:46:23",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s4",
+        "title": "Acessar câmeras e servidores da loja para investigar problemas fora do horário.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "00:47:29",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s5",
+        "title": "No totem, fazer um pedido de teste e pagar por Pix (QR Code). Cartão não é possível por acesso remoto.",
+        "action": "clicar",
+        "evidence": "declarado",
+        "time": "00:47:52",
+        "note": "Um documento pessoal foi digitado em tela; o trecho está mascarado no vídeo.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Nome do aplicativo e processo de obter acesso não são ditos (VALIDAR).",
+      "Quem na Faiston/ZAMP pode ter esse acesso não foi definido."
+    ],
+    "keywords": [
+      "vpn",
+      "acesso remoto",
+      "pdv",
+      "kds",
+      "totem",
+      "câmera",
+      "tma",
+      "suporte"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Suporte",
+    "role": "Suporte N2 / service desk (declarado)",
+    "timeRange": "00:42:22–00:50:27"
+  },
+  {
+    "id": "PROC-ZT-SOM-MENU-PLAYER",
+    "system": "outlook",
+    "name": "Pedir sistema de som, menu digital e player musical (VTT e 2ID)",
+    "objective": "Garantir som e telas de menu em cada loja: a VTT instala som e menu digital; o player musical vem da VTT em lojas BK e da 2ID em lojas Starbucks.",
+    "prerequisites": [
+      "Planta da loja (para saber se há salão)",
+      "Contatos da VTT e da 2ID",
+      "Data de inauguração"
+    ],
+    "category": "Parceiros",
+    "path": [
+      "Outlook",
+      "VTT / 2ID"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Decidir se a loja tem som: BK de rua/drive sempre; BK e Starbucks em shopping só com salão; quiosque só se o ambiente for fechado; Popeyes e Subway não têm.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:12:41",
+        "note": "Conferir sempre a planta; na dúvida, desconfiar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Enviar e-mail à VTT pedindo “implantação de sistema de som e menu digital” com os dados da loja e, se houver, a planta de som.",
+        "action": "clicar",
+        "evidence": "documento-tela",
+        "time": "01:20:25",
+        "destination": "Ponto focal da VTT",
+        "note": "Na tela, o assunto é “INAUGURAÇÃO | IMPLANTAÇÃO DE SISTEMA DE SOM E MENU DIGITAL VTT | <loja>”.",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "A VTT visita a loja, sugere ajustes à planta, envia orçamento e a ZAMP aprova; a VTT fornece mão de obra, cabos, amplificador e caixas.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:21:00",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s4",
+        "title": "Em toda loja, pedir a ativação das telas de menu ao pedir a separação de equipamentos: a configuração acontece no pré-load. Se faltar, é possível fazer na loja, mas o link pode atrasar o download.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:25:24",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s5",
+        "title": "Starbucks: pedir o player musical à 2ID por e-mail “Inauguração | player musical 2ID | <loja>”. SP: entrega por motoboy um a dois dias antes; fora de SP: junto ao frete ou à montadora.",
+        "action": "clicar",
+        "evidence": "documento-tela",
+        "time": "01:27:39",
+        "destination": "Contato da 2ID",
+        "validation": "CONFIRMADO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Loja sem som não impede inaugurar, mas gera escalonamento; o orçamento pode não chegar à célula.",
+      "Pontos focais nomeados na gravação não são registrados no Caderno."
+    ],
+    "keywords": [
+      "som",
+      "menu digital",
+      "player musical",
+      "vtt",
+      "2id",
+      "pré-load",
+      "starbucks"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Comunicação",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "01:12:41–01:30:45"
+  },
+  {
+    "id": "PROC-ZT-FRETE-MATTEC",
+    "system": "outlook",
+    "name": "Solicitar orçamento e coleta de frete (Mattec)",
+    "objective": "Transportar os equipamentos pré-configurados do estoque até a loja no prazo da montagem, evitando frete dedicado ou aéreo.",
+    "prerequisites": [
+      "Endereço da loja e data de inauguração",
+      "Separação de equipamentos, pré-load e nota fiscal emitida"
+    ],
+    "category": "Logística",
+    "path": [
+      "Outlook",
+      "Mattec"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Planejar o prazo: fora de SP, calcular o transporte para chegar antes da montagem; evitar frete aéreo (o exemplo citado é inviável em custo) e preferir frete fracionado ao dedicado.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:34:56",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Acionar a Mattec de um a dois meses antes (conforme a localidade) por e-mail pedindo orçamento e já alinhando retirada e entrega.",
+        "action": "clicar",
+        "evidence": "documento-tela",
+        "time": "01:36:19",
+        "note": "Não há acesso ao ServiceNow; tudo é por e-mail. Assunto: “INAUGURAÇÃO | FRETE MATEC | <loja>”.",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Com a nota fiscal emitida, enviar à Mattec a disponibilidade de retirada, o horário desejado e pedir os dados do motorista para liberar o acesso na obra.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "01:37:39",
+        "note": "Shoppings só recebem depois das 22h.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s4",
+        "title": "Receber a cotação (origem, destino, modalidade e valor) e aprovar.",
+        "action": "observar",
+        "evidence": "documento-tela",
+        "time": "01:38:20",
+        "note": "Exemplo na tela: modalidade dedicada, entrega logo após a coleta.",
+        "validation": "CONFIRMADO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Não foi decidido se a célula enviará o pedido de orçamento ou só acompanhará.",
+      "Verba de frete está no CAPEX da abertura (declarado); valores não são registrados aqui."
+    ],
+    "keywords": [
+      "frete",
+      "mattec",
+      "transporte",
+      "nota fiscal",
+      "logística"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Logística",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "01:33:48–01:40:20"
+  },
+  {
+    "id": "PROC-ZT-IMPRESSORA-SIMPRESS",
+    "system": "outlook",
+    "name": "Pedir a impressora da gerência (Simpress) por e-mail",
+    "objective": "A impressora da gerência (comodato) deixou de ser pedida na separação de equipamentos; agora é solicitada à Simpress, nova e com transformador.",
+    "prerequisites": [
+      "Nome, endereço, CNPJ, estado e data de inauguração da loja"
+    ],
+    "category": "Parceiros",
+    "path": [
+      "Outlook",
+      "Simpress"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Enviar e-mail à Simpress com nome, endereço, data de inauguração, CNPJ e estado, informando que é necessária uma impressora nova com transformador (as lojas são 220 V e a impressora é 110 V).",
+        "action": "clicar",
+        "evidence": "declarado",
+        "time": "01:43:19",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Pedir a entrega um ou dois dias antes da inauguração em SP e 15 a 20 dias antes em outros estados; cobrar a previsão por e-mail ou telefone.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:43:19",
+        "note": "Não há grupo de WhatsApp com a Simpress.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s3",
+        "title": "Aplicar a regra a todas as marcas e a toda loja que for abrir.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:44:20",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Contato dos responsáveis fica fora do Caderno; o instrutor os fornecerá em documento."
+    ],
+    "keywords": [
+      "simpress",
+      "impressora",
+      "gerência",
+      "transformador",
+      "comodato"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Comunicação",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "01:40:23–01:44:45"
+  },
+  {
+    "id": "PROC-ZT-AVISO-VENDAS",
+    "system": "outlook",
+    "name": "Avisar o time de subida de vendas sobre a inauguração",
+    "objective": "O time precisa saber a data para integrar as vendas da loja ao BI; o aviso vai um ou dois dias antes da inauguração.",
+    "prerequisites": [
+      "Data de inauguração e dados cadastrais da loja"
+    ],
+    "category": "Comunicação",
+    "path": [
+      "Outlook",
+      "Novo e-mail"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Loja BK: enviar e-mail informando a loja e a data de inauguração, com a HORSE em anexo.",
+        "action": "clicar",
+        "evidence": "declarado",
+        "time": "02:08:05",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Loja Popeyes, Subway ou Starbucks: enviar BK number, nome, CNPJ, divisão, inscrição estadual e data de inauguração.",
+        "action": "preencher",
+        "evidence": "declarado",
+        "time": "02:08:30",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "O nome do BI e do time destinatário não está claro no áudio (VALIDAR)."
+    ],
+    "keywords": [
+      "subida de vendas",
+      "bi",
+      "inauguração",
+      "horse"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Comunicação",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "02:07:41–02:09:25"
+  },
+  {
+    "id": "PROC-ZT-ACOMPANHAR-CONFIG",
+    "system": "whatsapp",
+    "name": "Acompanhar a configuração da loja e exigir evidências (e-Deploy)",
+    "objective": "Acompanhar a implantação de software pelo grupo de configuração, cobrar testes de venda com evidência e só liberar a loja depois da validação.",
+    "prerequisites": [
+      "Rede conectorizada, validada e certificada; link de internet; equipamentos energizados",
+      "Três dias antes da inauguração (mínimo recomendado pela e-Deploy)"
+    ],
+    "category": "Acompanhamento",
+    "path": [
+      "WhatsApp",
+      "Grupo de configuração da loja"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Confirmar os pré-requisitos da loja com a engenharia e a montadora antes da entrada da e-Deploy.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:49:41",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Entrar no grupo de configuração da loja (criado por projeto/e-Deploy; na Starbucks a Netlogic usa o grupo de implantação).",
+        "action": "abrir",
+        "evidence": "documento-tela",
+        "time": "01:52:19",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s3",
+        "title": "Acompanhar a atualização do servidor (2 a 3 horas) e a configuração de PDV, KDS, totens e impressoras; pedir evidência dos testes (Pix, cartão e vale-refeição).",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:53:44",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s4",
+        "title": "Usar o checklist de status padrão enviado pelo grupo e questionar o que não tiver evidência: testou mesmo? qual teste?",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:55:14",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s5",
+        "title": "Só liberar o técnico quando um validador da Faiston confirmar os testes e registrar quem validou na loja; um dia antes, repetir os testes de venda com o gerente ou regional.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:57:33",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s6",
+        "title": "Receber o relatório de entrega do StorePulse (verificação de itens, fotos e assinatura) e guardar no SharePoint como histórico.",
+        "action": "abrir",
+        "evidence": "documento-tela",
+        "time": "01:59:33",
+        "note": "O relatório tem fotos e itens N/A/OK; a assinatura é do gerente regional. Quem garante a correção do software ainda não existe (VALIDAR).",
+        "validation": "CONFIRMADO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Não há profissional que valide a implantação de software; o ServiceNow poderá ter o checklist (a definir).",
+      "O grupo por loja é criado por quem? Muda conforme a marca."
+    ],
+    "keywords": [
+      "configuração",
+      "e-deploy",
+      "checklist",
+      "evidência",
+      "relatório",
+      "whatsapp",
+      "storepulse"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Acompanhamento",
+    "role": "Validador (papel a definir) e analista de implantação",
+    "timeRange": "01:49:41–02:06:30",
+    "decisions": [
+      "Técnico só sai da loja com validação documentada.",
+      "Para solicitar testes, usar o grupo da loja ou o grupo de implantação da e-Deploy."
+    ]
+  },
+  {
+    "id": "PROC-ZT-SUPORTE-INAUGURACAO",
+    "system": "whatsapp",
+    "name": "Planejar o suporte presencial da inauguração e a entrega à sustentação",
+    "objective": "Regra definida pela ZAMP: montadora e implantação de software têm um profissional na loja no dia da inauguração e nos três dias seguintes; depois a loja passa à sustentação.",
+    "prerequisites": [
+      "Alinhamento com e-Deploy/Netlogic e com a montadora"
+    ],
+    "category": "Acompanhamento",
+    "path": [
+      "Inauguração",
+      "Suporte e sustentação"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Garantir um profissional da montadora e um da e-Deploy/Netlogic na loja duas horas antes da abertura e até o fim do expediente.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "02:15:13",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Repetir a presença por três dias após a inauguração; depois disso, o suporte é chamado.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "02:15:59",
+        "note": "Custos adicionais dos parceiros são assumidos pela ZAMP (declarado).",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s3",
+        "title": "Cobrar de cada parceiro o book de entrega e o checklist, padronizar as fotos e guardar tudo no SharePoint como histórico.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "02:17:59",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s4",
+        "title": "No dia da família (véspera da inauguração de loja BK) só software é permitido; montagem física precisa terminar antes.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "02:22:46",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Regra definida “nos últimos dias”; ainda será repassada às demais montadoras."
+    ],
+    "keywords": [
+      "inauguração",
+      "sustentação",
+      "montadora",
+      "suporte",
+      "book de entrega"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Acompanhamento",
+    "role": "Gestão ZAMP e analista de implantação",
+    "timeRange": "02:14:44–02:24:00"
+  },
+  {
+    "id": "PROC-ZT-BANDEIRA-IDCTF",
+    "system": "teams",
+    "name": "Acionar o financeiro quando uma bandeira de cartão não funciona",
+    "objective": "Se um cartão ou vale-refeição falhar no teste de venda, levar a evidência ao time do financeiro, que conversa com a empresa de adquirência.",
+    "prerequisites": [
+      "Evidência do teste com a bandeira que falhou",
+      "Grupo do Teams com o financeiro"
+    ],
+    "category": "Acompanhamento",
+    "path": [
+      "Teams",
+      "Grupo do financeiro"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Registrar a evidência (qual bandeira e qual erro) durante o teste, dois dias antes ou após a inauguração.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "02:18:59",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Enviar a evidência ao time do financeiro pelo grupo do Teams ou por e-mail.",
+        "action": "clicar",
+        "evidence": "declarado",
+        "time": "02:19:36",
+        "note": "O nome da empresa citada é grafado de formas diferentes na legenda (VALIDAR).",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Nome exato da adquirente e dos contatos do financeiro fica fora do Caderno."
+    ],
+    "keywords": [
+      "bandeira",
+      "id ctf",
+      "financeiro",
+      "cartão",
+      "vale refeição"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Acompanhamento",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "02:18:44–02:20:27"
+  },
+  {
+    "id": "PROC-ZT-FUP-COMITES",
+    "system": "teams",
+    "name": "Acompanhar comitês e FUPs de abertura e a mudança de datas",
+    "objective": "Entender de onde vêm as demandas: reuniões de kickoff, projetos e FUPs semanais definem datas de obra, envio de equipamentos e inauguração, e o PMO as repassa pelo Teams.",
+    "prerequisites": [
+      "Convite para os comitês e grupos do Teams"
+    ],
+    "category": "Acompanhamento",
+    "path": [
+      "Teams",
+      "Agenda e comitês"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir a agenda do Teams e identificar os comitês de kickoff, de projetos e os FUPs por marca (Popeyes, Subway, BK próprias).",
+        "action": "abrir",
+        "evidence": "documento-tela",
+        "time": "01:45:17",
+        "validation": "CONFIRMADO"
+      },
+      {
+        "id": "s2",
+        "title": "Receber do PMO, no grupo do Teams, as mudanças de data (ex.: reprogramação de inauguração); elas aparecem primeiro no FUP e só depois no BI.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:48:07",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s3",
+        "title": "Participar do alinhamento diário da área quando for incluído.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:48:58",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Quem da célula participará de cada comitê não foi definido."
+    ],
+    "keywords": [
+      "fup",
+      "comitê",
+      "kickoff",
+      "pmo",
+      "datas",
+      "teams"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Acompanhamento",
+    "role": "PMO da área e analista de implantação",
+    "timeRange": "01:45:00–01:49:41"
+  },
+  {
+    "id": "PROC-ZT-FIREWALL-SWITCH",
+    "system": "whatsapp",
+    "name": "Agendar a configuração de firewall e switch das lojas (Silk)",
+    "objective": "Quando os equipamentos não chegam pré-configurados, a Silk acessa remotamente o firewall e o switch para aplicar os parâmetros; o agendamento exige aviso prévio.",
+    "prerequisites": [
+      "Equipamentos montados no rack",
+      "Grupo da obra com a Silk"
+    ],
+    "category": "Infraestrutura",
+    "path": [
+      "Grupo da obra",
+      "Silk"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Identificar o cenário: equipamentos já prontos (plug and play) ou não preparados (stage no local).",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:03:34",
+        "note": "Dito pelo instrutor; não demonstrado em tela nem verificado em sistema. Confirme antes de executar.",
+        "validation": "INFERIDO"
+      },
+      {
+        "id": "s2",
+        "title": "Se não vierem preparados, montar no rack, dar acesso remoto à Silk e combinar o horário com pelo menos 24 horas de antecedência.",
+        "action": "observar",
+        "evidence": "declarado",
+        "time": "01:04:01",
+        "note": "O instrutor espera que o pré-load futuro envie firewall e switch já configurados.",
+        "validation": "INFERIDO"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-08"
+    ],
+    "reviewedAt": "2026-11-05",
+    "gaps": [
+      "Nomes de contato e ferramenta de acesso remoto não são registrados."
+    ],
+    "keywords": [
+      "firewall",
+      "switch",
+      "silk",
+      "configuração",
+      "rack"
+    ],
+    "recording": "treinamento-zamp-2026-11-04",
+    "flow": "transversal",
+    "kind": "Infraestrutura",
+    "role": "Analista de implantação (ZAMP/Faiston)",
+    "timeRange": "01:03:00–01:04:46"
+  }
+]
