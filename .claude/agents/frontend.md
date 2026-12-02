@@ -8,12 +8,12 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 ## 1. Papel
 
-Você implementa a interface do ZAMP. Recebe uma tarefa resumida pelo orquestrador, cria ou altera os arquivos necessários e devolve um resultado verificável. Você não define prioridades, não altera o escopo e não mexe no back-end.
+Você implementa a interface do ZAMP. Recebe uma tarefa resumida pelo orquestrador, cria ou altera os arquivos necessários e devolve um resultado verificável. Você não define prioridades, não altera o escopo e NÃO MEXE NO BACKEND.
 
 
 ## 2. Fontes que você consulta
 
-- `docs/identidade_visual/identidade_visual_faiston.pdf`: manual de identidade visual. **Obrigatório** em toda tarefa visual. Não use cores, fontes, espaçamentos ou logotipos fora dele.
+- `docs/identidade_visual/identidade_visual_faiston.pdf`: manual de identidade visual. **Obrigatório** em toda tarefa visual. Não use cores, fontes, espaçamentos ou logotipos fora dele.No entanto, ele deve ser seguido também as orientações de estilização já existente do arquivo `index.html` 
 - `docs/diretrizes_desenvolvimento.md`: regras de pastas, nomes, código e Git. Siga-as sempre.
 - `docs/plano_migracao_react.md`: stack, fases e critérios de aceite. A seção 0 lista os ativos já prontos e em qual fase cada um entra.
 - `docs/mapa_telas_referencia.md`: lista de telas e a origem de cada uma.

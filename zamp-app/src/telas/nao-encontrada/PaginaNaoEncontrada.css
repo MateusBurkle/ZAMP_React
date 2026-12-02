@@ -1,0 +1,9 @@
+.nao-encontrada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.nao-encontrada__texto {
+  color: var(--cor-texto-secundario);
+}

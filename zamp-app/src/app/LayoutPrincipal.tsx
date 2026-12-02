@@ -1,0 +1,186 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
+import BuscaGlobal from '../componentes/BuscaGlobal.tsx';
+import Icone from '../componentes/Icone.tsx';
+import LogoFidax from '../componentes/LogoFidax.tsx';
+import type { ItemBusca } from '../utilitarios/busca-global.ts';
+import { applyTheme, getInitialTheme, type Tema } from '../utilitarios/tema.ts';
+import {
+  getSectionTitle,
+  helpPath,
+  isFocusRoute,
+  isMenuItemActive,
+  menuItems,
+} from './itens-menu.ts';
+import './LayoutPrincipal.css';
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable;
+}
+
+// Layout compartilhado, igual ao shell do protótipo (shell3 em js/app.js):
+// menu lateral com a marca Fidax, cabeçalho com breadcrumb, usuário e busca, e o conteúdo.
+function LayoutPrincipal() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [theme, setTheme] = useState<Tema>(getInitialTheme);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  const isFocus = isFocusRoute(pathname);
+  const sectionTitle = getSectionTitle(pathname);
+  const isDark = theme === 'dark';
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const openSearch = useCallback(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      returnFocusRef.current = document.activeElement;
+    }
+    setIsSearchOpen(true);
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    setIsSearchOpen(false);
+    const target = returnFocusRef.current;
+    if (target && document.contains(target)) target.focus();
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => (current === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  // Atalhos do protótipo: Ctrl K (ou Cmd K) abre a busca; "/" também, fora de campos de texto.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (!isSearchOpen) openSearch();
+        return;
+      }
+      if (
+        event.key === '/' &&
+        !isSearchOpen &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !isTypingTarget(event.target)
+      ) {
+        event.preventDefault();
+        openSearch();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isSearchOpen, openSearch]);
+
+  function handleSearchSelect(item: ItemBusca) {
+    setIsSearchOpen(false);
+    if (item.action.type === 'navigate') {
+      navigate(item.action.path);
+    } else {
+      toggleTheme();
+      const target = returnFocusRef.current;
+      if (target && document.contains(target)) target.focus();
+    }
+  }
+
+  return (
+    <div className="layout" data-foco={isFocus}>
+      <a className="layout__pular" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+
+      <aside className="menu" aria-label="Seções do Caderno">
+        <Link className="menu__marca" to="/" aria-label="Fidax · Caderno">
+          <LogoFidax className="menu__logo" />
+          <span className="menu__nome">
+            <b>Fidax</b>
+            <small>Caderno Técnico Operacional</small>
+          </span>
+        </Link>
+
+        <nav className="menu__nav" aria-label="Menu principal">
+          {menuItems.map((item) => {
+            const isActive = !isFocus && isMenuItemActive(item, pathname);
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className="menu__item"
+                title={item.label}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <Icone name={item.icon} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="menu__rodape">
+          <button type="button" className="menu__item" title="Buscar (Ctrl K)" onClick={openSearch}>
+            <Icone name="search" />
+            <span>Buscar</span>
+          </button>
+          <Link to={helpPath} className="menu__item" title="Guia de uso">
+            <Icone name="help" />
+            <span>Ajuda</span>
+          </Link>
+          <button
+            type="button"
+            className="menu__item"
+            title={isDark ? 'Tema claro' : 'Tema escuro'}
+            aria-pressed={isDark}
+            onClick={toggleTheme}
+          >
+            <Icone name={isDark ? 'sun' : 'moon'} />
+            <span>Tema</span>
+          </button>
+        </div>
+      </aside>
+
+      <main id="conteudo" className="layout__principal" tabIndex={-1}>
+        {isFocus ? (
+          <Outlet />
+        ) : (
+          <>
+            <header className="topo">
+              <div className="topo__trilha">
+                <span>Fidax · Caderno Técnico Operacional</span>
+                {sectionTitle && <b>/ {sectionTitle}</b>}
+              </div>
+              <div className="topo__direita">
+                <span className="usuario" title="Modo demonstração">
+                  <span className="usuario__avatar" aria-hidden="true">
+                    D
+                  </span>
+                  <span className="usuario__nome">
+                    <b>Demonstração</b>
+                    <small>Dados só neste navegador</small>
+                  </span>
+                </span>
+                <button type="button" className="topo__busca" onClick={openSearch}>
+                  <Icone name="search" />
+                  <span>Buscar em tudo</span>
+                  <kbd>Ctrl K</kbd>
+                </button>
+              </div>
+            </header>
+            <div className="layout__pagina">
+              <Outlet />
+            </div>
+          </>
+        )}
+      </main>
+
+      {isSearchOpen && <BuscaGlobal onClose={closeSearch} onSelect={handleSearchSelect} />}
+    </div>
+  );
+}
+
+export default LayoutPrincipal;

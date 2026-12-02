@@ -1,0 +1,9 @@
+.tela-provisoria {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.tela-provisoria__aviso {
+  color: var(--cor-texto-secundario);
+}
