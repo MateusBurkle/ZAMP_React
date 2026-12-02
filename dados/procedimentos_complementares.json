@@ -1,0 +1,930 @@
+[
+  {
+    "id": "PROC-CZ-LOCALIZAR-LOJA",
+    "system": "excel",
+    "name": "Localizar a loja e conferir os dados cadastrais",
+    "objective": "A demonstração alterna entre uma planilha de itens do projeto e a base DimensaoOficialBKN. O identificador da loja é usado para localizar os registros correspondentes.",
+    "prerequisites": [
+      "Acesso autorizado aos arquivos SharePoint",
+      "Identificador BKN/loja informado na demanda"
+    ],
+    "category": "Consulta",
+    "path": [
+      "Excel Online",
+      "Cronograma e Dimensão BKN"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir a planilha “Cronograma Tech BK é Fogo 2026” no SharePoint e localizar os dados da loja.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:29:25",
+        "origin": "Identificador BKN/loja",
+        "destination": "Linha da loja no cronograma",
+        "captureId": "01-planilha-origem"
+      },
+      {
+        "id": "s2",
+        "title": "Examinar colunas de item/equipamento, descrição, referência interna e quantidade nas abas de separação.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:29:25",
+        "origin": "Linhas de equipamentos do cronograma",
+        "destination": "Informações para o pedido de ativos",
+        "captureId": "01-planilha-origem"
+      },
+      {
+        "id": "s3",
+        "title": "Abrir a planilha “DimensaoOficialBKN” e utilizar o filtro da coluna BKN para buscar o identificador da loja.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:32:30",
+        "origin": "BKN da loja",
+        "destination": "Linha filtrada da dimensão",
+        "captureId": "04-filtro-dimensao"
+      },
+      {
+        "id": "s4",
+        "title": "Conferir informações exibidas como restaurante, apelido, tipo, setor, regional e diretoria.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:32:30",
+        "origin": "DimensaoOficialBKN",
+        "destination": "Validação de identidade da loja",
+        "captureId": "04-filtro-dimensao"
+      },
+      {
+        "id": "s5",
+        "title": "Voltar ao formulário do SOMA para prosseguir com a unidade correta.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:33:00",
+        "origin": "Dados verificados no SharePoint",
+        "destination": "Solicitação SOMA",
+        "captureId": "03-selecao-loja"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quem é responsável por resolver divergências cadastrais?",
+      "Qual das planilhas é a fonte mestre para centro de custo e DIV?"
+    ],
+    "keywords": [
+      "bkn",
+      "dimensao oficial bkn",
+      "cronograma",
+      "sharepoint",
+      "identificador da loja",
+      "restaurante",
+      "regional",
+      "setor",
+      "cadastro da loja"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "transversal",
+    "kind": "Consulta",
+    "role": "Operador / responsável pelo acionamento (confirmar dono da atividade)",
+    "timeRange": "00:29:25–00:33:20",
+    "decisions": [
+      "Se o BKN retornar mais de uma correspondência, interromper e conferir a unidade (regra proposta; não demonstrada).",
+      "Se houver divergência entre cronograma e dimensão, encaminhar para validação antes de submeter (regra proposta)."
+    ]
+  },
+  {
+    "id": "PROC-CZ-SOMA-PROJETO",
+    "system": "soma",
+    "name": "Montar uma solicitação de equipamentos do tipo Projeto",
+    "objective": "Foi exibida a configuração de uma requisição para projeto, com seleção da loja, identificação do solicitante, tipo Projeto, marca, PEP, ano, projeto BK É FOGO e inclusão de equipamentos em uma grade.",
+    "prerequisites": [
+      "Identificação da loja conferida",
+      "Centro de custo e contato válidos",
+      "Relação de equipamentos e quantidades obtida do cronograma"
+    ],
+    "category": "Execução",
+    "path": [
+      "SOMA",
+      "Gestão de Ativos",
+      "Projeto"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir o catálogo “Solicitação de Equipamentos - Gestão de Ativos” no SOMA.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:30:30",
+        "origin": "Portal de catálogo de serviços",
+        "destination": "Formulário de solicitação",
+        "captureId": "02-formulario-soma"
+      },
+      {
+        "id": "s2",
+        "title": "Em “Solicitado Para > Nome”, localizar e selecionar a loja/unidade. Conferir o e-mail preenchido automaticamente.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:31:30",
+        "origin": "Identificador da loja / DimensaoOficialBKN",
+        "destination": "Nome e e-mail no SOMA",
+        "captureId": "03-selecao-loja"
+      },
+      {
+        "id": "s3",
+        "title": "Conferir o campo “Centro de custo”, além de “Telefone do solicitante” e “Nome do solicitante” quando exibidos como obrigatórios.",
+        "action": "observar",
+        "validation": "INFERIDO",
+        "evidence": "inferencia-fonte",
+        "time": "00:31:30",
+        "origin": "Cadastros corporativos / contato responsável (fonte exata não demonstrada)",
+        "destination": "Campos financeiros e contato SOMA",
+        "captureId": "03-selecao-loja",
+        "note": "A fonte do centro de custo e dos dados de contato não foi demonstrada (VAL-02). Confirme com quem mantém o cadastro."
+      },
+      {
+        "id": "s4",
+        "title": "Abrir “Tipo de Solicitação” e escolher “Projeto”. Outras opções visíveis: Abertura de Loja, Desmobilização de Loja, Solicitação Corporativo e Sustentação.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:33:30",
+        "origin": "Classificação do pedido",
+        "destination": "Tipo de Solicitação SOMA",
+        "captureId": "05-tipo-solicitacao"
+      },
+      {
+        "id": "s5",
+        "title": "Selecionar “Marca = Burger king”, informar a referência PEP/Ordem Interna e o “Ano Elemento PEP” correspondente.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:34:00",
+        "origin": "Cronograma / planejamento financeiro",
+        "destination": "Campos financeiros SOMA",
+        "captureId": "06-dados-projeto"
+      },
+      {
+        "id": "s6",
+        "title": "Em “Tipo do Projeto”, escolher “BK É FOGO”.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:34:15",
+        "origin": "Plano de implantação",
+        "destination": "Tipo do Projeto SOMA",
+        "captureId": "06-dados-projeto"
+      },
+      {
+        "id": "s7",
+        "title": "Consultar a lista de itens na planilha de separação do cronograma para identificar equipamento e quantidade.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:35:30",
+        "origin": "Cronograma Tech BK é Fogo 2026",
+        "destination": "Lista planejada de ativos SOMA",
+        "captureId": "07-planilha-itens"
+      },
+      {
+        "id": "s8",
+        "title": "Na grade “Gestão de Ativos - Equipamentos”, clicar em “Add” para abrir “Add Row”.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:36:00",
+        "origin": "Formulário de Projeto",
+        "destination": "Modal Add Row SOMA",
+        "captureId": "08-add-row"
+      },
+      {
+        "id": "s9",
+        "title": "Definir “Categoria” e “Equipamento”; observar campos “Código”, “Tem elemento PEP” e demais opções. Confirmar “Add”.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:36:00",
+        "origin": "Tipo/modelo na planilha",
+        "destination": "Linha de equipamento SOMA",
+        "captureId": "08-add-row"
+      },
+      {
+        "id": "s10",
+        "title": "Repetir para os itens e conferir as quantidades, inclusive por rolagem horizontal da grade.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:36:30",
+        "origin": "Quantidades do cronograma",
+        "destination": "Grade de ativos SOMA",
+        "captureId": "09-grid-ativos"
+      },
+      {
+        "id": "s11",
+        "title": "Preencher a “Descrição” com motivo e contexto necessários, revisar a solicitação e anexos. O envio definitivo não está comprovado nesta sequência.",
+        "action": "preencher",
+        "validation": "PENDENTE",
+        "evidence": "parcial",
+        "time": "00:37:00",
+        "origin": "Contexto do projeto / solicitação",
+        "destination": "Descrição e anexos SOMA",
+        "captureId": "09-grid-ativos",
+        "note": "O envio definitivo não está comprovado (VAL-03). Rascunho ou anexo não é pedido enviado."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "O cadastro de PEP vem de qual coluna/célula oficial?",
+      "Quem aprova o pedido após envio?",
+      "Há regra de uma RITM por loja ou por lote?",
+      "Quem confirma os quantitativos antes do Submit?"
+    ],
+    "keywords": [
+      "projeto",
+      "bk e fogo",
+      "pep",
+      "ordem interna",
+      "centro de custo",
+      "tipo de solicitacao",
+      "add row",
+      "gestao de ativos",
+      "equipamentos",
+      "categoria",
+      "quantidade",
+      "solicitado para",
+      "chamados similares"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "projeto",
+    "kind": "Execução",
+    "role": "Pessoa solicitante com acesso ao portal SOMA (titular a confirmar)",
+    "timeRange": "00:30:30–00:38:00",
+    "decisions": [
+      "A lista de “Chamados Similares” aparece ao lado: revisar se já há uma requisição para o mesmo assunto.",
+      "A seleção de Projeto altera os campos apresentados pelo formulário.",
+      "O campo com * exige preenchimento antes do envio."
+    ]
+  },
+  {
+    "id": "PROC-CZ-ACOMPANHAR-RITM",
+    "system": "soma",
+    "name": "Consultar o RITM e acompanhar o ciclo do pedido",
+    "objective": "O registro Requested Item contém identificador RITM, solicitante, colaborador/loja, tipo de item, categoria, subcategoria, aprovação, estágio, estado, prioridade e anexos.",
+    "prerequisites": [
+      "Existe um RITM previamente cadastrado",
+      "Permissão de leitura do registro"
+    ],
+    "category": "Controle",
+    "path": [
+      "SOMA",
+      "Requested Item"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir um item RITM existente pela pesquisa do SOMA.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:38:30",
+        "origin": "Identificador RITM",
+        "destination": "Requested Item no SOMA",
+        "captureId": "10-registro-ritm"
+      },
+      {
+        "id": "s2",
+        "title": "Conferir Number, Requester, Collaborator, Catalog Item, Category e Subcategory.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:38:30",
+        "origin": "Registro SOMA",
+        "destination": "Validação de loja e tipo",
+        "captureId": "10-registro-ritm"
+      },
+      {
+        "id": "s3",
+        "title": "Conferir Approval, Stage, State e Priority. Estados visíveis incluem “Waiting for Attendance” e “Closed” em registros distintos.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:39:00",
+        "origin": "Registro SOMA",
+        "destination": "Monitoramento de status",
+        "captureId": "10-registro-ritm"
+      },
+      {
+        "id": "s4",
+        "title": "Abrir “Manage Attachments” (ícone de clipe) para inspecionar planilha e PDF vinculados.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:53:00",
+        "origin": "RITM existente",
+        "destination": "Documentos vinculados ao chamado",
+        "captureId": "17-historico-anexos"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quais status dispararão atualização no ProjectOps?",
+      "Há endpoint de integração autorizado ou o acompanhamento será manual?"
+    ],
+    "keywords": [
+      "ritm",
+      "requested item",
+      "aprovacao",
+      "estado",
+      "stage",
+      "prioridade",
+      "waiting for attendance",
+      "closed",
+      "acompanhar pedido"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "transversal",
+    "kind": "Controle",
+    "role": "Solicitante / gestor de ativos (responsabilidade a confirmar)",
+    "timeRange": "00:38:30–00:40:15 / 00:53:00",
+    "decisions": [
+      "Os status exibidos pertencem a registros de exemplo diferentes; não representaram uma mesma transição de estado.",
+      "Não confundir solicitação submetida, solicitação aprovada e atendimento finalizado."
+    ]
+  },
+  {
+    "id": "PROC-CZ-CRONOGRAMA-AVANCO",
+    "system": "excel",
+    "name": "Conferir o avanço das lojas no cronograma",
+    "objective": "São exibidos percentuais de progresso, situação macro da loja, responsável, riscos, pendências e controles de assessment, separação e desmobilização.",
+    "prerequisites": [
+      "Loja identificada no cronograma",
+      "Acesso autorizado à planilha de acompanhamento"
+    ],
+    "category": "Controle",
+    "path": [
+      "Excel Online",
+      "Cronograma"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir a visualização do cronograma com cabeçalhos “Identificação Loja”, “Informações Obra”, “Planejamento Execução Tech” e “Status Loja (Macro)”.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:42:30",
+        "origin": "Cronograma SharePoint",
+        "destination": "Visão consolidada da loja",
+        "captureId": "11-cronograma-status"
+      },
+      {
+        "id": "s2",
+        "title": "Verificar % de progresso, status macro, risco, tipo de obra e liderança técnica exibida.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:42:30",
+        "origin": "Linha da loja no cronograma",
+        "destination": "Situação macro do ProjectOps",
+        "captureId": "11-cronograma-status"
+      },
+      {
+        "id": "s3",
+        "title": "Deslocar horizontalmente para colunas ligadas a assessment, saldo PEP, separação de equipamentos, entrega na loja e desmobilização.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:48:15",
+        "origin": "Mesmo cronograma",
+        "destination": "Checklist de execução logística",
+        "captureId": "12-planejamento-macro"
+      },
+      {
+        "id": "s4",
+        "title": "Relacionar campos do cronograma com solicitação, NF e planilha de desmobilização. A regra exata de atualização é pendente.",
+        "action": "observar",
+        "validation": "INFERIDO",
+        "evidence": "inferencia-fonte",
+        "time": "00:49:00",
+        "origin": "Cronograma e documentos",
+        "destination": "Mapa de validação no ProjectOps",
+        "captureId": "12-planejamento-macro",
+        "note": "A regra que liga cronograma, solicitação, NF e planilha não foi demonstrada (VAL-05)."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Qual equipe alimenta cada coluna?",
+      "O que significa cada cor, símbolo e marcador?",
+      "Em que estágio uma loja pode ser marcada como concluída com pendência?"
+    ],
+    "keywords": [
+      "cronograma",
+      "progresso",
+      "status macro",
+      "risco",
+      "assessment",
+      "separacao",
+      "saldo pep",
+      "entrega na loja",
+      "desmobilizacao"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "transversal",
+    "kind": "Controle",
+    "role": "Coordenação / planejamento técnico (papel a validar)",
+    "timeRange": "00:40:30–00:49:00",
+    "decisions": [
+      "Não usar cor ou porcentagem isolada como prova de conclusão: confrontar evidências e responsáveis (recomendação para o ProjectOps)."
+    ]
+  },
+  {
+    "id": "PROC-CZ-NOTA-FISCAL",
+    "system": "nota-fiscal",
+    "name": "Consultar nota fiscal e documentação de movimentação",
+    "objective": "A gravação mostra uma NF em PDF com destinatário, itens, quantidades e informações fiscais, usada como documento de referência.",
+    "prerequisites": [
+      "NF disponibilizada por área responsável",
+      "Dados do pedido e loja para conciliação"
+    ],
+    "category": "Documentos",
+    "path": [
+      "Nota fiscal (PDF)",
+      "Conferência"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir o PDF da nota fiscal, identificando se se refere à loja e movimentação em questão.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:44:30",
+        "origin": "Arquivo PDF/NF",
+        "destination": "Documento de conferência",
+        "captureId": "13-nota-fiscal"
+      },
+      {
+        "id": "s2",
+        "title": "Conferir campos de destinatário/remetente, itens, quantidade e total, sem transcrever dados fiscais sigilosos no Caderno Técnico.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:44:30",
+        "origin": "NF original",
+        "destination": "Checklist de conformidade",
+        "captureId": "13-nota-fiscal"
+      },
+      {
+        "id": "s3",
+        "title": "No RITM, consultar a NF PDF em anexo para confrontar com a planilha da movimentação.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:54:00",
+        "origin": "Anexos do RITM",
+        "destination": "Validação documental",
+        "captureId": "17-historico-anexos"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quem emite a NF e quando?",
+      "Qual campo indica a NF de retorno?",
+      "Há necessidade de série/serial por item?"
+    ],
+    "keywords": [
+      "nota fiscal",
+      "nf",
+      "pdf",
+      "fiscal",
+      "devolucao",
+      "conferencia"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "desmobilizacao",
+    "kind": "Documentos",
+    "role": "Responsável por documentação fiscal / gestão de ativos (validar)",
+    "timeRange": "00:44:30 / 00:54:00",
+    "decisions": [
+      "Não considerar um PDF aberto como comprovante de emissão no processo atual: pode ser documento histórico de exemplo."
+    ]
+  },
+  {
+    "id": "PROC-CZ-SOMA-DESMOBILIZACAO",
+    "system": "soma",
+    "name": "Preparar uma solicitação de desmobilização de loja",
+    "objective": "Uma planilha-modelo de desmobilização é consultada e anexada ao formulário SOMA com campos específicos de marca, DIV, loja e declaração de preenchimento.",
+    "prerequisites": [
+      "Inventário dos ativos desmobilizados",
+      "Modelo vigente da planilha de desmobilização",
+      "Dados de marca, loja e DIV"
+    ],
+    "category": "Execução",
+    "path": [
+      "SOMA",
+      "Gestão de Ativos",
+      "Desmobilização de Loja"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir “Planilha de Desmobilização (Exemplo)” no Excel.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:49:15",
+        "origin": "Modelo de planilha da equipe",
+        "destination": "Relação de ativos desmobilizados",
+        "captureId": "14-template-desmobilizacao"
+      },
+      {
+        "id": "s2",
+        "title": "Identificar colunas como Data, Descrição do Equipamento, Marca, Código SAP, QTD, Valor Unitário, BKN, Divisão, Informações Complementares e Empresa.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:49:15",
+        "origin": "Modelo Excel",
+        "destination": "Estrutura exigida para anexar",
+        "captureId": "14-template-desmobilizacao"
+      },
+      {
+        "id": "s3",
+        "title": "No SOMA, selecionar o fluxo de “Desmobilização de Loja” no catálogo de gestão de ativos.",
+        "action": "selecionar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:50:45",
+        "origin": "Pedido de devolução",
+        "destination": "Formulário específico SOMA",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s4",
+        "title": "Conferir “Marca”, “Elemento PEP/Ordem Interna”, “DIV”, “Loja” e “Ano Elemento PEP” exibidos no formulário.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:51:15",
+        "origin": "Cadastro da loja / documento de planejamento",
+        "destination": "Campos SOMA",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s5",
+        "title": "Utilizar o link “Baixar planilha de Desmobilização de Loja e anexar no chamado” e conferir o preenchimento antes do upload.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:51:15",
+        "origin": "Modelo oficial disponibilizado no SOMA",
+        "destination": "Planilha completa",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s6",
+        "title": "Marcar a declaração de ciência de que a planilha deve estar devidamente preenchida.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:51:15",
+        "origin": "Planilha revisada",
+        "destination": "Confirmação SOMA",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s7",
+        "title": "Preencher “Descrição”, selecionar “Add attachments” e anexar o arquivo.",
+        "action": "preencher",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:51:15",
+        "origin": "Planilha final / motivação da movimentação",
+        "destination": "Anexo de solicitação SOMA",
+        "captureId": "15-desmobilizacao-form"
+      },
+      {
+        "id": "s8",
+        "title": "Conferir a faixa verde de confirmação do anexo (Attached). A gravação não comprova a conclusão do Submit dessa requisição.",
+        "action": "observar",
+        "validation": "PENDENTE",
+        "evidence": "parcial",
+        "time": "00:51:45",
+        "origin": "Arquivo local .xlsx",
+        "destination": "Registro de anexo temporário/solicitação",
+        "captureId": "16-anexo-concluido",
+        "note": "A faixa “Attached” prova só o upload do anexo, não o envio do pedido (VAL-03)."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Qual versão oficial da planilha deve ser usada?",
+      "Quando PEP pode ser N/A?",
+      "Como são informados serial, tag e BKN quando pertinentes?",
+      "Quem valida a integridade da planilha antes de submetê-la?"
+    ],
+    "keywords": [
+      "desmobilizacao",
+      "devolucao",
+      "div",
+      "divisao",
+      "loja",
+      "planilha de desmobilizacao",
+      "codigo sap",
+      "anexo",
+      "add attachments",
+      "attached",
+      "submit"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "desmobilizacao",
+    "kind": "Execução",
+    "role": "Solicitante de devolução de equipamentos (responsável a validar)",
+    "timeRange": "00:49:15–00:52:00",
+    "decisions": [
+      "Sem a planilha devidamente preenchida, não prosseguir para envio (exigência visível do formulário).",
+      "O exemplo mostrou PEP como “N/A” para o caso apresentado; não generalizar sem confirmação.",
+      "Não enviar o pedido apenas porque o upload foi concluído: falta confirmar o envio."
+    ]
+  },
+  {
+    "id": "PROC-CZ-ANEXOS-RITM",
+    "system": "soma",
+    "name": "Verificar os anexos do pedido existente",
+    "objective": "Um registro histórico mostra anexos de planilha de desmobilização e nota fiscal, além de situações do chamado.",
+    "prerequisites": [
+      "RITM existente e autorizado"
+    ],
+    "category": "Consulta",
+    "path": [
+      "SOMA",
+      "Requested Item",
+      "Anexos"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Pesquisar ou abrir um RITM.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:53:00",
+        "origin": "Número de chamado",
+        "destination": "Registro solicitado",
+        "captureId": "10-registro-ritm"
+      },
+      {
+        "id": "s2",
+        "title": "Selecionar o clipe “Manage Attachments”; conferir os arquivos e as opções de visualização/renomeação.",
+        "action": "clicar",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:53:00",
+        "origin": "RITM aberto",
+        "destination": "Lista de anexos SOMA",
+        "captureId": "17-historico-anexos"
+      },
+      {
+        "id": "s3",
+        "title": "Abrir a NF e revisar correspondência com a planilha de desmobilização.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:54:00",
+        "origin": "PDF/planilha anexados",
+        "destination": "Checklist fiscal-logístico",
+        "captureId": "13-nota-fiscal"
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Existe nomenclatura obrigatória dos arquivos?",
+      "É permitido editar/remover anexos após abertura?"
+    ],
+    "keywords": [
+      "anexos",
+      "manage attachments",
+      "ritm",
+      "nota fiscal",
+      "planilha",
+      "historico"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "desmobilizacao",
+    "kind": "Consulta",
+    "role": "Operação / gestão de ativos",
+    "timeRange": "00:53:00–00:54:30",
+    "decisions": [
+      "Anexos apresentados em um chamado fechado podem funcionar como exemplo histórico, não como prova do envio atual."
+    ]
+  },
+  {
+    "id": "PROC-CZ-EMAIL-DEVOLUCAO",
+    "system": "outlook",
+    "name": "Aplicar as instruções de e-mail para devolução e entrega",
+    "objective": "O e-mail consultado orienta o envio de nota fiscal e o compartilhamento das informações de agendamento da entrega com os destinatários do procedimento.",
+    "prerequisites": [
+      "Nota fiscal emitida e aprovada",
+      "Dados de transporte disponíveis",
+      "Lista de destinatários verificada no procedimento vigente"
+    ],
+    "category": "Comunicação",
+    "path": [
+      "Outlook",
+      "Procedimento de devolução"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Consultar a seção “Envio da Nota Fiscal” na mensagem de procedimento.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "documento-tela",
+        "time": "00:56:00",
+        "origin": "Procedimento Outlook",
+        "destination": "Orientação para comunicação",
+        "captureId": "18-email-instrucoes"
+      },
+      {
+        "id": "s2",
+        "title": "Após emissão da NF, preparar e-mail para destinatários principais e cópias definidos no comunicado vigente; endereços foram omitidos da documentação.",
+        "action": "preencher",
+        "validation": "CONFIRMADO",
+        "evidence": "documento-tela",
+        "time": "00:56:00",
+        "origin": "Comunicado vigente",
+        "destination": "E-mail de envio da NF",
+        "captureId": "18-email-instrucoes"
+      },
+      {
+        "id": "s3",
+        "title": "No mesmo e-mail, informar data da entrega, horário previsto, placa do caminhão, nome do motorista e nome dos ajudantes quando aplicável.",
+        "action": "preencher",
+        "validation": "CONFIRMADO",
+        "evidence": "documento-tela",
+        "time": "00:57:00",
+        "origin": "Transportadora / equipe logística",
+        "destination": "Informações de agendamento por e-mail",
+        "captureId": "19-email-logistica"
+      },
+      {
+        "id": "s4",
+        "title": "Conferir o destino de entrega indicado no procedimento e a necessidade de rastreabilidade do recebimento.",
+        "action": "observar",
+        "validation": "CONFIRMADO",
+        "evidence": "documento-tela",
+        "time": "00:57:00",
+        "origin": "Comunicado da operação logística",
+        "destination": "Instruções ao transporte",
+        "captureId": "19-email-logistica"
+      },
+      {
+        "id": "s5",
+        "title": "Localizar e revisar a conversa no Outlook como registro do procedimento. Não há evidência de novo e-mail enviado nesta gravação.",
+        "action": "observar",
+        "validation": "PENDENTE",
+        "evidence": "parcial",
+        "time": "00:58:30",
+        "origin": "Caixa de e-mail corporativa",
+        "destination": "Rastreabilidade da comunicação",
+        "captureId": "18-email-instrucoes",
+        "note": "Nenhum e-mail novo foi enviado na gravação; a conversa foi apenas consultada."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quem autoriza agendamento e confirmação de recebimento?",
+      "O operador logístico e endereço de entrega continuam atuais?",
+      "Como registrar comprovante de entrega e divergência?"
+    ],
+    "keywords": [
+      "email",
+      "devolucao",
+      "equipamentos desmobilizados",
+      "agendamento",
+      "entrega",
+      "placa",
+      "motorista",
+      "ajudantes",
+      "operador logistico",
+      "team service"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "desmobilizacao",
+    "kind": "Comunicação",
+    "role": "Responsável pela emissão da NF e coordenação da transportadora (validar)",
+    "timeRange": "00:55:00–00:58:30",
+    "decisions": [
+      "Validar endereços e destinatários antes de usar o procedimento em produção.",
+      "Não copiar dados pessoais ou fiscais da gravação para o repositório."
+    ]
+  },
+  {
+    "id": "PROC-CZ-WHATSAPP-APOIO",
+    "system": "whatsapp",
+    "name": "Usar comunicação instantânea como apoio à operação",
+    "objective": "Uma conversa de grupo relacionada à loja foi consultada. O conteúdo específico não é necessário para o procedimento e foi excluído das capturas.",
+    "prerequisites": [
+      "Contato autorizado com a equipe de campo"
+    ],
+    "category": "Comunicação",
+    "path": [
+      "WhatsApp Web",
+      "Apoio à operação"
+    ],
+    "screens": [],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Abrir o WhatsApp Web e localizar a conversa ou grupo relacionado ao identificador da loja.",
+        "action": "abrir",
+        "validation": "CONFIRMADO",
+        "evidence": "observado",
+        "time": "00:45:15",
+        "origin": "Nome/código da loja",
+        "destination": "Grupo de coordenação"
+      },
+      {
+        "id": "s2",
+        "title": "Usar a conversa como referência para assuntos de campo e divergências; a gravação não valida um protocolo formal de acionamento.",
+        "action": "observar",
+        "validation": "PENDENTE",
+        "evidence": "parcial",
+        "time": "00:45:15",
+        "origin": "Relatos da equipe",
+        "destination": "Ação de coordenação / pendência",
+        "note": "A gravação não valida protocolo formal de acionamento por conversa (VAL-10)."
+      }
+    ],
+    "videos": [],
+    "sources": [
+      "F-07"
+    ],
+    "reviewedAt": "2026-11-04",
+    "gaps": [
+      "Quais mensagens têm de ser copiadas para o ProjectOps e por quem?",
+      "Qual autorização existe para manter históricos de conversas?"
+    ],
+    "keywords": [
+      "whatsapp",
+      "grupo",
+      "conversa",
+      "coordenacao",
+      "campo"
+    ],
+    "recording": "celula-zamp-2026-11-03",
+    "flow": "transversal",
+    "kind": "Comunicação",
+    "role": "Equipe de operação e campo",
+    "timeRange": "00:45:15–00:46:00",
+    "decisions": [
+      "Não considerar conversa informal como substituto de documentação, checklist ou evidência oficial (regra de produto recomendada)."
+    ]
+  }
+]

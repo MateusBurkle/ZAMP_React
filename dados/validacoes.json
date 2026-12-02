@@ -1,0 +1,72 @@
+[
+  {
+    "id": "VAL-01",
+    "severity": "alta",
+    "issue": "Transcrição integral com locutores e trechos inaudíveis",
+    "reason": "Reconhecimento automático de fala não disponível no ambiente; serviço externo com limite de minutos",
+    "next": "Transcrever áudio de todas as sete partes; revisar nomes, decisões e locutores com os participantes"
+  },
+  {
+    "id": "VAL-02",
+    "severity": "alta",
+    "issue": "Fonte de centro de custo, DIV e PEP",
+    "reason": "Campos exibidos, mas origem exata e autoridade não foram demonstradas de forma conclusiva",
+    "next": "Confirmar com responsável pelas planilhas e financeiro"
+  },
+  {
+    "id": "VAL-03",
+    "severity": "alta",
+    "issue": "Confirmação do envio definitivo do pedido",
+    "reason": "Upload de anexo está visível, mas não há prova suficiente do Submit concluído do caso demonstrado",
+    "next": "Validar RITM de exemplo em ambiente autorizado"
+  },
+  {
+    "id": "VAL-04",
+    "severity": "alta",
+    "issue": "Responsáveis, aprovações e SLAs",
+    "reason": "Nomes/roles em vídeo não constituem designação formal",
+    "next": "Obter RACI por processo e SLA vigente"
+  },
+  {
+    "id": "VAL-05",
+    "severity": "média",
+    "issue": "Prioridade, status e cores do cronograma",
+    "reason": "Planilha possui cores, percentuais e sinais sem legenda operacional verificada",
+    "next": "Solicitar dicionário de dados e critérios de conclusão"
+  },
+  {
+    "id": "VAL-06",
+    "severity": "média",
+    "issue": "Formato definitivo de planilha e NF de desmobilização",
+    "reason": "O vídeo inclui exemplo local e chamada histórica",
+    "next": "Baixar modelo oficial vigente no SOMA e confirmar campos obrigatórios"
+  },
+  {
+    "id": "VAL-07",
+    "severity": "média",
+    "issue": "Destinatários e operador logístico atuais",
+    "reason": "Procedimento por e-mail pode mudar; dados privados foram removidos",
+    "next": "Validar lista de distribuição e local atual com gestão de ativos"
+  },
+  {
+    "id": "VAL-08",
+    "severity": "média",
+    "issue": "Relação entre SOMA catálogo e Requested Item",
+    "reason": "Ambas interfaces aparecem, porém não há integração técnica documentada",
+    "next": "Definir navegação, URLs genéricas e política de links no ProjectOps"
+  },
+  {
+    "id": "VAL-09",
+    "severity": "média",
+    "issue": "Política de proteção de dados e publicação de prints",
+    "reason": "Telas apresentam nomes, contatos, dados fiscais e unidades",
+    "next": "Decidido pelo proprietário em 04/11/2026: capturas publicadas como estão (ADR-0037). Revisar public/caderno/celula/ antes do primeiro deploy."
+  },
+  {
+    "id": "VAL-10",
+    "severity": "baixa",
+    "issue": "WhatsApp como evidência formal",
+    "reason": "Conversa exibida não configura fluxo aprovado de registro",
+    "next": "Definir regra de transcrição de decisões para pendências formais"
+  }
+]

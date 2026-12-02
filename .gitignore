@@ -1,0 +1,13 @@
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+
+# Variáveis de ambiente e segredos (nunca versionar)
+.env
+.env.*
+
+# Dependências e builds (quando o projeto React for criado)
+node_modules/
+dist/

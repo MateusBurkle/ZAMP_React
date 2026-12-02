@@ -1,0 +1,5 @@
+{
+  "CONFIRMADO": "Observado diretamente em evidência visual da reunião.",
+  "INFERIDO": "Deduzido do contexto, mas não demonstrado por inteiro. Confirme antes de seguir.",
+  "PENDENTE": "Informação incompleta ou ainda não confirmada."
+}

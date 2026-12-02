@@ -1,0 +1,502 @@
+[
+  {
+    "id": "zamp-expansao-2026-10-30",
+    "source": "F-06",
+    "title": "Alinhamento Implantação ZAMP — Expansão",
+    "date": "2026-10-30",
+    "durationSeconds": 8540.416,
+    "description": "Navegação por SOMA, Power BI, VISI, Outlook, SharePoint e planilhas de cronograma, com a equipe de implantação.",
+    "systems": [
+      "soma",
+      "power-bi",
+      "visi",
+      "outlook",
+      "excel"
+    ],
+    "provenance": "Gravação do Teams de 30/10/2026 (2h22), mapeada visualmente em F-06. Sem legenda; trecho do cofre de credenciais omitido.",
+    "hasTranscript": false,
+    "chapters": [
+      {
+        "id": "f06-01",
+        "startSeconds": 110,
+        "title": "Solicitação de usuário de loja",
+        "procedureId": "PROC-SOMA-USUARIO-LOJA",
+        "summary": "Formulário \"Quero SOLICITAR usuário de Loja\" com categoria e subcategoria preenchidas e campos da loja."
+      },
+      {
+        "id": "f06-03",
+        "startSeconds": 1244,
+        "title": "Página inicial do SOMA",
+        "procedureId": "PROC-SOMA-NAVEGAR-INICIO",
+        "summary": "Menu superior, busca, tarefas pendentes, favoritos e chamados recentes."
+      },
+      {
+        "id": "f06-04",
+        "startSeconds": 1424,
+        "title": "Solicitação de bandeiras e ID SITEF",
+        "procedureId": "PROC-SOMA-BANDEIRAS-SITEF",
+        "summary": "Formulário com solicitante, motivo, marca (BKN, PLK ou SBUX) e endereço da loja."
+      },
+      {
+        "id": "f06-05",
+        "startSeconds": 1794,
+        "title": "Detalhes de um chamado",
+        "procedureId": "PROC-SOMA-ACOMPANHAR-CHAMADO",
+        "summary": "Trilha de status e abas Atividade, Detalhes adicionais e Anexos."
+      },
+      {
+        "id": "f06-06",
+        "startSeconds": 1874,
+        "title": "Acompanhamento de projetos",
+        "procedureId": "PROC-PBI-ACOMPANHAMENTO-PROJETOS",
+        "summary": "Painel de projetos e cronograma com filtros, alternância Franqueados/Próprias e tabela de marcos."
+      },
+      {
+        "id": "f06-07",
+        "startSeconds": 2234,
+        "title": "E-mail sobre criação de IP",
+        "summary": "Mensagem sobre criação de IP nas aberturas. Conteúdo omitido."
+      },
+      {
+        "id": "f06-08",
+        "startSeconds": 2722,
+        "title": "Planta de fachada",
+        "summary": "Visualização de PDF técnico com zoom e navegação. Caminho de pastas não aferido."
+      },
+      {
+        "id": "f06-09",
+        "startSeconds": 3002,
+        "title": "Cronograma de lojas",
+        "summary": "Planilha com faixas de status; seleção de células não determinada."
+      },
+      {
+        "id": "f06-10",
+        "startSeconds": 4306,
+        "title": "Saldo de PEP (Capex)",
+        "procedureId": "PROC-PBI-SALDO-PEP",
+        "summary": "Relatório de Capex por loja com pesquisa, alternância Site/Divisão e expansão do PEP."
+      },
+      {
+        "id": "f06-11",
+        "startSeconds": 4466,
+        "title": "Solicitação de equipamentos — dados financeiros e lista",
+        "procedureId": "PROC-SOMA-EQUIPAMENTOS",
+        "summary": "Tipo \"Abertura de Loja\", marca, PEP, divisão, loja, ano e lista de equipamentos com quantidade."
+      },
+      {
+        "id": "f06-12",
+        "startSeconds": 5269,
+        "title": "Solicitação de equipamentos — início do formulário",
+        "procedureId": "PROC-SOMA-EQUIPAMENTOS",
+        "summary": "Campos de solicitante, centro de custo, tipo, marca, PEP e ano; botão Enviar."
+      },
+      {
+        "id": "f06-13",
+        "startSeconds": 5804,
+        "title": "Sites virtuais — listagem",
+        "procedureId": "PROC-VISI-LISTAGEM",
+        "summary": "Abas Ativos e Arquivados, pesquisa, criar site virtual, grade/lista e cartões de lojas."
+      },
+      {
+        "id": "f06-14",
+        "startSeconds": 6338,
+        "title": "Prancha de instalações da loja",
+        "summary": "Leitura de planta em PDF com painel de sumário e folhas."
+      },
+      {
+        "id": "f06-15",
+        "startSeconds": 7028,
+        "title": "Tour 360 do interior da loja",
+        "summary": "Panorama com navegação entre pontos. Hotspots exigem inspeção de mais quadros."
+      },
+      {
+        "id": "f06-16",
+        "startSeconds": 7706,
+        "title": "Solicitação de equipamentos — itens adicionais",
+        "procedureId": "PROC-SOMA-EQUIPAMENTOS",
+        "summary": "Tabela dinâmica com Adicionar e Remover tudo; categorias de equipamento visíveis na lista."
+      },
+      {
+        "id": "f06-17",
+        "startSeconds": 8336,
+        "title": "Conversa operacional",
+        "summary": "Tela de conversa com anexos. Nome da conversa e ações não validados."
+      }
+    ]
+  },
+  {
+    "id": "celula-zamp-2026-11-03",
+    "source": "F-07",
+    "title": "Alinhamento Célula ZAMP",
+    "date": "2026-11-03",
+    "durationSeconds": 3798.592,
+    "description": "SOMA (Projeto e Desmobilização), cronograma BK é Fogo, base DimensaoOficialBKN, NF e e-mail de devolução.",
+    "systems": [
+      "soma",
+      "excel",
+      "outlook",
+      "nota-fiscal",
+      "whatsapp",
+      "teams"
+    ],
+    "provenance": "Gravação do Teams de 03/11/2026 (1h03), mapeada visualmente em F-07. Sem legenda (transcrição PENDENTE).",
+    "hasTranscript": false,
+    "chapters": [
+      {
+        "id": "f07-01",
+        "startSeconds": 0,
+        "title": "Abertura da reunião e participantes no Teams",
+        "summary": "Não há compartilhamento de tela operacional visível."
+      },
+      {
+        "id": "f07-02",
+        "startSeconds": 600,
+        "title": "Discussão em vídeo",
+        "summary": "Câmeras dos participantes. Não há transcrição de áudio disponível."
+      },
+      {
+        "id": "f07-03",
+        "startSeconds": 1680,
+        "title": "Transição para compartilhamento",
+        "summary": "Uma planilha passa a aparecer perto do final do trecho."
+      },
+      {
+        "id": "f07-04",
+        "startSeconds": 1765,
+        "title": "Consulta à planilha de equipamentos",
+        "procedureId": "PROC-CZ-LOCALIZAR-LOJA",
+        "summary": "Referência de loja, código interno, descrição de itens e quantidades."
+      },
+      {
+        "id": "f07-05",
+        "startSeconds": 1820,
+        "title": "Formulário de gestão de ativos",
+        "procedureId": "PROC-CZ-SOMA-PROJETO",
+        "summary": "Campos de Solicitado Para, e-mail, centro de custo, tipo de solicitação e marca."
+      },
+      {
+        "id": "f07-06",
+        "startSeconds": 1935,
+        "title": "Pesquisa cadastral da loja",
+        "procedureId": "PROC-CZ-LOCALIZAR-LOJA",
+        "summary": "Filtro pelo identificador da loja e conferência do registro."
+      },
+      {
+        "id": "f07-07",
+        "startSeconds": 1995,
+        "title": "Escolha do tipo de solicitação",
+        "procedureId": "PROC-CZ-SOMA-PROJETO",
+        "summary": "Opções e seleção de Projeto."
+      },
+      {
+        "id": "f07-08",
+        "startSeconds": 2055,
+        "title": "Dados financeiros e projeto",
+        "procedureId": "PROC-CZ-SOMA-PROJETO",
+        "summary": "Burger King, referência PEP, ano e BK É FOGO."
+      },
+      {
+        "id": "f07-09",
+        "startSeconds": 2115,
+        "title": "Retorno ao cronograma",
+        "procedureId": "PROC-CZ-SOMA-PROJETO",
+        "summary": "Consulta da lista de equipamentos."
+      },
+      {
+        "id": "f07-10",
+        "startSeconds": 2155,
+        "title": "Inserção de ativos",
+        "procedureId": "PROC-CZ-SOMA-PROJETO",
+        "summary": "Modal Add Row, Categoria/Equipamento, grade de itens e quantidades."
+      },
+      {
+        "id": "f07-11",
+        "startSeconds": 2245,
+        "title": "Descrição/revisão da solicitação",
+        "procedureId": "PROC-CZ-SOMA-PROJETO",
+        "summary": "Campo de descrição, anexos e tela de revisão; envio não comprovado."
+      },
+      {
+        "id": "f07-12",
+        "startSeconds": 2295,
+        "title": "Consulta a chamado RITM",
+        "procedureId": "PROC-CZ-ACOMPANHAR-RITM",
+        "summary": "Campos de Requested Item, categoria, subcategoria, status, prioridade e aprovação."
+      },
+      {
+        "id": "f07-13",
+        "startSeconds": 2415,
+        "title": "Planilhas de execução",
+        "procedureId": "PROC-CZ-CRONOGRAMA-AVANCO",
+        "summary": "Painéis de planejamento, status macro, risco, percentual e tarefas."
+      },
+      {
+        "id": "f07-14",
+        "startSeconds": 2625,
+        "title": "Conferência de PDF fiscal",
+        "procedureId": "PROC-CZ-NOTA-FISCAL",
+        "summary": "Nota fiscal de referência com itens e dados da movimentação."
+      },
+      {
+        "id": "f07-15",
+        "startSeconds": 2700,
+        "title": "Consulta de conversa por loja",
+        "procedureId": "PROC-CZ-WHATSAPP-APOIO",
+        "summary": "Grupo de coordenação; informações pessoais não reproduzidas."
+      },
+      {
+        "id": "f07-16",
+        "startSeconds": 2735,
+        "title": "Retorno ao SOMA e cronograma",
+        "procedureId": "PROC-CZ-CRONOGRAMA-AVANCO",
+        "summary": "Registro de chamado e colunas de assessment, separação e desmobilização."
+      },
+      {
+        "id": "f07-17",
+        "startSeconds": 2940,
+        "title": "Modelo de planilha de desmobilização",
+        "procedureId": "PROC-CZ-SOMA-DESMOBILIZACAO",
+        "summary": "Campos de ativos, SAP, quantidade, BKN, divisão e empresa."
+      },
+      {
+        "id": "f07-18",
+        "startSeconds": 3045,
+        "title": "Solicitação de desmobilização",
+        "procedureId": "PROC-CZ-SOMA-DESMOBILIZACAO",
+        "summary": "Marca, DIV, loja, PEP, declaração, descrição e anexo."
+      },
+      {
+        "id": "f07-19",
+        "startSeconds": 3130,
+        "title": "Chamado de referência e comprovantes",
+        "procedureId": "PROC-CZ-ANEXOS-RITM",
+        "summary": "Chamado histórico com planilha e NF em anexos."
+      },
+      {
+        "id": "f07-20",
+        "startSeconds": 3285,
+        "title": "Instrução de devolução",
+        "procedureId": "PROC-CZ-EMAIL-DEVOLUCAO",
+        "summary": "E-mail de procedimento: NF, destinatários, entrega, placa, motorista e ajudantes."
+      },
+      {
+        "id": "f07-21",
+        "startSeconds": 3515,
+        "title": "Outlook e retorno à chamada",
+        "summary": "Encerramento do compartilhamento."
+      },
+      {
+        "id": "f07-22",
+        "startSeconds": 3570,
+        "title": "Discussão final / encerramento",
+        "summary": "Câmeras; sem novas telas de sistema."
+      }
+    ]
+  },
+  {
+    "id": "treinamento-zamp-2026-11-04",
+    "source": "F-08",
+    "title": "Treinamento Célula ZAMP",
+    "date": "2026-11-04",
+    "durationSeconds": 8801.3125,
+    "description": "HORSE (BK e Starbucks), StorePulse3S, e-mails padrão a e-Deploy, VTT, 2ID, Mattec e Simpress, acompanhamento da configuração e suporte da inauguração.",
+    "systems": [
+      "excel",
+      "outlook",
+      "storepulse",
+      "acesso-remoto",
+      "whatsapp",
+      "teams"
+    ],
+    "provenance": "Gravação do Teams de 04/11/2026 (2h26) com legenda do próprio Teams, anonimizada. Credenciais ditas ou mostradas foram mascaradas.",
+    "hasTranscript": true,
+    "chapters": [
+      {
+        "id": "f08-01",
+        "startSeconds": 7,
+        "title": "Abertura e retomada do que foi aprendido",
+        "summary": "Recapitulação dos chamados e e-mails da sexta-feira (loja, separação de equipamentos, ID CTF, bandeiras e IPs)."
+      },
+      {
+        "id": "f08-02",
+        "startSeconds": 71,
+        "title": "O que é a HORSE e convite para a inauguração",
+        "summary": "A HORSE concentra os dados da loja a implantar; o instrutor convida a célula para uma inauguração."
+      },
+      {
+        "id": "f08-03",
+        "startSeconds": 233,
+        "title": "HORSE de loja Burger King",
+        "summary": "Preenchimento da planilha com dados cadastrais, equipamentos, KDS, IPs, fiscal e loja de referência.",
+        "procedureId": "PROC-ZT-HORSE-BK"
+      },
+      {
+        "id": "f08-04",
+        "startSeconds": 1120,
+        "title": "E-mail de pedido de ambiente à e-Deploy",
+        "summary": "Modelo de e-mail com a HORSE anexa e, quando há, a licença de loja fechada.",
+        "procedureId": "PROC-ZT-EMAIL-AMBIENTE"
+      },
+      {
+        "id": "f08-05",
+        "startSeconds": 1235,
+        "title": "Licenças de software e proposta da e-Deploy",
+        "summary": "Planilha de reutilização de licenças e fluxo da proposta e do pedido.",
+        "procedureId": "PROC-ZT-LICENCAS"
+      },
+      {
+        "id": "f08-06",
+        "startSeconds": 1592,
+        "title": "StorePulse3S (3S Checkout) — Popeyes e Subway",
+        "summary": "Formulário de onboarding por link com PIN, campo a campo, até o envio e o protocolo.",
+        "procedureId": "PROC-ZT-STOREPULSE"
+      },
+      {
+        "id": "f08-07",
+        "startSeconds": 2407,
+        "title": "O que é a e-Deploy e o 3S",
+        "summary": "Contexto da empresa, do MW POS e da migração das lojas BK para o 3S."
+      },
+      {
+        "id": "f08-08",
+        "startSeconds": 2542,
+        "title": "Acesso remoto a PDV, KDS e totem",
+        "summary": "VPN e aplicativo de acesso: PDV Popeyes e BK, KDS, espelho do TMA e pedido de teste no totem.",
+        "procedureId": "PROC-ZT-ACESSO-REMOTO"
+      },
+      {
+        "id": "f08-09",
+        "startSeconds": 3027,
+        "title": "Pré-load e atuação da e-Deploy; envio da evidência",
+        "summary": "Quem faz o pré-load e o que a e-Deploy faz só na loja; print do formulário enviado como evidência."
+      },
+      {
+        "id": "f08-10",
+        "startSeconds": 3289,
+        "title": "HORSE da Starbucks (Netlogic)",
+        "summary": "Formulário mais extenso e manual; responsáveis pelo preenchimento ainda indefinidos.",
+        "procedureId": "PROC-ZT-HORSE-STARBUCKS"
+      },
+      {
+        "id": "f08-11",
+        "startSeconds": 3462,
+        "title": "Conversas paralelas (vistoria do TMA, grupos de WhatsApp)",
+        "summary": "Trecho em que o instrutor atende demandas de outras lojas; sem procedimento."
+      },
+      {
+        "id": "f08-12",
+        "startSeconds": 3628,
+        "title": "Documento-guia de conhecimento e roteiro de aprendizagem",
+        "summary": "Documento organizado por assunto, contatos de parceiros e ordem de estudo."
+      },
+      {
+        "id": "f08-13",
+        "startSeconds": 3780,
+        "title": "Configuração de firewall e switch (Silk)",
+        "summary": "Dois cenários: equipamentos prontos ou stage no local com acesso remoto da Silk.",
+        "procedureId": "PROC-ZT-FIREWALL-SWITCH"
+      },
+      {
+        "id": "f08-14",
+        "startSeconds": 3886,
+        "title": "Proposta de implantação — Popeyes e Subway",
+        "summary": "E-mail padrão após o StorePulse e resumo de qual formulário usar por marca.",
+        "procedureId": "PROC-ZT-EMAIL-PROPOSTA-PLK"
+      },
+      {
+        "id": "f08-15",
+        "startSeconds": 4256,
+        "title": "Mapas de rede e padrões de cabeamento",
+        "summary": "Topologia, cabos e portas padrão que serão enviados à célula."
+      },
+      {
+        "id": "f08-16",
+        "startSeconds": 4361,
+        "title": "Sistema de som nas lojas",
+        "summary": "Regra de quais lojas têm som e por que isso evita escalonamentos.",
+        "procedureId": "PROC-ZT-SOM-MENU-PLAYER"
+      },
+      {
+        "id": "f08-17",
+        "startSeconds": 4810,
+        "title": "VTT: som, menu digital e pré-load das telas",
+        "summary": "E-mail à VTT, visita, orçamento e ativação das telas de menu no pré-load.",
+        "procedureId": "PROC-ZT-SOM-MENU-PLAYER"
+      },
+      {
+        "id": "f08-18",
+        "startSeconds": 5253,
+        "title": "2ID: player musical",
+        "summary": "Pedido do player da Starbucks e entrega em SP e fora de SP.",
+        "procedureId": "PROC-ZT-SOM-MENU-PLAYER"
+      },
+      {
+        "id": "f08-19",
+        "startSeconds": 5445,
+        "title": "Planta padronizada de TI",
+        "summary": "Modelo de planta com índice de equipamentos, câmeras e pontos de rede (proposta em evolução)."
+      },
+      {
+        "id": "f08-20",
+        "startSeconds": 5628,
+        "title": "Frete e transporte (Mattec)",
+        "summary": "Orçamento, prazos, nota fiscal e liberação de acesso ao motorista.",
+        "procedureId": "PROC-ZT-FRETE-MATTEC"
+      },
+      {
+        "id": "f08-21",
+        "startSeconds": 6023,
+        "title": "Impressora da gerência (Simpress)",
+        "summary": "Nova regra: pedir por e-mail impressora nova com transformador.",
+        "procedureId": "PROC-ZT-IMPRESSORA-SIMPRESS"
+      },
+      {
+        "id": "f08-22",
+        "startSeconds": 6300,
+        "title": "Comitês, FUPs e fluxo de informação",
+        "summary": "Agenda de reuniões de abertura e como as mudanças de data chegam à célula.",
+        "procedureId": "PROC-ZT-FUP-COMITES"
+      },
+      {
+        "id": "f08-23",
+        "startSeconds": 6581,
+        "title": "Cronograma e acompanhamento da e-Deploy",
+        "summary": "Três dias antes, grupo de configuração, testes, validação e relatório de entrega.",
+        "procedureId": "PROC-ZT-ACOMPANHAR-CONFIG"
+      },
+      {
+        "id": "f08-24",
+        "startSeconds": 7685,
+        "title": "Aviso ao time de subida de vendas",
+        "summary": "E-mail um ou dois dias antes da inauguração, por marca.",
+        "procedureId": "PROC-ZT-AVISO-VENDAS"
+      },
+      {
+        "id": "f08-25",
+        "startSeconds": 7767,
+        "title": "Contexto e carga de trabalho da operação",
+        "summary": "Relato pessoal sobre histórico da área; sem procedimento."
+      },
+      {
+        "id": "f08-26",
+        "startSeconds": 8084,
+        "title": "Suporte da inauguração e entrega à sustentação",
+        "summary": "Presença de montadora e software por três dias e histórico no SharePoint.",
+        "procedureId": "PROC-ZT-SUPORTE-INAUGURACAO"
+      },
+      {
+        "id": "f08-27",
+        "startSeconds": 8324,
+        "title": "Bandeira de cartão com problema",
+        "summary": "Evidência ao financeiro e acionamento da adquirência.",
+        "procedureId": "PROC-ZT-BANDEIRA-IDCTF"
+      },
+      {
+        "id": "f08-28",
+        "startSeconds": 8428,
+        "title": "Reforma (adiada) e encerramento",
+        "summary": "Assunto de reforma ficará para outro dia; combinação da visita à inauguração."
+      }
+    ]
+  }
+]

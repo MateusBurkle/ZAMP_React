@@ -1,0 +1,5 @@
+{
+  "status": "PENDENTE",
+  "reason": "As faixas de áudio existem, mas não houve reconhecimento de fala nem escuta verificada. A linha do tempo abaixo é um índice visual das telas, não uma transcrição.",
+  "rule": "Cada segmento futuro registra início, fim, locutor (só se verificável), texto, marcadores de inteligibilidade, referência ao vídeo e confiança. “Inaudível” só após escutar o trecho."
+}

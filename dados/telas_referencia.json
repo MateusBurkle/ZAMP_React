@@ -1,0 +1,101 @@
+{
+  "1": {
+    "description": "Formulário “Quero SOLICITAR usuário de Loja”.",
+    "controls": "Categoria: Criação de Usuário; Subcategoria: Nova loja BurgerKing; campos BKN, gerente regional, endereço, CNPJ e descrição.",
+    "site": "soma.zamp.com.br",
+    "image": "01.jpg"
+  },
+  "2": {
+    "description": "Tela de gerenciamento de senhas exibida.",
+    "controls": "Menu Senhas; filtros Código e Status; listagem de registros. Dados sigilosos não reproduzidos.",
+    "site": "zamp.cloud.senhasegura.app"
+  },
+  "3": {
+    "description": "Tela inicial, busca e chamados recentes.",
+    "controls": "Menu: Tecnologia, Gente, Serviços, Operações, Compliance e Manutenção; Meus chamados; Minhas tarefas; filtros Área e Estado.",
+    "site": "soma.zamp.com.br",
+    "image": "03.jpg"
+  },
+  "4": {
+    "description": "Formulário “Bandeiras de cartão, carteiras digitais e ID SITEF”.",
+    "controls": "Campos Nome, E-mail, Telefone, Centro de Custo, Motivo da Solicitação, BKN/PLK/SBUX, CEP, Endereço; botão Enviar.",
+    "site": "soma.zamp.com.br",
+    "image": "04.jpg"
+  },
+  "5": {
+    "description": "Tela de solicitação já registrada, com trilha de status.",
+    "controls": "Etapas Aguardando Atendimento → Aprovação → Pendente(s) → Em andamento → Resolvido → Encerrado; abas Atividade, Detalhes adicionais e Anexos.",
+    "site": "soma.zamp.com.br",
+    "image": "05.jpg"
+  },
+  "6": {
+    "description": "Painel de gestão de projetos e cronograma da ZAMP.",
+    "controls": "Navegação lateral Meta, Projetos, Tarefas, Info, EAP; filtros Tipo de projeto, Ano inauguração, Formato e Etapa; alternância Franqueadas/Próprias. Na captura há alerta de relatório indisponível.",
+    "site": "app.powerbi.com",
+    "image": "06.jpg"
+  },
+  "7": {
+    "description": "Mensagem sobre criação de IP nas aberturas.",
+    "controls": "Consulta a tabela de lojas e dados de abertura. Conteúdo pessoal e comercial omitido.",
+    "site": "Outlook"
+  },
+  "8": {
+    "description": "Visualização de documento técnico com fachada e comunicação visual Popeyes.",
+    "controls": "Documento PDF visualizado; zoom e navegação na prancha. O caminho completo de pastas precisa de inspeção quadro a quadro.",
+    "site": "SharePoint / PDF (domínio não aferido nesta captura)",
+    "image": "08.jpg"
+  },
+  "9": {
+    "description": "Planilha operacional com faixas de status e colunas de acompanhamento.",
+    "controls": "Navegação na planilha por rolagem; seleção exata de célula não determinada pela amostragem.",
+    "site": "Excel",
+    "image": "09.jpg"
+  },
+  "10": {
+    "description": "Relatório financeiro de Capex por loja.",
+    "controls": "Menu lateral Gestão, Pedidos, Monthly, Meta Capex, Saldo PEP e Mº Capex; botão Abertura; filtros Site/Divisão; pesquisa por loja; expansão do elemento PEP.",
+    "site": "app.powerbi.com",
+    "image": "10.jpg"
+  },
+  "11": {
+    "description": "Preenchimento da solicitação de equipamentos.",
+    "controls": "Tipo de Solicitação: Abertura de Loja; Marca: Popeyes; Elemento PEP/Ordem Interna; DIV; Loja; Ano Elemento PEP; lista de equipamentos e quantidade; pergunta sobre item fora da lista.",
+    "site": "soma.zamp.com.br",
+    "image": "11.jpg"
+  },
+  "12": {
+    "description": "Página da solicitação de equipamentos antes do preenchimento completo.",
+    "controls": "Campos Solicitado Para, Telefone, Centro de Custo, Tipo de Solicitação, Marca, Elemento PEP e Ano Elemento PEP; botão Enviar.",
+    "site": "soma.zamp.com.br",
+    "image": "12.jpg"
+  },
+  "13": {
+    "description": "Tela de entrada do VISI/INSIDE com cartões de lojas.",
+    "controls": "Abas Ativos e Arquivados; Pesquisa; Criar Virtual Site; alternância visualização grade/lista; cartões com endereço e progresso.",
+    "site": "visi.constructinc.com.br",
+    "image": "13.jpg"
+  },
+  "14": {
+    "description": "Leitura de planta de engenharia em PDF.",
+    "controls": "SharePoint Gerência Geral de Engenharia; painel Sumário/Folhas; zoom, paginação e navegação na prancha.",
+    "site": "SharePoint (Engenharia)",
+    "image": "14.jpg"
+  },
+  "15": {
+    "description": "Visualização panorâmica de loja, área do balcão.",
+    "controls": "Panorama 360 com navegação visual entre pontos e ferramentas do visualizador. Identificação de cada hotspot requer inspeção de quadros adicionais.",
+    "site": "VISI / INSIDE",
+    "image": "15.jpg"
+  },
+  "16": {
+    "description": "Tabela dinâmica de equipamentos no formulário de Gestão de Ativos.",
+    "controls": "Marca Starbucks; botões Adicionar e Remover tudo; tabela com Ações, Categoria, Equipamento, Código e outros campos; categorias visíveis CELULAR, GAVETA, IMPRESSORA, MONITOR.",
+    "site": "soma.zamp.com.br",
+    "image": "16.jpg"
+  },
+  "17": {
+    "description": "Tela de conversa e troca de informações.",
+    "controls": "Consulta a mensagens e anexos. Nome exato da conversa e ações individuais não validados nesta primeira passagem.",
+    "site": "Microsoft Teams"
+  }
+}

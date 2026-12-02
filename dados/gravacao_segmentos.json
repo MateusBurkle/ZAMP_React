@@ -1,0 +1,195 @@
+[
+  {
+    "start": "00:00:00",
+    "end": "00:09:59",
+    "title": "Abertura da reunião e participantes no Teams",
+    "system": "Teams",
+    "detail": "Não há compartilhamento de tela operacional visível.",
+    "kind": "reunião"
+  },
+  {
+    "start": "00:10:00",
+    "end": "00:27:59",
+    "title": "Discussão em vídeo",
+    "system": "Teams",
+    "detail": "Câmeras dos participantes. Não há transcrição de áudio disponível.",
+    "kind": "reunião"
+  },
+  {
+    "start": "00:28:00",
+    "end": "00:29:24",
+    "title": "Transição para compartilhamento",
+    "system": "Teams / Excel",
+    "detail": "Uma planilha passa a aparecer perto do final do trecho.",
+    "kind": "transição"
+  },
+  {
+    "start": "00:29:25",
+    "end": "00:30:20",
+    "title": "Consulta à planilha de equipamentos",
+    "system": "SharePoint / Excel",
+    "detail": "Referência de loja, código interno, descrição de itens e quantidades.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-LOCALIZAR-LOJA"
+  },
+  {
+    "start": "00:30:20",
+    "end": "00:32:15",
+    "title": "Formulário de gestão de ativos",
+    "system": "SOMA",
+    "detail": "Campos de Solicitado Para, e-mail, centro de custo, tipo de solicitação e marca.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "start": "00:32:15",
+    "end": "00:33:15",
+    "title": "Pesquisa cadastral da loja",
+    "system": "DimensaoOficialBKN",
+    "detail": "Filtro pelo identificador da loja e conferência do registro.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-LOCALIZAR-LOJA"
+  },
+  {
+    "start": "00:33:15",
+    "end": "00:34:15",
+    "title": "Escolha do tipo de solicitação",
+    "system": "SOMA",
+    "detail": "Opções e seleção de Projeto.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "start": "00:34:15",
+    "end": "00:35:15",
+    "title": "Dados financeiros e projeto",
+    "system": "SOMA",
+    "detail": "Burger King, referência PEP, ano e BK É FOGO.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "start": "00:35:15",
+    "end": "00:35:55",
+    "title": "Retorno ao cronograma",
+    "system": "SharePoint / Excel",
+    "detail": "Consulta da lista de equipamentos.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "start": "00:35:55",
+    "end": "00:37:25",
+    "title": "Inserção de ativos",
+    "system": "SOMA",
+    "detail": "Modal Add Row, Categoria/Equipamento, grade de itens e quantidades.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "start": "00:37:25",
+    "end": "00:38:15",
+    "title": "Descrição/revisão da solicitação",
+    "system": "SOMA",
+    "detail": "Campo de descrição, anexos e tela de revisão; envio não comprovado.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "start": "00:38:15",
+    "end": "00:40:15",
+    "title": "Consulta a chamado RITM",
+    "system": "SOMA / ServiceNow",
+    "detail": "Campos de Requested Item, categoria, subcategoria, status, prioridade e aprovação.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-ACOMPANHAR-RITM"
+  },
+  {
+    "start": "00:40:15",
+    "end": "00:43:45",
+    "title": "Planilhas de execução",
+    "system": "SharePoint / Excel",
+    "detail": "Painéis de planejamento, status macro, risco, percentual e tarefas.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-CRONOGRAMA-AVANCO"
+  },
+  {
+    "start": "00:43:45",
+    "end": "00:45:00",
+    "title": "Conferência de PDF fiscal",
+    "system": "PDF / NF",
+    "detail": "Nota fiscal de referência com itens e dados da movimentação.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-NOTA-FISCAL"
+  },
+  {
+    "start": "00:45:00",
+    "end": "00:45:35",
+    "title": "Consulta de conversa por loja",
+    "system": "WhatsApp Web",
+    "detail": "Grupo de coordenação; informações pessoais não reproduzidas.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-WHATSAPP-APOIO"
+  },
+  {
+    "start": "00:45:35",
+    "end": "00:49:00",
+    "title": "Retorno ao SOMA e cronograma",
+    "system": "SOMA / SharePoint",
+    "detail": "Registro de chamado e colunas de assessment, separação e desmobilização.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-CRONOGRAMA-AVANCO"
+  },
+  {
+    "start": "00:49:00",
+    "end": "00:50:45",
+    "title": "Modelo de planilha de desmobilização",
+    "system": "Excel local",
+    "detail": "Campos de ativos, SAP, quantidade, BKN, divisão e empresa.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-SOMA-DESMOBILIZACAO"
+  },
+  {
+    "start": "00:50:45",
+    "end": "00:52:10",
+    "title": "Solicitação de desmobilização",
+    "system": "SOMA",
+    "detail": "Marca, DIV, loja, PEP, declaração, descrição e anexo.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-SOMA-DESMOBILIZACAO"
+  },
+  {
+    "start": "00:52:10",
+    "end": "00:54:45",
+    "title": "Chamado de referência e comprovantes",
+    "system": "SharePoint / SOMA / PDF",
+    "detail": "Chamado histórico com planilha e NF em anexos.",
+    "kind": "tela",
+    "procedureId": "PROC-CZ-ANEXOS-RITM"
+  },
+  {
+    "start": "00:54:45",
+    "end": "00:58:35",
+    "title": "Instrução de devolução",
+    "system": "Outlook",
+    "detail": "E-mail de procedimento: NF, destinatários, entrega, placa, motorista e ajudantes.",
+    "kind": "documento",
+    "procedureId": "PROC-CZ-EMAIL-DEVOLUCAO"
+  },
+  {
+    "start": "00:58:35",
+    "end": "00:59:30",
+    "title": "Outlook e retorno à chamada",
+    "system": "Outlook / Teams",
+    "detail": "Encerramento do compartilhamento.",
+    "kind": "transição"
+  },
+  {
+    "start": "00:59:30",
+    "end": "01:03:19",
+    "title": "Discussão final / encerramento",
+    "system": "Teams",
+    "detail": "Câmeras; sem novas telas de sistema.",
+    "kind": "reunião"
+  }
+]

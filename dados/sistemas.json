@@ -1,0 +1,118 @@
+[
+  {
+    "id": "soma",
+    "name": "SOMA",
+    "host": "soma.zamp.com.br",
+    "purpose": "Portal de chamados e solicitações da ZAMP: usuário de loja, bandeiras e ID SITEF, equipamentos (Gestão de Ativos), acompanhamento de chamados.",
+    "seal": "DECLARADO",
+    "notes": [
+      "Menu superior: Tecnologia, Gente, Serviços, Operações, Compliance e Manutenção.",
+      "Cada formulário lista as \"Informações necessárias\" ao lado do botão Enviar.",
+      "Ao abrir um formulário, o painel \"Chamados Similares\" avisa se já existe chamado parecido."
+    ]
+  },
+  {
+    "id": "power-bi",
+    "name": "Power BI",
+    "host": "app.powerbi.com",
+    "purpose": "Relatórios da gestão de projetos (cronograma de aberturas) e do Capex (saldo de PEP por loja).",
+    "seal": "DECLARADO",
+    "notes": [
+      "Na demonstração apareceu \"relatório não encontrado ou sem acesso\": depende de permissão.",
+      "Valores financeiros ficam no Power BI; o ProjectOps não copia."
+    ]
+  },
+  {
+    "id": "visi",
+    "name": "VISI / INSIDE",
+    "host": "visi.constructin.com.br",
+    "purpose": "Sites virtuais das lojas: listagem com progresso, apontamentos e tour 360.",
+    "seal": "VALIDAR",
+    "notes": [
+      "O nome do produto aparece como VISI e INSIDE; a relação com a Loja 360 ainda precisa de validação.",
+      "O domínio foi lido na barra de endereço do quadro; o mapeamento textual grafa de outro jeito. Confirme antes de salvar em favoritos."
+    ]
+  },
+  {
+    "id": "outlook",
+    "name": "Outlook",
+    "host": null,
+    "purpose": "E-mail de formalização. Em 30/10: consulta de uma mensagem sobre criação de IP. Em 03/11: o procedimento de devolução de equipamentos desmobilizados (envio da NF e agendamento da entrega).",
+    "seal": "DECLARADO",
+    "notes": [
+      "Em 30/10 só consta como marco observado; em 03/11 há um procedimento mapeado (F-07).",
+      "Destinatários e local de entrega do e-mail de devolução foram omitidos e precisam de validação (VAL-07).",
+      "Em 04/11 (F-08): e-mails padrão de inauguração/implantação a e-Deploy, VTT, 2ID, Mattec e Simpress; sempre com a planta e os dados da loja. Endereços não são transcritos."
+    ]
+  },
+  {
+    "id": "excel",
+    "name": "Excel",
+    "host": null,
+    "purpose": "Planilha operacional de cronograma de lojas, com faixas de status. Em 03/11: o cronograma “Tech BK é Fogo 2026”, a base DimensaoOficialBKN e o modelo de planilha de desmobilização.",
+    "seal": "DECLARADO",
+    "notes": [
+      "A seleção exata de células não foi determinada pela amostragem.",
+      "Qual planilha é a fonte mestre de centro de custo, DIV e PEP não foi demonstrado (VAL-02).",
+      "Cores, percentuais e símbolos do cronograma não têm legenda validada (VAL-05).",
+      "Em 04/11 (F-08): a “HORSE” (formulário Migração/Inauguração) e as planilhas de licenças e “Busca Lojas”."
+    ]
+  },
+  {
+    "id": "teams",
+    "name": "Microsoft Teams",
+    "host": null,
+    "purpose": "Conversa operacional interna.",
+    "seal": "DECLARADO",
+    "notes": [
+      "O nome da conversa e as ações não foram validados.",
+      "Em 04/11 (F-08): grupos e agenda de comitês/FUPs de abertura onde o PMO divulga mudanças de data."
+    ]
+  },
+  {
+    "id": "whatsapp",
+    "name": "WhatsApp Web",
+    "host": null,
+    "purpose": "Conversa de grupo por loja usada como apoio informal à operação (F-07).",
+    "seal": "VALIDAR",
+    "notes": [
+      "Conversa informal não substitui documentação, checklist nem evidência oficial (VAL-10).",
+      "O conteúdo das conversas não foi reproduzido nem capturado.",
+      "Em 04/11 (F-08): grupos por loja com e-Deploy, montadora e engenharia, usados para testes, evidências e status; o instrutor os trata como canal de trabalho, não como registro oficial."
+    ]
+  },
+  {
+    "id": "nota-fiscal",
+    "name": "Nota fiscal (PDF)",
+    "host": null,
+    "purpose": "Documento fiscal consultado para conferir itens da movimentação e da devolução (F-07).",
+    "seal": "VALIDAR",
+    "notes": [
+      "Quem emite a NF, quando, e se há série por item, não foi demonstrado.",
+      "Dados fiscais não são transcritos no caderno."
+    ]
+  },
+  {
+    "id": "storepulse",
+    "name": "StorePulse3S (3S Checkout)",
+    "host": "storepulse3s.cloud",
+    "purpose": "Portal de onboarding de implantação de software da e-Deploy para lojas Popeyes e Subway: formulário por link com PIN, relatório de entrega com fotos e assinatura.",
+    "seal": "DECLARADO",
+    "notes": [
+      "O acesso é por link recebido no grupo de gestão de implantação mais um PIN; nenhum PIN é registrado aqui.",
+      "Um CNPJ errado invalida o formulário e exige novo link (declarado na gravação).",
+      "O relatório de entrega é gerado a partir do que foi preenchido, com evidências e assinatura do gerente regional."
+    ]
+  },
+  {
+    "id": "acesso-remoto",
+    "name": "VPN e acesso remoto à loja",
+    "host": null,
+    "purpose": "Conexão à rede da loja e a PDV, KDS, totem e câmeras por aplicativo de acesso remoto, usada principalmente pelo suporte (N2/service desk).",
+    "seal": "VALIDAR",
+    "notes": [
+      "O nome do aplicativo não é dito na gravação; só o ícone é descrito.",
+      "O instrutor afirma que a célula provavelmente não terá esse acesso; permissões a validar."
+    ]
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "aspect": "Tipo de Solicitação",
+    "projeto": "Projeto.",
+    "desmobilizacao": "Desmobilização de Loja.",
+    "evidence": "observado",
+    "procedureIds": [
+      "PROC-CZ-SOMA-PROJETO",
+      "PROC-CZ-SOMA-DESMOBILIZACAO"
+    ]
+  },
+  {
+    "aspect": "Contato e identificação da loja",
+    "projeto": "Solicitado Para (nome e e-mail preenchidos ao escolher a loja), Centro de custo, Telefone e Nome do solicitante.",
+    "desmobilizacao": "DIV e Loja (BKN + nome da loja) obrigatórios. Os campos de contato ficam acima da tela vista e não foram observados.",
+    "evidence": "parcial",
+    "procedureIds": [
+      "PROC-CZ-SOMA-PROJETO",
+      "PROC-CZ-SOMA-DESMOBILIZACAO"
+    ]
+  },
+  {
+    "aspect": "Dados financeiros",
+    "projeto": "Marca, Elemento PEP / Ordem Interna, Ano Elemento PEP e Tipo do Projeto (BK É FOGO).",
+    "desmobilizacao": "Marca, Elemento PEP / Ordem Interna (“N/A” no exemplo) e Ano Elemento PEP. Tipo do Projeto não foi visto.",
+    "evidence": "observado",
+    "procedureIds": [
+      "PROC-CZ-SOMA-PROJETO",
+      "PROC-CZ-SOMA-DESMOBILIZACAO"
+    ]
+  },
+  {
+    "aspect": "Como os equipamentos entram",
+    "projeto": "Grade “Gestão de Ativos - Equipamentos”: botão Add abre Add Row (Categoria, Equipamento, Código, Tem elemento PEP) e a grade ganha a coluna Quantidade.",
+    "desmobilizacao": "Planilha de Desmobilização anexada ao chamado. A grade de equipamentos não foi vista neste fluxo.",
+    "evidence": "observado",
+    "procedureIds": [
+      "PROC-CZ-SOMA-PROJETO",
+      "PROC-CZ-SOMA-DESMOBILIZACAO"
+    ]
+  },
+  {
+    "aspect": "Fonte da lista de itens",
+    "projeto": "Abas de separação do cronograma (item, categoria, quantidade, referência interna).",
+    "desmobilizacao": "Modelo Excel: Data, Descrição do Equipamento, Marca, Código SAP, QTD, Valor Unitário, BKN, Divisão, Informações Complementares e Empresa.",
+    "evidence": "observado",
+    "procedureIds": [
+      "PROC-CZ-SOMA-PROJETO",
+      "PROC-CZ-SOMA-DESMOBILIZACAO"
+    ]
+  },
+  {
+    "aspect": "Anexos e declaração",
+    "projeto": "Descrição e anexos revisados; o envio definitivo não foi comprovado.",
+    "desmobilizacao": "Link para baixar o modelo, caixa de ciência obrigatória (“planilha devidamente preenchida”), Descrição e Add attachments. A faixa “Attached” apareceu; o envio do pedido não foi comprovado.",
+    "evidence": "parcial",
+    "procedureIds": [
+      "PROC-CZ-SOMA-PROJETO",
+      "PROC-CZ-SOMA-DESMOBILIZACAO"
+    ]
+  },
+  {
+    "aspect": "Documentos que acompanham",
+    "projeto": "Não demonstrados na gravação.",
+    "desmobilizacao": "Nota fiscal em PDF e e-mail de procedimento de devolução (envio da NF e agendamento da entrega).",
+    "evidence": "documento-tela",
+    "procedureIds": [
+      "PROC-CZ-NOTA-FISCAL",
+      "PROC-CZ-EMAIL-DEVOLUCAO"
+    ]
+  }
+]
