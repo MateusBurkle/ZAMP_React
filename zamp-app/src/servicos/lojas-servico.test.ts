@@ -1,10 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  CHAVE_LOJAS,
+  CHAVE_PENDENCIAS,
+  ErroValidacaoLoja,
+  atualizarLoja,
   contarLojasPorUf,
+  criarLoja,
+  excluirLoja,
+  listarLojas,
+  listarPendencias,
+  listarPendenciasDaLoja,
+  obterLoja,
   obterLojasEmImplantacao,
   obterLojasPorUf,
-  obterPendenciasDaLoja,
-  obterTodasAsLojas,
+  validarLoja,
+  type DadosLoja,
 } from './lojas-servico.ts';
 import {
   CATEGORIAS_PENDENCIA,
@@ -12,53 +22,70 @@ import {
   RISCOS_IMPLANTACAO,
   SITUACOES_IMPLANTACAO,
   SITUACOES_LOJA,
+  UFS_BRASIL,
+  type Loja,
 } from '../tipos/loja.ts';
+import lojasJson from '../dados/lojas.json';
+import pendenciasJson from '../dados/implantacao_pendencias.json';
 
-const UFS = [
-  'AC',
-  'AL',
-  'AM',
-  'AP',
-  'BA',
-  'CE',
-  'DF',
-  'ES',
-  'GO',
-  'MA',
-  'MG',
-  'MS',
-  'MT',
-  'PA',
-  'PB',
-  'PE',
-  'PI',
-  'PR',
-  'RJ',
-  'RN',
-  'RO',
-  'RR',
-  'RS',
-  'SC',
-  'SE',
-  'SP',
-  'TO',
-];
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const valores = (lista: ReadonlyArray<readonly [string, string]>) => lista.map(([v]) => v);
 
-function todasAsPendencias() {
-  return obterLojasEmImplantacao().flatMap((l) => obterPendenciasDaLoja(l.id));
-}
+const novaLoja = (extra: Partial<DadosLoja> = {}): DadosLoja => ({
+  nome: 'Loja Teste',
+  uf: 'PR',
+  cidade: 'Curitiba',
+  situacao: 'ativa',
+  ...extra,
+});
+
+/** Simula dados vindos de formulário, com valores fora dos tipos. */
+const comoDados = (v: Record<string, unknown>) => v as unknown as DadosLoja;
+
+// Os testes leem os dados gravados direto do localStorage só para conferir a persistência.
+const gravado = (chave: string): unknown =>
+  JSON.parse(window.localStorage.getItem(chave) ?? 'null');
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
 
 describe('lojas-servico', () => {
-  describe('obterTodasAsLojas', () => {
-    it('retorna as lojas com ids únicos e campos válidos', () => {
-      const lojas = obterTodasAsLojas();
-      expect(lojas.length).toBeGreaterThanOrEqual(20);
-      expect(new Set(lojas.map((l) => l.id)).size).toBe(lojas.length);
+  describe('dados iniciais', () => {
+    it('no primeiro uso lista as lojas e pendências fictícias', async () => {
+      expect(window.localStorage.getItem(CHAVE_LOJAS)).toBeNull();
+      expect(await listarLojas()).toHaveLength(lojasJson.length);
+      expect(await listarPendencias()).toHaveLength(pendenciasJson.length);
+      expect(lojasJson).toHaveLength(27);
+      expect(pendenciasJson).toHaveLength(16);
+    });
 
+    it('lista ordenada pelo nome (pt-BR)', async () => {
+      const nomes = (await listarLojas()).map((l) => l.nome);
+      expect(nomes).toEqual([...nomes].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+    });
+
+    it.each([
+      ['JSON inválido', '{não é json'],
+      ['não é lista', '{"l":[]}'],
+      ['itens sem os campos', '[{"id":1}]'],
+    ])('armazenamento corrompido (%s) cai nos dados fictícios', async (_caso, conteudo) => {
+      window.localStorage.setItem(CHAVE_LOJAS, conteudo);
+      window.localStorage.setItem(CHAVE_PENDENCIAS, conteudo);
+      expect(await listarLojas()).toHaveLength(lojasJson.length);
+      expect(await listarPendencias()).toHaveLength(pendenciasJson.length);
+    });
+
+    it('lista vazia gravada é respeitada (todas as lojas excluídas)', async () => {
+      window.localStorage.setItem(CHAVE_LOJAS, '[]');
+      expect(await listarLojas()).toEqual([]);
+    });
+
+    it('lojas fictícias têm ids únicos e campos válidos', async () => {
+      const lojas = await listarLojas();
+      expect(new Set(lojas.map((l) => l.id)).size).toBe(lojas.length);
       for (const l of lojas) {
-        expect(UFS).toContain(l.uf);
+        expect(UFS_BRASIL).toContain(l.uf);
         expect(l.nome).toBeTruthy();
         expect(l.cidade).toBeTruthy();
         expect(valores(SITUACOES_LOJA)).toContain(l.situacao);
@@ -68,100 +95,18 @@ describe('lojas-servico', () => {
           expect(valores(SITUACOES_IMPLANTACAO)).toContain(l.situacao_impl);
         }
         if (l.inauguracao !== undefined) expect(l.inauguracao).toMatch(DATA);
+        // Os dados fictícios passam na mesma validação do cadastro.
+        expect(validarLoja({ ...l, id: undefined } as DadosLoja)).toEqual({});
       }
+      expect(new Set(lojas.map((l) => l.situacao)).size).toBe(SITUACOES_LOJA.length);
     });
 
-    it('cobre todas as situações de loja', () => {
-      const situacoes = new Set(obterTodasAsLojas().map((l) => l.situacao));
-      expect([...situacoes].sort()).toEqual(valores(SITUACOES_LOJA).sort());
-    });
-  });
-
-  describe('obterLojasPorUf', () => {
-    it('retorna somente lojas da UF pedida', () => {
-      const sp = obterLojasPorUf('SP');
-      expect(sp.length).toBeGreaterThan(0);
-      expect(sp.every((l) => l.uf === 'SP')).toBe(true);
-    });
-
-    it('aceita sigla em minúsculas', () => {
-      expect(obterLojasPorUf('rj')).toEqual(obterLojasPorUf('RJ'));
-    });
-
-    it('retorna lista vazia para UF sem lojas', () => {
-      expect(obterLojasPorUf('AC')).toEqual([]);
-    });
-  });
-
-  describe('contarLojasPorUf', () => {
-    it('soma o total de lojas e bate com obterLojasPorUf', () => {
-      const contagem = contarLojasPorUf();
-      const total = Object.values(contagem).reduce((a, b) => a + b, 0);
-      expect(total).toBe(obterTodasAsLojas().length);
-      for (const [uf, n] of Object.entries(contagem)) {
-        expect(obterLojasPorUf(uf)).toHaveLength(n);
-      }
-    });
-
-    it('cobre as faixas da legenda do mapa (1, 2-3, 4-9, 10+)', () => {
-      const n = Object.values(contarLojasPorUf());
-      expect(n.some((x) => x === 1)).toBe(true);
-      expect(n.some((x) => x >= 2 && x <= 3)).toBe(true);
-      expect(n.some((x) => x >= 4 && x <= 9)).toBe(true);
-      expect(n.some((x) => x >= 10)).toBe(true);
-    });
-
-    it('filtra pela situação informada', () => {
-      const contagem = contarLojasPorUf('implantacao');
-      const total = Object.values(contagem).reduce((a, b) => a + b, 0);
-      expect(total).toBe(obterTodasAsLojas().filter((l) => l.situacao === 'implantacao').length);
-      expect(contarLojasPorUf('encerrada').AC).toBeUndefined();
-    });
-  });
-
-  describe('obterLojasEmImplantacao', () => {
-    it('retorna somente lojas com etapa preenchida', () => {
-      const imp = obterLojasEmImplantacao();
-      expect(imp.length).toBeGreaterThanOrEqual(8);
-      expect(imp.every((l) => Boolean(l.etapa))).toBe(true);
-      expect(imp).toHaveLength(obterTodasAsLojas().filter((l) => l.etapa).length);
-    });
-
-    it('cobre todas as etapas, riscos e situações de implantação', () => {
-      const imp = obterLojasEmImplantacao();
-      expect(new Set(imp.map((l) => l.etapa)).size).toBe(ETAPAS_IMPLANTACAO.length);
-      expect(new Set(imp.map((l) => l.risco)).size).toBe(RISCOS_IMPLANTACAO.length);
-      expect(new Set(imp.map((l) => l.situacao_impl)).size).toBe(SITUACOES_IMPLANTACAO.length);
-      expect(imp.some((l) => l.escalada)).toBe(true);
-    });
-
-    it('tem inaugurações passadas e futuras em 2026-2027', () => {
-      const datas = obterLojasEmImplantacao()
-        .map((l) => l.inauguracao)
-        .filter((d): d is string => Boolean(d));
-      expect(datas.every((d) => d.startsWith('2026') || d.startsWith('2027'))).toBe(true);
-      expect(datas.some((d) => d < '2026-12-01')).toBe(true);
-      expect(datas.some((d) => d > '2026-12-31')).toBe(true);
-    });
-  });
-
-  describe('obterPendenciasDaLoja', () => {
-    it('retorna somente pendências da loja pedida', () => {
-      const pend = obterPendenciasDaLoja('loja-012');
-      expect(pend.length).toBeGreaterThan(0);
-      expect(pend.every((p) => p.loja_id === 'loja-012')).toBe(true);
-    });
-
-    it('retorna lista vazia para loja sem pendências', () => {
-      expect(obterPendenciasDaLoja('loja-001')).toEqual([]);
-      expect(obterPendenciasDaLoja('inexistente')).toEqual([]);
-    });
-
-    it('tem pendências válidas cobrindo categorias, críticas, concluídas e vencidas', () => {
-      const pend = todasAsPendencias();
-      expect(pend.length).toBeGreaterThanOrEqual(12);
+    it('pendências fictícias cobrem categorias, críticas, concluídas e vencidas', async () => {
+      const pend = await listarPendencias();
+      const ids = new Set((await listarLojas()).map((l) => l.id));
       expect(new Set(pend.map((p) => p.id)).size).toBe(pend.length);
       for (const p of pend) {
+        expect(ids).toContain(p.loja_id);
         expect(valores(CATEGORIAS_PENDENCIA)).toContain(p.categoria);
         expect(p.titulo).toBeTruthy();
         if (p.prazo) expect(p.prazo).toMatch(DATA);
@@ -171,6 +116,252 @@ describe('lojas-servico', () => {
       expect(pend.some((p) => p.concluida)).toBe(true);
       // vencida = não concluída com prazo anterior à data de referência
       expect(pend.some((p) => !p.concluida && p.prazo && p.prazo < '2026-12-01')).toBe(true);
+    });
+
+    it('pendências vêm por prazo, sem prazo no fim', async () => {
+      const prazos = (await listarPendencias()).map((p) => p.prazo ?? '9999');
+      expect(prazos).toEqual([...prazos].sort());
+    });
+  });
+
+  describe('obterLoja e listarPendenciasDaLoja', () => {
+    it('obtém uma loja pelo id e undefined para id inexistente', async () => {
+      expect((await obterLoja('loja-001'))?.id).toBe('loja-001');
+      expect(await obterLoja('inexistente')).toBeUndefined();
+    });
+
+    it('retorna somente pendências da loja pedida', async () => {
+      const pend = await listarPendenciasDaLoja('loja-012');
+      expect(pend.length).toBeGreaterThan(0);
+      expect(pend.every((p) => p.loja_id === 'loja-012')).toBe(true);
+      expect(await listarPendenciasDaLoja('loja-001')).toEqual([]);
+      expect(await listarPendenciasDaLoja('inexistente')).toEqual([]);
+    });
+
+    it('alterar o objeto devolvido não altera os dados', async () => {
+      const [primeira] = await listarLojas();
+      if (!primeira) throw new Error('sem lojas');
+      primeira.nome = 'Alterada fora do serviço';
+      expect((await obterLoja(primeira.id))?.nome).not.toBe('Alterada fora do serviço');
+    });
+  });
+
+  describe('criarLoja', () => {
+    it('cria com id único, persiste e aparece nas próximas leituras', async () => {
+      const a = await criarLoja(novaLoja({ nome: 'Loja Nova A' }));
+      const b = await criarLoja(novaLoja({ nome: 'Loja Nova B' }));
+      expect(a.id).toBeTruthy();
+      expect(a.id).not.toBe(b.id);
+
+      const lojas = await listarLojas();
+      expect(lojas).toHaveLength(lojasJson.length + 2);
+      expect(lojas.map((l) => l.id)).toContain(a.id);
+      expect(await obterLoja(b.id)).toEqual(b);
+      expect(gravado(CHAVE_LOJAS)).toHaveLength(lojasJson.length + 2);
+    });
+
+    it('apara os textos, põe a UF em maiúsculas e remove opcionais vazios', async () => {
+      const loja = await criarLoja(
+        novaLoja({
+          nome: '  Loja Aparada  ',
+          uf: ' sc ',
+          cidade: ' Joinville ',
+          codigo: '   ',
+          observacao: ' Nota ',
+          etapa: '' as DadosLoja['etapa'],
+          inauguracao: '',
+        }),
+      );
+      expect(loja).toEqual({
+        id: loja.id,
+        nome: 'Loja Aparada',
+        uf: 'SC',
+        cidade: 'Joinville',
+        situacao: 'ativa',
+        observacao: 'Nota',
+      });
+      expect('codigo' in loja).toBe(false);
+      expect('etapa' in loja).toBe(false);
+    });
+
+    it('guarda os campos de implantação', async () => {
+      const dados = novaLoja({
+        situacao: 'implantacao',
+        etapa: 'obras',
+        risco: 'alto',
+        inauguracao: '2027-03-10',
+        situacao_impl: 'ativa',
+        cliente: 'Cliente Fictício',
+        marca: 'Marca Fictícia',
+        montadora: 'Montadora Fictícia',
+        escalada: true,
+      });
+      const loja = await criarLoja(dados);
+      expect(loja).toEqual({ id: loja.id, ...dados });
+    });
+
+    it('rejeita dados inválidos com ErroValidacaoLoja e não grava nada', async () => {
+      const promessa = criarLoja(novaLoja({ nome: ' ', uf: 'XX' }));
+      await expect(promessa).rejects.toBeInstanceOf(ErroValidacaoLoja);
+      await expect(promessa).rejects.toMatchObject({
+        campos: { nome: expect.any(String), uf: expect.any(String) },
+      });
+      expect(window.localStorage.getItem(CHAVE_LOJAS)).toBeNull();
+    });
+  });
+
+  describe('atualizarLoja', () => {
+    it('substitui os dados mantendo o id e persiste', async () => {
+      const atual = await obterLoja('loja-001');
+      if (!atual) throw new Error('loja-001 ausente');
+      const atualizada = await atualizarLoja(
+        'loja-001',
+        novaLoja({ nome: 'Loja Centro Renovada', uf: 'SP', cidade: atual.cidade }),
+      );
+      expect(atualizada.id).toBe('loja-001');
+      expect(await obterLoja('loja-001')).toEqual(atualizada);
+      expect(await listarLojas()).toHaveLength(lojasJson.length);
+    });
+
+    it('remove opcionais que deixaram de ser informados', async () => {
+      const criada = await criarLoja(novaLoja({ codigo: 'LJ-1', observacao: 'Antes' }));
+      const atualizada = await atualizarLoja(criada.id, novaLoja({ codigo: '' }));
+      expect(atualizada.codigo).toBeUndefined();
+      expect(atualizada.observacao).toBeUndefined();
+    });
+
+    it('rejeita se a loja não existir', async () => {
+      await expect(atualizarLoja('inexistente', novaLoja())).rejects.toThrow(
+        'Loja não encontrada.',
+      );
+    });
+
+    it('rejeita dados inválidos com ErroValidacaoLoja', async () => {
+      await expect(
+        atualizarLoja('loja-001', novaLoja({ situacao: 'fechada' as Loja['situacao'] })),
+      ).rejects.toBeInstanceOf(ErroValidacaoLoja);
+      expect((await obterLoja('loja-001'))?.situacao).toBe('ativa');
+    });
+  });
+
+  describe('excluirLoja', () => {
+    it('exclui a loja e, em cascata, as pendências dela', async () => {
+      const antes = await listarPendenciasDaLoja('loja-012');
+      expect(antes.length).toBeGreaterThan(0);
+      const totalPendencias = (await listarPendencias()).length;
+
+      await excluirLoja('loja-012');
+
+      expect(await obterLoja('loja-012')).toBeUndefined();
+      expect(await listarLojas()).toHaveLength(lojasJson.length - 1);
+      expect(await listarPendenciasDaLoja('loja-012')).toEqual([]);
+      expect(await listarPendencias()).toHaveLength(totalPendencias - antes.length);
+      expect(gravado(CHAVE_PENDENCIAS)).toHaveLength(totalPendencias - antes.length);
+    });
+
+    it('não mexe em nada se o id não existir', async () => {
+      await excluirLoja('inexistente');
+      expect(await listarLojas()).toHaveLength(lojasJson.length);
+      expect(window.localStorage.getItem(CHAVE_LOJAS)).toBeNull();
+    });
+
+    it('loja criada e excluída some das leituras', async () => {
+      const loja = await criarLoja(novaLoja());
+      await excluirLoja(loja.id);
+      expect(await obterLoja(loja.id)).toBeUndefined();
+      expect(await listarLojas()).toHaveLength(lojasJson.length);
+    });
+  });
+
+  describe('validarLoja', () => {
+    it('dados mínimos válidos retornam objeto vazio', () => {
+      expect(validarLoja(novaLoja())).toEqual({});
+      expect(validarLoja(novaLoja({ cidade: '' }))).toEqual({});
+    });
+
+    it.each<[string, Record<string, unknown>, keyof DadosLoja]>([
+      ['nome vazio', { nome: '' }, 'nome'],
+      ['nome só com espaços', { nome: '   ' }, 'nome'],
+      ['nome com mais de 120', { nome: 'a'.repeat(121) }, 'nome'],
+      ['uf vazia', { uf: '' }, 'uf'],
+      ['uf fora das 27', { uf: 'XX' }, 'uf'],
+      ['cidade com mais de 80', { cidade: 'c'.repeat(81) }, 'cidade'],
+      ['código com mais de 40', { codigo: 'x'.repeat(41) }, 'codigo'],
+      ['observação com mais de 500', { observacao: 'o'.repeat(501) }, 'observacao'],
+      ['situação vazia', { situacao: '' }, 'situacao'],
+      ['situação inválida', { situacao: 'fechada' }, 'situacao'],
+      ['etapa inválida', { etapa: 'mudanca' }, 'etapa'],
+      ['risco inválido', { risco: 'altissimo' }, 'risco'],
+      ['situação de implantação inválida', { situacao_impl: 'parada' }, 'situacao_impl'],
+      ['inauguração em outro formato', { inauguracao: '10/03/2027' }, 'inauguracao'],
+      ['inauguração com data inexistente', { inauguracao: '2027-02-30' }, 'inauguracao'],
+      ['cliente com mais de 80', { cliente: 'c'.repeat(81) }, 'cliente'],
+      ['marca com mais de 60', { marca: 'm'.repeat(61) }, 'marca'],
+      ['montadora com mais de 80', { montadora: 'm'.repeat(81) }, 'montadora'],
+      ['escalada não booleana', { escalada: 'sim' }, 'escalada'],
+    ])('%s gera erro só no campo', (_caso, extra, campo) => {
+      const erros = validarLoja(comoDados({ ...novaLoja(), ...extra }));
+      expect(Object.keys(erros)).toEqual([campo]);
+      expect(erros[campo]).toBeTruthy();
+    });
+
+    it('aceita os limites exatos e UF em minúsculas', () => {
+      expect(
+        validarLoja(
+          novaLoja({
+            nome: 'a'.repeat(120),
+            uf: 'df',
+            cidade: 'c'.repeat(80),
+            codigo: 'x'.repeat(40),
+            observacao: 'o'.repeat(500),
+            inauguracao: '2028-02-29',
+          }),
+        ),
+      ).toEqual({});
+    });
+  });
+
+  describe('funções puras sobre a lista', () => {
+    const lista: Loja[] = [
+      { id: 'a', nome: 'A', uf: 'SP', cidade: 'X', situacao: 'ativa' },
+      { id: 'b', nome: 'B', uf: 'SP', cidade: 'Y', situacao: 'implantacao', etapa: 'obras' },
+      { id: 'c', nome: 'C', uf: 'RJ', cidade: 'Z', situacao: 'pausada' },
+    ];
+
+    it('obterLojasPorUf filtra pela sigla (aceita minúsculas)', () => {
+      expect(obterLojasPorUf(lista, 'sp').map((l) => l.id)).toEqual(['a', 'b']);
+      expect(obterLojasPorUf(lista, 'AC')).toEqual([]);
+    });
+
+    it('contarLojasPorUf conta por UF e filtra pela situação', () => {
+      expect(contarLojasPorUf(lista)).toEqual({ SP: 2, RJ: 1 });
+      expect(contarLojasPorUf(lista, 'pausada')).toEqual({ RJ: 1 });
+      expect(contarLojasPorUf([])).toEqual({});
+    });
+
+    it('obterLojasEmImplantacao retorna as que têm etapa', () => {
+      expect(obterLojasEmImplantacao(lista).map((l) => l.id)).toEqual(['b']);
+    });
+
+    it('dados fictícios cobrem as faixas da legenda do mapa (1, 2-3, 4-9, 10+)', async () => {
+      const n = Object.values(contarLojasPorUf(await listarLojas()));
+      expect(n.some((x) => x === 1)).toBe(true);
+      expect(n.some((x) => x >= 2 && x <= 3)).toBe(true);
+      expect(n.some((x) => x >= 4 && x <= 9)).toBe(true);
+      expect(n.some((x) => x >= 10)).toBe(true);
+    });
+
+    it('dados fictícios cobrem etapas, riscos e situações de implantação em 2026-2027', async () => {
+      const imp = obterLojasEmImplantacao(await listarLojas());
+      expect(imp.length).toBeGreaterThanOrEqual(8);
+      expect(new Set(imp.map((l) => l.etapa)).size).toBe(ETAPAS_IMPLANTACAO.length);
+      expect(new Set(imp.map((l) => l.risco)).size).toBe(RISCOS_IMPLANTACAO.length);
+      expect(new Set(imp.map((l) => l.situacao_impl)).size).toBe(SITUACOES_IMPLANTACAO.length);
+      expect(imp.some((l) => l.escalada)).toBe(true);
+      const datas = imp.map((l) => l.inauguracao).filter((d): d is string => Boolean(d));
+      expect(datas.every((d) => d.startsWith('2026') || d.startsWith('2027'))).toBe(true);
+      expect(datas.some((d) => d < '2026-12-01')).toBe(true);
+      expect(datas.some((d) => d > '2026-12-31')).toBe(true);
     });
   });
 

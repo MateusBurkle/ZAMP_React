@@ -17,7 +17,20 @@
   font-size: var(--tamanho-texto);
 }
 
-/* Cabeçalho */
+/* Cabeçalho: texto à esquerda, botão "Cadastrar loja" à direita (.h4x) */
+.mapa-lojas__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-5);
+}
+
+.mapa-lojas__header-texto {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
 .mapa-lojas__rotulo {
   font-family: var(--fonte-mono);
   font-size: 0.6875rem;
@@ -267,6 +280,104 @@
   padding: var(--espaco-5);
   border: 1px dashed var(--cor-borda);
   border-radius: var(--raio-grande);
+}
+
+/* Botão principal (.btn3.pri sm) e botão de ícone (.fx-tool) */
+.mapa-lojas__botao-principal {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-primaria);
+  border-radius: var(--raio-medio);
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+  font-family: var(--fonte-texto);
+  font-size: 0.84375rem;
+  font-weight: var(--peso-texto-destaque);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -10px var(--cor-primaria);
+  transition: filter var(--transicao-rapida);
+}
+
+.mapa-lojas__botao-principal:hover {
+  filter: brightness(1.07);
+}
+
+.mapa-lojas__botao-principal:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.mapa-lojas__botao-principal--inicio {
+  justify-self: start;
+  align-self: flex-start;
+}
+
+.mapa-lojas__icone {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.mapa-lojas__ferramenta {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px -6px -6px 0;
+  border: 0;
+  border-radius: var(--raio-medio);
+  background: none;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+}
+
+.mapa-lojas__ferramenta:hover {
+  background: var(--cor-suave);
+  color: var(--cor-texto);
+}
+
+.mapa-lojas__botao-principal:focus-visible,
+.mapa-lojas__ferramenta:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+/* Editar e excluir na linha da loja; o excluir ganha hover coral (ação destrutiva). */
+.mapa-lojas__acoes-loja {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin: -6px -6px -6px 0;
+}
+
+.mapa-lojas__acoes-loja .mapa-lojas__ferramenta {
+  margin: 0;
+}
+
+.mapa-lojas__ferramenta--excluir:hover {
+  background: color-mix(in srgb, var(--cor-coral) 12%, var(--cor-cartao));
+  color: color-mix(in srgb, var(--cor-coral) 62%, var(--cor-texto));
+}
+
+/* Confirmação após salvar ou excluir (região role=status sempre presente) */
+.mapa-lojas__confirmacao {
+  margin: 0;
+}
+
+.mapa-lojas__confirmacao--visivel {
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid color-mix(in srgb, var(--cor-primaria) 35%, var(--cor-borda));
+  border-left-width: 4px;
+  border-radius: var(--raio-pequeno);
+  background: color-mix(in srgb, var(--cor-primaria) 8%, var(--cor-cartao));
+  font-weight: var(--peso-texto-destaque);
 }
 
 /* Responsivo */

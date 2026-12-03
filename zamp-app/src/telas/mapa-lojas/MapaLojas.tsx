@@ -1,50 +1,241 @@
 /**
  * Tela: Mapa de lojas
  * Rota: /mapa
- * Onde estão as lojas atendidas, estado por estado (somente leitura nesta fase).
+ * Onde estão as lojas atendidas, estado por estado. Permite cadastrar, editar e excluir
+ * lojas (gravadas pelo serviço de lojas; sem login nesta fase, todos podem editar).
+ * Excluir pede confirmação e apaga também as pendências da loja.
  * Referência: referencia/telas/mapa.js (mapaView, lojasView, mapaSvg),
  * backup/prototipo_v1_funcionando.html
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapaBrasil } from '../../componentes/MapaBrasil.tsx';
-import { contarLojasPorUf, obterTodasAsLojas } from '../../servicos/lojas-servico.ts';
+import { nomeDoEstado } from '../../componentes/mapa-brasil-contornos.ts';
+import {
+  contarLojasPorUf,
+  listarLojas,
+  listarPendenciasDaLoja,
+} from '../../servicos/lojas-servico.ts';
+import type { Loja } from '../../tipos/loja.ts';
+import { ConfirmarExclusaoLoja } from './ConfirmarExclusaoLoja.tsx';
+import { FormularioLoja } from './FormularioLoja.tsx';
+import { IconeMais } from './IconesLoja.tsx';
 import { ListaEstados } from './ListaEstados.tsx';
 import { PainelLojas } from './PainelLojas.tsx';
 import { filtrarLojas, resumirLojas, type FiltroLojas } from './filtro-lojas.ts';
 import './mapa-lojas.css';
 
+type Carga = { estado: 'carregando' } | { estado: 'erro' } | { estado: 'pronto'; lojas: Loja[] };
+
+/** Formulário aberto: loja em edição (null = cadastro novo) e estado já escolhido. */
+interface FormularioAberto {
+  loja: Loja | null;
+  uf: string;
+}
+
+/** Loja a excluir e quantas pendências dela serão apagadas (null = não foi possível contar). */
+interface ExclusaoAberta {
+  loja: Loja;
+  pendencias: number | null;
+}
+
+/** Para onde o foco volta quando o formulário ou o diálogo de exclusão fecha. */
+type DestinoFoco =
+  { tipo: 'cadastrar' } | { tipo: 'editar'; id: string } | { tipo: 'excluir'; id: string };
+
+const SEM_LOJAS: Loja[] = [];
+
 function MapaLojas() {
+  const [carga, setCarga] = useState<Carga>({ estado: 'carregando' });
+  const [versao, setVersao] = useState(0);
   const [ufSelecionada, setUfSelecionada] = useState('');
   const [filtro, setFiltro] = useState<FiltroLojas>({ termo: '', situacao: '' });
+  const [formulario, setFormulario] = useState<FormularioAberto | null>(null);
+  const [exclusao, setExclusao] = useState<ExclusaoAberta | null>(null);
+  const [mensagem, setMensagem] = useState('');
+  const botaoCadastrar = useRef<HTMLButtonElement>(null);
+  const destinoFoco = useRef<DestinoFoco | null>(null);
 
-  const lojas = obterTodasAsLojas();
+  // Carrega na abertura e de novo após cada gravação (versao muda).
+  // Na recarga a lista antiga continua na tela até a nova chegar.
+  useEffect(() => {
+    let ativo = true;
+    listarLojas().then(
+      (lojas) => {
+        if (ativo) setCarga({ estado: 'pronto', lojas });
+      },
+      () => {
+        if (ativo) setCarga({ estado: 'erro' });
+      },
+    );
+    return () => {
+      ativo = false;
+    };
+  }, [versao]);
+
+  // Ao fechar o formulário ou o diálogo, devolve o foco ao botão de origem
+  // (ou ao "Cadastrar loja", que é estável).
+  useEffect(() => {
+    const destino = destinoFoco.current;
+    if (formulario || exclusao || !destino) return;
+    destinoFoco.current = null;
+    if (destino.tipo !== 'cadastrar') {
+      const atributo = destino.tipo === 'editar' ? 'editarLoja' : 'excluirLoja';
+      const botao = Array.from(
+        document.querySelectorAll<HTMLButtonElement>(
+          destino.tipo === 'editar' ? '[data-editar-loja]' : '[data-excluir-loja]',
+        ),
+      ).find((b) => b.dataset[atributo] === destino.id);
+      if (botao) {
+        botao.focus();
+        return;
+      }
+    }
+    botaoCadastrar.current?.focus();
+  }, [formulario, exclusao]);
+
+  const lojas = carga.estado === 'pronto' ? carga.lojas : SEM_LOJAS;
   const resumo = resumirLojas(lojas);
   // O filtro de situação muda as cores do mapa; a busca por texto não.
-  const contagem = useMemo(() => contarLojasPorUf(filtro.situacao || undefined), [filtro.situacao]);
+  const contagem = useMemo(
+    () => contarLojasPorUf(lojas, filtro.situacao || undefined),
+    [lojas, filtro.situacao],
+  );
   const lojasVisiveis = useMemo(() => filtrarLojas(lojas, filtro), [lojas, filtro]);
 
   // Clicar de novo no estado selecionado volta ao Brasil todo.
   const escolherUf = (uf: string) => setUfSelecionada((atual) => (atual === uf ? '' : uf));
 
+  const abrirCadastro = (uf = '') => {
+    setMensagem('');
+    setFormulario({ loja: null, uf });
+  };
+
+  const abrirEdicao = (loja: Loja) => {
+    setMensagem('');
+    setFormulario({ loja, uf: loja.uf });
+  };
+
+  // Conta as pendências antes de abrir o diálogo, para o aviso já sair completo.
+  const abrindoExclusao = useRef(false);
+  const abrirExclusao = async (loja: Loja) => {
+    if (abrindoExclusao.current) return;
+    abrindoExclusao.current = true;
+    setMensagem('');
+    // Se a contagem falhar, o aviso fica genérico (null).
+    const pendencias = await listarPendenciasDaLoja(loja.id).then(
+      (lista) => lista.length,
+      () => null,
+    );
+    abrindoExclusao.current = false;
+    setExclusao({ loja, pendencias });
+  };
+
+  const cancelarExclusao = () => {
+    if (exclusao) destinoFoco.current = { tipo: 'excluir', id: exclusao.loja.id };
+    setExclusao(null);
+  };
+
+  const aoExcluir = (loja: Loja) => {
+    destinoFoco.current = { tipo: 'cadastrar' };
+    setExclusao(null);
+    // O estado selecionado e os filtros continuam; a lista, o mapa e a contagem recarregam.
+    setMensagem(`Loja "${loja.nome}" excluída.`);
+    setVersao((v) => v + 1);
+  };
+
+  const cancelar = () => {
+    destinoFoco.current = formulario?.loja
+      ? { tipo: 'editar', id: formulario.loja.id }
+      : { tipo: 'cadastrar' };
+    setFormulario(null);
+  };
+
+  const aoSalvar = (loja: Loja) => {
+    const editada = Boolean(formulario?.loja);
+    destinoFoco.current = { tipo: 'cadastrar' };
+    setFormulario(null);
+    setUfSelecionada(loja.uf);
+    // A busca por texto esconderia a lista do estado; o filtro de situação continua.
+    setFiltro((atual) => ({ ...atual, termo: '' }));
+    setMensagem(
+      editada
+        ? `Loja "${loja.nome}" atualizada.`
+        : `Loja "${loja.nome}" cadastrada em ${nomeDoEstado(loja.uf)}.`,
+    );
+    setVersao((v) => v + 1);
+  };
+
+  const podeCadastrar = carga.estado === 'pronto' && !formulario;
+
   return (
     <div className="mapa-lojas">
       <div className="mapa-lojas__header">
-        <div className="mapa-lojas__rotulo">Operação</div>
-        <h1 className="mapa-lojas__titulo">Mapa de lojas</h1>
-        <p className="mapa-lojas__descricao">
-          Onde estão as lojas atendidas, estado por estado. Clique em um estado para ver as lojas
-          dele.
-        </p>
+        <div className="mapa-lojas__header-texto">
+          <div className="mapa-lojas__rotulo">Operação</div>
+          <h1 className="mapa-lojas__titulo">Mapa de lojas</h1>
+          <p className="mapa-lojas__descricao">
+            Onde estão as lojas atendidas, estado por estado. Clique em um estado para ver as lojas
+            ou cadastrar uma nova.
+          </p>
+        </div>
+        {podeCadastrar && (
+          <button
+            ref={botaoCadastrar}
+            type="button"
+            className="mapa-lojas__botao-principal"
+            onClick={() => abrirCadastro()}
+          >
+            <IconeMais />
+            Cadastrar loja
+          </button>
+        )}
       </div>
 
-      {lojas.length === 0 ? (
-        <div className="mapa-lojas__sem-lojas" role="status">
+      {carga.estado === 'pronto' && (
+        <p
+          className={`mapa-lojas__confirmacao${mensagem ? ' mapa-lojas__confirmacao--visivel' : ''}`}
+          role="status"
+        >
+          {mensagem}
+        </p>
+      )}
+
+      {carga.estado === 'carregando' ? (
+        <p className="mapa-lojas__vazio" role="status">
+          Carregando lojas…
+        </p>
+      ) : carga.estado === 'erro' ? (
+        <p className="mapa-lojas__vazio" role="alert">
+          Não foi possível carregar as lojas. Recarregue a página para tentar de novo.
+        </p>
+      ) : formulario ? (
+        <div className="mapa-lojas__formulario">
+          <FormularioLoja
+            // A chave reinicia o formulário ao trocar de loja.
+            key={formulario.loja?.id ?? 'nova'}
+            loja={formulario.loja}
+            ufInicial={formulario.uf}
+            lojas={lojas}
+            onSalvar={aoSalvar}
+            onCancelar={cancelar}
+          />
+        </div>
+      ) : lojas.length === 0 ? (
+        <div className="mapa-lojas__sem-lojas">
           <b>Nenhuma loja cadastrada ainda</b>
           <p className="mapa-lojas__detalhe">
             Quando as lojas forem cadastradas, cada estado do mapa ganha cor conforme a quantidade,
             e você pode clicar nele para ver a lista.
           </p>
+          <button
+            type="button"
+            className="mapa-lojas__botao-principal mapa-lojas__botao-principal--inicio"
+            onClick={() => abrirCadastro()}
+          >
+            <IconeMais />
+            Cadastrar a primeira loja
+          </button>
         </div>
       ) : (
         <>
@@ -85,10 +276,22 @@ function MapaLojas() {
                 onMudarFiltro={setFiltro}
                 onEscolherUf={escolherUf}
                 onVerTodos={() => setUfSelecionada('')}
+                onEditar={abrirEdicao}
+                onExcluir={abrirExclusao}
+                onCadastrarNoEstado={abrirCadastro}
               />
             </aside>
           </div>
         </>
+      )}
+
+      {exclusao && (
+        <ConfirmarExclusaoLoja
+          loja={exclusao.loja}
+          pendencias={exclusao.pendencias}
+          onExcluida={aoExcluir}
+          onCancelar={cancelarExclusao}
+        />
       )}
     </div>
   );

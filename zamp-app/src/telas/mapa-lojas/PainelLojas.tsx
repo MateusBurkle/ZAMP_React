@@ -1,6 +1,6 @@
 /**
  * Painel lateral do Mapa de lojas: busca, filtro de situação e lista de lojas.
- * Referência: painelLojas (referencia/compartilhado.js), em modo somente leitura.
+ * Referência: painelLojas (referencia/compartilhado.js).
  *
  * - Com estado escolhido e sem busca: lojas desse estado.
  * - Com busca: resultados no Brasil todo.
@@ -9,6 +9,7 @@
 
 import { nomeDoEstado, plural } from '../../componentes/mapa-brasil-contornos.ts';
 import { SITUACOES_LOJA, type Loja } from '../../tipos/loja.ts';
+import { IconeMais } from './IconesLoja.tsx';
 import { ItemLoja } from './ItemLoja.tsx';
 import {
   ehSituacaoLoja,
@@ -26,6 +27,10 @@ interface PainelLojasProps {
   onMudarFiltro: (filtro: FiltroLojas) => void;
   onEscolherUf: (uf: string) => void;
   onVerTodos: () => void;
+  onEditar: (loja: Loja) => void;
+  onExcluir: (loja: Loja) => void;
+  /** Abre o cadastro já com o estado escolhido. */
+  onCadastrarNoEstado: (uf: string) => void;
 }
 
 export function PainelLojas({
@@ -36,6 +41,9 @@ export function PainelLojas({
   onMudarFiltro,
   onEscolherUf,
   onVerTodos,
+  onEditar,
+  onExcluir,
+  onCadastrarNoEstado,
 }: PainelLojasProps) {
   const procurando = filtro.termo.trim() !== '';
 
@@ -76,7 +84,7 @@ export function PainelLojas({
   const lista = (lojas: readonly Loja[]) => (
     <ul className="mapa-lojas__lojas" aria-label="Lojas">
       {ordenarPorNome(lojas).map((l) => (
-        <ItemLoja key={l.id} loja={l} />
+        <ItemLoja key={l.id} loja={l} onEditar={onEditar} onExcluir={onExcluir} />
       ))}
     </ul>
   );
@@ -99,6 +107,14 @@ export function PainelLojas({
             Ver o Brasil todo
           </button>
         </div>
+        <button
+          type="button"
+          className="mapa-lojas__botao-principal mapa-lojas__botao-principal--inicio"
+          onClick={() => onCadastrarNoEstado(ufSelecionada)}
+        >
+          <IconeMais />
+          Cadastrar loja em {ufSelecionada}
+        </button>
         {doEstado.length > 0 ? (
           lista(doEstado)
         ) : (

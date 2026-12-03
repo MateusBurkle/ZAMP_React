@@ -1,0 +1,203 @@
+/**
+ * Formulário de cadastro e edição de loja.
+ * Referência: css/style.css (protótipo), regras .mp-formw, .mp-form, .mp-2, .mp-impl,
+ * .mp-chk, .ia-lbl, .ia-in, .fx-acts. Cores e fontes só por tokens.
+ */
+
+.mapa-lojas__formulario {
+  max-width: 1100px;
+  width: 100%;
+}
+
+/* Dados da loja à esquerda, implantação à direita; empilham em telas estreitas */
+.formulario-loja {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  grid-template-areas:
+    'titulo titulo'
+    'dados implantacao'
+    'aviso aviso'
+    'alerta alerta'
+    'acoes acoes';
+  column-gap: 28px;
+  row-gap: var(--espaco-4);
+  align-items: start;
+  padding: 22px var(--espaco-5);
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-grande);
+  background: var(--cor-vidro);
+  box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--cor-texto) 35%, transparent);
+}
+
+.formulario-loja__titulo {
+  grid-area: titulo;
+  margin: 0;
+  font: var(--peso-titulo) 1.25rem var(--fonte-titulo);
+}
+
+.formulario-loja__dados {
+  grid-area: dados;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.formulario-loja__implantacao {
+  grid-area: implantacao;
+  align-self: stretch;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: var(--espaco-3) 14px 14px;
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-medio);
+}
+
+.formulario-loja__implantacao legend {
+  padding: 0 var(--espaco-2);
+  font: var(--peso-subtitulo) 0.875rem var(--fonte-titulo);
+}
+
+.formulario-loja__dupla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.formulario-loja__campo {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.formulario-loja__rotulo {
+  font-size: 0.78125rem;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-texto-secundario);
+}
+
+.formulario-loja .mapa-lojas__campo {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  border-radius: var(--raio-medio);
+}
+
+.formulario-loja__texto-longo {
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.formulario-loja .mapa-lojas__campo[aria-invalid='true'] {
+  border-color: var(--cor-coral);
+  box-shadow: 0 0 0 1px var(--cor-coral);
+}
+
+.formulario-loja__erro,
+.formulario-loja__alerta {
+  margin: 0;
+  font-size: 0.78125rem;
+  font-weight: var(--peso-texto-destaque);
+  /* Coral escurecido (claro) ou clareado (escuro) para manter o contraste do texto. */
+  color: color-mix(in srgb, var(--cor-coral) 62%, var(--cor-texto));
+}
+
+.formulario-loja__alerta {
+  grid-area: alerta;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-coral);
+  border-left-width: 4px;
+  border-radius: var(--raio-pequeno);
+  background: color-mix(in srgb, var(--cor-coral) 8%, var(--cor-cartao));
+  font-size: var(--tamanho-texto);
+}
+
+.formulario-loja__ajuda {
+  margin-top: var(--espaco-1);
+}
+
+/* Caixa "Escalada" alinhada à base do campo vizinho (.mp-chk) */
+.formulario-loja__marcar {
+  display: grid;
+  gap: 6px;
+  align-content: end;
+  min-height: 100%;
+  padding-bottom: 10px;
+}
+
+.formulario-loja__caixa {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  font-size: var(--tamanho-texto);
+  cursor: pointer;
+}
+
+.formulario-loja__caixa input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--cor-primaria);
+}
+
+.formulario-loja__caixa input:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.formulario-loja__aviso {
+  grid-area: aviso;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.formulario-loja__acoes {
+  grid-area: acoes;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-linha);
+}
+
+.formulario-loja__acoes .mapa-lojas__botao {
+  min-height: 36px;
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-medio);
+}
+
+@media (max-width: 900px) {
+  .formulario-loja {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'titulo'
+      'dados'
+      'implantacao'
+      'aviso'
+      'alerta'
+      'acoes';
+  }
+}
+
+@media (max-width: 560px) {
+  .formulario-loja {
+    padding: var(--espaco-4);
+  }
+
+  .formulario-loja__dupla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formulario-loja__marcar {
+    padding-bottom: 0;
+  }
+
+  .formulario-loja__acoes > button {
+    flex: 1 1 auto;
+  }
+}

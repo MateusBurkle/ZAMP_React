@@ -1,12 +1,12 @@
 /**
  * Testes da tela Mapa de lojas (somente leitura).
- * O serviço é substituído por lojas fictícias para os números não dependerem de src/dados.
+ * listarLojas é substituída por lojas fictícias para os números não dependerem de src/dados.
  */
 
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
-import type { Loja, SituacaoLoja } from '../../tipos/loja.ts';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Loja } from '../../tipos/loja.ts';
 import MapaLojas from './MapaLojas.tsx';
 
 // vi.hoisted: o mock do serviço é içado para antes dos imports.
@@ -42,21 +42,24 @@ const { lojasFicticias } = vi.hoisted(() => {
   return { lojasFicticias };
 });
 
-vi.mock('../../servicos/lojas-servico.ts', () => ({
-  obterTodasAsLojas: () => lojasFicticias,
-  contarLojasPorUf: (situacao?: SituacaoLoja) => {
-    const contagem: Record<string, number> = {};
-    for (const l of lojasFicticias) {
-      if (situacao && l.situacao !== situacao) continue;
-      contagem[l.uf] = (contagem[l.uf] ?? 0) + 1;
-    }
-    return contagem;
-  },
+const { listarLojas } = vi.hoisted(() => ({ listarLojas: vi.fn<() => Promise<Loja[]>>() }));
+
+// Só a leitura é substituída; as funções puras (contarLojasPorUf) são as reais.
+vi.mock('../../servicos/lojas-servico.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../servicos/lojas-servico.ts')>()),
+  listarLojas,
 }));
 
-function renderizar() {
+beforeEach(() => {
+  listarLojas.mockReset();
+  listarLojas.mockResolvedValue(lojasFicticias);
+});
+
+/** Renderiza e espera as lojas carregarem. */
+async function renderizar() {
   const user = userEvent.setup();
   render(<MapaLojas />);
+  await screen.findByRole('region', { name: 'Resumo das lojas' });
   return user;
 }
 
@@ -69,13 +72,44 @@ const nomesDasLojasNoPainel = () =>
     .filter((nome) => nome?.startsWith('Loja'));
 
 describe('MapaLojas', () => {
-  it('mostra o título da tela', () => {
-    renderizar();
+  it('mostra "Carregando lojas…" enquanto a lista não chega', async () => {
+    let entregar: (lojas: Loja[]) => void = () => undefined;
+    listarLojas.mockReturnValue(
+      new Promise<Loja[]>((resolver) => {
+        entregar = resolver;
+      }),
+    );
+    render(<MapaLojas />);
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando lojas…');
+    expect(screen.queryByRole('region', { name: 'Resumo das lojas' })).not.toBeInTheDocument();
+
+    entregar(lojasFicticias);
+    expect(await screen.findByRole('region', { name: 'Resumo das lojas' })).toBeInTheDocument();
+    expect(screen.queryByText('Carregando lojas…')).not.toBeInTheDocument();
+  });
+
+  it('mostra mensagem de erro se o carregamento falhar', async () => {
+    listarLojas.mockRejectedValue(new Error('falha'));
+    render(<MapaLojas />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar as lojas.',
+    );
+    expect(screen.queryByRole('group', { name: /Mapa do Brasil/ })).not.toBeInTheDocument();
+  });
+
+  it('sem lojas cadastradas mostra o aviso de lista vazia', async () => {
+    listarLojas.mockResolvedValue([]);
+    render(<MapaLojas />);
+    expect(await screen.findByText('Nenhuma loja cadastrada ainda')).toBeInTheDocument();
+  });
+
+  it('mostra o título da tela', async () => {
+    await renderizar();
     expect(screen.getByRole('heading', { level: 1, name: 'Mapa de lojas' })).toBeInTheDocument();
   });
 
-  it('barra de números: total, estados com loja, ativas e em implantação', () => {
-    renderizar();
+  it('barra de números: total, estados com loja, ativas e em implantação', async () => {
+    await renderizar();
     const barra = screen.getByRole('region', { name: 'Resumo das lojas' });
     expect(barra).toHaveTextContent('4 lojas');
     expect(barra).toHaveTextContent('3 de 27 estados');
@@ -83,8 +117,8 @@ describe('MapaLojas', () => {
     expect(barra).toHaveTextContent('1 em implantação');
   });
 
-  it('desenha os 27 estados com contagem e a legenda das faixas', () => {
-    renderizar();
+  it('desenha os 27 estados com contagem e a legenda das faixas', async () => {
+    await renderizar();
     expect(within(mapa()).getAllByRole('button')).toHaveLength(27);
     const sp = within(mapa()).getByRole('button', { name: 'São Paulo: 2 lojas' });
     expect(sp).toHaveClass('mapa-brasil--faixa-2');
@@ -98,7 +132,7 @@ describe('MapaLojas', () => {
   });
 
   it('clicar num estado seleciona e mostra as lojas dele; clicar de novo volta ao Brasil todo', async () => {
-    const user = renderizar();
+    const user = await renderizar();
     const sp = within(mapa()).getByRole('button', { name: 'São Paulo: 2 lojas' });
     expect(sp).toHaveAttribute('aria-pressed', 'false');
 
@@ -118,7 +152,7 @@ describe('MapaLojas', () => {
   });
 
   it('seleciona pelo teclado (Enter e Espaço) e volta com "Ver o Brasil todo"', async () => {
-    const user = renderizar();
+    const user = await renderizar();
     const rj = within(mapa()).getByRole('button', { name: 'Rio de Janeiro: 1 loja' });
     rj.focus();
     await user.keyboard('{Enter}');
@@ -139,7 +173,7 @@ describe('MapaLojas', () => {
   });
 
   it('cada loja mostra nome, cidade · UF, código, observação e situação em português', async () => {
-    const user = renderizar();
+    const user = await renderizar();
     await user.click(within(mapa()).getByRole('button', { name: 'São Paulo: 2 lojas' }));
     const beta = within(painel())
       .getAllByRole('listitem')
@@ -151,7 +185,7 @@ describe('MapaLojas', () => {
   });
 
   it('lista de estados: mostra os 27 com nome, sigla e contagem, e também seleciona', async () => {
-    const user = renderizar();
+    const user = await renderizar();
     const resumo = screen.getByText('Ver todos os estados em lista');
     expect(resumo.tagName).toBe('SUMMARY');
     await user.click(resumo);
@@ -183,7 +217,7 @@ describe('MapaLojas', () => {
     ['nome do estado', 'minas', ['Loja Delta']],
     ['sigla do estado', 'RJ', ['Loja Gama']],
   ])('busca por %s', async (_campo, termo, esperado) => {
-    const user = renderizar();
+    const user = await renderizar();
     await user.type(screen.getByRole('searchbox', { name: 'Buscar lojas' }), termo);
     expect(nomesDasLojasNoPainel()).toEqual(esperado);
     expect(
@@ -192,14 +226,14 @@ describe('MapaLojas', () => {
   });
 
   it('busca sem resultado mostra aviso', async () => {
-    const user = renderizar();
+    const user = await renderizar();
     await user.type(screen.getByRole('searchbox', { name: 'Buscar lojas' }), 'inexistente');
     expect(within(painel()).getByText('0 resultados no Brasil todo')).toBeInTheDocument();
     expect(within(painel()).getByText('Nada encontrado. Tente outra palavra.')).toBeInTheDocument();
   });
 
   it('filtro de situação muda a lista e as cores do mapa', async () => {
-    const user = renderizar();
+    const user = await renderizar();
     await user.selectOptions(
       screen.getByRole('combobox', { name: 'Filtrar por situação' }),
       'pausada',

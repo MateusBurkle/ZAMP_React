@@ -1,30 +1,311 @@
 /**
- * Serviço de acesso às lojas, implantações e pendências (somente leitura)
- * Fonte: dados/lojas.json e dados/implantacao_pendencias.json (dados fictícios)
- * Fase 2: dados locais. Fase 3+: integração com back-end (tabelas `lojas`
- * e `implantacao_pendencias`).
+ * Serviço de lojas, implantações e pendências (leitura e escrita, assíncrono)
+ *
+ * Fase atual: gravação no navegador (como o modo Demonstração do protótipo).
+ * No primeiro uso, ou se o armazenamento estiver corrompido, os dados vêm de
+ * src/dados/lojas.json e src/dados/implantacao_pendencias.json (fictícios).
+ *
+ * Fase de back-end: só a implementação deste módulo muda (API / tabelas `lojas`
+ * e `implantacao_pendencias`). As telas usam apenas as funções exportadas e
+ * nunca acessam o armazenamento diretamente.
+ * Contrato: docs/contrato_frontend_backend.md (seção "Mapa de lojas").
  */
 
-import type { Loja, PendenciaImplantacao, SituacaoLoja } from '../tipos/loja.ts';
+import {
+  ETAPAS_IMPLANTACAO,
+  RISCOS_IMPLANTACAO,
+  SITUACOES_IMPLANTACAO,
+  SITUACOES_LOJA,
+  UFS_BRASIL,
+  type Loja,
+  type PendenciaImplantacao,
+  type Rotulo,
+  type SituacaoLoja,
+} from '../tipos/loja.ts';
+import { gravarJson, lerJson } from './armazenamento-local.ts';
 import lojasData from '../dados/lojas.json';
 import pendenciasData from '../dados/implantacao_pendencias.json';
 
-// O JSON é inferido com `string` nos campos de união; os valores são
-// conferidos contra os tipos em lojas-servico.test.ts.
-const lojas = lojasData as Loja[];
-const pendencias = pendenciasData as PendenciaImplantacao[];
+/** Dados de uma loja sem o id (o id é gerado pelo serviço). */
+export type DadosLoja = Omit<Loja, 'id'>;
 
-export function obterTodasAsLojas(): Loja[] {
-  return lojas;
+/** Mensagem de erro por campo. Objeto vazio = dados válidos. */
+export type ErrosValidacaoLoja = Partial<Record<keyof DadosLoja, string>>;
+
+/** Erro lançado por criarLoja/atualizarLoja quando os dados não passam na validação. */
+export class ErroValidacaoLoja extends Error {
+  readonly campos: ErrosValidacaoLoja;
+
+  constructor(campos: ErrosValidacaoLoja) {
+    super('Os dados da loja não são válidos.');
+    this.name = 'ErroValidacaoLoja';
+    this.campos = campos;
+  }
 }
 
-export function obterLojasPorUf(uf: string): Loja[] {
+/** Chaves versionadas no navegador. Trocar a versão se o formato mudar. */
+export const CHAVE_LOJAS = 'zamp.lojas.v1';
+export const CHAVE_PENDENCIAS = 'zamp.pendencias.v1';
+
+export const LIMITES_LOJA = {
+  nome: 120,
+  cidade: 80,
+  codigo: 40,
+  observacao: 500,
+  cliente: 80,
+  marca: 60,
+  montadora: 80,
+} as const;
+
+// O JSON é inferido com `string` nos campos de união; os valores são
+// conferidos contra os tipos em lojas-servico.test.ts.
+const lojasIniciais = lojasData as Loja[];
+const pendenciasIniciais = pendenciasData as PendenciaImplantacao[];
+
+/* ---------- armazenamento ---------- */
+
+function ehObjeto(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function ehListaDeLojas(v: unknown): v is Loja[] {
+  return (
+    Array.isArray(v) &&
+    v.every(
+      (l) =>
+        ehObjeto(l) &&
+        typeof l.id === 'string' &&
+        typeof l.nome === 'string' &&
+        typeof l.uf === 'string' &&
+        typeof l.cidade === 'string' &&
+        typeof l.situacao === 'string',
+    )
+  );
+}
+
+function ehListaDePendencias(v: unknown): v is PendenciaImplantacao[] {
+  return (
+    Array.isArray(v) &&
+    v.every(
+      (p) =>
+        ehObjeto(p) &&
+        typeof p.id === 'string' &&
+        typeof p.loja_id === 'string' &&
+        typeof p.titulo === 'string',
+    )
+  );
+}
+
+/** Lê as lojas gravadas; se ausentes ou corrompidas, usa os dados fictícios. */
+function lerLojas(): Loja[] {
+  const gravado = lerJson(CHAVE_LOJAS);
+  const lista = ehListaDeLojas(gravado) ? gravado : lojasIniciais;
+  return lista.map((l) => ({ ...l }));
+}
+
+function lerPendencias(): PendenciaImplantacao[] {
+  const gravado = lerJson(CHAVE_PENDENCIAS);
+  const lista = ehListaDePendencias(gravado) ? gravado : pendenciasIniciais;
+  return lista.map((p) => ({ ...p }));
+}
+
+function gravar(chave: string, valor: unknown): void {
+  if (!gravarJson(chave, valor)) {
+    throw new Error('Não foi possível salvar no navegador.');
+  }
+}
+
+function gerarId(existentes: ReadonlySet<string>): string {
+  let id: string;
+  do {
+    // randomUUID só existe em contexto seguro (https ou localhost).
+    id =
+      globalThis.crypto?.randomUUID?.() ??
+      `loja-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  } while (existentes.has(id));
+  return id;
+}
+
+/* ---------- normalização e validação ---------- */
+
+const CAMPOS_TEXTO_OPCIONAIS = [
+  'codigo',
+  'observacao',
+  'etapa',
+  'risco',
+  'inauguracao',
+  'situacao_impl',
+  'cliente',
+  'marca',
+  'montadora',
+] as const;
+
+function aparar(v: unknown): string {
+  return typeof v === 'string' ? v.trim() : '';
+}
+
+/** Apara os textos, põe a UF em maiúsculas e remove opcionais vazios. */
+function normalizarLoja(dados: DadosLoja): DadosLoja {
+  const normal: Record<string, unknown> = {
+    nome: aparar(dados.nome),
+    uf: aparar(dados.uf).toUpperCase(),
+    cidade: aparar(dados.cidade),
+    situacao: aparar(dados.situacao),
+  };
+  for (const campo of CAMPOS_TEXTO_OPCIONAIS) {
+    const valor = aparar(dados[campo]);
+    if (valor) normal[campo] = valor;
+  }
+  if (dados.escalada !== undefined && dados.escalada !== null) {
+    normal.escalada = dados.escalada;
+  }
+  return normal as unknown as DadosLoja;
+}
+
+function ehValorDe(lista: ReadonlyArray<Rotulo<string>>, valor: string): boolean {
+  return lista.some(([v]) => v === valor);
+}
+
+function ehDataValida(valor: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const data = new Date(`${valor}T00:00:00Z`);
+  return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor;
+}
+
+/**
+ * Valida os dados de uma loja (após aparar os textos).
+ * Retorna um objeto com a mensagem de cada campo inválido; vazio = válido.
+ */
+export function validarLoja(dados: DadosLoja): ErrosValidacaoLoja {
+  const d = normalizarLoja(dados);
+  const erros: ErrosValidacaoLoja = {};
+
+  if (!d.nome) erros.nome = 'Informe o nome da loja.';
+  else if (d.nome.length > LIMITES_LOJA.nome) {
+    erros.nome = `Use no máximo ${LIMITES_LOJA.nome} caracteres.`;
+  }
+
+  if (!d.uf) erros.uf = 'Escolha o estado.';
+  else if (!UFS_BRASIL.includes(d.uf)) erros.uf = 'Estado inválido.';
+
+  if (!ehValorDe(SITUACOES_LOJA, d.situacao)) erros.situacao = 'Escolha uma situação válida.';
+
+  for (const campo of [
+    'cidade',
+    'codigo',
+    'observacao',
+    'cliente',
+    'marca',
+    'montadora',
+  ] as const) {
+    const valor = d[campo];
+    const limite = LIMITES_LOJA[campo];
+    if (valor && valor.length > limite) erros[campo] = `Use no máximo ${limite} caracteres.`;
+  }
+
+  if (d.etapa !== undefined && !ehValorDe(ETAPAS_IMPLANTACAO, d.etapa)) {
+    erros.etapa = 'Etapa inválida.';
+  }
+  if (d.risco !== undefined && !ehValorDe(RISCOS_IMPLANTACAO, d.risco)) {
+    erros.risco = 'Risco inválido.';
+  }
+  if (d.situacao_impl !== undefined && !ehValorDe(SITUACOES_IMPLANTACAO, d.situacao_impl)) {
+    erros.situacao_impl = 'Situação da implantação inválida.';
+  }
+  if (d.inauguracao !== undefined && !ehDataValida(d.inauguracao)) {
+    erros.inauguracao = 'Use uma data válida no formato AAAA-MM-DD.';
+  }
+  if (d.escalada !== undefined && typeof d.escalada !== 'boolean') {
+    erros.escalada = 'Valor inválido.';
+  }
+
+  return erros;
+}
+
+function validarOuFalhar(dados: DadosLoja): DadosLoja {
+  const erros = validarLoja(dados);
+  if (Object.keys(erros).length > 0) throw new ErroValidacaoLoja(erros);
+  return normalizarLoja(dados);
+}
+
+/* ---------- leitura e escrita (assíncronas) ---------- */
+
+/** Todas as lojas, ordenadas pelo nome (pt-BR). */
+export async function listarLojas(): Promise<Loja[]> {
+  return lerLojas().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+export async function obterLoja(id: string): Promise<Loja | undefined> {
+  return lerLojas().find((l) => l.id === id);
+}
+
+/** Cria a loja com id único. Rejeita com ErroValidacaoLoja se os dados forem inválidos. */
+export async function criarLoja(dados: DadosLoja): Promise<Loja> {
+  const normal = validarOuFalhar(dados);
+  const lojas = lerLojas();
+  const loja: Loja = { id: gerarId(new Set(lojas.map((l) => l.id))), ...normal };
+  gravar(CHAVE_LOJAS, [...lojas, loja]);
+  return { ...loja };
+}
+
+/**
+ * Substitui os dados da loja (o id é mantido). Campos opcionais ausentes são removidos.
+ * Rejeita se a loja não existir ou com ErroValidacaoLoja se os dados forem inválidos.
+ */
+export async function atualizarLoja(id: string, dados: DadosLoja): Promise<Loja> {
+  const lojas = lerLojas();
+  const indice = lojas.findIndex((l) => l.id === id);
+  if (indice < 0) throw new Error('Loja não encontrada.');
+  const loja: Loja = { id, ...validarOuFalhar(dados) };
+  lojas[indice] = loja;
+  gravar(CHAVE_LOJAS, lojas);
+  return { ...loja };
+}
+
+/** Exclui a loja e as pendências dela. Id inexistente não faz nada. */
+export async function excluirLoja(id: string): Promise<void> {
+  const lojas = lerLojas();
+  if (!lojas.some((l) => l.id === id)) return;
+  const pendencias = lerPendencias();
+  gravar(
+    CHAVE_PENDENCIAS,
+    pendencias.filter((p) => p.loja_id !== id),
+  );
+  gravar(
+    CHAVE_LOJAS,
+    lojas.filter((l) => l.id !== id),
+  );
+}
+
+/** Pendências por prazo (mais próximo primeiro; sem prazo no fim), como no protótipo. */
+function ordenarPorPrazo(lista: PendenciaImplantacao[]): PendenciaImplantacao[] {
+  return lista.sort((a, b) => {
+    if (!a.prazo) return b.prazo ? 1 : 0;
+    if (!b.prazo) return -1;
+    return a.prazo.localeCompare(b.prazo);
+  });
+}
+
+export async function listarPendencias(): Promise<PendenciaImplantacao[]> {
+  return ordenarPorPrazo(lerPendencias());
+}
+
+export async function listarPendenciasDaLoja(lojaId: string): Promise<PendenciaImplantacao[]> {
+  return ordenarPorPrazo(lerPendencias().filter((p) => p.loja_id === lojaId));
+}
+
+/* ---------- funções puras sobre uma lista de lojas ---------- */
+
+export function obterLojasPorUf(lojas: readonly Loja[], uf: string): Loja[] {
   const sigla = uf.trim().toUpperCase();
   return lojas.filter((l) => l.uf === sigla);
 }
 
 /** Conta lojas por UF (somente UFs com ao menos uma loja). */
-export function contarLojasPorUf(situacao?: SituacaoLoja): Record<string, number> {
+export function contarLojasPorUf(
+  lojas: readonly Loja[],
+  situacao?: SituacaoLoja,
+): Record<string, number> {
   const contagem: Record<string, number> = {};
   for (const loja of lojas) {
     if (situacao && loja.situacao !== situacao) {
@@ -36,10 +317,6 @@ export function contarLojasPorUf(situacao?: SituacaoLoja): Record<string, number
 }
 
 /** Lojas em implantação: as que têm `etapa` preenchida (como no protótipo). */
-export function obterLojasEmImplantacao(): Loja[] {
+export function obterLojasEmImplantacao(lojas: readonly Loja[]): Loja[] {
   return lojas.filter((l) => Boolean(l.etapa));
-}
-
-export function obterPendenciasDaLoja(lojaId: string): PendenciaImplantacao[] {
-  return pendencias.filter((p) => p.loja_id === lojaId);
 }

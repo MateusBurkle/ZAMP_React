@@ -1,0 +1,155 @@
+/**
+ * Diálogo de confirmação de exclusão de loja.
+ * Referência: css/style.css (protótipo), regras .ck-back (fundo), .btn3, .fx-acts.
+ * O vermelho de ação destrutiva é o coral da marca (manual, página 5); no texto ele é
+ * misturado à cor do texto para manter o contraste, como em .formulario-loja__erro.
+ * Cores e fontes só por tokens.
+ */
+
+.confirmar-exclusao {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco-4);
+  background: var(--cor-fundo-sobreposicao);
+}
+
+.confirmar-exclusao__caixa {
+  --cor-destrutiva-texto: color-mix(in srgb, var(--cor-coral) 62%, var(--cor-texto));
+
+  display: grid;
+  gap: var(--espaco-4);
+  width: min(440px, 100%);
+  max-height: calc(100vh - 2 * var(--espaco-4));
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 22px var(--espaco-5);
+  border: 1px solid var(--cor-linha);
+  border-top: 4px solid var(--cor-coral);
+  border-radius: var(--raio-grande);
+  background: var(--cor-popover);
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--cor-texto) 45%, transparent);
+}
+
+.confirmar-exclusao__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.confirmar-exclusao__selo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-coral) 14%, var(--cor-popover));
+  color: var(--cor-destrutiva-texto);
+}
+
+.confirmar-exclusao__selo .mapa-lojas__icone {
+  width: 18px;
+  height: 18px;
+}
+
+.confirmar-exclusao__titulo {
+  margin: 0;
+  font: var(--peso-titulo) 1.25rem var(--fonte-titulo);
+  line-height: var(--altura-linha-titulo);
+}
+
+.confirmar-exclusao__texto {
+  display: grid;
+  gap: var(--espaco-2);
+  line-height: var(--altura-linha-texto);
+  overflow-wrap: anywhere;
+}
+
+.confirmar-exclusao__texto p {
+  margin: 0;
+}
+
+.confirmar-exclusao__irreversivel {
+  color: var(--cor-texto-secundario);
+}
+
+.confirmar-exclusao__alerta {
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-coral);
+  border-left-width: 4px;
+  border-radius: var(--raio-pequeno);
+  background: color-mix(in srgb, var(--cor-coral) 8%, var(--cor-popover));
+  color: var(--cor-destrutiva-texto);
+  font-weight: var(--peso-texto-destaque);
+}
+
+.confirmar-exclusao__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-linha);
+}
+
+/* Botão destrutivo: contorno e texto coral, fundo coral suave (diferente do primário). */
+.confirmar-exclusao__excluir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-coral);
+  border-radius: var(--raio-medio);
+  background: color-mix(in srgb, var(--cor-coral) 12%, var(--cor-popover));
+  color: var(--cor-destrutiva-texto);
+  font-family: var(--fonte-texto);
+  font-size: 0.84375rem;
+  font-weight: var(--peso-titulo);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transicao-rapida);
+}
+
+.confirmar-exclusao__excluir:hover {
+  background: color-mix(in srgb, var(--cor-coral) 22%, var(--cor-popover));
+}
+
+.confirmar-exclusao__excluir[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.confirmar-exclusao__cancelar {
+  min-height: 36px;
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-medio);
+}
+
+.confirmar-exclusao__excluir:focus-visible,
+.confirmar-exclusao__cancelar:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .confirmar-exclusao {
+    align-items: end;
+    padding: var(--espaco-3);
+  }
+
+  .confirmar-exclusao__caixa {
+    padding: var(--espaco-4);
+  }
+
+  .confirmar-exclusao__acoes > button {
+    flex: 1 1 auto;
+  }
+}
