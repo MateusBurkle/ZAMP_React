@@ -2,7 +2,7 @@
 
 **Branch:** `feature/fase-2-telas-agrupadas`  
 **Data de criação:** 2026-12-02  
-**Última atualização:** 2026-12-02  
+**Última atualização:** 2026-12-03  
 **Status geral:** ⏳ Em andamento
 
 ---
@@ -14,7 +14,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 | Subfase | Status | Telas | Prioridade |
 |---------|--------|-------|-----------|
 | **2.1** | ✅ Completa | Biblioteca + Detalhe | Alta |
-| **2.2** | ⏳ Próxima | Mapa de lojas + Implantações | Alta |
+| **2.2** | ⏳ Em andamento | Mapa de lojas + Implantações | Alta |
 | **2.3** | ❌ Pendente | Início + Sistemas + Mapa visual | Média |
 | **2.4** | ❌ Pendente | Dados e papéis + Gravações | Média |
 | **2.5** | ❌ Pendente | Demandas + Guia de uso | Baixa |
@@ -31,6 +31,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   
 - ✅ **Detalhe do procedimento** (`/biblioteca/:id`)
   - Commits: `9b559ca` - feat: implementa tela Detalhe com passos e validações
+  - Commits: `91fb641` - test: atualiza teste da rota /biblioteca/:id para a tela real de detalhe
   - Status: Completa com passos, validações e capturas
 
 ### Dados usados:
@@ -44,32 +45,64 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 ---
 
-## 2.2 ⏳ **Localização e Status** (PRÓXIMA)
+## 2.2 ⏳ **Localização e Status** (EM ANDAMENTO)
 
 ### Telas a implementar:
 
 #### 1️⃣ **Mapa de lojas** (`/mapa`)
-- **Status:** 🟡 Provisória (apenas TelaProvisoria)
+- **Status:** ✅ Completa (com cadastro, edição e exclusão — gravação no navegador)
+- **Commits:**
+  - `7d6d1fd` - Tipos, 27 lojas e 16 pendências fictícias, só para leitura, com os campos do protótipo (tabelas lojas e implantacao_pendencias). O back-end entra depois.
+  - `c8b1b43` - feat: implementa tela Mapa de lojas com mapa interativo por estado
+  - `8a9a866` - fix: corrige rótulo de /mapa e atualiza testes de rotas
+  - commit pendente - cadastro, edição e exclusão de lojas com gravação no navegador
+- **Data:** 2026-12-03
 - **Referência:** `referencia/telas/mapa.js` (linhas 961, 946, 917)
 - **Funções:** `mapaView()`, `lojasView()`, `mapaSvg()`
-- **Dados necessários:** 
-  - `lojas` (a definir) - Estrutura ainda não mapeada
-  - Coordenadas para SVG do Brasil
+- **Dados usados (JSON fictício como carga inicial, gravação no navegador):**
+  - `src/dados/lojas.json` (27 lojas)
+  - `src/dados/implantacao_pendencias.json` (16 pendências)
+  - `src/tipos/loja.ts` (tipos)
+  - `src/servicos/lojas-servico.ts` (serviço de leitura e gravação)
+  - `src/servicos/armazenamento-local.ts` (único ponto de acesso ao localStorage)
+  - Contornos do Brasil em `src/componentes/mapa-brasil-contornos.ts`
+- **Componente reutilizável:** `src/componentes/MapaBrasil.tsx`
 - **Complexidade:** 🔴 Alta (SVG interativo)
 - **Critérios de aceite:**
-  - [ ] Mapa visual do Brasil com estados
-  - [ ] Clique em estado mostra lojas daquele estado
-  - [ ] Lista de lojas funcional
-  - [ ] Responsivo (mobile + desktop)
-  - [ ] Sem erros no console
+  - [x] Mapa visual do Brasil com estados
+  - [x] Clique em estado mostra lojas daquele estado
+  - [x] Lista de lojas funcional
+  - [x] Responsivo (mobile + desktop)
+  - [x] Sem erros no console
+  - [x] Cadastrar loja
+  - [x] Editar loja
+  - [x] Excluir loja com confirmação
+  - [x] Dados persistem após recarregar a página
+- **Cadastro, edição e exclusão (decisão do usuário: feito no front-end, gravando no navegador; commit pendente):**
+  1. Serviço de lojas assíncrono com leitura e gravação no navegador (`src/servicos/lojas-servico.ts`; `src/servicos/armazenamento-local.ts` como único ponto de localStorage). No primeiro uso, carrega as 27 lojas e as 16 pendências fictícias. Inclui validação (`validarLoja`) e exclusão em cascata das pendências da loja.
+  2. Contrato documentado em `docs/contrato_frontend_backend.md` (seção "Mapa de lojas"), com proposta de API `/api/lojas` a confirmar na fase de back-end.
+  3. Cadastro e edição com o formulário completo do protótipo, incluindo o bloco de implantação (`src/telas/mapa-lojas/FormularioLoja.tsx`).
+  4. Exclusão com diálogo de confirmação que informa as pendências que serão apagadas (`src/telas/mapa-lojas/ConfirmarExclusaoLoja.tsx`).
+  5. Bloqueio do fundo com diálogo aberto (`src/utilitarios/usar-bloqueio-de-fundo.ts`, reutilizável).
+- **Pendente para o back-end:**
+  - Integração com o back-end (trocar a gravação no navegador pela API `/api/lojas`)
+  - Login
+  - Permissões (só editores gravam)
+- **Ajustes pequenos adiados:**
+  - Criar token de cor de erro em `tokens.css`
+  - Linha da loja apertada em celular
+  - Altura do select cerca de 4px maior que a da busca
 
 #### 2️⃣ **Implantações** (`/implantacoes`)
 - **Status:** 🟡 Provisória (apenas TelaProvisoria)
 - **Referência:** `referencia/telas/implantacoes.js` (linha 1630)
 - **Funções:** `implView()`
-- **Dados necessários:**
-  - `lojas em implantação` (a definir) - Estrutura e dados a mapear
-  - Status de cada implantação
+- **Dados necessários (já criados):**
+  - `src/dados/lojas.json` (lojas, incluindo situação de implantação; carga inicial)
+  - `src/dados/implantacao_pendencias.json` (16 pendências; carga inicial)
+  - `src/tipos/loja.ts` (tipos)
+  - `src/servicos/lojas-servico.ts` (serviço de leitura e gravação no navegador)
+- **Observação:** a tela já pode usar o serviço de lojas (lojas com etapa de implantação). As lojas são cadastradas pelo Mapa de lojas; esta tela não precisa de cadastro próprio de loja.
 - **Complexidade:** 🟡 Média
 - **Critérios de aceite:**
   - [ ] Lista de lojas em implantação
@@ -78,16 +111,17 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - [ ] Responsivo
 
 ### Bloqueadores:
-- ⚠️ Dados de lojas e coordenadas ainda não mapeados
-- ⚠️ Estrutura de "implantações" não definida
+- ✅ ~~Dados de lojas e coordenadas ainda não mapeados~~ - Resolvido com JSON fictício (`src/dados/lojas.json`). Integração real depende do back-end.
+- ✅ ~~Estrutura de "implantações" não definida~~ - Resolvido com JSON fictício (`src/dados/implantacao_pendencias.json`). Integração real depende do back-end.
 
 ### Próximos passos:
-1. Mapear estrutura de dados `lojas` (consultar dados/mapa_dados.md)
-2. Mapear estrutura de dados `implantacoes` 
-3. Criar componente MapaSvg reutilizável
-4. Implementar Mapa de lojas
-5. Implementar Implantações
-6. Validar com protótipo (`backup/prototipo_v1_funcionando.html`)
+1. [x] Mapear estrutura de dados `lojas` (`7d6d1fd`)
+2. [x] Mapear estrutura de dados `implantacoes` (`7d6d1fd`)
+3. [x] Criar componente de mapa reutilizável (`src/componentes/MapaBrasil.tsx`)
+4. [x] Implementar Mapa de lojas (`c8b1b43`, `8a9a866`)
+   - [x] Cadastro, edição e exclusão de lojas no Mapa, com gravação no navegador (commit pendente)
+5. [ ] **Próximo:** Implementar Implantações
+6. [ ] Validar com protótipo (`backup/prototipo_v1_funcionando.html`)
 
 ---
 
@@ -270,8 +304,8 @@ src/telas/<nome-da-tela>/
 
 | Bloqueador | Subfase afetada | Status | Próximo passo |
 |------------|-----------------|--------|---------------|
-| Dados `lojas` não mapeados | 2.2 | ⏳ Aguardando | Revisar `dados/mapa_dados.md` |
-| Dados `implantacoes` não mapeados | 2.2 | ⏳ Aguardando | Consultar PO sobre estrutura |
+| Dados `lojas` não mapeados | 2.2 | ✅ Resolvido (JSON fictício, `7d6d1fd`) | Integração real depende do back-end |
+| Dados `implantacoes` não mapeados | 2.2 | ✅ Resolvido (JSON fictício, `7d6d1fd`) | Integração real depende do back-end |
 | Dados `demandas` não mapeados | 2.5 | ⏳ Aguardando | Consultar PO |
 | Dados `guia_uso` não definidos | 2.5 | ⏳ Aguardando | Revisar se é conteúdo estático |
 | Supabase não configurado | 2.6 | ⏳ Esperado na Fase 5 | Manter UI por enquanto |
@@ -280,17 +314,17 @@ src/telas/<nome-da-tela>/
 
 ## 📊 Status atualizado
 
-**Última verificação:** 2026-12-02
+**Última verificação:** 2026-12-03
 
 | Subfase | Telas prontas | Total | % Completo |
 |---------|---------------|-------|-----------|
 | 2.1 | 2 | 2 | 100% ✅ |
-| 2.2 | 0 | 2 | 0% |
+| 2.2 | 1 | 2 | 50% |
 | 2.3 | 0 | 3 | 0% |
 | 2.4 | 0 | 2 | 0% |
 | 2.5 | 0 | 2 | 0% |
 | 2.6 | 0 | 1 | 0% |
-| **Total Fase 2** | **2** | **12** | **17%** |
+| **Total Fase 2** | **3** | **12** | **25%** |
 
 ---
 
