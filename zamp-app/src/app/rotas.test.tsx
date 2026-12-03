@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it } from 'vitest';
+import { obterTodosProcedimentos } from '../servicos/procedimentos-servico.ts';
 import { routes } from './rotas.tsx';
 
 function renderAt(path: string) {
@@ -64,15 +65,29 @@ describe('rotas do layout principal', () => {
 });
 
 describe('/biblioteca/:id', () => {
-  it('abre em modo foco: mostra o id, sem cabeçalho e sem item ativo', async () => {
-    renderAt('/biblioteca/proc-teste-42');
+  it('id existente: abre em modo foco com o nome do procedimento, sem cabeçalho e sem item ativo', async () => {
+    const [procedimento] = obterTodosProcedimentos();
+    if (!procedimento) throw new Error('Nenhum procedimento disponível nos dados.');
+    renderAt(`/biblioteca/${procedimento.id}`);
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Detalhe do procedimento' }),
+      await screen.findByRole('heading', { level: 1, name: procedimento.name }),
     ).toBeInTheDocument();
-    expect(screen.getByText('proc-teste-42')).toBeInTheDocument();
 
-    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    expect(screen.queryByText('Fidax · Caderno Técnico Operacional')).not.toBeInTheDocument();
+    expect(getMenu()).toBeInTheDocument();
+    expect(getActiveLinks()).toHaveLength(0);
+  });
+
+  it('id inexistente: mostra "Procedimento não encontrado" com botão de voltar', async () => {
+    renderAt('/biblioteca/proc-inexistente');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Procedimento não encontrado' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voltar para Biblioteca' })).toBeInTheDocument();
+
+    expect(screen.queryByText('Fidax · Caderno Técnico Operacional')).not.toBeInTheDocument();
     expect(getMenu()).toBeInTheDocument();
     expect(getActiveLinks()).toHaveLength(0);
   });
