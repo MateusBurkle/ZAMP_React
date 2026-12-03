@@ -1,0 +1,91 @@
+/**
+ * Tipos para lojas e implantações (telas Mapa de lojas e Implantações)
+ * Nomes de campo seguem o protótipo (tabelas `lojas` e `implantacao_pendencias`)
+ * para casar com as tabelas futuras do back-end.
+ */
+
+export type SituacaoLoja = 'ativa' | 'implantacao' | 'pausada' | 'encerrada';
+
+export type EtapaImplantacao =
+  'planejamento' | 'aprovacao' | 'obras' | 'equipamentos' | 'pre_inauguracao' | 'pos_inauguracao';
+
+export type RiscoImplantacao = 'baixo' | 'medio' | 'alto';
+
+export type SituacaoImplantacao = 'aberto' | 'analise' | 'ativa' | 'acompanhamento' | 'concluida';
+
+export type CategoriaPendencia =
+  'documentacao' | 'montadora' | 'obras' | 'equipamentos' | 'licencas' | 'outros';
+
+export interface Loja {
+  id: string;
+  nome: string;
+  /** Sigla da UF (27 UFs, incluindo DF) */
+  uf: string;
+  cidade: string;
+  codigo?: string;
+  situacao: SituacaoLoja;
+  observacao?: string;
+  /** Preenchida quando a loja está em implantação */
+  etapa?: EtapaImplantacao;
+  risco?: RiscoImplantacao;
+  /** Data no formato AAAA-MM-DD */
+  inauguracao?: string;
+  situacao_impl?: SituacaoImplantacao;
+  cliente?: string;
+  marca?: string;
+  montadora?: string;
+  escalada?: boolean;
+}
+
+export interface PendenciaImplantacao {
+  id: string;
+  loja_id: string;
+  titulo: string;
+  categoria: CategoriaPendencia;
+  /** Data no formato AAAA-MM-DD */
+  prazo?: string | null;
+  critica: boolean;
+  concluida: boolean;
+}
+
+/** Par [valor, rótulo] na ordem de exibição do protótipo */
+export type Rotulo<T extends string> = readonly [T, string];
+
+export const SITUACOES_LOJA: ReadonlyArray<Rotulo<SituacaoLoja>> = [
+  ['ativa', 'Ativa'],
+  ['implantacao', 'Em implantação'],
+  ['pausada', 'Pausada'],
+  ['encerrada', 'Encerrada'],
+];
+
+export const ETAPAS_IMPLANTACAO: ReadonlyArray<Rotulo<EtapaImplantacao>> = [
+  ['planejamento', 'Planejamento'],
+  ['aprovacao', 'Aprovação'],
+  ['obras', 'Obras'],
+  ['equipamentos', 'Equipamentos'],
+  ['pre_inauguracao', 'Pré-inauguração'],
+  ['pos_inauguracao', 'Pós-inauguração'],
+];
+
+export const RISCOS_IMPLANTACAO: ReadonlyArray<Rotulo<RiscoImplantacao>> = [
+  ['baixo', 'Baixo'],
+  ['medio', 'Médio'],
+  ['alto', 'Alto'],
+];
+
+export const SITUACOES_IMPLANTACAO: ReadonlyArray<Rotulo<SituacaoImplantacao>> = [
+  ['aberto', 'Em aberto'],
+  ['analise', 'Em análise'],
+  ['ativa', 'Ativa'],
+  ['acompanhamento', 'Em acompanhamento'],
+  ['concluida', 'Concluída'],
+];
+
+export const CATEGORIAS_PENDENCIA: ReadonlyArray<Rotulo<CategoriaPendencia>> = [
+  ['documentacao', 'Documentação'],
+  ['montadora', 'Montadora'],
+  ['obras', 'Obras'],
+  ['equipamentos', 'Equipamentos'],
+  ['licencas', 'Licenças'],
+  ['outros', 'Outros'],
+];
