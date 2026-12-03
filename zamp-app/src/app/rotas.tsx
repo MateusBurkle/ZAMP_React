@@ -9,7 +9,7 @@ import Entrar from '../telas/entrar/Entrar.tsx';
 import Gravacoes from '../telas/gravacoes/Gravacoes.tsx';
 import Implantacoes from '../telas/implantacoes/Implantacoes.tsx';
 import Inicio from '../telas/inicio/Inicio.tsx';
-import MapaLojas from '../telas/mapa/MapaLojas.tsx';
+import MapaLojas from '../telas/mapa-lojas/MapaLojas.tsx';
 import PaginaNaoEncontrada from '../telas/nao-encontrada/PaginaNaoEncontrada.tsx';
 import Sistemas from '../telas/sistemas/Sistemas.tsx';
 import LayoutPrincipal from './LayoutPrincipal.tsx';

@@ -1,0 +1,277 @@
+/**
+ * Estilos da tela Mapa de lojas
+ * Referência: css/style.css (protótipo), regras .h4x, .dm-stat, .mp-wrap, .mp-side, .mp-row,
+ * .mp-sit, .mp-det, .mp-ufs, .mp-rank. Cores e fontes só por tokens.
+ */
+
+.mapa-lojas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  padding: var(--espaco-5) var(--espaco-lateral-conteudo);
+  max-width: var(--largura-maxima-conteudo);
+  margin: 0 auto;
+  width: 100%;
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+}
+
+/* Cabeçalho */
+.mapa-lojas__rotulo {
+  font-family: var(--fonte-mono);
+  font-size: 0.6875rem;
+  font-weight: var(--peso-texto-destaque);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--cor-primaria);
+  margin-bottom: var(--espaco-2);
+}
+
+.mapa-lojas__titulo {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.mapa-lojas__descricao {
+  margin: var(--espaco-2) 0 0;
+  max-width: 720px;
+  color: var(--cor-texto-secundario);
+  line-height: var(--altura-linha-texto);
+}
+
+/* Barra de números */
+.mapa-lojas__numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+  font-size: 0.8125rem;
+  color: var(--cor-texto-secundario);
+}
+
+.mapa-lojas__numeros b {
+  color: var(--cor-texto);
+  font-size: 0.9375rem;
+}
+
+/* Mapa à esquerda, painel à direita; empilham em telas estreitas */
+.mapa-lojas__conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  gap: var(--espaco-5);
+  align-items: start;
+}
+
+.mapa-lojas__coluna-mapa {
+  min-width: 0;
+}
+
+.mapa-lojas__painel {
+  display: grid;
+  gap: var(--espaco-3);
+  align-content: start;
+  min-width: 0;
+}
+
+/* Lista de estados (details) */
+.mapa-lojas__estados {
+  margin-top: var(--espaco-3);
+}
+
+.mapa-lojas__estados summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  color: var(--cor-texto-secundario);
+}
+
+.mapa-lojas__estados-lista {
+  list-style: none;
+  margin: var(--espaco-3) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--espaco-2);
+}
+
+.mapa-lojas__estados-lista small {
+  color: var(--cor-texto-secundario);
+}
+
+.mapa-lojas__botao-estado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  font: var(--peso-texto-destaque) 0.8125rem var(--fonte-titulo);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mapa-lojas__botao-estado:hover {
+  background: var(--cor-suave);
+}
+
+.mapa-lojas__botao-estado[aria-pressed='true'] {
+  border-color: var(--cor-primaria);
+}
+
+.mapa-lojas__numero {
+  font-family: var(--fonte-mono);
+}
+
+/* Painel */
+.mapa-lojas__filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-2);
+}
+
+.mapa-lojas__campo {
+  min-width: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+}
+
+.mapa-lojas__campo::placeholder {
+  color: var(--cor-campo);
+}
+
+.mapa-lojas__campo:focus-visible,
+.mapa-lojas__botao:focus-visible,
+.mapa-lojas__botao-estado:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 1px;
+}
+
+.mapa-lojas__subtitulo {
+  margin: 0;
+  font: var(--peso-subtitulo) 1rem var(--fonte-titulo);
+}
+
+.mapa-lojas__subtitulo .mapa-lojas__detalhe {
+  font-family: var(--fonte-texto);
+  font-weight: var(--peso-texto);
+}
+
+.mapa-lojas__detalhe {
+  font-size: 0.78125rem;
+  color: var(--cor-texto-secundario);
+  margin: 0;
+}
+
+.mapa-lojas__cabecalho-painel {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.mapa-lojas__botao {
+  flex: none;
+  padding: var(--espaco-1) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: 0.8125rem;
+  font-weight: var(--peso-texto-destaque);
+  cursor: pointer;
+}
+
+.mapa-lojas__botao:hover {
+  background: var(--cor-suave);
+}
+
+.mapa-lojas__lojas,
+.mapa-lojas__ranking {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.mapa-lojas__loja {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-medio);
+  background: var(--cor-cartao);
+}
+
+.mapa-lojas__loja-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+/* Situação da loja */
+.mapa-lojas__situacao {
+  flex: none;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font: 600 0.71875rem var(--fonte-titulo);
+  background: var(--cor-suave);
+  color: var(--cor-texto);
+}
+
+.mapa-lojas__situacao--ativa {
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+}
+
+.mapa-lojas__situacao--implantacao {
+  background: color-mix(in srgb, var(--cor-azul) 18%, var(--cor-cartao));
+}
+
+.mapa-lojas__situacao--pausada {
+  background: color-mix(in srgb, var(--cor-coral) 22%, var(--cor-cartao));
+}
+
+.mapa-lojas__situacao--encerrada {
+  color: var(--cor-texto-secundario);
+}
+
+/* Estados vazios */
+.mapa-lojas__vazio {
+  padding: 18px;
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-grande);
+  color: var(--cor-texto-secundario);
+  margin: 0;
+}
+
+.mapa-lojas__sem-lojas {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-grande);
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+  .mapa-lojas__conteudo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

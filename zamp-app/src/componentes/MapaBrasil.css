@@ -1,0 +1,137 @@
+/**
+ * Estilos do componente MapaBrasil
+ * Referência: css/style.css (protótipo), regras .mp-map, .mp-uf, .mq0-4, .mp-leg
+ * Cores só por tokens (src/estilos/tokens.css).
+ */
+
+.mapa-brasil {
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-grande);
+  background: color-mix(in srgb, var(--cor-texto) 18%, var(--cor-cartao));
+  padding: var(--espaco-3);
+}
+
+[data-mode='dark'] .mapa-brasil {
+  background: color-mix(in srgb, var(--cor-fundo-pagina) 60%, var(--cor-cartao));
+}
+
+.mapa-brasil__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74vh;
+  margin: 0 auto;
+}
+
+/* Estados: cor por faixa de quantidade */
+.mapa-brasil__uf {
+  cursor: pointer;
+}
+
+.mapa-brasil__uf path {
+  stroke: var(--cor-fundo-pagina);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  transition: fill var(--transicao-rapida);
+}
+
+.mapa-brasil--faixa-0 path,
+.mapa-brasil__amostra.mapa-brasil--faixa-0 {
+  fill: color-mix(in srgb, var(--cor-texto) 11%, var(--cor-cartao));
+  background: color-mix(in srgb, var(--cor-texto) 11%, var(--cor-cartao));
+}
+
+.mapa-brasil--faixa-1 path,
+.mapa-brasil__amostra.mapa-brasil--faixa-1 {
+  fill: color-mix(in srgb, var(--cor-primaria) 30%, var(--cor-cartao));
+  background: color-mix(in srgb, var(--cor-primaria) 30%, var(--cor-cartao));
+}
+
+.mapa-brasil--faixa-2 path,
+.mapa-brasil__amostra.mapa-brasil--faixa-2 {
+  fill: color-mix(in srgb, var(--cor-primaria) 52%, var(--cor-cartao));
+  background: color-mix(in srgb, var(--cor-primaria) 52%, var(--cor-cartao));
+}
+
+.mapa-brasil--faixa-3 path,
+.mapa-brasil__amostra.mapa-brasil--faixa-3 {
+  fill: color-mix(in srgb, var(--cor-primaria) 76%, var(--cor-cartao));
+  background: color-mix(in srgb, var(--cor-primaria) 76%, var(--cor-cartao));
+}
+
+.mapa-brasil--faixa-4 path,
+.mapa-brasil__amostra.mapa-brasil--faixa-4 {
+  fill: var(--cor-primaria);
+  background: var(--cor-primaria);
+}
+
+.mapa-brasil__uf:hover path {
+  stroke: var(--cor-texto);
+  stroke-width: 1.8;
+}
+
+.mapa-brasil__uf--selecionado path,
+.mapa-brasil__uf:focus-visible path {
+  stroke: var(--cor-texto);
+  stroke-width: 2.4;
+}
+
+.mapa-brasil__uf:focus {
+  outline: none;
+}
+
+/* Siglas e contadores (camada sem eventos, por cima dos estados) */
+.mapa-brasil__rotulos {
+  pointer-events: none;
+}
+
+.mapa-brasil__sigla {
+  font: 600 8.5px var(--fonte-titulo);
+  fill: var(--cor-texto);
+  opacity: 0.75;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.mapa-brasil__sigla--forte {
+  fill: var(--cor-branco);
+  opacity: 1;
+}
+
+.mapa-brasil__contador circle {
+  fill: var(--cor-texto);
+  stroke: var(--cor-fundo-pagina);
+  stroke-width: 1.2;
+}
+
+.mapa-brasil__contador text {
+  fill: var(--cor-fundo-pagina);
+  font: 700 9px var(--fonte-titulo);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Legenda */
+.mapa-brasil__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  margin-top: var(--espaco-3);
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+}
+
+.mapa-brasil__legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+
+.mapa-brasil__amostra {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--raio-minimo);
+  border: 1px solid var(--cor-borda);
+}
