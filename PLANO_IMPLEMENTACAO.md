@@ -22,6 +22,26 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 ---
 
+## ▶️ Onde parei / como continuar
+
+- **Data:** 2026-12-03
+- **Branch:** `feature/fase-2-telas-agrupadas`
+- **Última tela concluída:** Mapa de lojas (`/mapa`), com cadastro, edição e exclusão de lojas gravando no navegador (commits `c8b1b43`, `8a9a866`, `0272289`, `e46376a`).
+- **Próximo passo:** implementar Implantações (`/implantacoes`, subfase 2.2):
+  1. Estender o serviço com as funções de pendência (listar, criar, editar, concluir/reabrir, excluir), gravando no navegador com a chave `'zamp.pendencias.v1'`, e registrar essas funções e a proposta de API em `docs/contrato_frontend_backend.md`.
+  2. Depois, implementar a tela, com referência em `referencia/telas/implantacoes.js` (`implView()`), e comparar com o protótipo.
+- **Decisões vigentes:**
+  - Dados de lojas e pendências são JSON fictício (`src/dados/lojas.json`, `src/dados/implantacao_pendencias.json`) usado como carga inicial e gravado no navegador.
+  - Lojas são cadastradas, editadas e excluídas pelo Mapa de lojas; a exclusão de uma loja apaga as pendências dela em cascata.
+  - Pendências (decisão de 2026-12-03) podem ser criadas, editadas, concluídas/reabertas e excluídas na tela Implantações, como no protótipo, pelo mesmo padrão do serviço de lojas.
+  - As telas nunca acessam o localStorage diretamente: tudo passa por `src/servicos/` (`src/servicos/armazenamento-local.ts` é o único ponto de acesso).
+  - O diálogo reutilizável de bloqueio de fundo é `src/utilitarios/usar-bloqueio-de-fundo.ts`.
+  - Integração real com o back-end, login e permissões ficam para a fase de back-end.
+  - Ajustes pequenos adiados: token de cor de erro em `tokens.css`, linha da loja apertada em celular, altura do select cerca de 4px maior que a da busca.
+- **Commits:** o usuário faz os próprios commits. O orquestrador só entrega a lista de arquivos alterados e as mensagens de commit sugeridas.
+
+---
+
 ## 2.1 ✅ **Procedimentos** (FEITO)
 
 ### Telas implementadas:
@@ -55,7 +75,9 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - `7d6d1fd` - Tipos, 27 lojas e 16 pendências fictícias, só para leitura, com os campos do protótipo (tabelas lojas e implantacao_pendencias). O back-end entra depois.
   - `c8b1b43` - feat: implementa tela Mapa de lojas com mapa interativo por estado
   - `8a9a866` - fix: corrige rótulo de /mapa e atualiza testes de rotas
-  - commit pendente - cadastro, edição e exclusão de lojas com gravação no navegador
+  - `0272289` - docs: define contrato de lojas e proposta para o back-end
+  - `e46376a` - feat: permite cadastrar, editar e excluir lojas no Mapa
+  - `a0fba67` - plano atualizado (atualização deste arquivo)
 - **Data:** 2026-12-03
 - **Referência:** `referencia/telas/mapa.js` (linhas 961, 946, 917)
 - **Funções:** `mapaView()`, `lojasView()`, `mapaSvg()`
@@ -78,7 +100,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - [x] Editar loja
   - [x] Excluir loja com confirmação
   - [x] Dados persistem após recarregar a página
-- **Cadastro, edição e exclusão (decisão do usuário: feito no front-end, gravando no navegador; commit pendente):**
+- **Cadastro, edição e exclusão (decisão do usuário: feito no front-end, gravando no navegador; commits `0272289` e `e46376a`):**
   1. Serviço de lojas assíncrono com leitura e gravação no navegador (`src/servicos/lojas-servico.ts`; `src/servicos/armazenamento-local.ts` como único ponto de localStorage). No primeiro uso, carrega as 27 lojas e as 16 pendências fictícias. Inclui validação (`validarLoja`) e exclusão em cascata das pendências da loja.
   2. Contrato documentado em `docs/contrato_frontend_backend.md` (seção "Mapa de lojas"), com proposta de API `/api/lojas` a confirmar na fase de back-end.
   3. Cadastro e edição com o formulário completo do protótipo, incluindo o bloco de implantação (`src/telas/mapa-lojas/FormularioLoja.tsx`).
@@ -103,12 +125,20 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - `src/tipos/loja.ts` (tipos)
   - `src/servicos/lojas-servico.ts` (serviço de leitura e gravação no navegador)
 - **Observação:** a tela já pode usar o serviço de lojas (lojas com etapa de implantação). As lojas são cadastradas pelo Mapa de lojas; esta tela não precisa de cadastro próprio de loja.
+- **Decisão do usuário (2026-12-03) — pendências editáveis:** as pendências de cada loja (categorias documentação, montadora, obras, equipamentos, licenças, outros) **podem ser criadas, editadas, concluídas/reabertas e excluídas**, como no protótipo. A gravação é no navegador, pelo mesmo padrão do serviço de lojas (`src/servicos/lojas-servico.ts` + `src/servicos/armazenamento-local.ts`), com a chave `'zamp.pendencias.v1'`. A tela nunca acessa o localStorage diretamente. Integração real, login e permissões continuam para a fase de back-end.
+- **Contrato:** `docs/contrato_frontend_backend.md` deve ganhar as funções de pendência (listar, criar, editar, concluir/reabrir, excluir) e a proposta de API correspondente, a confirmar na fase de back-end.
 - **Complexidade:** 🟡 Média
 - **Critérios de aceite:**
   - [ ] Lista de lojas em implantação
   - [ ] Filtro por status/região
   - [ ] Dados de progresso visíveis
   - [ ] Responsivo
+  - [ ] Criar pendência
+  - [ ] Editar pendência
+  - [ ] Concluir e reabrir pendência
+  - [ ] Excluir pendência com confirmação
+  - [ ] Pendências persistem após recarregar a página
+  - [ ] Funções de pendência e proposta de API registradas em `docs/contrato_frontend_backend.md`
 
 ### Bloqueadores:
 - ✅ ~~Dados de lojas e coordenadas ainda não mapeados~~ - Resolvido com JSON fictício (`src/dados/lojas.json`). Integração real depende do back-end.
@@ -119,8 +149,8 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 2. [x] Mapear estrutura de dados `implantacoes` (`7d6d1fd`)
 3. [x] Criar componente de mapa reutilizável (`src/componentes/MapaBrasil.tsx`)
 4. [x] Implementar Mapa de lojas (`c8b1b43`, `8a9a866`)
-   - [x] Cadastro, edição e exclusão de lojas no Mapa, com gravação no navegador (commit pendente)
-5. [ ] **Próximo:** Implementar Implantações
+   - [x] Cadastro, edição e exclusão de lojas no Mapa, com gravação no navegador (`0272289`, `e46376a`)
+5. [ ] **Próximo:** Implementar Implantações (primeiro estender serviço e contrato de pendências, depois a tela)
 6. [ ] Validar com protótipo (`backup/prototipo_v1_funcionando.html`)
 
 ---
