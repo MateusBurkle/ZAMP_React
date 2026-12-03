@@ -36,7 +36,7 @@ export const searchItems: readonly ItemBusca[] = [
   goTo('ir-procedimentos', 'Procedimentos', '/biblioteca'),
   goTo('ir-gravacoes', 'Gravações', '/gravacoes'),
   goTo('ir-sistemas', 'Sistemas', '/sistemas'),
-  goTo('ir-mapa', 'Mapa visual', '/mapa'),
+  goTo('ir-mapa', 'Mapa de lojas', '/mapa'),
   goTo('ir-dados', 'Dados e papéis', '/dados'),
   {
     id: 'acao-tema',

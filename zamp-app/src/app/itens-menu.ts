@@ -35,7 +35,7 @@ const sectionTitles: Record<string, string> = {
   '/gravacoes': 'Biblioteca / Gravações',
   '/dados': 'Biblioteca / Dados e papéis',
   '/demandas': 'Demandas',
-  '/mapa': 'Mapa visual',
+  '/mapa': 'Mapa de lojas',
   '/implantacoes': 'Implantações',
   '/ajuda': 'Guia de uso',
 };
