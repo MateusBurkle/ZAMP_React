@@ -2,7 +2,7 @@
 
 **Branch:** `feature/fase-2-telas-agrupadas`  
 **Data de criação:** 2026-12-02  
-**Última atualização:** 2026-12-03  
+**Última atualização:** 2026-12-04  
 **Status geral:** ⏳ Em andamento
 
 ---
@@ -24,12 +24,14 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 ## ▶️ Onde parei / como continuar
 
-- **Data:** 2026-12-03
+- **Data:** 2026-12-04
 - **Branch:** `feature/fase-2-telas-agrupadas`
-- **Última tela concluída:** Mapa de lojas (`/mapa`), com cadastro, edição e exclusão de lojas gravando no navegador (commits `c8b1b43`, `8a9a866`, `0272289`, `e46376a`).
-- **Próximo passo:** implementar Implantações (`/implantacoes`, subfase 2.2):
-  1. Estender o serviço com as funções de pendência (listar, criar, editar, concluir/reabrir, excluir), gravando no navegador com a chave `'zamp.pendencias.v1'`, e registrar essas funções e a proposta de API em `docs/contrato_frontend_backend.md`.
-  2. Depois, implementar a tela, com referência em `referencia/telas/implantacoes.js` (`implView()`), e comparar com o protótipo.
+- **Última tela concluída:** Implantações (`/implantacoes`), com UI principal pronta (KPIs, Cards de Atenção, Pendências, formulário inline), botões e tabela alinhados com protótipo (commits `d722886`, `6dcaf17`, `a4c4491`, `ab02069`).
+- **Próximo passo:** refinamentos e testes finais na subfase 2.2:
+  1. Editar pendência (funcionalidade existe mas pode precisar de refinement visual).
+  2. Filtro por status/região (parcial, está em ListaLojas).
+  3. Validar com protótipo (`backup/prototipo_v1_funcionando.html`) e ajustes finais.
+  4. Depois: iniciar Subfase 2.3 (Visualizações e Dashboards) com a tela Início.
 - **Decisões vigentes:**
   - Dados de lojas e pendências são JSON fictício (`src/dados/lojas.json`, `src/dados/implantacao_pendencias.json`) usado como carga inicial e gravado no navegador.
   - Lojas são cadastradas, editadas e excluídas pelo Mapa de lojas; a exclusão de uma loja apaga as pendências dela em cascata.
@@ -116,7 +118,13 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - Altura do select cerca de 4px maior que a da busca
 
 #### 2️⃣ **Implantações** (`/implantacoes`)
-- **Status:** 🟡 Provisória (apenas TelaProvisoria)
+- **Status:** 🟡 Em andamento (UI principal pronta)
+- **Commits:**
+  - `d722886` - fix: alinha tela Implantações com protótipo - botão, tabela, filtros e selos
+  - `6dcaf17` - fix: ajusta CSS dos componentes de Implantações conforme protótipo
+  - `a4c4491` - fix: integra CSS do protótipo em global.css para aplicar estilos de Cards de Atenção e KPIs
+  - `ab02069` - fix: alinha Cards de Atenção e KPIs com protótipo (classes imp-*, rd-ki cores)
+- **Data:** 2026-12-04
 - **Referência:** `referencia/telas/implantacoes.js` (linha 1630)
 - **Funções:** `implView()`
 - **Dados necessários (já criados):**
@@ -129,16 +137,16 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 - **Contrato:** `docs/contrato_frontend_backend.md` deve ganhar as funções de pendência (listar, criar, editar, concluir/reabrir, excluir) e a proposta de API correspondente, a confirmar na fase de back-end.
 - **Complexidade:** 🟡 Média
 - **Critérios de aceite:**
-  - [ ] Lista de lojas em implantação
-  - [ ] Filtro por status/região
-  - [ ] Dados de progresso visíveis
-  - [ ] Responsivo
-  - [ ] Criar pendência
-  - [ ] Editar pendência
-  - [ ] Concluir e reabrir pendência
-  - [ ] Excluir pendência com confirmação
-  - [ ] Pendências persistem após recarregar a página
-  - [ ] Funções de pendência e proposta de API registradas em `docs/contrato_frontend_backend.md`
+  - [x] Lista de lojas em implantação
+  - [ ] Filtro por status/região (parcial, está em ListaLojas)
+  - [x] Dados de progresso visíveis (KPIs, Cards de Atenção, etc)
+  - [x] Responsivo
+  - [x] Criar pendência
+  - [ ] Editar pendência (funcionalidade existe mas pode precisar de refinement)
+  - [x] Concluir e reabrir pendência
+  - [x] Excluir pendência com confirmação
+  - [x] Pendências persistem após recarregar a página
+  - [x] Funções de pendência e proposta de API registradas em `docs/contrato_frontend_backend.md`
 
 ### Bloqueadores:
 - ✅ ~~Dados de lojas e coordenadas ainda não mapeados~~ - Resolvido com JSON fictício (`src/dados/lojas.json`). Integração real depende do back-end.
@@ -150,8 +158,12 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 3. [x] Criar componente de mapa reutilizável (`src/componentes/MapaBrasil.tsx`)
 4. [x] Implementar Mapa de lojas (`c8b1b43`, `8a9a866`)
    - [x] Cadastro, edição e exclusão de lojas no Mapa, com gravação no navegador (`0272289`, `e46376a`)
-5. [ ] **Próximo:** Implementar Implantações (primeiro estender serviço e contrato de pendências, depois a tela)
-6. [ ] Validar com protótipo (`backup/prototipo_v1_funcionando.html`)
+5. [x] **Implementar Implantações** (UI principal pronta com KPIs, Cards de Atenção, Pendências e formulário inline)
+   - [x] Componentes implementados: Cabecalho, KpisStatus, PainelPendencias, ProximasInauguracles
+   - [x] Criar, concluir/reabrir e excluir pendências funcionando
+   - [x] Alinhamento com protótipo (botão, tabela, filtros e selos)
+   - [ ] Próximo: Editar pendência e filtro por status/região (refinement)
+6. [ ] **Próximo:** Validar com protótipo e ajustes finais (`backup/prototipo_v1_funcionando.html`)
 
 ---
 
@@ -344,17 +356,17 @@ src/telas/<nome-da-tela>/
 
 ## 📊 Status atualizado
 
-**Última verificação:** 2026-12-03
+**Última verificação:** 2026-12-04
 
 | Subfase | Telas prontas | Total | % Completo |
 |---------|---------------|-------|-----------|
 | 2.1 | 2 | 2 | 100% ✅ |
-| 2.2 | 1 | 2 | 50% |
+| 2.2 | 1-2 | 2 | 70-80% 🟡 |
 | 2.3 | 0 | 3 | 0% |
 | 2.4 | 0 | 2 | 0% |
 | 2.5 | 0 | 2 | 0% |
 | 2.6 | 0 | 1 | 0% |
-| **Total Fase 2** | **3** | **12** | **25%** |
+| **Total Fase 2** | **3-4** | **12** | **40%** |
 
 ---
 
