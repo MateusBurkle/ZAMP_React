@@ -37,6 +37,7 @@ export function ProximasInauguracles({ lojas, onSelecionar }: ProximasInauguracl
       <section className="proximas-inauguracles">
         <h2>
           <Icone name="calendar" /> Próximas inaugurações
+          <a href="#" onClick={(e) => { e.preventDefault(); }}>Ver todas</a>
         </h2>
         <p className="proximas-inauguracles__vazio">
           Nenhuma inauguração futura com data cadastrada.
@@ -49,6 +50,7 @@ export function ProximasInauguracles({ lojas, onSelecionar }: ProximasInauguracl
     <section className="proximas-inauguracles">
       <h2>
         <Icone name="calendar" /> Próximas inaugurações
+        <a href="#" onClick={(e) => { e.preventDefault(); }}>Ver todas</a>
       </h2>
 
       <ul className="proximas-inauguracles__lista">

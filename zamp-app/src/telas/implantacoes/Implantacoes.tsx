@@ -27,6 +27,7 @@ import { ListaLojas } from './ListaLojas.tsx';
 import { PainelPendencias } from './PainelPendencias.tsx';
 import { FormularioPendencia } from './FormularioPendencia.tsx';
 import { ConfirmarExclusaoPendencia } from './ConfirmarExclusaoPendencia.tsx';
+import { FormularioLoja } from '../mapa-lojas/FormularioLoja.tsx';
 import './implantacoes.css';
 
 type EstadoCarga = 'carregando' | 'sucesso' | 'erro';
@@ -47,6 +48,10 @@ interface ExclusaoAberta {
   pendencia: PendenciaImplantacao;
 }
 
+interface FormularioLojaAberto {
+  tipo: 'nova-loja' | 'editar-loja';
+}
+
 function Implantacoes() {
   const [carga, setCarga] = useState<Carga>({ estado: 'carregando' });
   const [lojas, setLojas] = useState<Loja[]>([]);
@@ -57,6 +62,7 @@ function Implantacoes() {
   const [filtros, setFiltros] = useState<FiltrosImplantacoes>(FILTROS_INICIAIS);
   const [formularioPendencia, setFormularioPendencia] = useState<FormularioAberto | null>(null);
   const [exclusaoPendencia, setExclusaoPendencia] = useState<ExclusaoAberta | null>(null);
+  const [formularioLoja, setFormularioLoja] = useState<FormularioLojaAberto | null>(null);
 
   // Carrega lojas e pendências ao montar e quando versao muda
   useEffect(() => {
@@ -96,7 +102,10 @@ function Implantacoes() {
   return (
     <div className="implantacoes">
       {/* Cabeçalho com ícone, título, subtítulo e botão */}
-      <Cabecalho podeEditar={true} />
+      <Cabecalho
+        podeEditar={true}
+        onNovaImplantacao={() => setFormularioLoja({ tipo: 'nova-loja' })}
+      />
 
       {/* Exige atenção agora */}
       <CardsAtencao
@@ -116,16 +125,6 @@ function Implantacoes() {
           <ProximasInauguracles lojas={lojas} onSelecionar={setLojaSelecionada} />
         </div>
       </div>
-
-      {/* Lista de implantações (full-width, fora do grid) */}
-      <ListaLojas
-        lojas={lojas}
-        pendencias={pendencias}
-        filtros={filtros}
-        onFiltrosChange={setFiltros}
-        lojaSelecionada={lojaSelecionada}
-        onSelecionar={setLojaSelecionada}
-      />
 
       {/* Painel de pendências (exibe apenas se uma loja está selecionada) */}
       {lojaAtual && (
@@ -147,8 +146,20 @@ function Implantacoes() {
             await reabrirPendencia(id);
             setVersao((v) => v + 1);
           }}
+          onFechar={() => setLojaSelecionada(null)}
+          onPendenciaAdicionada={() => setVersao((v) => v + 1)}
         />
       )}
+
+      {/* Lista de implantações (full-width, fora do grid) */}
+      <ListaLojas
+        lojas={lojas}
+        pendencias={pendencias}
+        filtros={filtros}
+        onFiltrosChange={setFiltros}
+        lojaSelecionada={lojaSelecionada}
+        onSelecionar={setLojaSelecionada}
+      />
 
       {/* Formulário de pendência (modal) */}
       {formularioPendencia && (
@@ -173,6 +184,21 @@ function Implantacoes() {
           }}
           onCancelar={() => setExclusaoPendencia(null)}
         />
+      )}
+
+      {/* Formulário de loja (nova implantação) */}
+      {formularioLoja && formularioLoja.tipo === 'nova-loja' && (
+        <div className="formulario-loja-modal">
+          <FormularioLoja
+            loja={null}
+            lojas={lojas}
+            onSalvar={() => {
+              setFormularioLoja(null);
+              setVersao((v) => v + 1);
+            }}
+            onCancelar={() => setFormularioLoja(null)}
+          />
+        </div>
       )}
     </div>
   );

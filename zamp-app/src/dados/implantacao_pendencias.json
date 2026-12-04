@@ -6,7 +6,8 @@
     "categoria": "documentacao",
     "prazo": "2027-01-15",
     "critica": false,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-002",
@@ -15,7 +16,8 @@
     "categoria": "licencas",
     "prazo": "2026-11-25",
     "critica": true,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-003",
@@ -24,7 +26,8 @@
     "categoria": "documentacao",
     "prazo": "2026-10-30",
     "critica": false,
-    "concluida": true
+    "concluida": true,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-004",
@@ -33,7 +36,8 @@
     "categoria": "obras",
     "prazo": "2026-12-20",
     "critica": false,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": true
   },
   {
     "id": "pend-005",
@@ -42,7 +46,8 @@
     "categoria": "montadora",
     "prazo": "2026-11-28",
     "critica": true,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-006",
@@ -51,7 +56,8 @@
     "categoria": "montadora",
     "prazo": "2026-11-30",
     "critica": true,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-007",
@@ -60,7 +66,8 @@
     "categoria": "obras",
     "prazo": "2026-12-05",
     "critica": false,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": true
   },
   {
     "id": "pend-008",
@@ -69,7 +76,8 @@
     "categoria": "licencas",
     "prazo": "2026-12-04",
     "critica": true,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-009",
@@ -78,7 +86,8 @@
     "categoria": "equipamentos",
     "prazo": "2027-02-15",
     "critica": false,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-010",
@@ -87,7 +96,8 @@
     "categoria": "outros",
     "prazo": null,
     "critica": false,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-011",
@@ -96,7 +106,8 @@
     "categoria": "equipamentos",
     "prazo": "2026-11-15",
     "critica": true,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-012",
@@ -105,7 +116,8 @@
     "categoria": "documentacao",
     "prazo": "2026-11-01",
     "critica": false,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-013",
@@ -114,7 +126,8 @@
     "categoria": "outros",
     "prazo": "2027-01-10",
     "critica": false,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": true
   },
   {
     "id": "pend-014",
@@ -123,7 +136,8 @@
     "categoria": "montadora",
     "prazo": "2027-01-05",
     "critica": false,
-    "concluida": true
+    "concluida": true,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-015",
@@ -132,7 +146,8 @@
     "categoria": "licencas",
     "prazo": "2027-02-28",
     "critica": false,
-    "concluida": false
+    "concluida": false,
+    "pos_inauguracao": false
   },
   {
     "id": "pend-016",
@@ -141,6 +156,7 @@
     "categoria": "obras",
     "prazo": "2026-11-20",
     "critica": false,
-    "concluida": true
+    "concluida": true,
+    "pos_inauguracao": true
   }
 ]

@@ -103,7 +103,7 @@ export function KpisStatus({ lojas, pendencias }: KpisStatusProps) {
       cor: 'magenta',
     },
     {
-      icone: 'alert',
+      icone: 'flag',
       titulo: 'Itens de atenção',
       valor: contarItensAtencao(lojasAbertas),
       cor: contarItensAtencao(lojasAbertas) > 0 ? 'red' : 'green',
