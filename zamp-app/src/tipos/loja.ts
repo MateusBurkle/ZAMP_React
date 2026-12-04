@@ -46,6 +46,7 @@ export interface PendenciaImplantacao {
   prazo?: string | null;
   critica: boolean;
   concluida: boolean;
+  pos_inauguracao?: boolean;
 }
 
 /** Par [valor, rótulo] na ordem de exibição do protótipo */
@@ -119,4 +120,21 @@ export const UFS_BRASIL: readonly string[] = [
   'SE',
   'SP',
   'TO',
+];
+
+/** Status/selo do sistema (validação) */
+export type SealSistema = 'DECLARADO' | 'VALIDAR';
+
+export interface Sistema {
+  id: string;
+  name: string;
+  host: string | null;
+  purpose: string;
+  seal: SealSistema;
+  notes: string[];
+}
+
+export const SEALS_SISTEMA: ReadonlyArray<Rotulo<SealSistema>> = [
+  ['DECLARADO', 'Declarado'],
+  ['VALIDAR', 'Validar'],
 ];

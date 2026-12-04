@@ -1,0 +1,237 @@
+/* Estilos para a tela de Sistemas */
+
+.sistemas-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.sistemas-header {
+  margin-bottom: 2rem;
+}
+
+.page-title {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.5rem 0;
+  color: var(--foreground, #000);
+}
+
+.text-muted-foreground {
+  color: var(--muted-foreground, #666);
+}
+
+.text-sm {
+  font-size: 0.875rem;
+}
+
+/* Campo de busca */
+.sistemas-busca {
+  margin-bottom: 2rem;
+}
+
+.relative {
+  position: relative;
+}
+
+.absolute {
+  position: absolute;
+}
+
+.top-2\.5 {
+  top: 0.625rem;
+}
+
+.left-3 {
+  left: 0.75rem;
+}
+
+.size-4 {
+  width: 1rem;
+  height: 1rem;
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border, #ccc);
+  border-radius: 0.375rem;
+  background-color: var(--background, #fff);
+  color: var(--foreground, #000);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--primary, #2563eb);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.field::placeholder {
+  color: var(--muted-foreground, #666);
+}
+
+/* Wrapper da tabela (responsivo) */
+.sistemas-tabela-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border, #ccc);
+  border-radius: 0.375rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Tabela */
+.sistemas-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--background, #fff);
+}
+
+.sistemas-tabela thead {
+  background-color: var(--muted, #f5f5f5);
+  border-bottom: 2px solid var(--border, #ccc);
+}
+
+.sistemas-tabela th {
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--foreground, #000);
+  border-right: 1px solid var(--border, #ccc);
+}
+
+.sistemas-tabela th:last-child {
+  border-right: none;
+}
+
+.th-botao {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-weight: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.th-botao:hover {
+  color: var(--primary, #2563eb);
+  text-decoration: underline;
+}
+
+.ml-1 {
+  margin-left: 0.25rem;
+}
+
+.sistemas-tabela tbody tr {
+  border-bottom: 1px solid var(--border, #ccc);
+  transition: background-color 0.1s;
+}
+
+.sistemas-tabela tbody tr:hover {
+  background-color: var(--muted, #f5f5f5);
+}
+
+.sistemas-tabela td {
+  padding: 0.75rem;
+  color: var(--foreground, #000);
+  font-size: 0.875rem;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.font-mono {
+  font-family: 'Monaco', 'Courier New', monospace;
+}
+
+.text-xs {
+  font-size: 0.75rem;
+}
+
+/* Selos/badges de status */
+.seal {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.seal-declarado {
+  background-color: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.seal-validar {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* Estado vazio */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  border: 1px solid var(--border, #ccc);
+  border-radius: 0.375rem;
+  background-color: var(--muted, #f5f5f5);
+}
+
+.empty-state p {
+  margin: 0.5rem 0;
+}
+
+/* Responsivo para mobile */
+@media (max-width: 768px) {
+  .sistemas-container {
+    padding: 1rem;
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+  }
+
+  .sistemas-tabela {
+    font-size: 0.75rem;
+  }
+
+  .sistemas-tabela th,
+  .sistemas-tabela td {
+    padding: 0.5rem 0.25rem;
+  }
+
+  .field {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  /* Oculta colunas menos importantes em mobile */
+  @media (max-width: 480px) {
+    .sistemas-tabela th:nth-child(2),
+    .sistemas-tabela td:nth-child(2) {
+      display: none;
+    }
+
+    .sistemas-tabela th:nth-child(3),
+    .sistemas-tabela td:nth-child(3) {
+      display: none;
+    }
+  }
+}
