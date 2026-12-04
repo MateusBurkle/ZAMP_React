@@ -30,9 +30,20 @@
 }
 
 .mapa-secao__header h2 > svg,
-.mapa-secao__header h2 > i {
+.mapa-secao__header h2 > i,
+.mapa-secao__header h2 > .icone {
   font-size: 1.5rem;
   color: var(--cor-primaria);
+}
+
+/* Mapa sem fundo cinza */
+.mapa-secao__mapa {
+  background: none;
+}
+
+.mp-map {
+  background: none !important;
+  box-shadow: none !important;
 }
 
 .mapa-secao__limpar {

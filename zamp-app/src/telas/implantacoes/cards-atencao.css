@@ -5,6 +5,30 @@
  * As demais classes (imp-ats, imp-at, imp-br, imp-tag, etc) vêm do protótipo (global.css → css/style.css)
  */
 
+/* Título "Exige atenção agora" - esconde ícone de alerta */
+.imp-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.imp-h > .icone {
+  display: none;
+}
+
+/* Grid responsivo: 1 item = largura total, 2+ = grid automático */
+.imp-ats {
+  display: grid;
+}
+
+.imp-ats:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
+.imp-ats:not(:has(> :only-child)) {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
 /* Sobrescrita para garantir compatibilidade com classes do protótipo */
 .imp-at > .icone {
   width: 20px;

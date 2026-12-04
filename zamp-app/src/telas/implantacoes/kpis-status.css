@@ -12,6 +12,38 @@
   flex: none;
 }
 
+/* Grid 9 KPIs - Responsivo
+ * Desktop (>1250px): 9 colunas (1 linha)
+ * Tablet (1024-1250px): 3 colunas
+ * Mobile (<1024px): 2 colunas
+ * Cards compactos com ícone, título e valor
+ */
+.imp-kp {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 1250px) {
+  .imp-kp {
+    grid-template-columns: repeat(9, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .imp-kp {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .imp-kp {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+}
+
 .kpi-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

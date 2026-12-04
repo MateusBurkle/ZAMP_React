@@ -17,6 +17,7 @@ import {
   FILTROS_INICIAIS,
   type FiltrosImplantacoes,
 } from './implantacoes-utilitarios.ts';
+import Cabecalho from './Cabecalho.tsx';
 import { KpisStatus } from './KpisStatus.tsx';
 import { CardsAtencao } from './CardsAtencao.tsx';
 import { MapaSecao } from './MapaSecao.tsx';
@@ -94,32 +95,39 @@ function Implantacoes() {
 
   return (
     <div className="implantacoes">
-      <h1>Implantações</h1>
-      <KpisStatus lojas={lojas} pendencias={pendencias} />
+      {/* Cabeçalho com ícone, título, subtítulo e botão */}
+      <Cabecalho podeEditar={false} />
 
+      {/* Exige atenção agora */}
       <CardsAtencao
         lojas={lojas}
         pendencias={pendencias}
         onSelecionar={setLojaSelecionada}
       />
 
+      {/* Indicadores de status (KPIs) */}
+      <KpisStatus lojas={lojas} pendencias={pendencias} />
+
+      {/* Grid 2-colunas: Mapa (esq) + Pipeline + Próximas (dir) */}
       <div className="implantacoes-g2">
+        <MapaSecao lojas={lojas} uf={ufSelecionada} onUfChange={setUfSelecionada} />
         <div className="implantacoes-col">
-          <MapaSecao lojas={lojas} uf={ufSelecionada} onUfChange={setUfSelecionada} />
           <PipelineImplantacao lojas={lojas} />
           <ProximasInauguracles lojas={lojas} onSelecionar={setLojaSelecionada} />
         </div>
-
-        <ListaLojas
-          lojas={lojas}
-          pendencias={pendencias}
-          filtros={filtros}
-          onFiltrosChange={setFiltros}
-          lojaSelecionada={lojaSelecionada}
-          onSelecionar={setLojaSelecionada}
-        />
       </div>
 
+      {/* Lista de implantações (full-width, fora do grid) */}
+      <ListaLojas
+        lojas={lojas}
+        pendencias={pendencias}
+        filtros={filtros}
+        onFiltrosChange={setFiltros}
+        lojaSelecionada={lojaSelecionada}
+        onSelecionar={setLojaSelecionada}
+      />
+
+      {/* Painel de pendências (exibe apenas se uma loja está selecionada) */}
       {lojaAtual && (
         <PainelPendencias
           loja={lojaAtual}
@@ -142,6 +150,7 @@ function Implantacoes() {
         />
       )}
 
+      {/* Formulário de pendência (modal) */}
       {formularioPendencia && (
         <FormularioPendencia
           lojaId={formularioPendencia.lojaId || lojaSelecionada || ''}
@@ -154,6 +163,7 @@ function Implantacoes() {
         />
       )}
 
+      {/* Confirmação de exclusão de pendência (modal) */}
       {exclusaoPendencia && (
         <ConfirmarExclusaoPendencia
           pendencia={exclusaoPendencia.pendencia}

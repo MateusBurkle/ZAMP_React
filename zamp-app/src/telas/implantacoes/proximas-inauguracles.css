@@ -20,10 +20,32 @@
   margin: 0 0 var(--espaco-4) 0;
 }
 
+.proximas-inauguracles h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
 .proximas-inauguracles h2 > svg,
-.proximas-inauguracles h2 > i {
+.proximas-inauguracles h2 > i,
+.proximas-inauguracles h2 > .icone {
   font-size: 1.5rem;
   color: var(--cor-primaria);
+}
+
+/* Link "Ver todas" à direita do título */
+.proximas-inauguracles h2 > a {
+  font-size: 0.875rem;
+  color: var(--cor-primaria);
+  text-decoration: none;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.proximas-inauguracles h2 > a:hover {
+  text-decoration: underline;
 }
 
 .proximas-inauguracles__lista {
@@ -40,15 +62,17 @@
   padding: 0;
 }
 
+/* Item da lista: Sem fundo individual, apenas borda */
 .proximas-inauguracles__item {
   width: 100%;
   display: flex;
   align-items: center;
   gap: var(--espaco-3);
-  padding: var(--espaco-3);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-medio);
-  background: var(--cor-suave);
+  padding: var(--espaco-3) 0;
+  border: none;
+  border-bottom: 1px solid var(--cor-borda);
+  border-radius: 0;
+  background: transparent;
   color: var(--cor-texto);
   font-family: inherit;
   font-size: 0.875rem;
@@ -57,20 +81,24 @@
   text-align: left;
 }
 
-.proximas-inauguracles__item:hover {
-  background: var(--cor-realce);
-  border-color: var(--cor-primaria);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
+.proximas-inauguracles__item:last-child {
+  border-bottom: none;
 }
 
+.proximas-inauguracles__item:hover {
+  background: rgba(79, 70, 240, 0.05);
+  box-shadow: none;
+  transform: none;
+}
+
+/* Avatar redondo da marca */
 .proximas-inauguracles__marca {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--raio-pequeno);
+  border-radius: 50%;
   background: var(--cor-cartao);
   font-weight: var(--peso-titulo);
   font-size: 0.75rem;
@@ -102,6 +130,7 @@
   white-space: nowrap;
 }
 
+/* Data com ícone calendário pequeno */
 .proximas-inauguracles__data {
   display: flex;
   align-items: center;
@@ -110,25 +139,37 @@
   font-size: 0.875rem;
   font-weight: var(--peso-texto-destaque);
   color: var(--cor-texto);
+  white-space: nowrap;
 }
 
 .proximas-inauguracles__data > svg,
-.proximas-inauguracles__data > i {
-  font-size: 1rem;
+.proximas-inauguracles__data > i,
+.proximas-inauguracles__data > .icone {
+  font-size: 0.875rem;
   color: var(--cor-primaria);
+  width: 16px;
+  height: 16px;
 }
 
+/* Risco: Selo com bandeira + texto */
 .proximas-inauguracles__risco {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 99px;
   flex-shrink: 0;
-  font-size: 1.25rem;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .proximas-inauguracles__risco > svg,
-.proximas-inauguracles__risco > i {
-  font-size: 1.25rem;
+.proximas-inauguracles__risco > i,
+.proximas-inauguracles__risco > .icone {
+  font-size: 12px;
+  width: 13px;
+  height: 13px;
 }
 
 .proximas-inauguracles__vazio {
