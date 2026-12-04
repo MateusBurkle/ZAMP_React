@@ -1,0 +1,17 @@
+/* Regras exclusivas da tela 13-guia-de-uso. Carregar depois de ../00-compartilhado/compartilhado.css */
+.gd-idx{display:flex;flex-wrap:wrap;gap:6px}
+.gd-idx .chip3{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.gd-idx .i3{width:14px;height:14px}
+.gd-sec header{display:flex;gap:12px;align-items:center}
+.gd-sec h2{margin:0;font:700 18px var(--f3)}
+.gd-sec header p{margin:2px 0 0}
+.gd-n{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--primary);color:var(--primary-foreground);font:700 13px var(--f3)}
+.gd-ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.55}
+.gd-ol li::marker{color:var(--primary);font-weight:700}
+.gd-dica{padding:12px 14px;border-radius:12px;background:var(--muted);font-size:13.5px;line-height:1.5}
+.gd-dica ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.gd-go{justify-self:start;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.gd-wrap,.gd-sec,.gd-wrap>*{min-width:0;max-width:100%}
+.gd-ol{list-style:decimal}
+.gd-dica ul{list-style:disc}
+.gd-sec li{overflow-wrap:anywhere}

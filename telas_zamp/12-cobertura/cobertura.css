@@ -1,0 +1,35 @@
+/* Regras exclusivas da tela 12-cobertura. Carregar depois de ../00-compartilhado/compartilhado.css */
+.call4.warn{background:var(--warning-subtle);border-color:color-mix(in oklab,var(--warning) 25%,transparent)}
+.cv-k .kp4>div{background:var(--background)}
+.cv-lg{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cv-lg li{display:grid;grid-template-columns:14px 1fr auto 44px;align-items:center;gap:8px;font-size:13.5px}
+.cv-lg b{font-weight:600}
+.cv-lg small{color:var(--muted-foreground);text-align:right}
+.hb4{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:4px}
+.hb4 a{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;align-items:center;gap:12px;padding:6px 8px;border-radius:10px;color:inherit;text-decoration:none}
+.hb4 a:hover{background:var(--card)}
+.hb-n{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-t{display:block}
+.hb-b{display:flex;gap:2px;height:14px}
+.hb-b span{border-radius:3px}
+.hb-b .ok{background:var(--success)}
+.hb-b .warn{background:color-mix(in oklab,var(--warning) 55%,#f2c46a)}
+.hb-b .bad{background:var(--danger)}
+.hb-v{font:500 12.5px var(--m3);color:var(--muted-foreground);text-align:right}
+.tv4{margin-top:12px;font-size:13px}
+.tv4 summary{cursor:pointer;color:var(--primary);font-weight:500}
+.tv4 table{margin-top:10px;width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+.tv4 th,.tv4 td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:left}
+.tv4 thead th{background:var(--muted);font-size:12px}
+.gr4{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.gr4 a:hover{box-shadow:var(--sh1)}
+.gr4 a>b{font-weight:600}
+.gr-s{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px;color:var(--muted-foreground);margin-top:auto}
+.gr-s b{color:var(--foreground)}
+@media (max-width:1100px){
+.cv4{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+.hb4 a{grid-template-columns:110px minmax(0,1fr) 30px;gap:8px}
+}
+.tv4>table{display:block;max-width:100%;overflow-x:auto}
