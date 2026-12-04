@@ -10,7 +10,8 @@
  * - Estado de carregamento
  */
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import Inicio from './Inicio';
@@ -78,6 +79,21 @@ const mockSistemas: Sistema[] = [
   },
 ];
 
+function LocalAtual() {
+  const { pathname, search } = useLocation();
+  return <div data-testid="local-atual">{pathname + search}</div>;
+}
+
+function renderizar() {
+  return render(
+    <MemoryRouter initialEntries={['/']}>
+      <Routes>
+        <Route path="*" element={<><Inicio /><LocalAtual /></>} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
 describe('Tela Início', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -96,7 +112,7 @@ describe('Tela Início', () => {
   });
 
   it('deve renderizar o título e subtítulo', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1, name: 'Visão Executiva' })).toBeInTheDocument();
@@ -105,7 +121,7 @@ describe('Tela Início', () => {
   });
 
   it('deve exibir buscador com chips', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       const input = screen.getByPlaceholderText(/O que você precisa fazer/);
@@ -118,7 +134,7 @@ describe('Tela Início', () => {
   });
 
   it('deve exibir 4 KPIs (Procedimentos, Gravações, Demandas, Cobertura)', async () => {
-    const { container } = render(<Inicio />);
+    const { container } = renderizar();
 
     await waitFor(() => {
       const kpis = container.querySelectorAll('.rd-kpi');
@@ -134,7 +150,7 @@ describe('Tela Início', () => {
   });
 
   it('deve exibir buscador com chips', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       const input = screen.getByPlaceholderText(/O que você precisa fazer/);
@@ -143,7 +159,7 @@ describe('Tela Início', () => {
   });
 
   it('deve exibir a seção "Cobertura por sistema"', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       expect(screen.getByText('Cobertura por sistema')).toBeInTheDocument();
@@ -152,7 +168,7 @@ describe('Tela Início', () => {
   });
 
   it('deve listar os sistemas com contagem de passos', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       expect(screen.getByText('SOMA')).toBeInTheDocument();
@@ -162,7 +178,7 @@ describe('Tela Início', () => {
   });
 
   it('deve exibir a seção "Status dos passos"', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       expect(screen.getByText('Status dos passos')).toBeInTheDocument();
@@ -170,7 +186,7 @@ describe('Tela Início', () => {
   });
 
   it('deve contar status dos passos corretamente', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       // Verificar que os status são exibidos com números
@@ -185,7 +201,7 @@ describe('Tela Início', () => {
   });
 
   it('deve exibir a seção "Demandas por lista"', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       expect(screen.getByText('Demandas por lista')).toBeInTheDocument();
@@ -194,7 +210,7 @@ describe('Tela Início', () => {
   });
 
   it('deve exibir a seção "Próximos prazos"', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       expect(screen.getByText('Próximos prazos')).toBeInTheDocument();
@@ -203,7 +219,7 @@ describe('Tela Início', () => {
   });
 
   it('deve exibir a seção "Acesso rápido" com 5 ícones', async () => {
-    const { container } = render(<Inicio />);
+    const { container } = renderizar();
 
     await waitFor(() => {
       expect(screen.getByText('Acesso rápido')).toBeInTheDocument();
@@ -214,38 +230,35 @@ describe('Tela Início', () => {
     });
   });
 
-  it('deve ter links de acesso rápido com roteamento correto', async () => {
-    const { container } = render(<Inicio />);
-
-    await waitFor(() => {
-      const quickLinksSection = container.querySelector('.rd-quick');
-      const linksQuick = quickLinksSection?.querySelectorAll('a') || [];
-
-      // Verificar que há 5 links
-      expect(linksQuick.length).toBe(5);
-
-      // Verificar hrefs específicas
-      let temBiblioteca = false,
-        temDemandas = false,
-        temMapa = false,
-        temSistemas = false,
-        temGravacoes = false;
-
-      linksQuick.forEach((link) => {
-        const href = link.getAttribute('href') || '';
-        if (href.includes('#/biblioteca')) temBiblioteca = true;
-        if (href.includes('#/demandas')) temDemandas = true;
-        if (href.includes('#/mapa')) temMapa = true;
-        if (href.includes('#/sistemas')) temSistemas = true;
-        if (href.includes('#/gravacoes')) temGravacoes = true;
-      });
-
-      expect(temBiblioteca).toBe(true);
-      expect(temDemandas).toBe(true);
-      expect(temMapa).toBe(true);
-      expect(temSistemas).toBe(true);
-      expect(temGravacoes).toBe(true);
+  it.each([
+    ['Novo procedimento', '/cadastro'],
+    ['Demandas', '/demandas'],
+    ['Gravações', '/gravacoes'],
+    ['Mapa de lojas', '/mapa'],
+    ['Sistemas', '/sistemas'],
+  ])('acesso rápido "%s" aponta e navega para %s', async (nome, destino) => {
+    const { container } = renderizar();
+    const secao = await waitFor(() => {
+      const el = container.querySelector('.rd-quick') as HTMLElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
     });
+    const link = within(secao).getByRole('link', { name: nome });
+    expect(link).toHaveAttribute('href', destino);
+    await userEvent.click(link);
+    expect(screen.getByTestId('local-atual')).toHaveTextContent(destino);
+  });
+
+  it.each([
+    ['Ver sistemas', '/sistemas'],
+    ['Abrir quadro', '/demandas'],
+    ['Calendário', '/demandas'],
+  ])('link de cabeçalho "%s" aponta e navega para %s', async (nome, destino) => {
+    renderizar();
+    const link = await screen.findByRole('link', { name: nome });
+    expect(link).toHaveAttribute('href', destino);
+    await userEvent.click(link);
+    expect(screen.getByTestId('local-atual')).toHaveTextContent(destino);
   });
 
   it('deve exibir estado de carregamento inicialmente', () => {
@@ -255,12 +268,12 @@ describe('Tela Início', () => {
       () => new Promise<Sistema[]>((resolve) => setTimeout(() => resolve([]), 100))
     );
 
-    render(<Inicio />);
+    renderizar();
     expect(screen.getByText(/Carregando panorama/)).toBeInTheDocument();
   });
 
   it('deve chamar obterTodosProcedimentos uma única vez', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       expect(procedimentosServico.obterTodosProcedimentos).toHaveBeenCalledTimes(1);
@@ -268,7 +281,7 @@ describe('Tela Início', () => {
   });
 
   it('deve chamar listarSistemas uma única vez', async () => {
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       expect(sistemasServico.listarSistemas).toHaveBeenCalledTimes(1);
@@ -297,7 +310,7 @@ describe('Tela Início', () => {
     vi.mocked(procedimentosServico.obterTodosProcedimentos).mockReturnValue(procedimentosExtendidos);
     vi.mocked(sistemasServico.listarSistemas).mockResolvedValue(sistemasExtendidos);
 
-    render(<Inicio />);
+    renderizar();
 
     await waitFor(() => {
       // Deve exibir até 6 sistemas (pode exibir menos conforme contagem de procedimentos)
@@ -308,7 +321,7 @@ describe('Tela Início', () => {
 
   it('deve renderizar resultados de busca como cards estruturados (.ax)', async () => {
     const user = userEvent.setup();
-    const { container } = render(<Inicio />);
+    const { container } = renderizar();
 
     // Aguardar carregamento
     await waitFor(() => {
@@ -328,7 +341,7 @@ describe('Tela Início', () => {
 
   it('deve exibir cards com ícone (2 caracteres do sistema), título, metadados e botão', async () => {
     const user = userEvent.setup();
-    const { container } = render(<Inicio />);
+    const { container } = renderizar();
 
     // Aguardar carregamento
     await waitFor(() => {
@@ -370,7 +383,7 @@ describe('Tela Início', () => {
 
   it('deve exibir primeiro card com classe .top', async () => {
     const user = userEvent.setup();
-    const { container } = render(<Inicio />);
+    const { container } = renderizar();
 
     await waitFor(() => {
       expect(screen.getByPlaceholderText(/O que você precisa fazer/)).toBeInTheDocument();
@@ -396,7 +409,7 @@ describe('Tela Início', () => {
 
   it('deve exibir mensagem de nenhum resultado quando busca não encontrar', async () => {
     const user = userEvent.setup();
-    const { container } = render(<Inicio />);
+    const { container } = renderizar();
 
     await waitFor(() => {
       expect(screen.getByPlaceholderText(/O que você precisa fazer/)).toBeInTheDocument();
@@ -414,7 +427,7 @@ describe('Tela Início', () => {
 
   it('deve ter links nos cards apontando para biblioteca/:id', async () => {
     const user = userEvent.setup();
-    const { container } = render(<Inicio />);
+    const { container } = renderizar();
 
     await waitFor(() => {
       expect(screen.getByPlaceholderText(/O que você precisa fazer/)).toBeInTheDocument();
@@ -427,10 +440,21 @@ describe('Tela Início', () => {
       const links = container.querySelectorAll('.ax a.btn3');
       expect(links.length).toBeGreaterThan(0);
 
-      const firstLink = links[0] as HTMLAnchorElement | null;
-      if (firstLink) {
-        expect(firstLink.href).toContain('#/biblioteca');
-      }
+      expect(links[0]?.getAttribute('href')).toBe('/biblioteca/proc-1');
     });
+  });
+
+  it('deve navegar para /biblioteca/:id do resultado ao clicar em Abrir', async () => {
+    const user = userEvent.setup();
+    renderizar();
+
+    const input = await screen.findByPlaceholderText(/O que você precisa fazer/);
+    await user.type(input, 'Consultar saldo');
+
+    const abrir = await screen.findByRole('link', { name: 'Abrir' });
+    expect(abrir.getAttribute('href')).toBe('/biblioteca/proc-2');
+
+    await user.click(abrir);
+    expect(screen.getByTestId('local-atual').textContent).toBe('/biblioteca/proc-2');
   });
 });

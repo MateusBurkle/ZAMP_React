@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { obterTodosProcedimentos, buscarProcedimentos } from '../../servicos/procedimentos-servico';
 import { listarSistemas } from '../../servicos/sistemas-servico';
 import type { Procedimento } from '../../tipos/procedimento';
@@ -240,9 +241,9 @@ export function Inicio() {
                       </small>
                       <span className="ax-why">Encontrado no nome</span>
                     </div>
-                    <a href={`#/biblioteca/${proc.id}`} className={`btn3 ${idx === 0 ? 'pri' : ''}`}>
+                    <Link to={`/biblioteca/${proc.id}`} className={`btn3 ${idx === 0 ? 'pri' : ''}`}>
                       Abrir
-                    </a>
+                    </Link>
                   </article>
                 );
               })}
@@ -326,7 +327,7 @@ export function Inicio() {
               <path d="M7 7h.01M7 17h.01" />
             </svg>
             Cobertura por sistema
-            <a href="#/sistemas">Ver sistemas</a>
+            <Link to="/sistemas">Ver sistemas</Link>
           </h2>
           <ul className="rd-bars">
             {sistemasComContagem.map(({ sistema, contagem, percentual }) => (
@@ -428,7 +429,7 @@ export function Inicio() {
               <path d="m9 12 2 2 4-4" />
             </svg>
             Demandas por lista
-            <a href="#/demandas">Abrir quadro</a>
+            <Link to="/demandas">Abrir quadro</Link>
           </h2>
           <p className="cap3">Nenhum quadro ainda. Crie o primeiro em Demandas.</p>
         </section>
@@ -456,7 +457,7 @@ export function Inicio() {
               <path d="M4 10h16M8 3v4M16 3v4" />
             </svg>
             Próximos prazos
-            <a href="#/demandas">Calendário</a>
+            <Link to="/demandas">Calendário</Link>
           </h2>
           <p className="cap3">Nenhum cartão em aberto com prazo.</p>
         </section>
@@ -471,42 +472,42 @@ export function Inicio() {
           Acesso rápido
         </h2>
         <div className="rd-quick">
-          <a href="#/biblioteca" className="quick-link">
+          <Link to="/cadastro" className="quick-link">
             <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M14 3H6v18h12V7z" />
               <path d="M14 3v4h4" />
             </svg>
             <span>Novo procedimento</span>
-          </a>
-          <a href="#/demandas" className="quick-link">
+          </Link>
+          <Link to="/demandas" className="quick-link">
             <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="4" y="4" width="16" height="16" rx="3" />
               <path d="m9 12 2 2 4-4" />
             </svg>
             <span>Demandas</span>
-          </a>
-          <a href="#/gravacoes" className="quick-link">
+          </Link>
+          <Link to="/gravacoes" className="quick-link">
             <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="3" />
               <path d="m10 9 5 3-5 3z" />
             </svg>
             <span>Gravações</span>
-          </a>
-          <a href="#/mapa" className="quick-link">
+          </Link>
+          <Link to="/mapa" className="quick-link">
             <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" />
               <path d="M9 4v14M15 6v14" />
             </svg>
             <span>Mapa de lojas</span>
-          </a>
-          <a href="#/sistemas" className="quick-link">
+          </Link>
+          <Link to="/sistemas" className="quick-link">
             <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="6" rx="2" />
               <rect x="3" y="14" width="18" height="6" rx="2" />
               <path d="M7 7h.01M7 17h.01" />
             </svg>
             <span>Sistemas</span>
-          </a>
+          </Link>
         </div>
       </section>
     </section>
