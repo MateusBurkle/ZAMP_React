@@ -1,0 +1,377 @@
+/**
+ * Estilos da tela Início
+ * Componentes: container, header, KPIs, grid de cards, lista de sistemas, status visual
+ */
+
+.inicio-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.inicio-header {
+  margin-bottom: 2rem;
+}
+
+.inicio-header h1 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  color: var(--cor-titulo);
+}
+
+.inicio-subtitulo {
+  font-size: 1rem;
+  color: var(--cor-texto-secundario);
+  margin: 0;
+}
+
+/* KPIs */
+.inicio-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.inicio-kpi {
+  padding: 1.5rem;
+  border-radius: 8px;
+  border-left: 4px solid;
+  background: var(--cor-cartao);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.inicio-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.inicio-kpi-primary {
+  border-left-color: #0054ec;
+}
+
+.inicio-kpi-success {
+  border-left-color: #28a745;
+}
+
+.inicio-kpi-warning {
+  border-left-color: #ffc107;
+}
+
+.inicio-kpi-numero {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--cor-titulo);
+  margin-bottom: 0.5rem;
+}
+
+.inicio-kpi-titulo {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--cor-titulo);
+  margin-bottom: 0.25rem;
+}
+
+.inicio-kpi-subtitulo {
+  font-size: 0.85rem;
+  color: var(--cor-texto-secundario);
+}
+
+/* Grid de 3 colunas */
+.inicio-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* Boxes */
+.inicio-box {
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-cartao);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.inicio-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.inicio-box h2 {
+  font-size: 1.1rem;
+  margin: 0;
+  color: var(--cor-titulo);
+}
+
+.inicio-link {
+  font-size: 0.85rem;
+  color: #0054ec;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.inicio-link:hover {
+  color: #0040b8;
+  text-decoration: underline;
+}
+
+/* Lista de sistemas */
+.inicio-lista-sistemas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.inicio-sistema-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.inicio-sistema-nome {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--cor-titulo);
+}
+
+.inicio-sistema-barra {
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.inicio-sistema-barra-preenchida {
+  height: 100%;
+  background: linear-gradient(90deg, #0054ec, #00fafb);
+  transition: width 0.3s ease;
+  border-radius: 3px;
+}
+
+.inicio-sistema-numero {
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+}
+
+.inicio-legenda {
+  font-size: 0.8rem;
+  color: var(--cor-texto-secundario);
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* Status visual */
+.inicio-status-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1rem 0;
+  padding: 1rem;
+  background: rgba(0, 84, 236, 0.05);
+  border-radius: 6px;
+}
+
+.inicio-status-numero {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0054ec;
+}
+
+.inicio-status-label {
+  font-size: 0.85rem;
+  color: var(--cor-texto-secundario);
+  margin-top: 0.25rem;
+}
+
+/* Lista de status */
+.inicio-lista-status {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inicio-lista-status li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.inicio-badge {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.inicio-confirmado {
+  background: #28a745;
+}
+
+.inicio-inferido {
+  background: #ffc107;
+}
+
+.inicio-pendente {
+  background: #dc3545;
+}
+
+.inicio-lista-status b {
+  color: var(--cor-titulo);
+  font-weight: 600;
+}
+
+/* Lista de procedimentos */
+.inicio-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inicio-lista li {
+  margin: 0;
+  padding: 0;
+}
+
+.inicio-lista a {
+  display: block;
+  padding: 0.5rem;
+  border-radius: 4px;
+  text-decoration: none;
+  color: #0054ec;
+  transition: background 0.2s, color 0.2s;
+}
+
+.inicio-lista a:hover {
+  background: rgba(0, 84, 236, 0.05);
+  color: #0040b8;
+}
+
+.inicio-proc-nome {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--cor-titulo);
+  margin-bottom: 0.2rem;
+}
+
+.inicio-lista small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--cor-texto-secundario);
+}
+
+/* Vazio */
+.inicio-vazio {
+  text-align: center;
+  padding: 1rem;
+  color: var(--cor-texto-secundario);
+  font-size: 0.9rem;
+}
+
+/* Atalhos */
+.inicio-box-atalhos {
+  grid-column: 1 / -1;
+}
+
+.inicio-atalhos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.inicio-atalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--cor-borda);
+  background: rgba(0, 84, 236, 0.02);
+  text-decoration: none;
+  color: #0054ec;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.inicio-atalho:hover {
+  background: rgba(0, 84, 236, 0.1);
+  border-color: #0054ec;
+  transform: translateY(-2px);
+}
+
+.inicio-atalho-icone {
+  font-size: 1.5rem;
+}
+
+/* Carregando */
+.inicio-carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  font-size: 1rem;
+  color: var(--cor-texto-secundario);
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+  .inicio-container {
+    padding: 1rem 0.5rem;
+  }
+
+  .inicio-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .inicio-kpis {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .inicio-grid-3 {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .inicio-atalhos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .inicio-container {
+    padding: 1rem 0.25rem;
+  }
+
+  .inicio-kpi-numero {
+    font-size: 1.5rem;
+  }
+
+  .inicio-atalhos {
+    grid-template-columns: 1fr;
+  }
+
+  .inicio-box-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}
