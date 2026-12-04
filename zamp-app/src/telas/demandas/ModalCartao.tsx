@@ -124,7 +124,14 @@ function ModalCartao({
   useBloqueioDeFundo(fundo);
 
   useEffect(() => {
-    campoTitulo.current?.focus();
+    const campo = campoTitulo.current;
+    campo?.focus();
+    // O foco leva o cursor ao fim do texto; em telas estreitas isso rolaria o campo e cortaria o
+    // início do título. Volta o cursor e a rolagem ao começo.
+    if (campo) {
+      campo.setSelectionRange(0, 0);
+      campo.scrollLeft = 0;
+    }
     return () => {
       // Devolve o foco ao título do cartão que abriu (ou ao equivalente, se ele foi recriado).
       const alvo =

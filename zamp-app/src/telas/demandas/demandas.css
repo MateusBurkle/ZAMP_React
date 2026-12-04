@@ -82,3 +82,15 @@
     transition: none;
   }
 }
+
+/* Foco dentro do modal do cartão: contorno de 2px na cor de foco do tema (contraste maior que 3:1).
+   O protótipo usa só um halo de 12% (css/style.css, .ia-ta:focus) e anula o contorno global.
+   Escopo só no modal; o foco dos outros campos do projeto não muda. */
+.dm-md .ia-in:focus-visible,
+.dm-md .ia-ta:focus-visible,
+.dm-md .sel4:focus-visible,
+.dm-md .dm-mi:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-color: var(--primary);
+}

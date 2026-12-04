@@ -85,6 +85,9 @@ describe('ModalCartao: abrir e fechar', () => {
     const campo = within(modal).getByRole('textbox', { name: 'Título do cartão' });
     expect(campo).toHaveValue(T1);
     expect(campo).toHaveFocus();
+    // Cursor no começo do título, para o início do texto não ficar cortado em telas estreitas.
+    expect((campo as HTMLInputElement).selectionStart).toBe(0);
+    expect((campo as HTMLInputElement).selectionEnd).toBe(0);
     expect(modal.closest('.dm-ov')?.parentElement).toBe(document.body);
     expect(within(modal).getByText(/Quadro Demandas do time \(exemplo\) · na lista/)).toBeTruthy();
     expect(within(modal).getByText('A fazer', { selector: 'b' })).toBeTruthy();
