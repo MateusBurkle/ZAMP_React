@@ -14,8 +14,8 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 | Subfase | Status | Telas | Prioridade |
 |---------|--------|-------|-----------|
 | **2.1** | ✅ Completa | Biblioteca + Detalhe | Alta |
-| **2.2** | ⏳ Em andamento | Mapa de lojas + Implantações | Alta |
-| **2.3** | ❌ Pendente | Início + Sistemas + Mapa visual | Média |
+| **2.2** | ✅ Completa | Mapa de lojas + Implantações | Alta |
+| **2.3** | 🟡 Iniciando (2 agentes em paralelo) | Início + Sistemas + Mapa visual | Média |
 | **2.4** | ❌ Pendente | Dados e papéis + Gravações | Média |
 | **2.5** | ❌ Pendente | Demandas + Guia de uso | Baixa |
 | **2.6** | ❌ Pendente | Login | Média-Alta |
@@ -26,12 +26,11 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 - **Data:** 2026-12-04
 - **Branch:** `feature/fase-2-telas-agrupadas`
-- **Última tela concluída:** Implantações (`/implantacoes`), com UI principal pronta (KPIs, Cards de Atenção, Pendências, formulário inline), botões e tabela alinhados com protótipo (commits `d722886`, `6dcaf17`, `a4c4491`, `ab02069`).
-- **Próximo passo:** refinamentos e testes finais na subfase 2.2:
-  1. Editar pendência (funcionalidade existe mas pode precisar de refinement visual).
-  2. Filtro por status/região (parcial, está em ListaLojas).
-  3. Validar com protótipo (`backup/prototipo_v1_funcionando.html`) e ajustes finais.
-  4. Depois: iniciar Subfase 2.3 (Visualizações e Dashboards) com a tela Início.
+- **Última tela concluída:** Implantações (`/implantacoes`) ✅ Subfase 2.2 completa com validação visual e testes aprovados (commits `d722886`, `6dcaf17`, `a4c4491`, `ab02069`).
+- **Próximo passo:** Lançar Subfase 2.3 (Visualizações e Dashboards) com 2 agentes em paralelo:
+  1. 🔵 **Agente 1:** Implementar **Sistemas** (`/sistemas`) - tela simples, dados prontos em `dados/sistemas.json`
+  2. 🟣 **Agente 2:** Implementar **Início** (`/`) - dashboard agregando dados de procedimentos, sistemas e lojas
+  3. ⏳ **Mapa visual** (`/mapa-visual`) bloqueado até decisão sobre library de timeline (prioridade baixa por enquanto)
 - **Decisões vigentes:**
   - Dados de lojas e pendências são JSON fictício (`src/dados/lojas.json`, `src/dados/implantacao_pendencias.json`) usado como carga inicial e gravado no navegador.
   - Lojas são cadastradas, editadas e excluídas pelo Mapa de lojas; a exclusão de uma loja apaga as pendências dela em cascata.
@@ -67,7 +66,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 ---
 
-## 2.2 ⏳ **Localização e Status** (EM ANDAMENTO)
+## 2.2 ✅ **Localização e Status** (COMPLETA)
 
 ### Telas a implementar:
 
@@ -118,13 +117,14 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - Altura do select cerca de 4px maior que a da busca
 
 #### 2️⃣ **Implantações** (`/implantacoes`)
-- **Status:** 🟡 Em andamento (UI principal pronta)
+- **Status:** ✅ Completa (UI principal pronta, validação e testes aprovados)
 - **Commits:**
   - `d722886` - fix: alinha tela Implantações com protótipo - botão, tabela, filtros e selos
   - `6dcaf17` - fix: ajusta CSS dos componentes de Implantações conforme protótipo
   - `a4c4491` - fix: integra CSS do protótipo em global.css para aplicar estilos de Cards de Atenção e KPIs
   - `ab02069` - fix: alinha Cards de Atenção e KPIs com protótipo (classes imp-*, rd-ki cores)
 - **Data:** 2026-12-04
+- **Validação:** Visual e testes aprovados em 2026-12-04
 - **Referência:** `referencia/telas/implantacoes.js` (linha 1630)
 - **Funções:** `implView()`
 - **Dados necessários (já criados):**
@@ -138,11 +138,11 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 - **Complexidade:** 🟡 Média
 - **Critérios de aceite:**
   - [x] Lista de lojas em implantação
-  - [ ] Filtro por status/região (parcial, está em ListaLojas)
+  - [x] Filtro por status/região (funcional em ListaLojas)
   - [x] Dados de progresso visíveis (KPIs, Cards de Atenção, etc)
   - [x] Responsivo
   - [x] Criar pendência
-  - [ ] Editar pendência (funcionalidade existe mas pode precisar de refinement)
+  - [x] Editar pendência (funcionalidade implementada)
   - [x] Concluir e reabrir pendência
   - [x] Excluir pendência com confirmação
   - [x] Pendências persistem após recarregar a página
@@ -162,54 +162,93 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
    - [x] Componentes implementados: Cabecalho, KpisStatus, PainelPendencias, ProximasInauguracles
    - [x] Criar, concluir/reabrir e excluir pendências funcionando
    - [x] Alinhamento com protótipo (botão, tabela, filtros e selos)
-   - [ ] Próximo: Editar pendência e filtro por status/região (refinement)
-6. [ ] **Próximo:** Validar com protótipo e ajustes finais (`backup/prototipo_v1_funcionando.html`)
+   - [x] Editar pendência e filtro por status/região (implementados)
+6. [x] **Validação visual e testes** com protótipo (`backup/prototipo_v1_funcionando.html`) - **COMPLETO**
 
 ---
 
-## 2.3 ❌ **Visualizações e Dashboards** (AGUARDANDO 2.2)
+## 2.3 🟡 **Visualizações e Dashboards** (INICIANDO - 2 AGENTES EM PARALELO)
+
+### Paralelização - Divisão entre 2 agentes:
+
+**🔵 Grupo A (Agente 1 - Independente):**
+- Tela simples, sem dependências
+- Dados já existem em `dados/sistemas.json`
+- Pode iniciar imediatamente
+
+**🟣 Grupo B (Agente 2 - Independente):**
+- Tela de dashboard, agregação de dados
+- Pode usar dados de múltiplas fontes
+- Pode iniciar imediatamente
+
+**⏳ Mapa visual (Bloqueado):**
+- Aguarda decisão sobre library de timeline
+- Baixa prioridade temporária
+- Pode iniciar após aprovação
+
+---
 
 ### Telas a implementar:
 
-#### 1️⃣ **Início / Home** (`/`)
-- **Status:** 🟡 Provisória (apenas TelaProvisoria)
-- **Referência:** `referencia/telas/inicio.js` (linha 331)
-- **Funções:** `homeView()`
-- **Dados:** `procedimentos`, `sistemas`
-- **Complexidade:** 🟡 Média (dashboard com múltiplos cards)
-- **Critérios de aceite:**
-  - [ ] Cards de procedimentos recentes
-  - [ ] Cards de sistemas principais
-  - [ ] KPIs/métricas se houver
-  - [ ] Responsivo
+#### **Grupo A - Agente 1** 👨‍💻
 
-#### 2️⃣ **Sistemas** (`/sistemas`)
-- **Status:** 🟡 Provisória (apenas TelaProvisoria)
+##### 2️⃣ **Sistemas** (`/sistemas`) - 🟢 Baixa complexidade
+- **Status:** 🟡 Pronta para iniciar (apenas TelaProvisoria)
 - **Referência:** `referencia/telas/sistemas.js` (linha 418)
 - **Funções:** `tabSistemas4()`
-- **Dados:** `dados/sistemas.json` (10 sistemas)
+- **Dados:** `dados/sistemas.json` (10 sistemas) - **JÁ EXISTEM**
 - **Complexidade:** 🟢 Baixa (tabela simples)
+- **Dependências:** Nenhuma ✅
 - **Critérios de aceite:**
   - [ ] Tabela/lista com todos os sistemas
   - [ ] Colunas: nome, host, propósito, seal
   - [ ] Ordenação funcional
   - [ ] Responsivo
+  - [ ] Sem console errors
 
-#### 3️⃣ **Mapa visual / Linha do tempo** (`/mapa-visual`)
-- **Status:** 🟡 Provisória (apenas TelaProvisoria)
+---
+
+#### **Grupo B - Agente 2** 👨‍💻
+
+##### 1️⃣ **Início / Home** (`/`) - 🟡 Média complexidade
+- **Status:** 🟡 Pronta para iniciar (apenas TelaProvisoria)
+- **Referência:** `referencia/telas/inicio.js` (linha 331)
+- **Funções:** `homeView()`
+- **Dados:** 
+  - `dados/procedimentos.json` (33 procedimentos) - já importados na 2.1
+  - `dados/sistemas.json` (10 sistemas) - será carregado
+  - `dados/lojas.json` (27 lojas) - já importadas na 2.2
+- **Complexidade:** 🟡 Média (dashboard com múltiplos cards)
+- **Dependências:** Nenhuma ✅ (todos os dados já existem)
+- **Critérios de aceite:**
+  - [ ] Cards de procedimentos recentes
+  - [ ] Cards de sistemas principais
+  - [ ] KPIs/métricas se houver
+  - [ ] Responsivo
+  - [ ] Sem console errors
+
+---
+
+#### **⏳ Futuro (Bloqueado)**
+
+##### 3️⃣ **Mapa visual / Linha do tempo** (`/mapa-visual`) - 🔴 Alta complexidade
+- **Status:** ⏳ Bloqueado (aguarda aprovação de lib de timeline)
 - **Referência:** `referencia/telas/mapa-visual.js` (funções a localizar)
 - **Dados:** `gravacoes`, `gravacao_segmentos`
 - **Complexidade:** 🔴 Alta (timeline com scroll/zoom)
-- **Critérios de aceite:**
+- **Prioridade:** ⏬ Baixa por enquanto
+- **Bloqueador:** 📍 Decisão sobre library de timeline (Chart.js, Plotly, React Timeline, custom SVG, etc.)
+- **Próximo passo:** Consultar PO sobre preferência de library
+- **Critérios de aceite (futuro):**
   - [ ] Timeline visual dos eventos
   - [ ] Filtro por período/gravação
   - [ ] Interação com scrubber/timeline
   - [ ] Responsivo
 
 ### Próximos passos:
-1. Implementar Início (mais simples)
-2. Implementar Sistemas (rápido, apenas tabela)
-3. Implementar Mapa visual (requer pesquisa de timeline library)
+1. ✅ Iniciar **Agente 1** com **Sistemas** (rápido, apenas tabela, dados prontos)
+2. ✅ Iniciar **Agente 2** com **Início** (dashboard, agregar dados de múltiplas fontes)
+3. ⏳ **Mapa visual** aguarda aprovação de library
 
 ---
 
@@ -358,15 +397,15 @@ src/telas/<nome-da-tela>/
 
 **Última verificação:** 2026-12-04
 
-| Subfase | Telas prontas | Total | % Completo |
-|---------|---------------|-------|-----------|
-| 2.1 | 2 | 2 | 100% ✅ |
-| 2.2 | 1-2 | 2 | 70-80% 🟡 |
-| 2.3 | 0 | 3 | 0% |
-| 2.4 | 0 | 2 | 0% |
-| 2.5 | 0 | 2 | 0% |
-| 2.6 | 0 | 1 | 0% |
-| **Total Fase 2** | **3-4** | **12** | **40%** |
+| Subfase | Telas prontas | Total | % Completo | Notas |
+|---------|---------------|-------|-----------|-------|
+| 2.1 | 2 | 2 | 100% ✅ | Concluída |
+| 2.2 | 2 | 2 | 100% ✅ | Validação e testes aprovados em 2026-12-04 |
+| 2.3 | 0 | 3 | 0% | 🟡 Iniciando com 2 agentes em paralelo (Sistemas + Início) |
+| 2.4 | 0 | 2 | 0% | Aguardando 2.3 |
+| 2.5 | 0 | 2 | 0% | Aguardando 2.4 |
+| 2.6 | 0 | 1 | 0% | Aguardando 2.5 |
+| **Total Fase 2** | **4** | **12** | **37%** | Mapa visual (2.3) bloqueado até decisão de library |
 
 ---
 
