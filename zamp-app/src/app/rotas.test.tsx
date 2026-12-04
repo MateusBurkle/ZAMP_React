@@ -23,7 +23,7 @@ function getActiveLinks() {
 
 // Rota, título da tela, item do menu que fica ativo e complemento do breadcrumb.
 const cases: [path: string, title: string, activeItem: string | null, crumb: string | null][] = [
-  ['/', 'Início', 'Início', null],
+  ['/', 'Visão Executiva', 'Início', null],
   ['/biblioteca', 'Biblioteca de procedimentos', 'Biblioteca', '/ Biblioteca / Procedimentos'],
   ['/demandas', 'Demandas', 'Demandas', '/ Demandas'],
   ['/mapa', 'Mapa de lojas', 'Mapa', '/ Mapa de lojas'],
