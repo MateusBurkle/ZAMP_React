@@ -1,8 +1,8 @@
 # 📋 PLANO DE IMPLEMENTAÇÃO - FASE 2: Migração de Telas
 
-**Branch:** `feature/fase-2-telas-agrupadas`  
-**Data de criação:** 2026-12-02  
-**Última atualização:** 2026-12-04  
+**Branch:** `feature/fase-3-inicio`  
+**Data de criação:** 02/12/2026  
+**Última atualização:** 04/12/2026  
 **Status geral:** ⏳ Em andamento
 
 ---
@@ -15,7 +15,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 |---------|--------|-------|-----------|
 | **2.1** | ✅ Completa | Biblioteca + Detalhe | Alta |
 | **2.2** | ✅ Completa | Mapa de lojas + Implantações | Alta |
-| **2.3** | 🟡 Iniciando (2 agentes em paralelo) | Início + Sistemas + Mapa visual | Média |
+| **2.3** | 🟡 Parcial (Sistemas e Início implementadas, validação visual no navegador pendente; Mapa visual bloqueado) | Início + Sistemas + Mapa visual | Média |
 | **2.4** | ❌ Pendente | Dados e papéis + Gravações | Média |
 | **2.5** | ❌ Pendente | Demandas + Guia de uso | Baixa |
 | **2.6** | ❌ Pendente | Login | Média-Alta |
@@ -24,21 +24,27 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 ## ▶️ Onde parei / como continuar
 
-- **Data:** 2026-12-04
-- **Branch:** `feature/fase-2-telas-agrupadas`
+- **Data:** 04/12/2026
+- **Branch:** `feature/fase-3-inicio` (nota: a Fase 2 foi desenvolvida em `feature/fase-2-telas-agrupadas`, mantida como histórico)
 - **Última tela concluída:** Implantações (`/implantacoes`) ✅ Subfase 2.2 completa com validação visual e testes aprovados (commits `d722886`, `6dcaf17`, `a4c4491`, `ab02069`).
-- **Próximo passo:** Lançar Subfase 2.3 (Visualizações e Dashboards) com 2 agentes em paralelo:
-  1. 🔵 **Agente 1:** Implementar **Sistemas** (`/sistemas`) - tela simples, dados prontos em `dados/sistemas.json`
-  2. 🟣 **Agente 2:** Implementar **Início** (`/`) - dashboard agregando dados de procedimentos, sistemas e lojas
-  3. ⏳ **Mapa visual** (`/mapa-visual`) bloqueado até decisão sobre library de timeline (prioridade baixa por enquanto)
+- **Última tela concluída (Subfase 2.3):** Sistemas (`/sistemas`, refeita conforme o protótipo nesta rodada) e Início (`/`, com Acesso Rápido e links ligados). Commits anteriores: `55d4b72`, `171754e`, `23505b3`, `fe4dfdd`; as alterações desta rodada estão com commit pendente do usuário.
+- **Próximo passo (sugerido):** 1) validação visual no navegador: tema escuro de Sistemas confirmado pelo usuário em 04/12/2026; seguem pendentes tema claro, 1280px, 390px e console de Sistemas e Início, e o tema escuro de Início; 2) depois, Demandas (Subfase 2.5; hoje `/demandas` é tela provisória e os dados ainda precisam ser mapeados com o PO).
+- **Pendências (não bloqueiam o próximo passo):**
+  - Sistemas: serviço de gravações (`dados/gravacoes.json`; hoje cartão, KPI e seção mostram 0 ou "—"); fluxograma SVG, validações editáveis e botão "Novo sistema" (fora do escopo, a decidir); `?sistema=` na Biblioteca para o link "Ver todos os procedimentos"; remoção do arquivo `sistemas.css` (a regra de espelhar a seta de "voltar" foi movida para o `global.css` por decisão do usuário em 04/12/2026; o arquivo foi mantido vazio e sua remoção ainda não foi autorizada).
+  - Tela de Cadastro / Novo procedimento (`/cadastro`, hoje provisória): depende de back-end, login e papel. O Acesso Rápido já aponta para ela.
+  - `/demandas` e `/gravacoes` também são telas provisórias.
+  - Teste possivelmente instável (flaky): ver "Ajustes pequenos adiados".
+- **Bloqueio (separado das pendências):** Mapa visual (`/mapa-visual`, Subfase 2.3) aguarda decisão sobre a biblioteca de timeline.
+- **Testes:** 12 arquivos, 179 passando e 4 ignorados (skipped). Os "4 falhos" registrados antes eram, provavelmente, esses 4 ignorados (não confirmado).
 - **Decisões vigentes:**
   - Dados de lojas e pendências são JSON fictício (`src/dados/lojas.json`, `src/dados/implantacao_pendencias.json`) usado como carga inicial e gravado no navegador.
   - Lojas são cadastradas, editadas e excluídas pelo Mapa de lojas; a exclusão de uma loja apaga as pendências dela em cascata.
-  - Pendências (decisão de 2026-12-03) podem ser criadas, editadas, concluídas/reabertas e excluídas na tela Implantações, como no protótipo, pelo mesmo padrão do serviço de lojas.
+  - Pendências (decisão de 03/12/2026) podem ser criadas, editadas, concluídas/reabertas e excluídas na tela Implantações, como no protótipo, pelo mesmo padrão do serviço de lojas.
   - As telas nunca acessam o localStorage diretamente: tudo passa por `src/servicos/` (`src/servicos/armazenamento-local.ts` é o único ponto de acesso).
   - O diálogo reutilizável de bloqueio de fundo é `src/utilitarios/usar-bloqueio-de-fundo.ts`.
   - Integração real com o back-end, login e permissões ficam para a fase de back-end.
-  - Ajustes pequenos adiados: token de cor de erro em `tokens.css`, linha da loja apertada em celular, altura do select cerca de 4px maior que a da busca.
+  - Decisão do usuário (04/12/2026): o Acesso Rápido "Novo procedimento" aponta direto para `/cadastro`. A abordagem `/biblioteca?novo=1` foi descartada (ver seção Início).
+  - Ajustes pequenos adiados: token de cor de erro em `tokens.css`, linha da loja apertada em celular, altura do select cerca de 4px maior que a da busca, teste de cabeçalho possivelmente instável, remoção de `sistemas.css` (ver "Ajustes pequenos adiados" na seção 2.3).
 - **Commits:** o usuário faz os próprios commits. O orquestrador só entrega a lista de arquivos alterados e as mensagens de commit sugeridas.
 
 ---
@@ -79,7 +85,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - `0272289` - docs: define contrato de lojas e proposta para o back-end
   - `e46376a` - feat: permite cadastrar, editar e excluir lojas no Mapa
   - `a0fba67` - plano atualizado (atualização deste arquivo)
-- **Data:** 2026-12-03
+- **Data:** 03/12/2026
 - **Referência:** `referencia/telas/mapa.js` (linhas 961, 946, 917)
 - **Funções:** `mapaView()`, `lojasView()`, `mapaSvg()`
 - **Dados usados (JSON fictício como carga inicial, gravação no navegador):**
@@ -123,8 +129,8 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - `6dcaf17` - fix: ajusta CSS dos componentes de Implantações conforme protótipo
   - `a4c4491` - fix: integra CSS do protótipo em global.css para aplicar estilos de Cards de Atenção e KPIs
   - `ab02069` - fix: alinha Cards de Atenção e KPIs com protótipo (classes imp-*, rd-ki cores)
-- **Data:** 2026-12-04
-- **Validação:** Visual e testes aprovados em 2026-12-04
+- **Data:** 04/12/2026
+- **Validação:** Visual e testes aprovados em 04/12/2026
 - **Referência:** `referencia/telas/implantacoes.js` (linha 1630)
 - **Funções:** `implView()`
 - **Dados necessários (já criados):**
@@ -133,7 +139,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - `src/tipos/loja.ts` (tipos)
   - `src/servicos/lojas-servico.ts` (serviço de leitura e gravação no navegador)
 - **Observação:** a tela já pode usar o serviço de lojas (lojas com etapa de implantação). As lojas são cadastradas pelo Mapa de lojas; esta tela não precisa de cadastro próprio de loja.
-- **Decisão do usuário (2026-12-03) — pendências editáveis:** as pendências de cada loja (categorias documentação, montadora, obras, equipamentos, licenças, outros) **podem ser criadas, editadas, concluídas/reabertas e excluídas**, como no protótipo. A gravação é no navegador, pelo mesmo padrão do serviço de lojas (`src/servicos/lojas-servico.ts` + `src/servicos/armazenamento-local.ts`), com a chave `'zamp.pendencias.v1'`. A tela nunca acessa o localStorage diretamente. Integração real, login e permissões continuam para a fase de back-end.
+- **Decisão do usuário (03/12/2026) — pendências editáveis:** as pendências de cada loja (categorias documentação, montadora, obras, equipamentos, licenças, outros) **podem ser criadas, editadas, concluídas/reabertas e excluídas**, como no protótipo. A gravação é no navegador, pelo mesmo padrão do serviço de lojas (`src/servicos/lojas-servico.ts` + `src/servicos/armazenamento-local.ts`), com a chave `'zamp.pendencias.v1'`. A tela nunca acessa o localStorage diretamente. Integração real, login e permissões continuam para a fase de back-end.
 - **Contrato:** `docs/contrato_frontend_backend.md` deve ganhar as funções de pendência (listar, criar, editar, concluir/reabrir, excluir) e a proposta de API correspondente, a confirmar na fase de back-end.
 - **Complexidade:** 🟡 Média
 - **Critérios de aceite:**
@@ -167,55 +173,67 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 ---
 
-## 2.3 🟡 **Visualizações e Dashboards** (INICIANDO - 2 AGENTES EM PARALELO)
+## 2.3 🟡 **Visualizações e Dashboards** (PARCIAL - Sistemas e Início implementadas; validação visual no navegador pendente)
 
-### Paralelização - Divisão entre 2 agentes:
+### Situação atual:
 
-**🔵 Grupo A (Agente 1 - Independente):**
-- Tela simples, sem dependências
-- Dados já existem em `dados/sistemas.json`
-- Pode iniciar imediatamente
-
-**🟣 Grupo B (Agente 2 - Independente):**
-- Tela de dashboard, agregação de dados
-- Pode usar dados de múltiplas fontes
-- Pode iniciar imediatamente
-
-**⏳ Mapa visual (Bloqueado):**
-- Aguarda decisão sobre library de timeline
-- Baixa prioridade temporária
-- Pode iniciar após aprovação
+- **Sistemas:** ✅ implementada conforme o protótipo; validação visual no navegador pendente.
+- **Início:** ✅ implementada, com Acesso Rápido e links ligados; validação visual desta rodada no navegador pendente.
+- **⏳ Mapa visual (Bloqueado):**
+  - Aguarda decisão sobre library de timeline
+  - Baixa prioridade temporária
+  - Pode iniciar após aprovação
 
 ---
 
 ### Telas a implementar:
 
-#### **Grupo A - Agente 1** 👨‍💻
-
 ##### 2️⃣ **Sistemas** (`/sistemas`) - 🟢 Baixa complexidade
-- **Status:** 🟡 Pronta para iniciar (apenas TelaProvisoria)
+- **Status:** ✅ Implementada (refeita conforme o protótipo); validação visual no navegador pendente
+- **Data:** 04/12/2026
+- **Commits:**
+  - `55d4b72` - feat: implementa tela Sistemas com grid 2 colunas, KPIs, filtros e painel de detalhes (versão anterior, substituída nesta rodada)
+  - `171754e` - refactor: implementa estilos CSS/variáveis tokens para telas Sistemas e Início
+  - (versão inicial, depois substituída) `3854c0c` - feat: implementa tela Sistemas com tabela, busca e ordenação
+  - Refação conforme o protótipo (`tabSistemas4`): commit pendente do usuário
+- **Formato real da tela (conforme o protótipo `tabSistemas4`):** grade de cartões `.sy-card`, 4 KPIs, busca e filtro por procedimentos (parâmetros `?sq=` e `?tut=`) e detalhe do sistema em `?sis=`. A versão anterior (tabela e painel lateral) não existia no protótipo e foi substituída.
+- **Arquivos:** `src/telas/sistemas/Sistemas.tsx`, `src/telas/sistemas/sistemas.css` (mantido vazio; a única regra foi movida para o `global.css` em 04/12/2026), `src/servicos/sistemas-servico.ts`, `src/telas/sistemas/Sistemas.test.tsx`, `src/telas/sistemas/Sistemas.vazio.test.tsx` (11 testes no total das duas suítes de Sistemas).
 - **Referência:** `referencia/telas/sistemas.js` (linha 418)
 - **Funções:** `tabSistemas4()`
 - **Dados:** `dados/sistemas.json` (10 sistemas) - **JÁ EXISTEM**
-- **Complexidade:** 🟢 Baixa (tabela simples)
+- **Complexidade:** 🟢 Baixa
 - **Dependências:** Nenhuma ✅
 - **Critérios de aceite:**
-  - [ ] Tabela/lista com todos os sistemas
-  - [ ] Colunas: nome, host, propósito, seal
-  - [ ] Ordenação funcional
-  - [ ] Responsivo
-  - [ ] Sem console errors
+  - [x] Todos os sistemas listados (10 sistemas comprovados nos testes)
+  - [ ] Colunas: nome, host, propósito, seal: não se aplica; o protótipo não tem colunas (grade de cartões). Host e seal ficam no detalhe.
+  - [~] Ordenação: comprovada apenas como a ordem padrão do protótipo; não há ordenação interativa
+  - [ ] Responsivo: pendente; o CSS vem do protótipo, mas não foi conferido no navegador
+  - [ ] Sem erros no console: parcial; não há `console.log` e os testes rodam sem avisos, mas o navegador não foi aberto
+  - [~] Validação visual no navegador: tema escuro de Sistemas confirmado pelo usuário em 04/12/2026; tema claro, 1280px, 390px e console de Sistemas e Início: PENDENTE
+- **Pendências:**
+  - Serviço de gravações (`dados/gravacoes.json`): cartão, KPI e seção mostram 0 ou "—" até existir
+  - Fluxograma SVG, validações editáveis e botão "Novo sistema": fora do escopo, a decidir
+  - `sistemas.css` mantido vazio (regra da seta de "voltar" movida para o `global.css` em 04/12/2026): remoção do arquivo ainda sem autorização
+  - `?sistema=` na Biblioteca para o link "Ver todos os procedimentos"
 
 ---
 
 #### **Grupo B - Agente 2** 👨‍💻
 
 ##### 1️⃣ **Início / Home** (`/`) - 🟡 Média complexidade
-- **Status:** ✅ Completa (UI pronta, buscador, KPIs, grid Bento, acesso rápido estruturado)
-- **Data:** 2026-12-04
-- **Commits:** Múltiplos (refatoração com protótipo como template + correções CSS)
-- **Próximo passo:** Linkagem dos 5 itens do Acesso Rápido para telas correspondentes
-- **Validação:** Visual completa com protótipo, 170/174 testes passando
+- **Status:** ✅ Concluída (UI pronta, buscador, KPIs, grid Bento, Acesso Rápido e links ligados)
+- **Data:** 04/12/2026
+- **Commits:** `e4b87fd` (versão inicial), `23505b3`, `171754e`, `fe4dfdd`; linkagem desta rodada: commit pendente do usuário
+- **Linkagem (concluída):**
+  - [x] Acesso Rápido com `Link` do react-router: Novo procedimento `/cadastro`, Demandas `/demandas`, Gravações `/gravacoes`, Mapa de lojas `/mapa`, Sistemas `/sistemas`
+  - [x] Botão "Abrir" dos resultados da busca vai para `/biblioteca/:id`
+  - [x] Links "Ver sistemas", "Abrir quadro" e "Calendário" corrigidos (`/sistemas`, `/demandas`, `/demandas`)
+  - [x] Nenhum `href="#/` restante em `src`
+  - [x] Testes de Início cobrem a linkagem
+  - Observação: `/demandas`, `/gravacoes` e `/cadastro` são telas provisórias.
+- **`?novo=1` descartado (decisão do usuário):** a Biblioteca não tem fluxo de criação. No protótipo, "Novo procedimento" é uma tela inteira (`#/caderno?aba=procedimentos&novo=1`) com ponto de partida, formulário, rascunho e revisão, dependente de login/papel e de back-end. Por isso o Acesso Rápido aponta direto para `/cadastro`, e a tela real de Cadastro / Novo procedimento fica como pendência futura (precisa de back-end).
+- **Validação:** Visual com o protótipo registrada antes desta rodada; a conferência visual desta rodada no navegador está pendente.
+- **Testes:** 12 arquivos, 179 passando e 4 ignorados (skipped). Os "4 falhos" registrados antes eram, provavelmente, esses 4 ignorados (não confirmado). Um teste de cabeçalho (`getByRole('banner')`, provavelmente `src/app/rotas.test.tsx`) falhou uma vez e passou em 2 reexecuções: possível teste instável, a investigar.
 - **Referência:** `referencia/telas/inicio.js` (linha 331)
 - **Funções:** `homeView()`
 - **Dados:** 
@@ -253,15 +271,15 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - [ ] Responsivo
 
 ### Próximos passos:
-1. ✅ Iniciar **Agente 1** com **Sistemas** (rápido, apenas tabela, dados prontos) - **CONCLUÍDO**
-2. ✅ Iniciar **Agente 2** com **Início** (dashboard, agregar dados de múltiplas fontes) - **CONCLUÍDO**
-3. 🔄 **Linkagem de Acesso Rápido** (5 itens → telas correspondentes):
-   - Novo procedimento → `/biblioteca?novo=1`
-   - Demandas → `/demandas`
-   - Gravações → `/gravacoes`
-   - Mapa de lojas → `/mapa`
-   - Sistemas → `/sistemas`
-4. ⏳ **Mapa visual** aguarda aprovação de library
+1. ✅ **Sistemas** - implementada conforme o protótipo
+2. ✅ **Início** - implementada
+3. ✅ **Linkagem do Acesso Rápido** - concluída (Novo procedimento → `/cadastro`, Demandas → `/demandas`, Gravações → `/gravacoes`, Mapa de lojas → `/mapa`, Sistemas → `/sistemas`)
+4. ⏳ **Validação visual de Sistemas e Início no navegador** - tema escuro de Sistemas confirmado pelo usuário em 04/12/2026; tema claro, 1280px, 390px e console de Sistemas e Início - **PENDENTE**
+5. ⏳ **Mapa visual** aguarda aprovação de library (bloqueado)
+
+### Ajustes pequenos adiados (2.3):
+- Teste de cabeçalho (`getByRole('banner')`, provavelmente `src/app/rotas.test.tsx`) falhou uma vez e passou em 2 reexecuções: possível teste instável, a investigar.
+- Remoção de `src/telas/sistemas/sistemas.css`: a única regra (espelhar a seta de "voltar") foi movida para o `global.css` em 04/12/2026 e o arquivo foi mantido vazio; a remoção ainda depende de autorização.
 
 ---
 
@@ -403,22 +421,23 @@ src/telas/<nome-da-tela>/
 | Dados `demandas` não mapeados | 2.5 | ⏳ Aguardando | Consultar PO |
 | Dados `guia_uso` não definidos | 2.5 | ⏳ Aguardando | Revisar se é conteúdo estático |
 | Supabase não configurado | 2.6 | ⏳ Esperado na Fase 5 | Manter UI por enquanto |
+| Tela Cadastro / Novo procedimento (`/cadastro`) depende de back-end, login e papel | 2.3 (Acesso Rápido do Início) | ⏳ Aguardando back-end | Manter `/cadastro` provisória; implementar na fase de back-end |
 
 ---
 
 ## 📊 Status atualizado
 
-**Última verificação:** 2026-12-04
+**Última verificação:** 04/12/2026
 
 | Subfase | Telas prontas | Total | % Completo | Notas |
 |---------|---------------|-------|-----------|-------|
 | 2.1 | 2 | 2 | 100% ✅ | Concluída |
-| 2.2 | 2 | 2 | 100% ✅ | Validação e testes aprovados em 2026-12-04 |
-| 2.3 | 2 | 3 | 67% | ✅ Sistemas + Início completas. Aguardando linkagem Acesso Rápido e Mapa visual |
+| 2.2 | 2 | 2 | 100% ✅ | Validação e testes aprovados em 04/12/2026 |
+| 2.3 | 2 | 3 | 67% | ✅ Sistemas + Início implementadas (2 de 3); validação visual no navegador pendente. Mapa visual bloqueado (library de timeline) |
 | 2.4 | 0 | 2 | 0% | Aguardando 2.3 |
 | 2.5 | 0 | 2 | 0% | Aguardando 2.4 |
 | 2.6 | 0 | 1 | 0% | Aguardando 2.5 |
-| **Total Fase 2** | **4** | **12** | **37%** | Mapa visual (2.3) bloqueado até decisão de library |
+| **Total Fase 2** | **6** | **12** | **50%** | Mapa visual (2.3) bloqueado até decisão de library |
 
 ---
 
@@ -437,7 +456,7 @@ Exemplo:
 #### 1️⃣ **Mapa de lojas** (`/mapa`)
 - **Status:** ✅ Completa
 - **Commits:** `abc123d` - feat: implementa mapa com SVG interativo
-- **Data:** 2026-12-05
+- **Data:** 05/12/2026
 ```
 
 ---
@@ -455,7 +474,7 @@ Exemplo:
 
 ## 💡 Dicas
 
-- Use a branch `feature/fase-2-telas-agrupadas` para todo o trabalho
+- Use a branch `feature/fase-3-inicio` para todo o trabalho
 - Faça commits pequenos e descritivos (`feat:`, `fix:`, `docs:`)
 - Sempre compare com o protótipo antes de dar como pronta
 - Se encontrar dados faltando, documente e abra uma issue ou questão
