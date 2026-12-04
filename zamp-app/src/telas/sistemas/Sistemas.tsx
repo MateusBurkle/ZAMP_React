@@ -1,503 +1,52 @@
 /**
- * Tela Sistemas: Lista de sistemas com detalhes
+ * Tela: Sistemas
+ * Rota: /sistemas (detalhe em /sistemas?sis=<id>, como no protótipo)
+ * Referência: referencia/telas/sistemas.js (tabSistemas4) e dependências sysGrade, sysDetalhe.
  *
- * Layout grid 2 colunas:
- * - Esquerda (60%): Tabela + Filtros
- * - Direita (40%): Painel de detalhes
+ * Grade: cabeçalho, 4 KPIs, filtros (busca e procedimentos), cartões `.sy-card`
+ * ordenados por nº de procedimentos e nome, e dica de rodapé.
+ * Detalhe: voltar, cabeçalho do sistema, 4 KPIs, fluxos (procedimentos),
+ * resumo, validações em aberto, gravações e procedimentos relacionados.
  *
- * Funcionalidades:
- * - Busca em tempo real (nome, propósito, host, notas)
- * - Filtro por procedimentos
- * - Seleção clicável de linha
- * - Paginação 8 itens/página
- * - Painel com 8 seções de detalhes
+ * Todas as classes (.sy-*, .rd-kpi, .sx2-filt, .h4x, .sb4...) vêm de css/style.css,
+ * importado por src/estilos/global.css.
  */
 
 import { useEffect, useState } from 'react';
-import { listarSistemasEnriquecidos, buscarSistemasPorNome, filtrarSistemasPorProcedimentos } from '../../servicos/sistemas-servico.ts';
+import { Link, useSearchParams } from 'react-router';
+import {
+  listarSistemasEnriquecidos,
+  filtrarSistemas,
+} from '../../servicos/sistemas-servico.ts';
 import type { SistemaEnriquecido } from '../../servicos/sistemas-servico.ts';
 import Icone from '../../componentes/Icone.tsx';
+import type { NomeIcone } from '../../componentes/Icone.tsx';
 import './sistemas.css';
 
 type EstadoCarga = 'carregando' | 'sucesso' | 'erro';
+type Status = 'none' | 'bad' | 'warn' | 'ok';
 
-interface Carga {
-  estado: EstadoCarga;
-  erro?: string;
+/** Status do sistema (sysDados): rótulo vem da validação dos passos. */
+function statusDe(s: SistemaEnriquecido): { st: Status; tx: string } {
+  if (s.totalProcedimentos === 0) return { st: 'none', tx: 'Sem tutorial' };
+  if (s.validacao.PENDENTE > 0) return { st: 'bad', tx: 'A confirmar' };
+  if (s.validacao.INFERIDO > 0) return { st: 'warn', tx: 'Em validação' };
+  return { st: 'ok', tx: 'Validado' };
 }
 
-const ITENS_POR_PAGINA = 8;
-
-function Sistemas() {
-  const [carga, setCarga] = useState<Carga>({ estado: 'carregando' });
-  const [sistemas, setSistemas] = useState<SistemaEnriquecido[]>([]);
-  const [filtrados, setFiltrados] = useState<SistemaEnriquecido[]>([]);
-  const [busca, setBusca] = useState('');
-  const [filtroProcedimentos, setFiltroProcedimentos] = useState<'todos' | 'com' | 'sem'>('todos');
-  const [paginaAtual, setPaginaAtual] = useState(1);
-  const [sistemaSelecionadoId, setSistemaSelecionadoId] = useState<string | null>(null);
-
-  // Carrega sistemas ao montar o componente
-  useEffect(() => {
-    const carregar = async () => {
-      try {
-        setCarga({ estado: 'carregando' });
-        const sistemasCarregados = await listarSistemasEnriquecidos();
-        setSistemas(sistemasCarregados);
-        setFiltrados(sistemasCarregados);
-        if (sistemasCarregados.length > 0 && sistemasCarregados[0]) {
-          setSistemaSelecionadoId(sistemasCarregados[0].id);
-        }
-        setCarga({ estado: 'sucesso' });
-      } catch (err) {
-        const mensagem = err instanceof Error ? err.message : String(err);
-        setCarga({ estado: 'erro', erro: mensagem });
-      }
-    };
-
-    carregar();
-  }, []);
-
-  // Atualiza filtrados quando busca ou filtro muda
-  useEffect(() => {
-    const aplicarFiltros = async () => {
-      let resultado = [...sistemas];
-
-      // Aplica filtro de procedimentos
-      if (filtroProcedimentos !== 'todos') {
-        const procFiltrados = await filtrarSistemasPorProcedimentos(
-          filtroProcedimentos as 'com' | 'sem'
-        );
-        const ids = new Set(procFiltrados.map((s) => s.id));
-        resultado = resultado.filter((s) => ids.has(s.id));
-      }
-
-      // Aplica busca
-      if (busca.trim()) {
-        const buscaFiltrados = await buscarSistemasPorNome(busca);
-        const ids = new Set(buscaFiltrados.map((s) => s.id));
-        resultado = resultado.filter((s) => ids.has(s.id));
-      }
-
-      setFiltrados(resultado);
-      setPaginaAtual(1); // Reseta paginação
-    };
-
-    aplicarFiltros();
-  }, [busca, filtroProcedimentos, sistemas]);
-
-  // Calcula índices de paginação
-  const totalPaginas = Math.ceil(filtrados.length / ITENS_POR_PAGINA);
-  const indiceInicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
-  const indiceFim = indiceInicio + ITENS_POR_PAGINA;
-  const sistemasPaginados = filtrados.slice(indiceInicio, indiceFim);
-
-  // Obtém sistema selecionado
-  const sistemaSelecionado = sistemas.find((s) => s.id === sistemaSelecionadoId);
-
-  // Calcula KPIs
-  const totalSistemas = sistemas.length;
-  const comProcedimentos = sistemas.filter((s) => s.totalProcedimentos > 0).length;
-  const totalGravacoes = 0; // Será calculado quando houver dados de gravações
-  const validados = sistemas.filter((s) => {
-    const val = s.validacao;
-    return val.CONFIRMADO > 0 && val.INFERIDO === 0 && val.PENDENTE === 0;
-  }).length;
-
-  if (carga.estado === 'carregando') {
-    return <div className="sx">Carregando sistemas...</div>;
-  }
-
-  if (carga.estado === 'erro') {
-    return (
-      <div className="sx">
-        <div className="empty-state">
-          <p className="font-medium">Erro ao carregar sistemas</p>
-          <p className="text-sm text-muted-foreground">{carga.erro}</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="sx">
-      {/* Cabeçalho */}
-      <div className="sx-header">
-        <div>
-          <div className="lbl3">Ecossistema</div>
-          <h1>Sistemas</h1>
-          <p>Visão geral dos sistemas e do quanto já se sabe de cada um. Clique em um sistema para ver os fluxogramas.</p>
-        </div>
-        <div className="sx-header-btn">
-          <button type="button" className="btn3 pri big">
-            <Icone name="plus" />
-            Novo sistema
-          </button>
-        </div>
-      </div>
-
-      {/* KPIs */}
-      <div className="sx-kpis">
-        <div className="sx-kpi">
-          <span className="sx-ki v">
-            <Icone name="project" />
-          </span>
-          <div className="sx-kt">
-            <small>Total de sistemas</small>
-            <b>{totalSistemas}</b>
-            <em>aparecem nas gravações</em>
-          </div>
-        </div>
-        <div className="sx-kpi">
-          <span className="sx-ki b">
-            <Icone name="list" />
-          </span>
-          <div className="sx-kt">
-            <small>Com procedimentos</small>
-            <b>{comProcedimentos}</b>
-            <em>{totalSistemas - comProcedimentos} sem tutorial</em>
-          </div>
-        </div>
-        <div className="sx-kpi">
-          <span className="sx-ki g">
-            <Icone name="play" />
-          </span>
-          <div className="sx-kt">
-            <small>Com gravações</small>
-            <b>{totalGravacoes}</b>
-            <em>como fonte</em>
-          </div>
-        </div>
-        <div className="sx-kpi">
-          <span className="sx-ki m">
-            <Icone name="check" />
-          </span>
-          <div className="sx-kt">
-            <small>Validados</small>
-            <b>{validados}</b>
-            <em>todos os passos confirmados</em>
-          </div>
-        </div>
-      </div>
-
-      {/* Grid principal: Tabela esquerda + Detalhes direita */}
-      <div className="sx-grid">
-        {/* Coluna esquerda: Filtros e tabela */}
-        <div className="sx-list">
-          {/* Filtros */}
-          <div className="sx-filtros">
-            <div className="sx-busca">
-              <label className="label" htmlFor="sx-busca">Buscar</label>
-              <div className="relative">
-                <svg
-                  className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
-                <input
-                  id="sx-busca"
-                  type="search"
-                  className="field"
-                  style={{ paddingLeft: '2.25rem' }}
-                  placeholder="Buscar sistema, sigla ou descrição…"
-                  value={busca}
-                  onChange={(e) => setBusca(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="sx-filtro">
-              <label className="label" htmlFor="sx-procs">Procedimentos</label>
-              <select
-                id="sx-procs"
-                className="field"
-                value={filtroProcedimentos}
-                onChange={(e) => setFiltroProcedimentos(e.target.value as 'todos' | 'com' | 'sem')}
-              >
-                <option value="todos">Todos</option>
-                <option value="com">Com procedimentos</option>
-                <option value="sem">Sem procedimentos</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Tabela */}
-          {filtrados.length > 0 ? (
-            <>
-              <div className="sxt-wrapper">
-                <table className="sxt">
-                  <thead>
-                    <tr>
-                      <th className="sxt-col-sistema">Sistema</th>
-                      <th className="sxt-col-procs">Procedimentos</th>
-                      <th className="sxt-col-grav">Gravações</th>
-                      <th className="sxt-col-val">Validação</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sistemasPaginados.map((sys) => (
-                      <tr
-                        key={sys.id}
-                        className={`sxr ${sistemaSelecionadoId === sys.id ? 'on' : ''}`}
-                        onClick={() => setSistemaSelecionadoId(sys.id)}
-                        role="row"
-                        aria-current={sistemaSelecionadoId === sys.id ? 'true' : 'false'}
-                      >
-                        <td className="sxt-col-sistema">
-                          <div className="sy-cell">
-                            <div className={`av4 sc${rdCor(sys.id)}`} title={sys.name}>
-                              {ini(sys.name)}
-                            </div>
-                            <div className="sy-info">
-                              <div className="sy-h">{sys.name}</div>
-                              <div className="sy-d">{truncarTexto(sys.purpose, 48)}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="sxt-col-procs sxr-n">
-                          <b>{sys.totalProcedimentos}</b>
-                        </td>
-                        <td className="sxt-col-grav sxr-n">
-                          <b>{sys.totalGravacoes}</b>
-                        </td>
-                        <td className="sxt-col-val">
-                          <StackBar validacao={sys.validacao} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Paginação */}
-              {totalPaginas > 1 && (
-                <div className="sx-paginacao">
-                  <button
-                    onClick={() => setPaginaAtual(Math.max(1, paginaAtual - 1))}
-                    disabled={paginaAtual === 1}
-                    className="pg-btn"
-                  >
-                    ← Anterior
-                  </button>
-
-                  <div className="pg-numeros">
-                    {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((num) => (
-                      <button
-                        key={num}
-                        onClick={() => setPaginaAtual(num)}
-                        className={`pg-numero ${paginaAtual === num ? 'on' : ''}`}
-                      >
-                        {num}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    onClick={() => setPaginaAtual(Math.min(totalPaginas, paginaAtual + 1))}
-                    disabled={paginaAtual === totalPaginas}
-                    className="pg-btn"
-                  >
-                    Próxima →
-                  </button>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="empty-state">
-              <p className="font-medium">Nenhum sistema encontrado</p>
-              <p className="text-sm text-muted-foreground">
-                Ajuste os filtros e tente novamente.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Coluna direita: Painel de detalhes */}
-        <div className="sx-d">
-          {sistemaSelecionado ? (
-            <PainelDetalhes sistema={sistemaSelecionado} />
-          ) : (
-            <div className="empty-state">
-              <p className="font-medium">Nenhum sistema selecionado</p>
-              <p className="text-sm text-muted-foreground">
-                Clique em um sistema na tabela para ver os detalhes.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+/** Texto curto da validação no cartão (sysValida). */
+function validaDe(s: SistemaEnriquecido): { cl: Status; tx: string } {
+  if (s.totalProcedimentos === 0) return { cl: 'none', tx: '—' };
+  if (s.validacao.PENDENTE > 0) return { cl: 'bad', tx: `${s.validacao.PENDENTE} a confirmar` };
+  if (s.validacao.INFERIDO > 0) return { cl: 'warn', tx: 'Em andamento' };
+  return { cl: 'ok', tx: 'OK' };
 }
 
-/**
- * Painel de detalhes com 8 seções
- */
-function PainelDetalhes({ sistema }: { sistema: SistemaEnriquecido }) {
-  return (
-    <aside className="sx-painel">
-      {/* 1. Cabeçalho */}
-      <section className="sx-sec">
-        <div className="sx-cabecalho">
-          <div className={`av4 xl sc${rdCor(sistema.id)}`} title={sistema.name}>
-            {ini(sistema.name)}
-          </div>
-          <div className="sx-titulo">
-            <h2>{sistema.name}</h2>
-            <span className="mono3">{sistema.host || '—'}</span>
-            <span className={`seal seal-${sistema.seal.toLowerCase()}`}>
-              {sistema.seal === 'DECLARADO' ? 'Declarado' : 'Validar'}
-            </span>
-          </div>
-        </div>
-      </section>
+const plural = (n: number, u: string, p: string) => `${n} ${n === 1 ? u : p}`;
 
-      {/* 2. Chips de contadores */}
-      <section className="sx-sec">
-        <div className="sx-chips">
-          <div className="sx-chip">
-            <span className="sx-chip-label">Procedimentos</span>
-            <b>{sistema.totalProcedimentos} procedimento{sistema.totalProcedimentos !== 1 ? 's' : ''}</b>
-          </div>
-          <div className="sx-chip">
-            <span className="sx-chip-label">Passos</span>
-            <b>
-              {Object.values(sistema.validacao).reduce((a, b) => a + b, 0)} passos mapeados
-            </b>
-          </div>
-          <div className="sx-chip">
-            <span className="sx-chip-label">Registros</span>
-            <b>0 registros</b>
-          </div>
-          <div className="sx-chip">
-            <span className="sx-chip-label">Capturas</span>
-            <b>0 capturas</b>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Propósito */}
-      <section className="sx-sec">
-        <h3>Propósito</h3>
-        <p className="sx-purpose">{sistema.purpose || 'Sem descrição cadastrada.'}</p>
-      </section>
-
-      {/* 4. Validação dos passos */}
-      <section className="sx-sec">
-        <h3>Validação dos passos</h3>
-        <div className="sx-validacao">
-          <StackBar validacao={sistema.validacao} fullWidth />
-          <div className="sx-legenda">
-            <span>
-              <i className="ok"></i>
-              <b>{sistema.validacao.CONFIRMADO}</b> confirmado{sistema.validacao.CONFIRMADO !== 1 ? 's' : ''}
-            </span>
-            <span>
-              <i className="warn"></i>
-              <b>{sistema.validacao.INFERIDO}</b> inferido{sistema.validacao.INFERIDO !== 1 ? 's' : ''}
-            </span>
-            <span>
-              <i className="bad"></i>
-              <b>{sistema.validacao.PENDENTE}</b> pendente{sistema.validacao.PENDENTE !== 1 ? 's' : ''}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Fluxos/Processos */}
-      <section className="sx-sec">
-        <h3>Fluxos/Processos</h3>
-        {sistema.procedimentos.length > 0 ? (
-          <ul className="sx-procs">
-            {sistema.procedimentos.slice(0, 5).map((proc) => (
-              <li key={proc.id}>
-                <a href={`#/biblioteca/${proc.id}`}>
-                  <Icone name="book" className="sx-proc-icon" />
-                  <span>{proc.name}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="cap3">Nenhum procedimento para este sistema.</p>
-        )}
-      </section>
-
-      {/* 6. Notas / "Como ele é usado" */}
-      <section className="sx-sec">
-        <h3>Notas</h3>
-        {sistema.notes && sistema.notes.length > 0 ? (
-          <ul className="nl4">
-            {sistema.notes.map((nota, idx) => (
-              <li key={idx}>{nota}</li>
-            ))}
-          </ul>
-        ) : (
-          <p className="cap3">Sem notas cadastradas</p>
-        )}
-      </section>
-
-      {/* 7. Dados que passam */}
-      <section className="sx-sec">
-        <h3>Dados que passam</h3>
-        <p className="cap3">Nenhum dado mapeado</p>
-      </section>
-
-      {/* 8. Evidências nas gravações */}
-      <section className="sx-sec">
-        <h3>Evidências nas gravações</h3>
-        <p className="cap3">Nenhuma gravação ligada a este sistema.</p>
-      </section>
-    </aside>
-  );
-}
-
-/**
- * Componente StackBar horizontal
- */
-function StackBar({ validacao, fullWidth = false }: { validacao: { CONFIRMADO: number; INFERIDO: number; PENDENTE: number }, fullWidth?: boolean }) {
-  const total = validacao.CONFIRMADO + validacao.INFERIDO + validacao.PENDENTE || 1;
-
-  return (
-    <div className={`stackBar ${fullWidth ? 'fullwidth' : ''}`} role="img" aria-label={`${validacao.CONFIRMADO} confirmados, ${validacao.INFERIDO} inferidos, ${validacao.PENDENTE} pendentes`}>
-      {validacao.CONFIRMADO > 0 && (
-        <span
-          className="ok"
-          style={{ flex: validacao.CONFIRMADO }}
-          title={`${validacao.CONFIRMADO} confirmados (${Math.round((validacao.CONFIRMADO / total) * 100)}%)`}
-        />
-      )}
-      {validacao.INFERIDO > 0 && (
-        <span
-          className="warn"
-          style={{ flex: validacao.INFERIDO }}
-          title={`${validacao.INFERIDO} inferidos (${Math.round((validacao.INFERIDO / total) * 100)}%)`}
-        />
-      )}
-      {validacao.PENDENTE > 0 && (
-        <span
-          className="bad"
-          style={{ flex: validacao.PENDENTE }}
-          title={`${validacao.PENDENTE} pendentes (${Math.round((validacao.PENDENTE / total) * 100)}%)`}
-        />
-      )}
-    </div>
-  );
-}
-
-/**
- * Utilitários de formatação
- */
 function rdCor(id: string): number {
   let h = 0;
-  for (const ch of String(id)) {
-    h = (h * 31 + ch.charCodeAt(0)) % 6;
-  }
+  for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) % 6;
   return h;
 }
 
@@ -512,9 +61,471 @@ function ini(s: string): string {
     .toUpperCase();
 }
 
-function truncarTexto(s: string, max: number): string {
-  if (!s) return '';
-  return s.length > max ? s.substring(0, max) + '…' : s;
+function textoCurto(t: string, n: number): string {
+  const limpo = String(t || '').replace(/\s+/g, ' ').trim();
+  return limpo.length > n ? `${limpo.slice(0, n - 1).trimEnd()}…` : limpo;
+}
+
+function Sistemas() {
+  const [params, setParams] = useSearchParams();
+  const [estado, setEstado] = useState<EstadoCarga>('carregando');
+  const [erro, setErro] = useState('');
+  const [sistemas, setSistemas] = useState<SistemaEnriquecido[]>([]);
+
+  useEffect(() => {
+    let ativo = true;
+    listarSistemasEnriquecidos()
+      .then((lista) => {
+        if (!ativo) return;
+        setSistemas(lista);
+        setEstado('sucesso');
+      })
+      .catch((e: unknown) => {
+        if (!ativo) return;
+        setErro(e instanceof Error ? e.message : String(e));
+        setEstado('erro');
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  if (estado === 'carregando') {
+    return (
+      <section className="pg3">
+        <p className="cap3" role="status">
+          Carregando sistemas…
+        </p>
+      </section>
+    );
+  }
+
+  if (estado === 'erro') {
+    return (
+      <section className="pg3">
+        <p className="empty4" role="alert">
+          Não foi possível carregar os sistemas. {erro}
+        </p>
+      </section>
+    );
+  }
+
+  const idSelecionado = params.get('sis');
+  const selecionado = idSelecionado ? sistemas.find((s) => s.id === idSelecionado) : undefined;
+
+  if (selecionado) {
+    return <DetalheSistema sistema={selecionado} />;
+  }
+
+  const termo = params.get('sq') || '';
+  const tutParam = params.get('tut');
+  const tut: 'com' | 'sem' | '' = tutParam === 'com' || tutParam === 'sem' ? tutParam : '';
+
+  const atualizar = (chave: 'sq' | 'tut', valor: string) => {
+    const prox = new URLSearchParams(params);
+    if (valor) prox.set(chave, valor);
+    else prox.delete(chave);
+    setParams(prox, { replace: true });
+  };
+
+  const lista = filtrarSistemas(sistemas, { termo, procedimentos: tut });
+  const comProcedimentos = sistemas.filter((s) => s.totalProcedimentos > 0).length;
+  const comGravacoes = sistemas.filter((s) => s.totalGravacoes > 0).length;
+  const validados = sistemas.filter((s) => statusDe(s).st === 'ok').length;
+
+  return (
+    <section className="pg3">
+      <header className="h4x" role="region" aria-label="Cabeçalho de Sistemas">
+        <div>
+          <div className="lbl3">Ecossistema</div>
+          <h1>Sistemas</h1>
+          <p>
+            Visão geral dos sistemas e do quanto já se sabe de cada um. Clique em um sistema para
+            ver os fluxogramas.
+          </p>
+        </div>
+      </header>
+
+      <Kpis
+        itens={[
+          { i: 'project', t: 'Total de sistemas', n: sistemas.length, s: 'aparecem nas gravações', c: 'v' },
+          {
+            i: 'list',
+            t: 'Com procedimentos',
+            n: comProcedimentos,
+            s: `${sistemas.length - comProcedimentos} sem tutorial`,
+            c: 'b',
+          },
+          { i: 'play', t: 'Com gravações', n: comGravacoes, s: 'como fonte', c: 'g' },
+          { i: 'check', t: 'Validados', n: validados, s: 'todos os passos confirmados', c: 'm' },
+        ]}
+      />
+
+      <div className="sx2-filt">
+        <div className="sx2-q">
+          <label className="label" htmlFor="sx-q">
+            Buscar
+          </label>
+          <div className="relative mt-1">
+            <Icone
+              name="search"
+              className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
+            />
+            <input
+              id="sx-q"
+              type="search"
+              className="field"
+              style={{ paddingLeft: '2.25rem' }}
+              placeholder="Buscar sistema, sigla ou descrição…"
+              value={termo}
+              onChange={(e) => atualizar('sq', e.target.value)}
+            />
+          </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="sx-tut">
+            Procedimentos
+          </label>
+          <select
+            id="sx-tut"
+            className="field mt-1"
+            value={tut}
+            onChange={(e) => atualizar('tut', e.target.value)}
+          >
+            <option value="">Todos</option>
+            <option value="com">Com procedimentos</option>
+            <option value="sem">Sem procedimentos</option>
+          </select>
+        </div>
+      </div>
+
+      {lista.length > 0 ? (
+        <div className="sy-grid">
+          {lista.map((s) => (
+            <CartaoSistema key={s.id} sistema={s} />
+          ))}
+        </div>
+      ) : (
+        <p className="empty4">Nenhum sistema encontrado.</p>
+      )}
+
+      <p className="sy-dica">
+        <Icone name="flag" className="i3" />
+        Clique em um sistema para ver os fluxogramas. O status vem da validação dos passos:
+        validado, em validação ou a confirmar.
+      </p>
+    </section>
+  );
+}
+
+interface ItemKpi {
+  i: NomeIcone;
+  t: string;
+  n: number;
+  s?: string;
+  c: string;
+}
+
+/** Equivalente de rdKpis do protótipo. */
+function Kpis({ itens }: { itens: ItemKpi[] }) {
+  return (
+    <div className="rd-kpis">
+      {itens.map((k) => (
+        <div className="rd-kpi" key={k.t}>
+          <span className={`rd-ki ${k.c}`}>
+            <Icone name={k.i} className="i3" />
+          </span>
+          <div className="rd-kt">
+            <small>{k.t}</small>
+            <b>{k.n}</b>
+            {k.s && <em>{k.s}</em>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Cartão da grade (sysCard). */
+function CartaoSistema({ sistema }: { sistema: SistemaEnriquecido }) {
+  const { st, tx } = statusDe(sistema);
+  const v = validaDe(sistema);
+  const n = sistema.totalProcedimentos;
+  const g = sistema.totalGravacoes;
+
+  return (
+    <Link className="sy-card" to={{ search: `?sis=${encodeURIComponent(sistema.id)}` }}>
+      <span className="sy-h">
+        <span className={`av4 sc${rdCor(sistema.id)}`}>{ini(sistema.name)}</span>
+        <span className="sy-t">
+          <b>{sistema.name}</b>
+          <small>{textoCurto(sistema.purpose, 74)}</small>
+        </span>
+        <span className={`sy-st ${st}`}>
+          <i />
+          {tx}
+        </span>
+      </span>
+      <ul className="sy-r">
+        <li>
+          <span>
+            <Icone name="list" className="i3" />
+            Procedimentos
+          </span>
+          <b className="sy-pill">{n ? plural(n, 'procedimento', 'procedimentos') : '—'}</b>
+        </li>
+        <li>
+          <span>
+            <Icone name="play" className="i3" />
+            Gravações
+          </span>
+          <b className="sy-pill">{g ? plural(g, 'gravação', 'gravações') : '—'}</b>
+        </li>
+        <li>
+          <span>
+            <Icone name="check" className="i3" />
+            Validação
+          </span>
+          <b className={`sy-v ${v.cl}`}>{v.tx}</b>
+        </li>
+      </ul>
+      <span className="sy-go">
+        Abrir sistema <Icone name="arrow-right" className="i3" />
+      </span>
+    </Link>
+  );
+}
+
+/** Barra de validação (stackBar). */
+function BarraValidacao({ c }: { c: SistemaEnriquecido['validacao'] }) {
+  const total = c.CONFIRMADO + c.INFERIDO + c.PENDENTE || 1;
+  const faixas: Array<[keyof typeof c, string, string]> = [
+    ['CONFIRMADO', 'ok', 'confirmados'],
+    ['INFERIDO', 'warn', 'inferidos'],
+    ['PENDENTE', 'bad', 'pendentes'],
+  ];
+  return (
+    <div
+      className="sb4"
+      role="img"
+      aria-label={`${c.CONFIRMADO} confirmados, ${c.INFERIDO} inferidos, ${c.PENDENTE} pendentes`}
+    >
+      {faixas.map(([k, cl, rotulo]) =>
+        c[k] ? (
+          <span
+            key={k}
+            className={cl}
+            style={{ flex: c[k] }}
+            title={`${c[k]} ${rotulo} (${Math.round((c[k] / total) * 100)}%)`}
+          />
+        ) : null
+      )}
+    </div>
+  );
+}
+
+/** Visão de detalhe de um sistema (sysDetalhe). */
+function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
+  const { st, tx } = statusDe(sistema);
+  const c = sistema.validacao;
+  const totalPassos = c.CONFIRMADO + c.INFERIDO + c.PENDENTE;
+  const pendentes = c.PENDENTE + c.INFERIDO;
+  const procs = sistema.procedimentos;
+  const gaps = procs.flatMap((p) => (p.gaps || []).map((g) => ({ g, nome: p.name })));
+  const [verTodasValidacoes, setVerTodasValidacoes] = useState(false);
+  const gapsVisiveis = verTodasValidacoes ? gaps : gaps.slice(0, 4);
+
+  return (
+    <section className="pg3">
+      <Link className="bk4" to={{ search: '' }}>
+        <Icone name="arrow-right" className="i3 sy-voltar" />
+        Todos os sistemas
+      </Link>
+
+      <header className="sy-head" role="region" aria-label={`Cabeçalho de ${sistema.name}`}>
+        <span className={`av4 xl sc${rdCor(sistema.id)}`}>{ini(sistema.name)}</span>
+        <div className="sy-ht">
+          <h1>{sistema.name}</h1>
+          <p>{sistema.purpose}</p>
+          <div className="sx-meta">
+            {sistema.host && <span className="mono3">{sistema.host}</span>}
+            {sistema.seal && <span className="b3d mute">{sistema.seal}</span>}
+            <span className={`sy-st ${st}`}>
+              <i />
+              {tx}
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <Kpis
+        itens={[
+          {
+            i: 'list',
+            t: 'Procedimentos',
+            n: procs.length,
+            s: procs.length ? `${totalPassos} passos` : 'sem tutorial',
+            c: 'v',
+          },
+          { i: 'play', t: 'Gravações', n: sistema.totalGravacoes, s: 'onde aparece', c: 'b' },
+          {
+            i: 'check',
+            t: 'Passos a confirmar',
+            n: pendentes,
+            s: `${c.CONFIRMADO} já confirmados`,
+            c: pendentes ? 'o' : 'g',
+          },
+          {
+            i: 'project',
+            t: 'Fluxos mapeados',
+            n: procs.length,
+            s: 'processos e fluxogramas próprios',
+            c: 'm',
+          },
+        ]}
+      />
+
+      <div className="sy-det">
+        <div className="sy-main">
+          <section className="rd-box sy-fl">
+            <h2>
+              <Icone name="project" className="i3" />
+              Fluxogramas do sistema
+            </h2>
+            {procs.length === 0 ? (
+              <p className="empty4">
+                Ainda não há processo ligado nem fluxograma neste sistema.
+              </p>
+            ) : (
+              <div className="fl-lista">
+                {procs.map((p) => (
+                  <details className="fl-flow cf-flow cf-auto" key={p.id}>
+                    <summary>
+                      <span className="sy-fh">
+                        <span className="cf-tag proc">Procedimento</span>
+                        <span className="t">
+                          <b>{p.name}</b>
+                          <small>{p.steps.length} passos</small>
+                        </span>
+                        <span className="sy-ver">
+                          Ver fluxo <Icone name="right" className="i3" />
+                        </span>
+                      </span>
+                    </summary>
+                    <div className="fl-corpo">
+                      {p.objective && <p className="fl-obj">{p.objective}</p>}
+                      {(p.gaps || []).length > 0 && (
+                        <div className="fl-gaps">
+                          <b>O que ainda falta confirmar</b>
+                          <ul>
+                            {(p.gaps || []).map((g) => (
+                              <li key={g}>{g}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <Link className="lnk4" to={`/biblioteca/${p.id}`}>
+                        Abrir o passo a passo completo
+                      </Link>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        <aside className="sy-side">
+          <section className="rd-box">
+            <h2>
+              <Icone name="help" className="i3" />
+              Resumo do sistema
+            </h2>
+            <p className="sy-p">{sistema.purpose || 'Sem descrição cadastrada.'}</p>
+            <div className="sy-vb">
+              <BarraValidacao c={c} />
+              <p className="cap3">
+                {plural(c.CONFIRMADO, 'confirmado', 'confirmados')} ·{' '}
+                {plural(c.INFERIDO, 'inferido', 'inferidos')} · {c.PENDENTE} a confirmar
+              </p>
+              {totalPassos === 0 && (
+                <p className="cap3">
+                  Ainda sem passos: ligue processos ao sistema para ver a validação.
+                </p>
+              )}
+            </div>
+          </section>
+
+          <section className="rd-box sv-box">
+            <h2>
+              <Icone name="flag" className="i3" />
+              Validações em aberto<b className="sy-n">{gaps.length}</b>
+            </h2>
+            {gapsVisiveis.length > 0 ? (
+              <ul className="sy-ab sv-l">
+                {gapsVisiveis.map(({ g, nome }, idx) => (
+                  <li key={`${nome}-${idx}`}>
+                    <i />
+                    <span>
+                      {g}
+                      <small>{nome}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="cap3">Nenhuma validação em aberto cadastrada.</p>
+            )}
+            {gaps.length > 4 && (
+              <button
+                type="button"
+                className="btn3 sm"
+                onClick={() => setVerTodasValidacoes((v) => !v)}
+              >
+                {verTodasValidacoes
+                  ? 'Mostrar menos'
+                  : `Ver todas as dos processos (${gaps.length})`}
+              </button>
+            )}
+          </section>
+
+          <section className="rd-box">
+            <h2>
+              <Icone name="play" className="i3" />
+              Gravação relacionada<b className="sy-n">{sistema.totalGravacoes}</b>
+            </h2>
+            <p className="cap3">Nenhuma gravação ligada a este sistema.</p>
+          </section>
+
+          <section className="rd-box">
+            <h2>
+              <Icone name="list" className="i3" />
+              Procedimentos relacionados
+            </h2>
+            {procs.length > 0 ? (
+              <>
+                <ul className="sy-pr">
+                  {procs.slice(0, 5).map((p) => (
+                    <li key={p.id}>
+                      <Link to={`/biblioteca/${p.id}`}>
+                        <Icone name="file" className="i3" />
+                        <span>{p.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link className="lnk4" to="/biblioteca">
+                  Ver todos os procedimentos ({procs.length})
+                </Link>
+              </>
+            ) : (
+              <p className="cap3">Nenhum procedimento para este sistema.</p>
+            )}
+          </section>
+        </aside>
+      </div>
+    </section>
+  );
 }
 
 export default Sistemas;

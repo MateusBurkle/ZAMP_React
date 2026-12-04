@@ -116,3 +116,8 @@ button {
   width: 18px;
   height: 18px;
 }
+
+/* Sistemas, ícone "voltar": o Icone só tem a seta para a direita; espelha para a esquerda. */
+.sy-voltar {
+  transform: scaleX(-1);
+}

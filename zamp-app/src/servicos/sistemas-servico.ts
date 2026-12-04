@@ -8,7 +8,7 @@
 import type { Sistema } from '../tipos/loja.ts';
 import type { Procedimento } from '../tipos/procedimento.ts';
 import sistemasData from '../dados/sistemas.json';
-import procedimentosData from '../dados/procedimentos.json';
+import { obterTodosProcedimentos } from './procedimentos-servico.ts';
 
 /** Status de validação dos passos de um sistema */
 export interface ValidacaoSistema {
@@ -68,9 +68,10 @@ export async function listarSistemas(): Promise<Sistema[]> {
  */
 export async function listarSistemasEnriquecidos(): Promise<SistemaEnriquecido[]> {
   const sistemas = await listarSistemas();
-  const procedimentos = (procedimentosData as Procedimento[]) || [];
+  // Catálogo + complementares do time, como no protótipo (G + GX)
+  const procedimentos = obterTodosProcedimentos();
 
-  return sistemas.map((sistema) => {
+  const enriquecidos = sistemas.map((sistema) => {
     const procsSistema = procedimentos.filter((p) => p.system === sistema.id);
     const validacao = calcularValidacao(procsSistema);
 
@@ -79,9 +80,15 @@ export async function listarSistemasEnriquecidos(): Promise<SistemaEnriquecido[]
       procedimentos: procsSistema,
       validacao,
       totalProcedimentos: procsSistema.length,
-      totalGravacoes: 0, // Será calculado quando houver dados de gravações
+      totalGravacoes: 0, // Será calculado quando houver serviço de gravações
     };
   });
+
+  // Ordem do protótipo (sysDados): mais procedimentos primeiro, depois nome em pt-BR
+  return enriquecidos.sort(
+    (a, b) =>
+      b.totalProcedimentos - a.totalProcedimentos || a.name.localeCompare(b.name, 'pt-BR')
+  );
 }
 
 /**
@@ -104,6 +111,12 @@ export async function obterSistemaEnriquecido(id: string): Promise<SistemaEnriqu
   return sistemas.find((s) => s.id === id);
 }
 
+/** Verifica se o sistema contém o termo no nome, propósito ou host (sem acentos). */
+function correspondeAoTermo(s: Sistema, termo: string): boolean {
+  const termoNorm = normalizar(termo);
+  return normalizar(`${s.name} ${s.purpose || ''} ${s.host || ''}`).includes(termoNorm);
+}
+
 /**
  * Filtra sistemas por nome, propósito ou host (busca case-insensitive e sem acentos).
  * @param termo Termo de busca
@@ -111,13 +124,23 @@ export async function obterSistemaEnriquecido(id: string): Promise<SistemaEnriqu
  */
 export async function buscarSistemasPorNome(termo: string): Promise<Sistema[]> {
   const sistemas = await listarSistemas();
-  const termoNorm = normalizar(termo);
+  return sistemas.filter((s) => correspondeAoTermo(s, termo));
+}
 
+/**
+ * Filtra uma lista já carregada por termo e por presença de procedimentos
+ * (mesma regra de sysGrade no protótipo). Síncrona, para uso direto na tela.
+ */
+export function filtrarSistemas<T extends SistemaEnriquecido>(
+  sistemas: T[],
+  opcoes: { termo?: string; procedimentos?: 'com' | 'sem' | '' }
+): T[] {
+  const termo = (opcoes.termo || '').trim();
   return sistemas.filter(
     (s) =>
-      normalizar(s.name).includes(termoNorm) ||
-      normalizar(s.purpose).includes(termoNorm) ||
-      (s.host && normalizar(s.host).includes(termoNorm))
+      (!termo || correspondeAoTermo(s, termo)) &&
+      (!opcoes.procedimentos ||
+        (opcoes.procedimentos === 'com') === (s.totalProcedimentos > 0))
   );
 }
 
