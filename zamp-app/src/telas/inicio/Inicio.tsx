@@ -3,17 +3,13 @@
  * Rota: /
  * Painel executivo com overview dos procedimentos, sistemas, métricas e atividades recentes
  *
- * Estrutura conforme briefing:
+ * Estrutura conforme protótipo:
  * - Cabeçalho com eyebrow "Panorama" e título "Visão Executiva"
  * - Buscador (`.ask3`) com chips clicáveis
  * - 4 KPIs: Procedimentos, Gravações, Demandas, Cobertura
- * - Grid Bento (6 cards):
- *   1. Cobertura por sistema (3col×2row)
- *   2. Status dos passos (3col×2row)
- *   3. Demandas por lista (2col)
- *   4. Vistos recentemente (2col)
- *   5. Próximos prazos (2col)
- *   6. Acesso rápido (full width)
+ * - Grid 3-cols: Cobertura por sistema, Status dos passos, Demandas por lista
+ * - Grid 2-cols: Vistos recentemente, Próximos prazos
+ * - Acesso rápido (full width)
  */
 
 import { useEffect, useState } from 'react';
@@ -21,28 +17,35 @@ import { obterTodosProcedimentos, buscarProcedimentos } from '../../servicos/pro
 import { listarSistemas } from '../../servicos/sistemas-servico';
 import type { Procedimento } from '../../tipos/procedimento';
 import type { Sistema } from '../../tipos/loja';
-import Icone, { type NomeIcone } from '../../componentes/Icone';
+import Icone from '../../componentes/Icone';
 import './inicio.css';
 
 interface SistemaComContagem {
   sistema: Sistema;
   contagem: number;
+  percentual: number;
 }
 
-interface KPIItem {
-  icon: NomeIcone;
-  title: string;
-  value: string | number;
-  subtitle: string;
-  color: string;
+interface SistemaMap {
+  [key: string]: Sistema;
 }
 
 export function Inicio() {
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
   const [sistemasComContagem, setSistemasComContagem] = useState<SistemaComContagem[]>([]);
+  const [sistemasMap, setSistemasMap] = useState<SistemaMap>({});
   const [carregando, setCarregando] = useState(true);
   const [buscaTermo, setBuscaTermo] = useState('');
   const [resultadosBusca, setResultadosBusca] = useState<Procedimento[]>([]);
+
+  // Chips fixos de sugestão
+  const chips = [
+    'Desmobilização',
+    'Projeto',
+    'Abertura de loja',
+    'Consultar saldo',
+    'Acompanhar chamado',
+  ];
 
   useEffect(() => {
     const carregar = async () => {
@@ -54,6 +57,13 @@ export function Inicio() {
         // Carregar sistemas
         const sists = await listarSistemas();
 
+        // Mapear sistemas por ID para acesso rápido
+        const mapSistemas: SistemaMap = {};
+        sists.forEach((s) => {
+          mapSistemas[s.id] = s;
+        });
+        setSistemasMap(mapSistemas);
+
         // Contar procedimentos por sistema
         const contagem = new Map<string, number>();
         procs.forEach((proc) => {
@@ -62,12 +72,17 @@ export function Inicio() {
           }
         });
 
-        // Preparar sistemas com contagem
+        // Preparar sistemas com contagem e percentual
+        const totalProcedimentos = procs.length;
         const sistemasComContagem: SistemaComContagem[] = sists
-          .map((s) => ({
-            sistema: s,
-            contagem: contagem.get(s.id) || 0,
-          }))
+          .map((s) => {
+            const count = contagem.get(s.id) || 0;
+            return {
+              sistema: s,
+              contagem: count,
+              percentual: totalProcedimentos > 0 ? (count / totalProcedimentos) * 100 : 0,
+            };
+          })
           .filter((x) => x.contagem > 0)
           .sort((a, b) => b.contagem - a.contagem)
           .slice(0, 6);
@@ -83,26 +98,6 @@ export function Inicio() {
     carregar();
   }, []);
 
-  // Handle busca
-  const handleBusca = (termo: string) => {
-    setBuscaTermo(termo);
-    if (termo.trim()) {
-      const resultados = buscarProcedimentos(termo);
-      setResultadosBusca(resultados.slice(0, 8));
-    } else {
-      setResultadosBusca([]);
-    }
-  };
-
-  // Chips de busca rápida
-  const chips = [
-    'Desmobilização',
-    'Projeto',
-    'Abertura de loja',
-    'Consultar saldo',
-    'Acompanhar chamado',
-  ];
-
   // Calcular status dos passos
   const contarPassosPorValidacao = () => {
     const contagem = { CONFIRMADO: 0, INFERIDO: 0, PENDENTE: 0 };
@@ -117,261 +112,404 @@ export function Inicio() {
     return contagem;
   };
 
+  // Obter status geral de um procedimento
+  const obterStatusGeral = (proc: Procedimento): string => {
+    if (!proc.steps || proc.steps.length === 0) return 'Sem passos';
+
+    const validacoes = proc.steps.map((s) => s.validation || 'PENDENTE');
+
+    if (validacoes.includes('PENDENTE')) {
+      return 'Pendente validação';
+    }
+    if (validacoes.includes('INFERIDO')) {
+      return 'Inferido';
+    }
+    return 'Confirmado';
+  };
+
+  // Obter nome do sistema
+  const obterNomeSistema = (systemId: string): string => {
+    return sistemasMap[systemId]?.name || systemId || 'Sistema';
+  };
+
+  // Handle busca
+  const handleBusca = (termo: string) => {
+    setBuscaTermo(termo);
+    if (termo.trim()) {
+      const resultados = buscarProcedimentos(termo);
+      setResultadosBusca(resultados.slice(0, 8));
+    } else {
+      setResultadosBusca([]);
+    }
+  };
+
+  // Dados calculados
   const passosStatus = contarPassosPorValidacao();
   const totalPassos = passosStatus.CONFIRMADO + passosStatus.INFERIDO + passosStatus.PENDENTE || 1;
   const pctConfirmado = Math.round((passosStatus.CONFIRMADO / totalPassos) * 100);
   const totalGravacoes = 4; // Conforme briefing
 
-  // KPIs (4 cards conforme briefing)
-  const kpis: KPIItem[] = [
-    {
-      icon: 'list',
-      title: 'Procedimentos',
-      value: procedimentos.length,
-      subtitle: `${procedimentos.length} no catálogo`,
-      color: 'v', // violeta
-    },
-    {
-      icon: 'play',
-      title: 'Gravações',
-      value: totalGravacoes,
-      subtitle: 'com transcrição',
-      color: 'b', // azul
-    },
-    {
-      icon: 'task',
-      title: 'Demandas',
-      value: 0,
-      subtitle: 'em aberto',
-      color: 'm', // magenta
-    },
-    {
-      icon: 'check',
-      title: 'Cobertura',
-      value: `${pctConfirmado}%`,
-      subtitle: 'de passos confirmados',
-      color: 'g', // verde
-    },
-  ];
-
   if (carregando) {
     return (
-      <div className="inicio-container">
-        <div className="inicio-carregando">Carregando panorama...</div>
-      </div>
+      <section className="rd-home">
+        <div style={{ padding: '20px', textAlign: 'center', color: 'var(--muted-foreground)' }}>
+          Carregando panorama...
+        </div>
+      </section>
     );
   }
 
-  return (
-    <div className="inicio-container">
-      {/* Cabeçalho (não usar <header> para evitar conflito com banner do layout) */}
-      <div className="inicio-header">
-        <div className="lbl3">Panorama</div>
-        <h1>Visão Executiva</h1>
-        <p className="inicio-subtitulo">
-          Panorama do Caderno: processos, gravações, demandas e atividades do time. 04/12/2026.
-        </p>
-      </div>
+  // Circumferência do SVG: r="60" => 2π*60 ≈ 376.99
+  const circunferencia = 376.99;
+  const dashConfirmado = (passosStatus.CONFIRMADO / totalPassos) * circunferencia;
+  const dashInferido = (passosStatus.INFERIDO / totalPassos) * circunferencia;
 
-      {/* Buscador com chips */}
-      <div className="ask3">
-        <svg
-          className="ask-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-        <input
-          id="ask-q"
-          type="text"
-          autoComplete="off"
-          spellCheck={false}
-          value={buscaTermo}
-          onChange={(e) => handleBusca(e.target.value)}
-          placeholder="O que você precisa fazer? Ex.: pedir usuário para loja nova, saldo de PEP…"
-          aria-describedby="ask-hint"
-          aria-controls="ask-res"
-        />
-        <kbd id="ask-hint">Enter abre</kbd>
+  return (
+    <section className="rd-home">
+      {/* Cabeçalho */}
+      <header className="h4x" role="region" aria-label="Visão Executiva">
+        <div className="h4x-content">
+          <div className="h4x-icon">
+            <Icone name="home" />
+          </div>
+          <div>
+            <div className="lbl3">Panorama</div>
+            <h1>Visão Executiva</h1>
+            <p>Panorama do Caderno: processos, gravações, demandas e atividades do time.</p>
+          </div>
+        </div>
+      </header>
+
+      {/* Buscador */}
+      <div className="rd-box rd-ask">
+        <div className="ask3">
+          <label htmlFor="ask-q" className="sr3">
+            Descreva o que você precisa fazer
+          </label>
+          <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="ask-q"
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            value={buscaTermo}
+            onChange={(e) => handleBusca(e.target.value)}
+            placeholder="O que você precisa fazer? Ex.: pedir usuário para loja nova, saldo de PEP…"
+            aria-describedby="ask-hint"
+            aria-controls="ask-res"
+          />
+          <kbd id="ask-hint">Enter abre</kbd>
+        </div>
 
         {/* Chips */}
-        <div className="ask-chips">
+        <div className="ask-chips" aria-label="Sugestões">
           {chips.map((chip) => (
             <button
               key={chip}
               type="button"
-              className="ask-chip"
+              className="chip3"
               onClick={() => handleBusca(chip)}
+              data-ask={chip.toLowerCase().replace(/\s+/g, '-')}
             >
               {chip}
             </button>
           ))}
         </div>
 
-        {/* Resultados de busca */}
-        {buscaTermo && (
-          <div className="ask-res" id="ask-res">
-            {resultadosBusca.length > 0 ? (
-              <ul className="ask-results">
-                {resultadosBusca.map((proc) => (
-                  <li key={proc.id}>
-                    <a href={`#/biblioteca/${proc.id}`}>{proc.name}</a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="ask-empty">Nenhum resultado encontrado.</div>
-            )}
-          </div>
-        )}
+        {/* Resultados */}
+        <div id="ask-res" aria-live="polite">
+          {buscaTermo && resultadosBusca.length > 0 && (
+            <div className="ax-list">
+              {resultadosBusca.map((proc, idx) => {
+                const sistemaNome = obterNomeSistema(proc.system);
+                const statusGeral = obterStatusGeral(proc);
+                const numPassos = proc.steps?.length || 0;
+
+                return (
+                  <article key={proc.id} className={`ax ${idx === 0 ? 'top' : ''}`}>
+                    <span className="ax-ic" title={sistemaNome}>
+                      {sistemaNome.substring(0, 2).toUpperCase() || 'XX'}
+                    </span>
+                    <div className="ax-tx">
+                      <b>{proc.name}</b>
+                      <small>
+                        {sistemaNome} · {numPassos} {numPassos === 1 ? 'passo' : 'passos'} · {statusGeral}
+                      </small>
+                      <span className="ax-why">Encontrado no nome</span>
+                    </div>
+                    <a href={`#/biblioteca/${proc.id}`} className={`btn3 ${idx === 0 ? 'pri' : ''}`}>
+                      Abrir
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+          {buscaTermo && resultadosBusca.length === 0 && (
+            <div className="ax-none">Nenhum resultado encontrado.</div>
+          )}
+        </div>
       </div>
 
-      {/* KPIs (4 cards) */}
-      <section className="rd-kpis">
-        {kpis.map((kpi) => (
-          <div key={kpi.title} className={`rd-kpi rd-kpi-${kpi.color}`}>
-            <span className={`rd-ki ${kpi.color}`}>
-              <Icone name={kpi.icon} />
-            </span>
-            <div className="rd-kt">
-              <small>{kpi.title}</small>
-              <b>{kpi.value}</b>
-              <em>{kpi.subtitle}</em>
-            </div>
+      {/* KPIs */}
+      <div className="rd-kpis">
+        <div className="rd-kpi">
+          <span className="rd-ki v">
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M8 6h13M8 12h13M8 18h13" />
+              <circle cx="3.5" cy="6" r="1" />
+              <circle cx="3.5" cy="12" r="1" />
+              <circle cx="3.5" cy="18" r="1" />
+            </svg>
+          </span>
+          <div className="rd-kt">
+            <small>Procedimentos</small>
+            <b>{procedimentos.length}</b>
+            <em>{procedimentos.length} do catálogo · 0 do time</em>
           </div>
-        ))}
-      </section>
+        </div>
 
-      {/* Grid Bento (6 cards) */}
-      <div className="bento3">
-        {/* Card 1: Cobertura por sistema (3col×2row) */}
-        <section className="b3-cont">
-          <div className="b3-header">
-            <h2>Cobertura por sistema</h2>
-            <a href="#/sistemas" className="b3-link">
-              Ver sistemas
-            </a>
+        <div className="rd-kpi">
+          <span className="rd-ki b">
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="3" />
+              <path d="m10 9 5 3-5 3z" />
+            </svg>
+          </span>
+          <div className="rd-kt">
+            <small>Gravações</small>
+            <b>{totalGravacoes}</b>
+            <em>como fonte dos processos</em>
           </div>
-          {sistemasComContagem.length > 0 ? (
-            <>
-              <div className="ring3" role="img" aria-label={`${pctConfirmado}% de cobertura`}>
-                <svg viewBox="0 0 120 120">
-                  <circle cx="60" cy="60" r="50" className="ring-background" />
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    className="ring-progress"
-                    style={{
-                      strokeDasharray: `${(pctConfirmado / 100) * 314} 314`,
-                    }}
-                  />
-                  <text x="60" y="65" className="ring-text">
-                    {pctConfirmado}%
-                  </text>
-                </svg>
-              </div>
-              <div className="b3-lista">
-                {sistemasComContagem.map(({ sistema, contagem }) => (
-                  <div key={sistema.id} className="b3-item">
-                    <span className="b3-nome">{sistema.name}</span>
-                    <span className="b3-num">{contagem}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="b3-vazio">Sem dados disponíveis.</p>
-          )}
-          <p className="b3-legenda">Passos mapeados em cada sistema.</p>
+        </div>
+
+        <div className="rd-kpi">
+          <span className="rd-ki m">
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </span>
+          <div className="rd-kt">
+            <small>Demandas</small>
+            <b>0</b>
+            <em>0 em aberto</em>
+          </div>
+        </div>
+
+        <div className="rd-kpi">
+          <span className="rd-ki g">
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3v9h9A9 9 0 1 1 12 3z" />
+              <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
+            </svg>
+          </span>
+          <div className="rd-kt">
+            <small>Cobertura</small>
+            <b>{pctConfirmado}%</b>
+            <em>dos passos confirmados</em>
+          </div>
+        </div>
+      </div>
+
+      {/* Grid 3 colunas */}
+      <div className="rd-g3">
+        {/* Card 1: Cobertura por sistema */}
+        <section className="rd-box">
+          <h2>
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="6" rx="2" />
+              <rect x="3" y="14" width="18" height="6" rx="2" />
+              <path d="M7 7h.01M7 17h.01" />
+            </svg>
+            Cobertura por sistema
+            <a href="#/sistemas">Ver sistemas</a>
+          </h2>
+          <ul className="rd-bars">
+            {sistemasComContagem.map(({ sistema, contagem, percentual }) => (
+              <li key={sistema.id}>
+                <span className="rd-bn" title={sistema.name}>
+                  {sistema.name}
+                </span>
+                <span className="rd-bt">
+                  <i style={{ width: `${percentual}%` }} />
+                </span>
+                <b>{contagem}</b>
+              </li>
+            ))}
+          </ul>
+          <p className="cap3">Passos mapeados em cada sistema.</p>
         </section>
 
-        {/* Card 2: Status dos passos (3col×2row) */}
-        <section className="b3-sys">
-          <h2>Status dos passos</h2>
-          <div className="dn4">
-            {/* Donut chart */}
-            <svg viewBox="0 0 120 120" className="donut-svg">
-              <circle cx="60" cy="60" r="45" className="donut-seg donut-confirmado" />
-              <circle cx="60" cy="60" r="45" className="donut-seg donut-inferido" />
-              <circle cx="60" cy="60" r="45" className="donut-seg donut-pendente" />
-              <text x="60" y="65" className="donut-text">
-                {passosStatus.CONFIRMADO}
+        {/* Card 2: Status dos passos */}
+        <section className="rd-box">
+          <h2>
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3v9h9A9 9 0 1 1 12 3z" />
+              <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
+            </svg>
+            Status dos passos
+          </h2>
+          <div className="rd-don">
+            <svg
+              className="dn4"
+              viewBox="0 0 160 160"
+              role="img"
+              aria-label={`${passosStatus.CONFIRMADO} passos confirmados, ${passosStatus.INFERIDO} inferidos e ${passosStatus.PENDENTE} pendentes de ${totalPassos}`}
+            >
+              <g transform="rotate(-90 80 80)">
+                <circle
+                  className="ok"
+                  r="60"
+                  cx="80"
+                  cy="80"
+                  stroke-dasharray={`${dashConfirmado} ${circunferencia}`}
+                  stroke-dashoffset="0"
+                >
+                  <title>{passosStatus.CONFIRMADO} confirmados ({pctConfirmado}%)</title>
+                </circle>
+                <circle
+                  className="warn"
+                  r="60"
+                  cx="80"
+                  cy="80"
+                  stroke-dasharray={`${dashInferido} ${circunferencia}`}
+                  stroke-dashoffset={`-${dashConfirmado}`}
+                >
+                  <title>
+                    {passosStatus.INFERIDO} inferidos ({Math.round((passosStatus.INFERIDO / totalPassos) * 100)}%)
+                  </title>
+                </circle>
+                <circle
+                  className="bad"
+                  r="60"
+                  cx="80"
+                  cy="80"
+                  stroke-dasharray={`${(passosStatus.PENDENTE / totalPassos) * circunferencia} ${circunferencia}`}
+                  stroke-dashoffset={`-${dashConfirmado + dashInferido}`}
+                >
+                  <title>
+                    {passosStatus.PENDENTE} pendente ({Math.round((passosStatus.PENDENTE / totalPassos) * 100)}%)
+                  </title>
+                </circle>
+              </g>
+              <text x="80" y="78" textAnchor="middle" className="dn-v">
+                {pctConfirmado}%
+              </text>
+              <text x="80" y="98" textAnchor="middle" className="dn-l">
+                confirmados
               </text>
             </svg>
+            <ul className="rd-lg">
+              <li>
+                <i className="ok" />
+                Confirmado <b>{passosStatus.CONFIRMADO}</b>
+              </li>
+              <li>
+                <i className="warn" />
+                Inferido <b>{passosStatus.INFERIDO}</b>
+              </li>
+              <li>
+                <i className="bad" />
+                Pendente <b>{passosStatus.PENDENTE}</b>
+              </li>
+            </ul>
           </div>
-          <ul className="b3-legenda-status">
-            <li>
-              <i className="ok" />
-              Confirmado <b>{passosStatus.CONFIRMADO}</b>
-            </li>
-            <li>
-              <i className="warn" />
-              Inferido <b>{passosStatus.INFERIDO}</b>
-            </li>
-            <li>
-              <i className="bad" />
-              Pendente <b>{passosStatus.PENDENTE}</b>
-            </li>
-          </ul>
         </section>
 
-        {/* Card 3: Demandas por lista (2col) */}
-        <section className="b3-card">
-          <h2>Demandas por lista</h2>
-          <a href="#/demandas" className="b3-link">
-            Abrir quadro
-          </a>
-          <p className="b3-vazio">Nenhum quadro ainda...</p>
-        </section>
-
-        {/* Card 4: Vistos recentemente (2col) */}
-        <section className="b3-card">
-          <h2>Vistos recentemente</h2>
-          <p className="b3-vazio">Os procedimentos que você abrir...</p>
-        </section>
-
-        {/* Card 5: Próximos prazos (2col) */}
-        <section className="b3-card">
-          <h2>Próximos prazos</h2>
-          <a href="#/calendario" className="b3-link">
-            Calendário
-          </a>
-          <p className="b3-vazio">Nenhum cartão em aberto...</p>
-        </section>
-
-        {/* Card 6: Acesso rápido (full width) */}
-        <section className="rd-quick">
-          <h2>Acesso rápido</h2>
-          <div className="quick-links">
-            <a href="#/biblioteca" className="quick-link">
-              <Icone name="plus" />
-              Novo procedimento
-            </a>
-            <a href="#/demandas" className="quick-link">
-              <Icone name="task" />
-              Demandas
-            </a>
-            <a href="#/gravacoes" className="quick-link">
-              <Icone name="play" />
-              Gravações
-            </a>
-            <a href="#/mapa" className="quick-link">
-              <Icone name="map" />
-              Mapa de lojas
-            </a>
-            <a href="#/sistemas" className="quick-link">
-              <Icone name="project" />
-              Sistemas
-            </a>
-          </div>
+        {/* Card 3: Demandas por lista */}
+        <section className="rd-box">
+          <h2>
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            Demandas por lista
+            <a href="#/demandas">Abrir quadro</a>
+          </h2>
+          <p className="cap3">Nenhum quadro ainda. Crie o primeiro em Demandas.</p>
         </section>
       </div>
-    </div>
+
+      {/* Grid 2 colunas */}
+      <div className="rd-g2">
+        {/* Card 4: Vistos recentemente */}
+        <section className="rd-box">
+          <h2>
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8v4l3 2" />
+            </svg>
+            Vistos recentemente
+          </h2>
+          <p className="cap3">Os procedimentos que você abrir aparecem aqui. A lista fica só neste navegador.</p>
+        </section>
+
+        {/* Card 5: Próximos prazos */}
+        <section className="rd-box">
+          <h2>
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4" y="5" width="16" height="15" rx="2" />
+              <path d="M4 10h16M8 3v4M16 3v4" />
+            </svg>
+            Próximos prazos
+            <a href="#/demandas">Calendário</a>
+          </h2>
+          <p className="cap3">Nenhum cartão em aberto com prazo.</p>
+        </section>
+      </div>
+
+      {/* Acesso Rápido */}
+      <section className="rd-box">
+        <h2>
+          <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+          Acesso rápido
+        </h2>
+        <div className="rd-quick">
+          <a href="#/biblioteca" className="quick-link">
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 3H6v18h12V7z" />
+              <path d="M14 3v4h4" />
+            </svg>
+            <span>Novo procedimento</span>
+          </a>
+          <a href="#/demandas" className="quick-link">
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>Demandas</span>
+          </a>
+          <a href="#/gravacoes" className="quick-link">
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="3" />
+              <path d="m10 9 5 3-5 3z" />
+            </svg>
+            <span>Gravações</span>
+          </a>
+          <a href="#/mapa" className="quick-link">
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" />
+              <path d="M9 4v14M15 6v14" />
+            </svg>
+            <span>Mapa de lojas</span>
+          </a>
+          <a href="#/sistemas" className="quick-link">
+            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="6" rx="2" />
+              <rect x="3" y="14" width="18" height="6" rx="2" />
+              <path d="M7 7h.01M7 17h.01" />
+            </svg>
+            <span>Sistemas</span>
+          </a>
+        </div>
+      </section>
+    </section>
   );
 }
 

@@ -136,29 +136,8 @@
   margin-top: 22px;
 }
 
-.rd-ki {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-
-.rd-ki.v {
-  color: #7b4df5;
-}
-
-.rd-ki.b {
-  color: #2f6bff;
-}
-
-.rd-ki.g {
-  color: #12b981;
-}
-
-.rd-ki.m {
-  color: #d946ef;
-}
+/* KPI Icons - Gradients defined in style.css */
+/* Removed conflicting color rules - gradients now visible */
 
 /* Fluxogramas */
 .sy-fl {

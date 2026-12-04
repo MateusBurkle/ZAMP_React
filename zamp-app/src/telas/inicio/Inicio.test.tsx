@@ -11,6 +11,7 @@
  */
 
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import Inicio from './Inicio';
 import * as procedimentosServico from '../../servicos/procedimentos-servico';
@@ -81,6 +82,16 @@ describe('Tela Início', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(procedimentosServico.obterTodosProcedimentos).mockReturnValue(mockProcedimentos);
+    vi.mocked(procedimentosServico.buscarProcedimentos).mockImplementation((termo: string) => {
+      const termosNormalizados = termo.toLowerCase().split(/\s+/).filter(Boolean);
+      if (termosNormalizados.length === 0) {
+        return mockProcedimentos;
+      }
+      return mockProcedimentos.filter((proc) => {
+        const conteudo = `${proc.name} ${proc.system}`.toLowerCase();
+        return termosNormalizados.every((t) => conteudo.includes(t));
+      });
+    });
     vi.mocked(sistemasServico.listarSistemas).mockResolvedValue(mockSistemas);
   });
 
@@ -292,6 +303,134 @@ describe('Tela Início', () => {
       // Deve exibir até 6 sistemas (pode exibir menos conforme contagem de procedimentos)
       const somaCount = screen.queryAllByText('SOMA').length;
       expect(somaCount).toBeGreaterThan(0);
+    });
+  });
+
+  it('deve renderizar resultados de busca como cards estruturados (.ax)', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Inicio />);
+
+    // Aguardar carregamento
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/O que você precisa fazer/)).toBeInTheDocument();
+    });
+
+    // Simular digitação no buscador
+    const input = screen.getByPlaceholderText(/O que você precisa fazer/) as HTMLInputElement;
+    await user.type(input, 'Solicitar');
+
+    // Aguardar resultados
+    await waitFor(() => {
+      const cards = container.querySelectorAll('.ax');
+      expect(cards.length).toBeGreaterThan(0);
+    });
+  });
+
+  it('deve exibir cards com ícone (2 caracteres do sistema), título, metadados e botão', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Inicio />);
+
+    // Aguardar carregamento
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/O que você precisa fazer/)).toBeInTheDocument();
+    });
+
+    // Simular busca
+    const input = screen.getByPlaceholderText(/O que você precisa fazer/) as HTMLInputElement;
+    await user.type(input, 'Solicitar');
+
+    await waitFor(() => {
+      // Verificar estrutura do card
+      const cards = container.querySelectorAll('.ax');
+      expect(cards.length).toBeGreaterThan(0);
+
+      const firstCard = cards[0] as HTMLElement | null;
+      if (firstCard) {
+        // Verificar ícone (2 caracteres)
+        const icon = firstCard.querySelector('.ax-ic');
+        expect(icon).toBeInTheDocument();
+        expect(icon?.textContent?.length).toBeLessThanOrEqual(2);
+
+        // Verificar conteúdo (título e metadados)
+        const content = firstCard.querySelector('.ax-tx');
+        expect(content).toBeInTheDocument();
+        expect(content?.querySelector('b')).toBeInTheDocument(); // título
+        expect(content?.querySelector('small')).toBeInTheDocument(); // metadados
+
+        // Verificar linha "Encontrado em"
+        const why = firstCard.querySelector('.ax-why');
+        expect(why?.textContent).toContain('Encontrado');
+
+        // Verificar botão
+        const link = firstCard.querySelector('a.btn3');
+        expect(link?.textContent).toContain('Abrir');
+      }
+    });
+  });
+
+  it('deve exibir primeiro card com classe .top', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Inicio />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/O que você precisa fazer/)).toBeInTheDocument();
+    });
+
+    const input = screen.getByPlaceholderText(/O que você precisa fazer/) as HTMLInputElement;
+    await user.type(input, 'Solicitar');
+
+    await waitFor(() => {
+      const cards = container.querySelectorAll('.ax');
+      expect(cards.length).toBeGreaterThan(0);
+
+      const firstCard = cards[0] as Element | null;
+      if (firstCard) {
+        expect(firstCard.classList.contains('top')).toBe(true);
+        // Próximos cards não devem ter classe top
+        if (cards.length > 1) {
+          expect((cards[1] as Element).classList.contains('top')).toBe(false);
+        }
+      }
+    });
+  });
+
+  it('deve exibir mensagem de nenhum resultado quando busca não encontrar', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Inicio />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/O que você precisa fazer/)).toBeInTheDocument();
+    });
+
+    const input = screen.getByPlaceholderText(/O que você precisa fazer/) as HTMLInputElement;
+    await user.type(input, 'XYZXYZXYZ'); // termo que não deve existir
+
+    await waitFor(() => {
+      const emptyDiv = container.querySelector('.ax-none');
+      expect(emptyDiv).toBeInTheDocument();
+      expect(emptyDiv?.textContent).toContain('Nenhum resultado encontrado');
+    });
+  });
+
+  it('deve ter links nos cards apontando para biblioteca/:id', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Inicio />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/O que você precisa fazer/)).toBeInTheDocument();
+    });
+
+    const input = screen.getByPlaceholderText(/O que você precisa fazer/) as HTMLInputElement;
+    await user.type(input, 'Solicitar');
+
+    await waitFor(() => {
+      const links = container.querySelectorAll('.ax a.btn3');
+      expect(links.length).toBeGreaterThan(0);
+
+      const firstLink = links[0] as HTMLAnchorElement | null;
+      if (firstLink) {
+        expect(firstLink.href).toContain('#/biblioteca');
+      }
     });
   });
 });
