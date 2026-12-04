@@ -18,9 +18,9 @@ export function obterTodasAsCapturas(): Captura[] {
 }
 
 export function obterCapturaPorId(id: string): Captura | undefined {
-  return obterTodasAsCapturas().find(c => c.id === id);
+  return obterTodasAsCapturas().find((c) => c.id === id);
 }
 
 export function obterCapturasDoSistema(system: string): Captura[] {
-  return obterTodasAsCapturas().filter(c => c.system === system);
+  return obterTodasAsCapturas().filter((c) => c.system === system);
 }

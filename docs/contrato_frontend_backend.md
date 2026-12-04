@@ -127,40 +127,56 @@
     "escalada": "boolean (opcional)"
   }
   ```
-- **Estrutura `PendenciaImplantacao`** (tabela `implantacao_pendencias`; somente leitura nesta fase):
+- **Estrutura `PendenciaImplantacao`** (tabela `implantacao_pendencias`):
   ```json
   {
-    "id": "string",
+    "id": "string (gerado pelo serviço)",
     "loja_id": "string (id da loja)",
-    "titulo": "string",
-    "categoria": "documentacao | montadora | obras | equipamentos | licencas | outros",
-    "prazo": "string AAAA-MM-DD ou null",
-    "critica": "boolean",
-    "concluida": "boolean"
+    "titulo": "string (obrigatório, até 120)",
+    "categoria": "documentacao | montadora | obras | equipamentos | licencas | outros (obrigatório)",
+    "prazo": "string AAAA-MM-DD ou null (opcional)",
+    "critica": "boolean (opcional, padrão: false)",
+    "concluida": "boolean (opcional, padrão: false)"
   }
   ```
 - **Funções do serviço** (todas assíncronas, exceto validação e funções puras):
 
   | Função | Retorno | Comportamento |
   |---|---|---|
+  | **Lojas** | | |
   | `listarLojas()` | `Promise<Loja[]>` | Todas as lojas, ordenadas por nome (pt-BR) |
   | `obterLoja(id)` | `Promise<Loja \| undefined>` | `undefined` se não existir |
   | `criarLoja(dados: DadosLoja)` | `Promise<Loja>` | Gera id único; rejeita com `ErroValidacaoLoja` se inválido |
   | `atualizarLoja(id, dados: DadosLoja)` | `Promise<Loja>` | Substitui os dados (id mantido); rejeita se a loja não existir ou com `ErroValidacaoLoja` |
   | `excluirLoja(id)` | `Promise<void>` | Exclui a loja **e as pendências dela**; id inexistente não faz nada |
-  | `listarPendencias()` | `Promise<PendenciaImplantacao[]>` | Por prazo (mais próximo primeiro; sem prazo no fim) |
-  | `listarPendenciasDaLoja(lojaId)` | `Promise<PendenciaImplantacao[]>` | Pendências de uma loja, mesma ordem |
   | `validarLoja(dados)` | `Partial<Record<campo, mensagem>>` | Objeto vazio = válido |
-  | `contarLojasPorUf(lojas, situacao?)`, `obterLojasPorUf(lojas, uf)`, `obterLojasEmImplantacao(lojas)` | — | Funções puras: recebem a lista já carregada |
+  | **Pendências de implantação** | | |
+  | `listarPendencias()` | `Promise<PendenciaImplantacao[]>` | Todas, por prazo (mais próximo primeiro; sem prazo no fim) |
+  | `listarPendenciasDaLoja(lojaId)` | `Promise<PendenciaImplantacao[]>` | Pendências de uma loja, mesma ordem de prazo |
+  | `criarPendencia(lojaId, dados)` | `Promise<PendenciaImplantacao>` | Gera id único; rejeita com `ErroValidacaoPendencia` se inválido |
+  | `atualizarPendencia(id, dados)` | `Promise<PendenciaImplantacao>` | Substitui os dados (id e loja_id mantidos); rejeita se não existir ou com `ErroValidacaoPendencia` |
+  | `concluirPendencia(id)` | `Promise<void>` | Marca `concluida = true`; rejeita se não existir |
+  | `reabrirPendencia(id)` | `Promise<void>` | Marca `concluida = false`; rejeita se não existir |
+  | `excluirPendencia(id)` | `Promise<void>` | Remove; id inexistente não faz nada |
+  | `validarPendencia(dados)` | `Partial<Record<campo, mensagem>>` | Objeto vazio = válido |
+  | **Funções puras** | | |
+  | `contarLojasPorUf(lojas, situacao?)`, `obterLojasPorUf(lojas, uf)`, `obterLojasEmImplantacao(lojas)` | — | Recebem a lista já carregada |
 
-  `DadosLoja` = `Loja` sem `id`. `ErroValidacaoLoja` tem a propriedade `campos` com as mensagens por campo.
-- **Regras de validação** (aplicadas depois de aparar os textos):
+  `DadosLoja` = `Loja` sem `id`. `DadosPendencia` = `PendenciaImplantacao` sem `id` (mas com `loja_id`). Ambas têm `ErroValidacao*` com a propriedade `campos` para mensagens por campo.
+- **Regras de validação de Loja** (aplicadas depois de aparar os textos):
   - `nome` obrigatório, até 120 caracteres
   - `uf` obrigatória e uma das 27 siglas (minúsculas são aceitas e gravadas em maiúsculas)
   - `cidade` até 80; `codigo` até 40; `observacao` até 500; `cliente` até 80; `marca` até 60; `montadora` até 80
   - `situacao` obrigatória e válida
   - Campos de implantação (`etapa`, `risco`, `situacao_impl`, `inauguracao`, `escalada`) são opcionais, mas, se preenchidos, devem ter valores válidos dos tipos; `inauguracao` é uma data real no formato AAAA-MM-DD
   - Textos são gravados sem espaços nas pontas; opcionais vazios são gravados como ausentes
+- **Regras de validação de Pendência de Implantação** (aplicadas depois de aparar os textos):
+  - `titulo` obrigatório, até 120 caracteres
+  - `categoria` obrigatória e uma das 6 categorias válidas
+  - `prazo` opcional, formato AAAA-MM-DD (data real) ou null
+  - `critica` opcional, booleano; padrão false se não informado
+  - `concluida` opcional, booleano; padrão false se não informado
+  - Textos são gravados sem espaços nas pontas
 - **Fase atual: gravação no navegador.** Lojas podem ser criadas, editadas e excluídas, mas os dados ficam só no navegador (como o modo Demonstração do protótipo), nas chaves versionadas `zamp.lojas.v1` e `zamp.pendencias.v1`. No primeiro uso, ou se o conteúdo gravado estiver corrompido, o serviço usa as 27 lojas e 16 pendências fictícias de `src/dados/lojas.json` e `src/dados/implantacao_pendencias.json`. O acesso ao `localStorage` fica isolado em `src/servicos/armazenamento-local.ts`.
 - **Proposta para o back-end** (a confirmar na fase de back-end; só a implementação do serviço muda):
   - Tabelas `lojas` e `implantacao_pendencias` (`implantacao_pendencias.loja_id` → `lojas.id` com `ON DELETE CASCADE`)
@@ -169,10 +185,28 @@
   - `GET /api/lojas/{id}` → `Loja` ou `404`
   - `PUT /api/lojas/{id}` (corpo `DadosLoja`) → `Loja` atualizada; `404` se não existir; `400` se inválido
   - `DELETE /api/lojas/{id}` → `204`; exclui em cascata as pendências da loja
-  - Pendências: `GET /api/implantacao-pendencias` (e filtro `?loja_id=`) — somente leitura por enquanto
-  - **Permissão:** leitura para usuários autenticados; escrita (POST/PUT/DELETE) só para perfis editores
+  - Pendências: 
+    - `GET /api/implantacao-pendencias` → `PendenciaImplantacao[]` (com filtro opcional `?loja_id=`)
+    - `POST /api/implantacao-pendencias` (corpo: `DadosPendencia`) → `PendenciaImplantacao` criada (`201`); `400` com `{ "campos": { "<campo>": "<mensagem>" } }` se inválido
+    - `PUT /api/implantacao-pendencias/{id}` (corpo: `DadosPendencia`) → `PendenciaImplantacao` atualizada; `404` se não existir; `400` se inválido
+    - `PATCH /api/implantacao-pendencias/{id}/concluir` → `204`; marca como concluída; `404` se não existir
+    - `PATCH /api/implantacao-pendencias/{id}/reabrir` → `204`; marca como não concluída; `404` se não existir
+    - `DELETE /api/implantacao-pendencias/{id}` → `204`; remove a pendência sem afetar a loja
+  - **Permissão:** leitura (GET) para usuários autenticados; escrita (POST/PUT/PATCH/DELETE) só para perfis editores de implantações
   - O back-end repete as mesmas regras de validação
 - **Referência:** `dados/lojas.json` (27 lojas), `dados/implantacao_pendencias.json` (16 pendências), protótipo (`carregarLJ`, `salvarLoja`, `excluirLoja`)
+
+### 8️⃣ Tela: Implantações (lojas em implantação e suas pendências)
+- **Serviço:** `src/servicos/lojas-servico.ts` (mesmas funções de lojas e pendências)
+- **Descrição:** Lista lojas em implantação (`etapa` preenchida) com suas pendências. Permite criar, editar, concluir/reabrir e excluir pendências em tempo real.
+- **Dados relacionados:**
+  - Funções de leitura: `listarLojas()`, `obterLojasEmImplantacao(lojas)` para filtrar lojas em implantação
+  - Funções de pendência: `listarPendenciasDaLoja(lojaId)` para carregar pendências de uma loja, `criarPendencia()`, `atualizarPendencia()`, `concluirPendencia()`, `reabrirPendencia()`, `excluirPendencia()` para edição
+- **Estrutura de dados:** Mesma de "Mapa de lojas" (Loja e PendenciaImplantacao)
+- **Validação:** Mesma de "Mapa de lojas"; validação de pendências em `validarPendencia()`
+- **Fase atual:** Dados no navegador com persistência em localStorage (chaves `zamp.lojas.v1` e `zamp.pendencias.v1`). No primeiro uso, carrega os dados fictícios de `src/dados/lojas.json` e `src/dados/implantacao_pendencias.json`.
+- **Proposta para o back-end:** Usar os mesmos endpoints `/api/lojas`, `/api/implantacao-pendencias` (expandendo de somente leitura para POST/PUT/DELETE conforme implementado)
+- **Referência:** `dados/lojas.json` (27 lojas), `dados/implantacao_pendencias.json` (16 pendências)
 
 ---
 
@@ -181,7 +215,6 @@
 | Tela | Status | Notas |
 |---|---|---|
 | Demandas | ⏳ A definir | Precisa estrutura de dados |
-| Implantações | ⏳ A definir | Precisa estrutura de lojas em implantação |
 | Mapa visual (Linha do tempo) | ⏳ A definir | Será baseado em gravações e implantações |
 | Guia de uso | ⏳ A definir | Pode ser conteúdo estático em JSON |
 | Novo procedimento | ⏳ A definir | Será formulário; requer backend para salvar |

@@ -18,11 +18,11 @@ export function obterTodasAsValidacoes(): Validacao[] {
 }
 
 export function obterValidacaoPorId(id: string): Validacao | undefined {
-  return obterTodasAsValidacoes().find(v => v.id === id);
+  return obterTodasAsValidacoes().find((v) => v.id === id);
 }
 
 export function obterValidacoesPorSeveridade(severity: string): Validacao[] {
-  return obterTodasAsValidacoes().filter(v => v.severity === severity);
+  return obterTodasAsValidacoes().filter((v) => v.severity === severity);
 }
 
 export function obterValidacoesAltas(): Validacao[] {

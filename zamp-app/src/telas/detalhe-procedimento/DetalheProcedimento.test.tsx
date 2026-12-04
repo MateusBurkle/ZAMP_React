@@ -75,7 +75,7 @@ describe('DetalheProcedimento', () => {
         <Routes>
           <Route path="/biblioteca/:id" element={<DetalheProcedimento />} />
         </Routes>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
   };
 
@@ -86,7 +86,9 @@ describe('DetalheProcedimento', () => {
     renderWithRoute('invalid-id');
 
     expect(screen.getByText('Procedimento não encontrado')).toBeInTheDocument();
-    expect(screen.getByText('O procedimento solicitado não existe ou foi removido.')).toBeInTheDocument();
+    expect(
+      screen.getByText('O procedimento solicitado não existe ou foi removido.'),
+    ).toBeInTheDocument();
   });
 
   it('deve renderizar procedimento encontrado', () => {
@@ -194,7 +196,7 @@ describe('DetalheProcedimento', () => {
     renderWithRoute('PROC-TEST-01');
 
     const botoes = screen.getAllByRole('button');
-    const botaoAnterior = botoes.find(b => b.textContent?.includes('Passo anterior'));
+    const botaoAnterior = botoes.find((b) => b.textContent?.includes('Passo anterior'));
     expect(botaoAnterior).toBeDefined();
   });
 });

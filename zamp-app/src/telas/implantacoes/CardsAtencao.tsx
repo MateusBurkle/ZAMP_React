@@ -11,7 +11,7 @@
 
 import Icone from '../../componentes/Icone.tsx';
 import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
-import { calcularScoreAtencao } from './implantacoes-utilitarios.ts';
+import { calcularScoreAtencao, ini } from './implantacoes-utilitarios.ts';
 import './cards-atencao.css';
 
 interface CardsAtencaoProps {
@@ -55,7 +55,7 @@ export function CardsAtencao({ lojas, pendencias, onSelecionar }: CardsAtencaoPr
             onClick={() => onSelecionar?.(loja.id)}
             aria-label={`Selecionar ${loja.nome}`}
           >
-            <div className="cards-atencao__marca">{loja.marca?.substring(0, 2).toUpperCase() || '—'}</div>
+            <div className="cards-atencao__marca">{ini(loja.marca || '') || '—'}</div>
             <div className="cards-atencao__content">
               <div className="cards-atencao__nome">{loja.nome}</div>
               <div className="cards-atencao__mensagens">
@@ -67,7 +67,7 @@ export function CardsAtencao({ lojas, pendencias, onSelecionar }: CardsAtencaoPr
               </div>
             </div>
             <div className="cards-atencao__seta">
-              <Icone name="arrow-right" />
+              <Icone name="right" />
             </div>
           </button>
         ))}

@@ -8,6 +8,29 @@
 
 import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
 
+// ========== Utilitários de formatação ==========
+
+/** Extrai as primeiras letras de cada palavra (máximo 2 caracteres) */
+export function ini(texto: string): string {
+  if (!texto) return '';
+  return texto
+    .trim()
+    .split(' ')
+    .map((palavra) => palavra[0]?.toUpperCase() || '')
+    .join('')
+    .slice(0, 2);
+}
+
+/** Cores padrão das etapas de implantação */
+export const IMP_COR = {
+  planejamento: '#8B7DFF',       // roxo
+  aprovacao: '#5B8CFF',          // azul
+  obras: '#B15CFF',              // magenta
+  equipamentos: '#2FB4FF',       // ciano
+  pre_inauguracao: '#16C5C0',    // turquesa
+  pos_inauguracao: '#12B981',    // verde
+} as const;
+
 // ========== Tipos de suporte ==========
 
 export interface FiltrosImplantacoes {

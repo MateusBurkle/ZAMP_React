@@ -9,10 +9,7 @@
       "Identificador BKN/loja informado na demanda"
     ],
     "category": "Consulta",
-    "path": [
-      "Excel Online",
-      "Cronograma e Dimensão BKN"
-    ],
+    "path": ["Excel Online", "Cronograma e Dimensão BKN"],
     "screens": [],
     "steps": [
       {
@@ -72,9 +69,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quem é responsável por resolver divergências cadastrais?",
@@ -112,11 +107,7 @@
       "Relação de equipamentos e quantidades obtida do cronograma"
     ],
     "category": "Execução",
-    "path": [
-      "SOMA",
-      "Gestão de Ativos",
-      "Projeto"
-    ],
+    "path": ["SOMA", "Gestão de Ativos", "Projeto"],
     "screens": [],
     "steps": [
       {
@@ -244,9 +235,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "O cadastro de PEP vem de qual coluna/célula oficial?",
@@ -285,15 +274,9 @@
     "system": "soma",
     "name": "Consultar o RITM e acompanhar o ciclo do pedido",
     "objective": "O registro Requested Item contém identificador RITM, solicitante, colaborador/loja, tipo de item, categoria, subcategoria, aprovação, estágio, estado, prioridade e anexos.",
-    "prerequisites": [
-      "Existe um RITM previamente cadastrado",
-      "Permissão de leitura do registro"
-    ],
+    "prerequisites": ["Existe um RITM previamente cadastrado", "Permissão de leitura do registro"],
     "category": "Controle",
-    "path": [
-      "SOMA",
-      "Requested Item"
-    ],
+    "path": ["SOMA", "Requested Item"],
     "screens": [],
     "steps": [
       {
@@ -342,9 +325,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quais status dispararão atualização no ProjectOps?",
@@ -381,10 +362,7 @@
       "Acesso autorizado à planilha de acompanhamento"
     ],
     "category": "Controle",
-    "path": [
-      "Excel Online",
-      "Cronograma"
-    ],
+    "path": ["Excel Online", "Cronograma"],
     "screens": [],
     "steps": [
       {
@@ -434,9 +412,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Qual equipe alimenta cada coluna?",
@@ -473,10 +449,7 @@
       "Dados do pedido e loja para conciliação"
     ],
     "category": "Documentos",
-    "path": [
-      "Nota fiscal (PDF)",
-      "Conferência"
-    ],
+    "path": ["Nota fiscal (PDF)", "Conferência"],
     "screens": [],
     "steps": [
       {
@@ -514,23 +487,14 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quem emite a NF e quando?",
       "Qual campo indica a NF de retorno?",
       "Há necessidade de série/serial por item?"
     ],
-    "keywords": [
-      "nota fiscal",
-      "nf",
-      "pdf",
-      "fiscal",
-      "devolucao",
-      "conferencia"
-    ],
+    "keywords": ["nota fiscal", "nf", "pdf", "fiscal", "devolucao", "conferencia"],
     "recording": "celula-zamp-2026-11-03",
     "flow": "desmobilizacao",
     "kind": "Documentos",
@@ -551,11 +515,7 @@
       "Dados de marca, loja e DIV"
     ],
     "category": "Execução",
-    "path": [
-      "SOMA",
-      "Gestão de Ativos",
-      "Desmobilização de Loja"
-    ],
+    "path": ["SOMA", "Gestão de Ativos", "Desmobilização de Loja"],
     "screens": [],
     "steps": [
       {
@@ -649,9 +609,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Qual versão oficial da planilha deve ser usada?",
@@ -688,15 +646,9 @@
     "system": "soma",
     "name": "Verificar os anexos do pedido existente",
     "objective": "Um registro histórico mostra anexos de planilha de desmobilização e nota fiscal, além de situações do chamado.",
-    "prerequisites": [
-      "RITM existente e autorizado"
-    ],
+    "prerequisites": ["RITM existente e autorizado"],
     "category": "Consulta",
-    "path": [
-      "SOMA",
-      "Requested Item",
-      "Anexos"
-    ],
+    "path": ["SOMA", "Requested Item", "Anexos"],
     "screens": [],
     "steps": [
       {
@@ -734,22 +686,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Existe nomenclatura obrigatória dos arquivos?",
       "É permitido editar/remover anexos após abertura?"
     ],
-    "keywords": [
-      "anexos",
-      "manage attachments",
-      "ritm",
-      "nota fiscal",
-      "planilha",
-      "historico"
-    ],
+    "keywords": ["anexos", "manage attachments", "ritm", "nota fiscal", "planilha", "historico"],
     "recording": "celula-zamp-2026-11-03",
     "flow": "desmobilizacao",
     "kind": "Consulta",
@@ -770,10 +713,7 @@
       "Lista de destinatários verificada no procedimento vigente"
     ],
     "category": "Comunicação",
-    "path": [
-      "Outlook",
-      "Procedimento de devolução"
-    ],
+    "path": ["Outlook", "Procedimento de devolução"],
     "screens": [],
     "steps": [
       {
@@ -834,9 +774,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quem autoriza agendamento e confirmação de recebimento?",
@@ -870,14 +808,9 @@
     "system": "whatsapp",
     "name": "Usar comunicação instantânea como apoio à operação",
     "objective": "Uma conversa de grupo relacionada à loja foi consultada. O conteúdo específico não é necessário para o procedimento e foi excluído das capturas.",
-    "prerequisites": [
-      "Contato autorizado com a equipe de campo"
-    ],
+    "prerequisites": ["Contato autorizado com a equipe de campo"],
     "category": "Comunicação",
-    "path": [
-      "WhatsApp Web",
-      "Apoio à operação"
-    ],
+    "path": ["WhatsApp Web", "Apoio à operação"],
     "screens": [],
     "steps": [
       {
@@ -903,21 +836,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quais mensagens têm de ser copiadas para o ProjectOps e por quem?",
       "Qual autorização existe para manter históricos de conversas?"
     ],
-    "keywords": [
-      "whatsapp",
-      "grupo",
-      "conversa",
-      "coordenacao",
-      "campo"
-    ],
+    "keywords": ["whatsapp", "grupo", "conversa", "coordenacao", "campo"],
     "recording": "celula-zamp-2026-11-03",
     "flow": "transversal",
     "kind": "Comunicação",

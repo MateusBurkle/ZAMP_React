@@ -61,15 +61,15 @@ export default function Biblioteca() {
 
   // Contadores por vista
   const totalCatalogo = todosProcedimentos.length;
-  const confirmados = todosProcedimentos.filter(p =>
-    p.steps.length > 0 && p.steps.every(s => s.validation === 'CONFIRMADO')
+  const confirmados = todosProcedimentos.filter(
+    (p) => p.steps.length > 0 && p.steps.every((s) => s.validation === 'CONFIRMADO'),
   ).length;
-  const comPendencia = todosProcedimentos.filter(p =>
-    p.steps.some(s => s.validation === 'PENDENTE')
+  const comPendencia = todosProcedimentos.filter((p) =>
+    p.steps.some((s) => s.validation === 'PENDENTE'),
   ).length;
 
   const handleFiltroMudou = (novosFiltros: Partial<FiltrosAtivos>) => {
-    setFiltros(prev => ({ ...prev, ...novosFiltros }));
+    setFiltros((prev) => ({ ...prev, ...novosFiltros }));
     setPagina(1); // Reset paginação ao filtrar
   };
 
@@ -79,7 +79,9 @@ export default function Biblioteca() {
       <section className="biblioteca__header" aria-labelledby="biblioteca-titulo">
         <div>
           <div className="biblioteca__label">Referência</div>
-          <h1 id="biblioteca-titulo" className="biblioteca__titulo">Biblioteca de procedimentos</h1>
+          <h1 id="biblioteca-titulo" className="biblioteca__titulo">
+            Biblioteca de procedimentos
+          </h1>
           <p className="biblioteca__descricao">
             Consulte os procedimentos do ZAMP, passo a passo, com as fontes de gravação e validação.
           </p>
@@ -150,7 +152,7 @@ export default function Biblioteca() {
         className="biblioteca__filtros"
         role="search"
         aria-label="Filtrar procedimentos"
-        onSubmit={e => e.preventDefault()}
+        onSubmit={(e) => e.preventDefault()}
       >
         <div className="biblioteca__filtro-grupo">
           <label htmlFor="biblioteca-busca" className="biblioteca__label-filtro">
@@ -161,7 +163,7 @@ export default function Biblioteca() {
             type="search"
             placeholder="Buscar procedimento, sistema, palavra-chave…"
             value={filtros.termo}
-            onChange={e => handleFiltroMudou({ termo: e.target.value })}
+            onChange={(e) => handleFiltroMudou({ termo: e.target.value })}
             className="biblioteca__input"
             aria-describedby="biblioteca-dicas"
           />
@@ -174,11 +176,11 @@ export default function Biblioteca() {
           <select
             id="biblioteca-sistema"
             value={filtros.sistema}
-            onChange={e => handleFiltroMudou({ sistema: e.target.value })}
+            onChange={(e) => handleFiltroMudou({ sistema: e.target.value })}
             className="biblioteca__select"
           >
             <option value="">Todos os sistemas</option>
-            {sistemas.map(sistema => (
+            {sistemas.map((sistema) => (
               <option key={sistema} value={sistema}>
                 {sistema}
               </option>
@@ -193,11 +195,11 @@ export default function Biblioteca() {
           <select
             id="biblioteca-categoria"
             value={filtros.categoria}
-            onChange={e => handleFiltroMudou({ categoria: e.target.value })}
+            onChange={(e) => handleFiltroMudou({ categoria: e.target.value })}
             className="biblioteca__select"
           >
             <option value="">Todas as categorias</option>
-            {categorias.map(categoria => (
+            {categorias.map((categoria) => (
               <option key={categoria} value={categoria}>
                 {categoria}
               </option>
@@ -212,7 +214,7 @@ export default function Biblioteca() {
           <select
             id="biblioteca-validacao"
             value={filtros.validacao}
-            onChange={e => handleFiltroMudou({ validacao: e.target.value as Validacao })}
+            onChange={(e) => handleFiltroMudou({ validacao: e.target.value as Validacao })}
             className="biblioteca__select"
           >
             <option value="">Qualquer estado</option>
@@ -239,7 +241,8 @@ export default function Biblioteca() {
       {/* Contagem de resultados */}
       <div className="biblioteca__info" role="status">
         <p className="biblioteca__info-texto">
-          {procedimentosFiltrados.length} procedimento{procedimentosFiltrados.length !== 1 ? 's' : ''}
+          {procedimentosFiltrados.length} procedimento
+          {procedimentosFiltrados.length !== 1 ? 's' : ''}
           {procedimentosFiltrados.length > 0
             ? ` · mostrando ${inicio + 1} a ${Math.min(fim, procedimentosFiltrados.length)}`
             : ''}
@@ -262,12 +265,8 @@ export default function Biblioteca() {
         </div>
       ) : (
         <ul className="biblioteca__lista" role="list">
-          {procedimentosVistos.map(proc => (
-            <CartaoProcedimento
-              key={proc.id}
-              procedimento={proc}
-              destaqueTime={false}
-            />
+          {procedimentosVistos.map((proc) => (
+            <CartaoProcedimento key={proc.id} procedimento={proc} destaqueTime={false} />
           ))}
         </ul>
       )}
@@ -276,7 +275,7 @@ export default function Biblioteca() {
       {totalPaginas > 1 && (
         <nav className="biblioteca__paginacao" aria-label="Paginação">
           <button
-            onClick={() => setPagina(p => Math.max(1, p - 1))}
+            onClick={() => setPagina((p) => Math.max(1, p - 1))}
             disabled={paginaAtual === 1}
             className="biblioteca__btn-paginacao"
             aria-label="Página anterior"
@@ -289,7 +288,7 @@ export default function Biblioteca() {
           </div>
 
           <button
-            onClick={() => setPagina(p => Math.min(totalPaginas, p + 1))}
+            onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
             disabled={paginaAtual === totalPaginas}
             className="biblioteca__btn-paginacao"
             aria-label="Próxima página"

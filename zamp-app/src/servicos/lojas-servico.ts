@@ -12,6 +12,7 @@
  */
 
 import {
+  CATEGORIAS_PENDENCIA,
   ETAPAS_IMPLANTACAO,
   RISCOS_IMPLANTACAO,
   SITUACOES_IMPLANTACAO,
@@ -43,6 +44,23 @@ export class ErroValidacaoLoja extends Error {
   }
 }
 
+/** Dados de uma pendência sem o id (o id é gerado pelo serviço). */
+export type DadosPendencia = Omit<PendenciaImplantacao, 'id'>;
+
+/** Mensagem de erro por campo. Objeto vazio = dados válidos. */
+export type ErrosValidacaoPendencia = Partial<Record<keyof DadosPendencia, string>>;
+
+/** Erro lançado por criarPendencia/atualizarPendencia quando os dados não passam na validação. */
+export class ErroValidacaoPendencia extends Error {
+  readonly campos: ErrosValidacaoPendencia;
+
+  constructor(campos: ErrosValidacaoPendencia) {
+    super('Os dados da pendência não são válidos.');
+    this.name = 'ErroValidacaoPendencia';
+    this.campos = campos;
+  }
+}
+
 /** Chaves versionadas no navegador. Trocar a versão se o formato mudar. */
 export const CHAVE_LOJAS = 'zamp.lojas.v1';
 export const CHAVE_PENDENCIAS = 'zamp.pendencias.v1';
@@ -55,6 +73,10 @@ export const LIMITES_LOJA = {
   cliente: 80,
   marca: 60,
   montadora: 80,
+} as const;
+
+export const LIMITES_PENDENCIA = {
+  titulo: 120,
 } as const;
 
 // O JSON é inferido com `string` nos campos de união; os valores são
@@ -228,6 +250,61 @@ function validarOuFalhar(dados: DadosLoja): DadosLoja {
   return normalizarLoja(dados);
 }
 
+/** Apara os textos e remove opcionais vazios. Normaliza categoria e booleanos. */
+function normalizarPendencia(dados: DadosPendencia): DadosPendencia {
+  const normal: Record<string, unknown> = {
+    loja_id: aparar(dados.loja_id),
+    titulo: aparar(dados.titulo),
+    categoria: aparar(dados.categoria),
+    critica: dados.critica ?? false,
+    concluida: dados.concluida ?? false,
+  };
+  if (dados.prazo) {
+    const prazoAparado = aparar(dados.prazo);
+    if (prazoAparado) normal.prazo = prazoAparado;
+  }
+  return normal as unknown as DadosPendencia;
+}
+
+/**
+ * Valida os dados de uma pendência (após aparar os textos).
+ * Retorna um objeto com a mensagem de cada campo inválido; vazio = válido.
+ */
+export function validarPendencia(dados: DadosPendencia): ErrosValidacaoPendencia {
+  const d = normalizarPendencia(dados);
+  const erros: ErrosValidacaoPendencia = {};
+
+  if (!d.loja_id) erros.loja_id = 'Informe o id da loja.';
+  if (!d.titulo) erros.titulo = 'Informe o título da pendência.';
+  else if (d.titulo.length > LIMITES_PENDENCIA.titulo) {
+    erros.titulo = `Use no máximo ${LIMITES_PENDENCIA.titulo} caracteres.`;
+  }
+
+  if (!ehValorDe(CATEGORIAS_PENDENCIA, d.categoria)) {
+    erros.categoria = 'Escolha uma categoria válida.';
+  }
+
+  if (d.prazo !== undefined && d.prazo !== null && !ehDataValida(d.prazo)) {
+    erros.prazo = 'Use uma data válida no formato AAAA-MM-DD.';
+  }
+
+  if (d.critica !== undefined && typeof d.critica !== 'boolean') {
+    erros.critica = 'Valor inválido.';
+  }
+
+  if (d.concluida !== undefined && typeof d.concluida !== 'boolean') {
+    erros.concluida = 'Valor inválido.';
+  }
+
+  return erros;
+}
+
+function validarPendenciaOuFalhar(dados: DadosPendencia): DadosPendencia {
+  const erros = validarPendencia(dados);
+  if (Object.keys(erros).length > 0) throw new ErroValidacaoPendencia(erros);
+  return normalizarPendencia(dados);
+}
+
 /* ---------- leitura e escrita (assíncronas) ---------- */
 
 /** Todas as lojas, ordenadas pelo nome (pt-BR). */
@@ -292,6 +369,90 @@ export async function listarPendencias(): Promise<PendenciaImplantacao[]> {
 
 export async function listarPendenciasDaLoja(lojaId: string): Promise<PendenciaImplantacao[]> {
   return ordenarPorPrazo(lerPendencias().filter((p) => p.loja_id === lojaId));
+}
+
+/** Cria a pendência com id único. Rejeita com ErroValidacaoPendencia se os dados forem inválidos. */
+export async function criarPendencia(
+  lojaId: string,
+  dados: Omit<DadosPendencia, 'loja_id'>,
+): Promise<PendenciaImplantacao> {
+  const normal = validarPendenciaOuFalhar({ ...dados, loja_id: lojaId } as DadosPendencia);
+  const pendencias = lerPendencias();
+  const pendencia: PendenciaImplantacao = {
+    id: gerarId(new Set(pendencias.map((p) => p.id))),
+    ...normal,
+  };
+  gravar(CHAVE_PENDENCIAS, [...pendencias, pendencia]);
+  return { ...pendencia };
+}
+
+/**
+ * Substitui os dados da pendência (o id é mantido). Campos opcionais ausentes são removidos.
+ * Rejeita se a pendência não existir ou com ErroValidacaoPendencia se os dados forem inválidos.
+ */
+export async function atualizarPendencia(
+  id: string,
+  dados: Omit<DadosPendencia, 'loja_id'>,
+): Promise<PendenciaImplantacao> {
+  const pendencias = lerPendencias();
+  const indice = pendencias.findIndex((p) => p.id === id);
+  if (indice < 0) throw new Error('Pendência não encontrada.');
+  const original = pendencias[indice];
+  if (!original) throw new Error('Pendência não encontrada.');
+  const lojaId = original.loja_id;
+  const normal = validarPendenciaOuFalhar({ ...dados, loja_id: lojaId } as DadosPendencia);
+  const pendencia: PendenciaImplantacao = { id, ...normal };
+  pendencias[indice] = pendencia;
+  gravar(CHAVE_PENDENCIAS, pendencias);
+  return { ...pendencia };
+}
+
+/** Marca a pendência como concluída. Rejeita se a pendência não existir. */
+export async function concluirPendencia(id: string): Promise<void> {
+  const pendencias = lerPendencias();
+  const indice = pendencias.findIndex((p) => p.id === id);
+  if (indice < 0) throw new Error('Pendência não encontrada.');
+  const original = pendencias[indice];
+  if (!original) throw new Error('Pendência não encontrada.');
+  pendencias[indice] = {
+    id: original.id,
+    loja_id: original.loja_id,
+    titulo: original.titulo,
+    categoria: original.categoria,
+    prazo: original.prazo,
+    critica: original.critica,
+    concluida: true,
+  };
+  gravar(CHAVE_PENDENCIAS, pendencias);
+}
+
+/** Marca a pendência como não concluída. Rejeita se a pendência não existir. */
+export async function reabrirPendencia(id: string): Promise<void> {
+  const pendencias = lerPendencias();
+  const indice = pendencias.findIndex((p) => p.id === id);
+  if (indice < 0) throw new Error('Pendência não encontrada.');
+  const original = pendencias[indice];
+  if (!original) throw new Error('Pendência não encontrada.');
+  pendencias[indice] = {
+    id: original.id,
+    loja_id: original.loja_id,
+    titulo: original.titulo,
+    categoria: original.categoria,
+    prazo: original.prazo,
+    critica: original.critica,
+    concluida: false,
+  };
+  gravar(CHAVE_PENDENCIAS, pendencias);
+}
+
+/** Exclui a pendência. Id inexistente não faz nada. */
+export async function excluirPendencia(id: string): Promise<void> {
+  const pendencias = lerPendencias();
+  if (!pendencias.some((p) => p.id === id)) return;
+  gravar(
+    CHAVE_PENDENCIAS,
+    pendencias.filter((p) => p.id !== id),
+  );
 }
 
 /* ---------- funções puras sobre uma lista de lojas ---------- */

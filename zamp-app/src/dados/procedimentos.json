@@ -10,11 +10,7 @@
     ],
     "category": "Criação de Usuário",
     "subcategory": "Nova Loja BurgerKing",
-    "path": [
-      "SOMA",
-      "Busca",
-      "Quero SOLICITAR usuário de Loja"
-    ],
+    "path": ["SOMA", "Busca", "Quero SOLICITAR usuário de Loja"],
     "screens": [],
     "steps": [
       {
@@ -75,23 +71,14 @@
         "endSeconds": null
       }
     ],
-    "sources": [
-      "F-06"
-    ],
+    "sources": ["F-06"],
     "reviewedAt": "2026-11-03",
     "gaps": [
       "Envio e confirmação do chamado não observados.",
       "Quando usar \"Colaborador não localizado\" não explicado.",
       "Subcategorias de outras marcas não mostradas."
     ],
-    "keywords": [
-      "usuário",
-      "loja nova",
-      "burgerking",
-      "bkn",
-      "criação de usuário",
-      "chamado"
-    ]
+    "keywords": ["usuário", "loja nova", "burgerking", "bkn", "criação de usuário", "chamado"]
   },
   {
     "id": "PROC-SOMA-BANDEIRAS-SITEF",
@@ -103,11 +90,7 @@
       "Marca da loja (BKN, PLK ou SBUX), centro de custo e endereço completo da loja."
     ],
     "category": "Bandeiras de cartão, carteiras digitais e ID SITEF",
-    "path": [
-      "SOMA",
-      "Busca",
-      "Bandeiras de cartão, carteiras digitais e ID SITEF"
-    ],
+    "path": ["SOMA", "Busca", "Bandeiras de cartão, carteiras digitais e ID SITEF"],
     "screens": [],
     "steps": [
       {
@@ -171,35 +154,18 @@
         "endSeconds": null
       }
     ],
-    "sources": [
-      "F-06"
-    ],
+    "sources": ["F-06"],
     "reviewedAt": "2026-11-03",
-    "gaps": [
-      "Envio não observado.",
-      "Opções do campo Motivo da Solicitação não listadas."
-    ],
-    "keywords": [
-      "bandeiras",
-      "sitef",
-      "cartão",
-      "carteira digital",
-      "chamado",
-      "id sitef"
-    ]
+    "gaps": ["Envio não observado.", "Opções do campo Motivo da Solicitação não listadas."],
+    "keywords": ["bandeiras", "sitef", "cartão", "carteira digital", "chamado", "id sitef"]
   },
   {
     "id": "PROC-SOMA-NAVEGAR-INICIO",
     "system": "soma",
     "name": "Navegar pela página inicial do SOMA",
     "objective": "Conhecer onde ficam a busca, as tarefas, os favoritos e a lista de chamados, para achar o que precisa.",
-    "prerequisites": [
-      "Acesso ao SOMA."
-    ],
-    "path": [
-      "SOMA",
-      "Início"
-    ],
+    "prerequisites": ["Acesso ao SOMA."],
+    "path": ["SOMA", "Início"],
     "screens": [],
     "steps": [
       {
@@ -248,36 +214,18 @@
         "endSeconds": null
       }
     ],
-    "sources": [
-      "F-06"
-    ],
+    "sources": ["F-06"],
     "reviewedAt": "2026-11-03",
-    "gaps": [
-      "Submenus do topo não explorados.",
-      "Marcação de favoritos não demonstrada."
-    ],
-    "keywords": [
-      "início",
-      "home",
-      "meus chamados",
-      "tarefas",
-      "favoritos",
-      "busca"
-    ]
+    "gaps": ["Submenus do topo não explorados.", "Marcação de favoritos não demonstrada."],
+    "keywords": ["início", "home", "meus chamados", "tarefas", "favoritos", "busca"]
   },
   {
     "id": "PROC-SOMA-ACOMPANHAR-CHAMADO",
     "system": "soma",
     "name": "Acompanhar um chamado registrado",
     "objective": "Ver em que etapa está uma solicitação e consultar o que foi preenchido nela.",
-    "prerequisites": [
-      "Um chamado já aberto no seu nome."
-    ],
-    "path": [
-      "SOMA",
-      "Meus chamados",
-      "Chamado"
-    ],
+    "prerequisites": ["Um chamado já aberto no seu nome."],
+    "path": ["SOMA", "Meus chamados", "Chamado"],
     "screens": [],
     "steps": [
       {
@@ -318,22 +266,10 @@
         "endSeconds": null
       }
     ],
-    "sources": [
-      "F-06"
-    ],
+    "sources": ["F-06"],
     "reviewedAt": "2026-11-03",
-    "gaps": [
-      "Conteúdo das abas Atividade e Anexos.",
-      "Como o chamado é aberto a partir da lista."
-    ],
-    "keywords": [
-      "chamado",
-      "status",
-      "detalhes adicionais",
-      "anexos",
-      "acompanhar",
-      "atividade"
-    ]
+    "gaps": ["Conteúdo das abas Atividade e Anexos.", "Como o chamado é aberto a partir da lista."],
+    "keywords": ["chamado", "status", "detalhes adicionais", "anexos", "acompanhar", "atividade"]
   },
   {
     "id": "PROC-SOMA-EQUIPAMENTOS",
@@ -347,11 +283,7 @@
     ],
     "category": "Solicitação de Equipamentos — Gestão de Ativos",
     "subcategory": "Abertura de Loja",
-    "path": [
-      "SOMA",
-      "Busca",
-      "Solicitação de Equipamentos — Gestão de Ativos"
-    ],
+    "path": ["SOMA", "Busca", "Solicitação de Equipamentos — Gestão de Ativos"],
     "screens": [],
     "steps": [
       {
@@ -429,9 +361,7 @@
         "endSeconds": null
       }
     ],
-    "sources": [
-      "F-06"
-    ],
+    "sources": ["F-06"],
     "reviewedAt": "2026-11-03",
     "gaps": [
       "Origem da lista pronta de equipamentos.",
@@ -459,11 +389,7 @@
       "Acesso ao relatório \"Acompanhamento | Projetos\" no Power BI da ZAMP.",
       "Se aparecer a mensagem de relatório não encontrado, peça permissão ao time de PMO."
     ],
-    "path": [
-      "Power BI",
-      "Gestão de Projetos",
-      "Projetos"
-    ],
+    "path": ["Power BI", "Gestão de Projetos", "Projetos"],
     "screens": [],
     "steps": [
       {
@@ -529,38 +455,22 @@
         "endSeconds": null
       }
     ],
-    "sources": [
-      "F-06"
-    ],
+    "sources": ["F-06"],
     "reviewedAt": "2026-11-03",
     "gaps": [
       "Como chegar ao relatório.",
       "Significado das cores da tabela.",
       "Abas Meta, Tarefas, Info e EAP."
     ],
-    "keywords": [
-      "power bi",
-      "cronograma",
-      "marcos",
-      "inauguração",
-      "kickoff",
-      "licença",
-      "pmo"
-    ]
+    "keywords": ["power bi", "cronograma", "marcos", "inauguração", "kickoff", "licença", "pmo"]
   },
   {
     "id": "PROC-PBI-SALDO-PEP",
     "system": "power-bi",
     "name": "Consultar o saldo de PEP (Capex) de uma loja",
     "objective": "Achar o elemento PEP de uma loja e ver realizado, compromisso e saldo disponível.",
-    "prerequisites": [
-      "Acesso ao relatório \"Saldo PEP | Capex\" (Gestão de Capex) no Power BI."
-    ],
-    "path": [
-      "Power BI",
-      "Gestão de Capex",
-      "Saldo PEP"
-    ],
+    "prerequisites": ["Acesso ao relatório \"Saldo PEP | Capex\" (Gestão de Capex) no Power BI."],
+    "path": ["Power BI", "Gestão de Capex", "Saldo PEP"],
     "screens": [],
     "steps": [
       {
@@ -622,37 +532,22 @@
         "endSeconds": null
       }
     ],
-    "sources": [
-      "F-06"
-    ],
+    "sources": ["F-06"],
     "reviewedAt": "2026-11-03",
     "gaps": [
       "Como chegar ao relatório.",
       "Função do botão Abertura.",
       "Significado de \"Mº Capex\" e \"BK É FOGO\"."
     ],
-    "keywords": [
-      "capex",
-      "pep",
-      "saldo",
-      "power bi",
-      "realizado",
-      "compromisso",
-      "elemento pep"
-    ]
+    "keywords": ["capex", "pep", "saldo", "power bi", "realizado", "compromisso", "elemento pep"]
   },
   {
     "id": "PROC-VISI-LISTAGEM",
     "system": "visi",
     "name": "Navegar pela listagem de sites virtuais",
     "objective": "Achar uma loja entre os sites virtuais e ver progresso, apontamentos e última captura.",
-    "prerequisites": [
-      "Acesso ao VISI / INSIDE."
-    ],
-    "path": [
-      "VISI",
-      "Virtual Sites"
-    ],
+    "prerequisites": ["Acesso ao VISI / INSIDE."],
+    "path": ["VISI", "Virtual Sites"],
     "screens": [],
     "steps": [
       {
@@ -708,24 +603,14 @@
         "endSeconds": null
       }
     ],
-    "sources": [
-      "F-06"
-    ],
+    "sources": ["F-06"],
     "reviewedAt": "2026-11-03",
     "gaps": [
       "Fluxo de criação de site virtual.",
       "Abertura do tour 360 e hotspots.",
       "Relação com a Loja 360 do ProjectOps."
     ],
-    "keywords": [
-      "visi",
-      "inside",
-      "virtual site",
-      "tour 360",
-      "loja",
-      "captura",
-      "apontamentos"
-    ]
+    "keywords": ["visi", "inside", "virtual site", "tour 360", "loja", "captura", "apontamentos"]
   },
   {
     "id": "PROC-CZ-LOCALIZAR-LOJA",
@@ -737,10 +622,7 @@
       "Identificador BKN/loja informado na demanda"
     ],
     "category": "Consulta",
-    "path": [
-      "Excel Online",
-      "Cronograma e Dimensão BKN"
-    ],
+    "path": ["Excel Online", "Cronograma e Dimensão BKN"],
     "screens": [],
     "steps": [
       {
@@ -800,9 +682,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quem é responsável por resolver divergências cadastrais?",
@@ -840,11 +720,7 @@
       "Relação de equipamentos e quantidades obtida do cronograma"
     ],
     "category": "Execução",
-    "path": [
-      "SOMA",
-      "Gestão de Ativos",
-      "Projeto"
-    ],
+    "path": ["SOMA", "Gestão de Ativos", "Projeto"],
     "screens": [],
     "steps": [
       {
@@ -972,9 +848,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "O cadastro de PEP vem de qual coluna/célula oficial?",
@@ -1013,15 +887,9 @@
     "system": "soma",
     "name": "Consultar o RITM e acompanhar o ciclo do pedido",
     "objective": "O registro Requested Item contém identificador RITM, solicitante, colaborador/loja, tipo de item, categoria, subcategoria, aprovação, estágio, estado, prioridade e anexos.",
-    "prerequisites": [
-      "Existe um RITM previamente cadastrado",
-      "Permissão de leitura do registro"
-    ],
+    "prerequisites": ["Existe um RITM previamente cadastrado", "Permissão de leitura do registro"],
     "category": "Controle",
-    "path": [
-      "SOMA",
-      "Requested Item"
-    ],
+    "path": ["SOMA", "Requested Item"],
     "screens": [],
     "steps": [
       {
@@ -1070,9 +938,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quais status dispararão atualização no ProjectOps?",
@@ -1109,10 +975,7 @@
       "Acesso autorizado à planilha de acompanhamento"
     ],
     "category": "Controle",
-    "path": [
-      "Excel Online",
-      "Cronograma"
-    ],
+    "path": ["Excel Online", "Cronograma"],
     "screens": [],
     "steps": [
       {
@@ -1162,9 +1025,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Qual equipe alimenta cada coluna?",
@@ -1201,10 +1062,7 @@
       "Dados do pedido e loja para conciliação"
     ],
     "category": "Documentos",
-    "path": [
-      "Nota fiscal (PDF)",
-      "Conferência"
-    ],
+    "path": ["Nota fiscal (PDF)", "Conferência"],
     "screens": [],
     "steps": [
       {
@@ -1242,23 +1100,14 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quem emite a NF e quando?",
       "Qual campo indica a NF de retorno?",
       "Há necessidade de série/serial por item?"
     ],
-    "keywords": [
-      "nota fiscal",
-      "nf",
-      "pdf",
-      "fiscal",
-      "devolucao",
-      "conferencia"
-    ],
+    "keywords": ["nota fiscal", "nf", "pdf", "fiscal", "devolucao", "conferencia"],
     "recording": "celula-zamp-2026-11-03",
     "flow": "desmobilizacao",
     "kind": "Documentos",
@@ -1279,11 +1128,7 @@
       "Dados de marca, loja e DIV"
     ],
     "category": "Execução",
-    "path": [
-      "SOMA",
-      "Gestão de Ativos",
-      "Desmobilização de Loja"
-    ],
+    "path": ["SOMA", "Gestão de Ativos", "Desmobilização de Loja"],
     "screens": [],
     "steps": [
       {
@@ -1377,9 +1222,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Qual versão oficial da planilha deve ser usada?",
@@ -1416,15 +1259,9 @@
     "system": "soma",
     "name": "Verificar os anexos do pedido existente",
     "objective": "Um registro histórico mostra anexos de planilha de desmobilização e nota fiscal, além de situações do chamado.",
-    "prerequisites": [
-      "RITM existente e autorizado"
-    ],
+    "prerequisites": ["RITM existente e autorizado"],
     "category": "Consulta",
-    "path": [
-      "SOMA",
-      "Requested Item",
-      "Anexos"
-    ],
+    "path": ["SOMA", "Requested Item", "Anexos"],
     "screens": [],
     "steps": [
       {
@@ -1462,22 +1299,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Existe nomenclatura obrigatória dos arquivos?",
       "É permitido editar/remover anexos após abertura?"
     ],
-    "keywords": [
-      "anexos",
-      "manage attachments",
-      "ritm",
-      "nota fiscal",
-      "planilha",
-      "historico"
-    ],
+    "keywords": ["anexos", "manage attachments", "ritm", "nota fiscal", "planilha", "historico"],
     "recording": "celula-zamp-2026-11-03",
     "flow": "desmobilizacao",
     "kind": "Consulta",
@@ -1498,10 +1326,7 @@
       "Lista de destinatários verificada no procedimento vigente"
     ],
     "category": "Comunicação",
-    "path": [
-      "Outlook",
-      "Procedimento de devolução"
-    ],
+    "path": ["Outlook", "Procedimento de devolução"],
     "screens": [],
     "steps": [
       {
@@ -1562,9 +1387,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quem autoriza agendamento e confirmação de recebimento?",
@@ -1598,14 +1421,9 @@
     "system": "whatsapp",
     "name": "Usar comunicação instantânea como apoio à operação",
     "objective": "Uma conversa de grupo relacionada à loja foi consultada. O conteúdo específico não é necessário para o procedimento e foi excluído das capturas.",
-    "prerequisites": [
-      "Contato autorizado com a equipe de campo"
-    ],
+    "prerequisites": ["Contato autorizado com a equipe de campo"],
     "category": "Comunicação",
-    "path": [
-      "WhatsApp Web",
-      "Apoio à operação"
-    ],
+    "path": ["WhatsApp Web", "Apoio à operação"],
     "screens": [],
     "steps": [
       {
@@ -1631,21 +1449,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-07"
-    ],
+    "sources": ["F-07"],
     "reviewedAt": "2026-11-04",
     "gaps": [
       "Quais mensagens têm de ser copiadas para o ProjectOps e por quem?",
       "Qual autorização existe para manter históricos de conversas?"
     ],
-    "keywords": [
-      "whatsapp",
-      "grupo",
-      "conversa",
-      "coordenacao",
-      "campo"
-    ],
+    "keywords": ["whatsapp", "grupo", "conversa", "coordenacao", "campo"],
     "recording": "celula-zamp-2026-11-03",
     "flow": "transversal",
     "kind": "Comunicação",
@@ -1666,11 +1476,7 @@
       "ID CTF da loja, quando o financeiro já o tiver gerado"
     ],
     "category": "Implantação de software",
-    "path": [
-      "Excel",
-      "HORSE (Burger King)",
-      "Formulário"
-    ],
+    "path": ["Excel", "HORSE (Burger King)", "Formulário"],
     "screens": [],
     "steps": [
       {
@@ -1815,9 +1621,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "Valores de credenciais e do token fiscal não são registrados (política de segurança).",
@@ -1851,15 +1655,9 @@
     "system": "outlook",
     "name": "Pedir à e-Deploy a proposta de implantação e a criação do ambiente (loja BK)",
     "objective": "Enviar a HORSE por e-mail para que a e-Deploy crie o ambiente da loja no servidor e prepare o pacote de atualização para o dia da implantação.",
-    "prerequisites": [
-      "HORSE preenchida e salva",
-      "Contatos de implantação da e-Deploy"
-    ],
+    "prerequisites": ["HORSE preenchida e salva", "Contatos de implantação da e-Deploy"],
     "category": "Comunicação",
-    "path": [
-      "Outlook",
-      "Novo e-mail"
-    ],
+    "path": ["Outlook", "Novo e-mail"],
     "screens": [],
     "steps": [
       {
@@ -1902,22 +1700,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "Destinatários exatos e prazos de resposta não são registrados (nomes e e-mails ficam fora do Caderno).",
       "Se a célula verá valores da proposta ainda não foi decidido (declarado em 00:24:00)."
     ],
-    "keywords": [
-      "e-mail",
-      "proposta",
-      "ambiente",
-      "e-deploy",
-      "horse",
-      "implantação"
-    ],
+    "keywords": ["e-mail", "proposta", "ambiente", "e-deploy", "horse", "implantação"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Comunicação",
@@ -1929,14 +1718,9 @@
     "system": "excel",
     "name": "Consultar e atualizar a planilha de licenças de software das lojas BK",
     "objective": "Cada loja BK nova consome uma licença de software; a licença de loja fechada pode ser reutilizada. A planilha registra quais licenças foram gastas e quais ainda estão livres.",
-    "prerequisites": [
-      "Acesso à planilha de reutilização de licenças (SharePoint)"
-    ],
+    "prerequisites": ["Acesso à planilha de reutilização de licenças (SharePoint)"],
     "category": "Controle",
-    "path": [
-      "Excel Online",
-      "Reutilização de licenças"
-    ],
+    "path": ["Excel Online", "Reutilização de licenças"],
     "screens": [],
     "steps": [
       {
@@ -1968,22 +1752,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "Quantidade de licenças remanescentes: o áudio não é claro (VALIDAR com o responsável).",
       "As lojas BK devem migrar para o 3S; o instrutor diz que a planilha será usada por pouco tempo."
     ],
-    "keywords": [
-      "licença",
-      "licenças",
-      "planilha",
-      "bk",
-      "quiosque",
-      "cnpj"
-    ],
+    "keywords": ["licença", "licenças", "planilha", "bk", "quiosque", "cnpj"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Controle",
@@ -2004,10 +1779,7 @@
       "Planilha de IPs, “Busca Lojas” e arquivo do certificado digital"
     ],
     "category": "Implantação de software",
-    "path": [
-      "StorePulse3S",
-      "Onboarding da loja"
-    ],
+    "path": ["StorePulse3S", "Onboarding da loja"],
     "screens": [],
     "steps": [
       {
@@ -2135,9 +1907,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "O formulário foi preenchido com dados de uma loja de exemplo; o conjunto exato de campos obrigatórios por marca não foi validado.",
@@ -2170,15 +1940,9 @@
     "system": "outlook",
     "name": "Pedir a proposta de implantação de loja Popeyes ou Subway por e-mail",
     "objective": "Depois do StorePulse, formalizar o pedido de proposta para que a e-Deploy possa ser paga e a entrega da loja fique registrada.",
-    "prerequisites": [
-      "StorePulse enviado",
-      "Data de inauguração, centro de custo e CNPJ"
-    ],
+    "prerequisites": ["StorePulse enviado", "Data de inauguração, centro de custo e CNPJ"],
     "category": "Comunicação",
-    "path": [
-      "Outlook",
-      "Novo e-mail"
-    ],
+    "path": ["Outlook", "Novo e-mail"],
     "screens": [],
     "steps": [
       {
@@ -2210,20 +1974,10 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
-    "gaps": [
-      "O fluxo foi explicado, mas o instrutor não enviou um e-mail real na gravação."
-    ],
-    "keywords": [
-      "proposta",
-      "popeyes",
-      "subway",
-      "storepulse",
-      "e-mail"
-    ],
+    "gaps": ["O fluxo foi explicado, mas o instrutor não enviou um e-mail real na gravação."],
+    "keywords": ["proposta", "popeyes", "subway", "storepulse", "e-mail"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Comunicação",
@@ -2235,14 +1989,9 @@
     "system": "excel",
     "name": "HORSE da Starbucks (Netlogic) — apresentação",
     "objective": "A implantação de software das lojas Starbucks é da Netlogic e usa uma HORSE própria, mais extensa e sem preenchimento automático.",
-    "prerequisites": [
-      "Definição de quem preenche os campos que a ZAMP não possui"
-    ],
+    "prerequisites": ["Definição de quem preenche os campos que a ZAMP não possui"],
     "category": "Implantação de software",
-    "path": [
-      "Excel",
-      "HORSE (Starbucks)"
-    ],
+    "path": ["Excel", "HORSE (Starbucks)"],
     "screens": [],
     "steps": [
       {
@@ -2274,21 +2023,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "Procedimento não demonstrado: a HORSE da Starbucks foi só apresentada e não foi preenchida.",
       "Responsável pelo preenchimento dos campos de preço e imposto indefinido."
     ],
-    "keywords": [
-      "starbucks",
-      "netlogic",
-      "horse",
-      "my micros",
-      "iem"
-    ],
+    "keywords": ["starbucks", "netlogic", "horse", "my micros", "iem"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Cadastro",
@@ -2305,10 +2046,7 @@
       "Aplicativo de acesso remoto instalado e credenciado"
     ],
     "category": "Suporte",
-    "path": [
-      "VPN",
-      "Aplicativo de acesso remoto"
-    ],
+    "path": ["VPN", "Aplicativo de acesso remoto"],
     "screens": [],
     "steps": [
       {
@@ -2358,24 +2096,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "Nome do aplicativo e processo de obter acesso não são ditos (VALIDAR).",
       "Quem na Faiston/ZAMP pode ter esse acesso não foi definido."
     ],
-    "keywords": [
-      "vpn",
-      "acesso remoto",
-      "pdv",
-      "kds",
-      "totem",
-      "câmera",
-      "tma",
-      "suporte"
-    ],
+    "keywords": ["vpn", "acesso remoto", "pdv", "kds", "totem", "câmera", "tma", "suporte"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Suporte",
@@ -2393,10 +2120,7 @@
       "Data de inauguração"
     ],
     "category": "Parceiros",
-    "path": [
-      "Outlook",
-      "VTT / 2ID"
-    ],
+    "path": ["Outlook", "VTT / 2ID"],
     "screens": [],
     "steps": [
       {
@@ -2447,23 +2171,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "Loja sem som não impede inaugurar, mas gera escalonamento; o orçamento pode não chegar à célula.",
       "Pontos focais nomeados na gravação não são registrados no Caderno."
     ],
-    "keywords": [
-      "som",
-      "menu digital",
-      "player musical",
-      "vtt",
-      "2id",
-      "pré-load",
-      "starbucks"
-    ],
+    "keywords": ["som", "menu digital", "player musical", "vtt", "2id", "pré-load", "starbucks"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Comunicação",
@@ -2480,10 +2194,7 @@
       "Separação de equipamentos, pré-load e nota fiscal emitida"
     ],
     "category": "Logística",
-    "path": [
-      "Outlook",
-      "Mattec"
-    ],
+    "path": ["Outlook", "Mattec"],
     "screens": [],
     "steps": [
       {
@@ -2524,21 +2235,13 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "Não foi decidido se a célula enviará o pedido de orçamento ou só acompanhará.",
       "Verba de frete está no CAPEX da abertura (declarado); valores não são registrados aqui."
     ],
-    "keywords": [
-      "frete",
-      "mattec",
-      "transporte",
-      "nota fiscal",
-      "logística"
-    ],
+    "keywords": ["frete", "mattec", "transporte", "nota fiscal", "logística"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Logística",
@@ -2550,14 +2253,9 @@
     "system": "outlook",
     "name": "Pedir a impressora da gerência (Simpress) por e-mail",
     "objective": "A impressora da gerência (comodato) deixou de ser pedida na separação de equipamentos; agora é solicitada à Simpress, nova e com transformador.",
-    "prerequisites": [
-      "Nome, endereço, CNPJ, estado e data de inauguração da loja"
-    ],
+    "prerequisites": ["Nome, endereço, CNPJ, estado e data de inauguração da loja"],
     "category": "Parceiros",
-    "path": [
-      "Outlook",
-      "Simpress"
-    ],
+    "path": ["Outlook", "Simpress"],
     "screens": [],
     "steps": [
       {
@@ -2589,20 +2287,12 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "Contato dos responsáveis fica fora do Caderno; o instrutor os fornecerá em documento."
     ],
-    "keywords": [
-      "simpress",
-      "impressora",
-      "gerência",
-      "transformador",
-      "comodato"
-    ],
+    "keywords": ["simpress", "impressora", "gerência", "transformador", "comodato"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Comunicação",
@@ -2614,14 +2304,9 @@
     "system": "outlook",
     "name": "Avisar o time de subida de vendas sobre a inauguração",
     "objective": "O time precisa saber a data para integrar as vendas da loja ao BI; o aviso vai um ou dois dias antes da inauguração.",
-    "prerequisites": [
-      "Data de inauguração e dados cadastrais da loja"
-    ],
+    "prerequisites": ["Data de inauguração e dados cadastrais da loja"],
     "category": "Comunicação",
-    "path": [
-      "Outlook",
-      "Novo e-mail"
-    ],
+    "path": ["Outlook", "Novo e-mail"],
     "screens": [],
     "steps": [
       {
@@ -2644,19 +2329,10 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
-    "gaps": [
-      "O nome do BI e do time destinatário não está claro no áudio (VALIDAR)."
-    ],
-    "keywords": [
-      "subida de vendas",
-      "bi",
-      "inauguração",
-      "horse"
-    ],
+    "gaps": ["O nome do BI e do time destinatário não está claro no áudio (VALIDAR)."],
+    "keywords": ["subida de vendas", "bi", "inauguração", "horse"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Comunicação",
@@ -2673,10 +2349,7 @@
       "Três dias antes da inauguração (mínimo recomendado pela e-Deploy)"
     ],
     "category": "Acompanhamento",
-    "path": [
-      "WhatsApp",
-      "Grupo de configuração da loja"
-    ],
+    "path": ["WhatsApp", "Grupo de configuração da loja"],
     "screens": [],
     "steps": [
       {
@@ -2734,9 +2407,7 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
     "gaps": [
       "Não há profissional que valide a implantação de software; o ServiceNow poderá ter o checklist (a definir).",
@@ -2766,14 +2437,9 @@
     "system": "whatsapp",
     "name": "Planejar o suporte presencial da inauguração e a entrega à sustentação",
     "objective": "Regra definida pela ZAMP: montadora e implantação de software têm um profissional na loja no dia da inauguração e nos três dias seguintes; depois a loja passa à sustentação.",
-    "prerequisites": [
-      "Alinhamento com e-Deploy/Netlogic e com a montadora"
-    ],
+    "prerequisites": ["Alinhamento com e-Deploy/Netlogic e com a montadora"],
     "category": "Acompanhamento",
-    "path": [
-      "Inauguração",
-      "Suporte e sustentação"
-    ],
+    "path": ["Inauguração", "Suporte e sustentação"],
     "screens": [],
     "steps": [
       {
@@ -2814,20 +2480,10 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
-    "gaps": [
-      "Regra definida “nos últimos dias”; ainda será repassada às demais montadoras."
-    ],
-    "keywords": [
-      "inauguração",
-      "sustentação",
-      "montadora",
-      "suporte",
-      "book de entrega"
-    ],
+    "gaps": ["Regra definida “nos últimos dias”; ainda será repassada às demais montadoras."],
+    "keywords": ["inauguração", "sustentação", "montadora", "suporte", "book de entrega"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Acompanhamento",
@@ -2844,10 +2500,7 @@
       "Grupo do Teams com o financeiro"
     ],
     "category": "Acompanhamento",
-    "path": [
-      "Teams",
-      "Grupo do financeiro"
-    ],
+    "path": ["Teams", "Grupo do financeiro"],
     "screens": [],
     "steps": [
       {
@@ -2870,20 +2523,10 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
-    "gaps": [
-      "Nome exato da adquirente e dos contatos do financeiro fica fora do Caderno."
-    ],
-    "keywords": [
-      "bandeira",
-      "id ctf",
-      "financeiro",
-      "cartão",
-      "vale refeição"
-    ],
+    "gaps": ["Nome exato da adquirente e dos contatos do financeiro fica fora do Caderno."],
+    "keywords": ["bandeira", "id ctf", "financeiro", "cartão", "vale refeição"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Acompanhamento",
@@ -2895,14 +2538,9 @@
     "system": "teams",
     "name": "Acompanhar comitês e FUPs de abertura e a mudança de datas",
     "objective": "Entender de onde vêm as demandas: reuniões de kickoff, projetos e FUPs semanais definem datas de obra, envio de equipamentos e inauguração, e o PMO as repassa pelo Teams.",
-    "prerequisites": [
-      "Convite para os comitês e grupos do Teams"
-    ],
+    "prerequisites": ["Convite para os comitês e grupos do Teams"],
     "category": "Acompanhamento",
-    "path": [
-      "Teams",
-      "Agenda e comitês"
-    ],
+    "path": ["Teams", "Agenda e comitês"],
     "screens": [],
     "steps": [
       {
@@ -2933,21 +2571,10 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
-    "gaps": [
-      "Quem da célula participará de cada comitê não foi definido."
-    ],
-    "keywords": [
-      "fup",
-      "comitê",
-      "kickoff",
-      "pmo",
-      "datas",
-      "teams"
-    ],
+    "gaps": ["Quem da célula participará de cada comitê não foi definido."],
+    "keywords": ["fup", "comitê", "kickoff", "pmo", "datas", "teams"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Acompanhamento",
@@ -2959,15 +2586,9 @@
     "system": "whatsapp",
     "name": "Agendar a configuração de firewall e switch das lojas (Silk)",
     "objective": "Quando os equipamentos não chegam pré-configurados, a Silk acessa remotamente o firewall e o switch para aplicar os parâmetros; o agendamento exige aviso prévio.",
-    "prerequisites": [
-      "Equipamentos montados no rack",
-      "Grupo da obra com a Silk"
-    ],
+    "prerequisites": ["Equipamentos montados no rack", "Grupo da obra com a Silk"],
     "category": "Infraestrutura",
-    "path": [
-      "Grupo da obra",
-      "Silk"
-    ],
+    "path": ["Grupo da obra", "Silk"],
     "screens": [],
     "steps": [
       {
@@ -2990,20 +2611,10 @@
       }
     ],
     "videos": [],
-    "sources": [
-      "F-08"
-    ],
+    "sources": ["F-08"],
     "reviewedAt": "2026-11-05",
-    "gaps": [
-      "Nomes de contato e ferramenta de acesso remoto não são registrados."
-    ],
-    "keywords": [
-      "firewall",
-      "switch",
-      "silk",
-      "configuração",
-      "rack"
-    ],
+    "gaps": ["Nomes de contato e ferramenta de acesso remoto não são registrados."],
+    "keywords": ["firewall", "switch", "silk", "configuração", "rack"],
     "recording": "treinamento-zamp-2026-11-04",
     "flow": "transversal",
     "kind": "Infraestrutura",

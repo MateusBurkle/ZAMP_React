@@ -41,7 +41,7 @@ export function KpisStatus({ lojas, pendencias }: KpisStatusProps) {
 
   const kpis: KpiCard[] = [
     {
-      icone: 'task',
+      icone: 'tpl',
       titulo: 'Em aberto',
       valor: contarLojasAbertas(lojas),
       cor: 'purple',

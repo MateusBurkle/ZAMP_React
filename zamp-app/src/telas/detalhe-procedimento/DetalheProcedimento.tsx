@@ -82,9 +82,7 @@ export default function DetalheProcedimento() {
             >
               ← Voltar
             </button>
-            <div className="detalhe-procedimento__breadcrumb">
-              {procedimento.path?.join(' › ')}
-            </div>
+            <div className="detalhe-procedimento__breadcrumb">{procedimento.path?.join(' › ')}</div>
           </div>
 
           <div className="detalhe-procedimento__titulo-bloco">
@@ -93,9 +91,18 @@ export default function DetalheProcedimento() {
           </div>
 
           {/* Barra de progresso */}
-          <div className="detalhe-procedimento__progresso" role="progressbar" aria-valuemin={0} aria-valuemax={totalPassos} aria-valuenow={passoValidado + 1}>
+          <div
+            className="detalhe-procedimento__progresso"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={totalPassos}
+            aria-valuenow={passoValidado + 1}
+          >
             <div className="detalhe-procedimento__progresso-barra">
-              <div className="detalhe-procedimento__progresso-preenchida" style={{ width: `${percentualConcluido}%` }} />
+              <div
+                className="detalhe-procedimento__progresso-preenchida"
+                style={{ width: `${percentualConcluido}%` }}
+              />
             </div>
             <div className="detalhe-procedimento__progresso-texto">
               Passo {passoValidado + 1} de {totalPassos} ({percentualConcluido}%)
@@ -112,15 +119,16 @@ export default function DetalheProcedimento() {
               <h2 className="detalhe-procedimento__secao-titulo">Etapas do procedimento</h2>
               <ol className="detalhe-procedimento__lista-passos">
                 {procedimento.steps.map((passo, indice) => (
-                  <li key={passo.id} className={`detalhe-procedimento__item-passo ${indice === passoValidado ? 'detalhe-procedimento__item-passo--ativo' : ''}`}>
+                  <li
+                    key={passo.id}
+                    className={`detalhe-procedimento__item-passo ${indice === passoValidado ? 'detalhe-procedimento__item-passo--ativo' : ''}`}
+                  >
                     <button
                       onClick={() => setPassoAtual(indice)}
                       className="detalhe-procedimento__botao-passo"
                       aria-current={indice === passoValidado ? 'step' : undefined}
                     >
-                      <span className="detalhe-procedimento__numero-passo">
-                        {indice + 1}
-                      </span>
+                      <span className="detalhe-procedimento__numero-passo">{indice + 1}</span>
                       <span className="detalhe-procedimento__texto-passo">
                         <strong>{passo.title}</strong>
                         {passo.validation && (
@@ -189,8 +197,14 @@ export default function DetalheProcedimento() {
             {/* Chips de status */}
             <div className="detalhe-procedimento__chips">
               {passoAtualObj.validation && (
-                <span className={`detalhe-procedimento__chip detalhe-procedimento__chip--${passoAtualObj.validation.toLowerCase()}`}>
-                  {passoAtualObj.validation === 'CONFIRMADO' ? '✓' : passoAtualObj.validation === 'INFERIDO' ? '?' : '⚠'}
+                <span
+                  className={`detalhe-procedimento__chip detalhe-procedimento__chip--${passoAtualObj.validation.toLowerCase()}`}
+                >
+                  {passoAtualObj.validation === 'CONFIRMADO'
+                    ? '✓'
+                    : passoAtualObj.validation === 'INFERIDO'
+                      ? '?'
+                      : '⚠'}
                   {passoAtualObj.validation}
                 </span>
               )}
@@ -200,7 +214,8 @@ export default function DetalheProcedimento() {
                 </span>
               )}
               <span className="detalhe-procedimento__chip detalhe-procedimento__chip--etapa">
-                Etapa {String(passoValidado + 1).padStart(2, '0')} de {String(totalPassos).padStart(2, '0')}
+                Etapa {String(passoValidado + 1).padStart(2, '0')} de{' '}
+                {String(totalPassos).padStart(2, '0')}
               </span>
             </div>
 
@@ -231,12 +246,20 @@ export default function DetalheProcedimento() {
                 <h3 className="detalhe-procedimento__info-titulo">Informações necessárias</h3>
                 {passoAtualObj.value || passoAtualObj.origin || passoAtualObj.destination ? (
                   <ul>
-                    {passoAtualObj.value && <li>Valor: <strong>{passoAtualObj.value}</strong></li>}
+                    {passoAtualObj.value && (
+                      <li>
+                        Valor: <strong>{passoAtualObj.value}</strong>
+                      </li>
+                    )}
                     {passoAtualObj.origin && <li>De onde vem: {passoAtualObj.origin}</li>}
-                    {passoAtualObj.destination && <li>Para onde vai: {passoAtualObj.destination}</li>}
+                    {passoAtualObj.destination && (
+                      <li>Para onde vai: {passoAtualObj.destination}</li>
+                    )}
                   </ul>
                 ) : (
-                  <p className="detalhe-procedimento__texto-vazio">Nada além do que está em "Antes de começar".</p>
+                  <p className="detalhe-procedimento__texto-vazio">
+                    Nada além do que está em "Antes de começar".
+                  </p>
                 )}
               </section>
 
@@ -316,7 +339,7 @@ export default function DetalheProcedimento() {
                   Capturas da gravação
                 </h2>
                 <div className="detalhe-procedimento__lista-capturas">
-                  {capturas.map(captura => (
+                  {capturas.map((captura) => (
                     <div key={captura.id} className="detalhe-procedimento__item-captura">
                       <div className="detalhe-procedimento__captura-info">
                         <strong>{captura.caption}</strong>

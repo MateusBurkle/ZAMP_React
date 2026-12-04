@@ -11,7 +11,7 @@
 import { useMemo } from 'react';
 import Icone from '../../componentes/Icone.tsx';
 import type { Loja } from '../../tipos/loja.ts';
-import { proximasInaugurações, formatarData } from './implantacoes-utilitarios.ts';
+import { proximasInaugurações, formatarData, ini } from './implantacoes-utilitarios.ts';
 import './proximas-inauguracles.css';
 
 interface ProximasInauguraclesProps {
@@ -61,7 +61,7 @@ export function ProximasInauguracles({ lojas, onSelecionar }: ProximasInauguracl
               aria-label={`Selecionar ${loja.nome}`}
             >
               <div className="proximas-inauguracles__marca">
-                {loja.marca?.substring(0, 2).toUpperCase() || '—'}
+                {ini(loja.marca || '') || '—'}
               </div>
 
               <div className="proximas-inauguracles__info">

@@ -27,7 +27,7 @@ describe('Tela: Biblioteca', () => {
     return render(
       <BrowserRouter>
         <Biblioteca />
-      </BrowserRouter>
+      </BrowserRouter>,
     );
   };
 
