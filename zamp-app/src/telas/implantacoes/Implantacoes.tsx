@@ -96,7 +96,7 @@ function Implantacoes() {
   return (
     <div className="implantacoes">
       {/* Cabeçalho com ícone, título, subtítulo e botão */}
-      <Cabecalho podeEditar={false} />
+      <Cabecalho podeEditar={true} />
 
       {/* Exige atenção agora */}
       <CardsAtencao

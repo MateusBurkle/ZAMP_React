@@ -208,6 +208,20 @@ export function ListaLojas({
         </div>
 
         <div className="lista-lojas__filtro-grupo">
+          <label htmlFor="lista-situacao" className="lista-lojas__label">
+            Situação
+          </label>
+          <select
+            id="lista-situacao"
+            className="lista-lojas__select"
+            value={filtros.situacao}
+            onChange={(e) => aoAlterarFiltro('situacao', e.target.value)}
+          >
+            <option value="">Não concluídas</option>
+          </select>
+        </div>
+
+        <div className="lista-lojas__filtro-grupo">
           <label htmlFor="lista-busca" className="lista-lojas__label">
             Buscar
           </label>
@@ -251,6 +265,7 @@ export function ListaLojas({
                 <th>Montadora</th>
                 <th>Situação</th>
                 <th>Pend.</th>
+                <th aria-label="Editar" />
               </tr>
             </thead>
             <tbody>
@@ -258,7 +273,7 @@ export function ListaLojas({
                 ? // Renderiza com agrupamento
                   Array.from(lojasAgrupadas.entries()).map(([marca, lojasGrupo]) => [
                     <tr key={`marca-${marca}`} className="lista-lojas__agrupador">
-                      <td colSpan={11}>
+                      <td colSpan={12}>
                         <strong>{marca}</strong>
                         <span className="lista-lojas__contagem-grupo">
                           · {lojasGrupo.length} loja{lojasGrupo.length === 1 ? '' : 's'}
@@ -277,28 +292,76 @@ export function ListaLojas({
                             />
                           </td>
                           <td className="lista-lojas__nome">
-                            <button
-                              type="button"
-                              className="lista-lojas__btn-loja"
-                              onClick={() => onSelecionar(loja.id)}
-                            >
-                              {loja.nome}
-                            </button>
+                            <div className="lista-lojas__nome-container">
+                              <button
+                                type="button"
+                                className="lista-lojas__btn-loja"
+                                onClick={() => onSelecionar(loja.id)}
+                              >
+                                {loja.nome}
+                              </button>
+                              {loja.escalada && (
+                                <span className="lista-lojas__selo-escalada">
+                                  Escalada
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td>{loja.cliente || '—'}</td>
                           <td>{loja.marca || '—'}</td>
                           <td>
                             {[loja.cidade, loja.uf].filter(Boolean).join('/')}
                           </td>
-                          <td>{loja.etapa ? ETAPAS_IMPLANTACAO.find((e) => e[0] === loja.etapa)?.[1] || loja.etapa : '—'}</td>
                           <td>
-                            {loja.inauguracao ? formatarData(loja.inauguracao) : '—'}
+                            {loja.etapa ? (
+                              <span className="lista-lojas__selo-etapa">
+                                {ETAPAS_IMPLANTACAO.find((e) => e[0] === loja.etapa)?.[1] || loja.etapa}
+                              </span>
+                            ) : (
+                              '—'
+                            )}
                           </td>
-                          <td>{loja.risco ? RISCOS_IMPLANTACAO.find((r) => r[0] === loja.risco)?.[1] || loja.risco : '—'}</td>
+                          <td>
+                            {loja.inauguracao ? (
+                              <span className="lista-lojas__data-inauguracao">
+                                <Icone name="calendar" />
+                                {formatarData(loja.inauguracao)}
+                              </span>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td>
+                            {loja.risco ? (
+                              <span className={`lista-lojas__selo-risco lista-lojas__selo-risco--${loja.risco}`}>
+                                {RISCOS_IMPLANTACAO.find((r) => r[0] === loja.risco)?.[1] || loja.risco}
+                              </span>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
                           <td>{loja.montadora || '—'}</td>
-                          <td>{loja.situacao_impl || '—'}</td>
+                          <td>
+                            {loja.situacao_impl ? (
+                              <span className={`lista-lojas__selo-situacao lista-lojas__selo-situacao--${loja.situacao_impl}`}>
+                                {loja.situacao_impl}
+                              </span>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
                           <td className="lista-lojas__pendencias">
                             {contarPendencias(loja.id)}
+                          </td>
+                          <td className="lista-lojas__editar">
+                            <button
+                              type="button"
+                              className="lista-lojas__btn-editar"
+                              aria-label={`Editar ${loja.nome}`}
+                              title="Editar"
+                            >
+                              <Icone name="edit" />
+                            </button>
                           </td>
                         </tr>
                       )),
@@ -316,28 +379,76 @@ export function ListaLojas({
                         />
                       </td>
                       <td className="lista-lojas__nome">
-                        <button
-                          type="button"
-                          className="lista-lojas__btn-loja"
-                          onClick={() => onSelecionar(loja.id)}
-                        >
-                          {loja.nome}
-                        </button>
+                        <div className="lista-lojas__nome-container">
+                          <button
+                            type="button"
+                            className="lista-lojas__btn-loja"
+                            onClick={() => onSelecionar(loja.id)}
+                          >
+                            {loja.nome}
+                          </button>
+                          {loja.escalada && (
+                            <span className="lista-lojas__selo-escalada">
+                              Escalada
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td>{loja.cliente || '—'}</td>
                       <td>{loja.marca || '—'}</td>
                       <td>
                         {[loja.cidade, loja.uf].filter(Boolean).join('/')}
                       </td>
-                      <td>{loja.etapa ? ETAPAS_IMPLANTACAO.find((e) => e[0] === loja.etapa)?.[1] || loja.etapa : '—'}</td>
                       <td>
-                        {loja.inauguracao ? formatarData(loja.inauguracao) : '—'}
+                        {loja.etapa ? (
+                          <span className="lista-lojas__selo-etapa">
+                            {ETAPAS_IMPLANTACAO.find((e) => e[0] === loja.etapa)?.[1] || loja.etapa}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
                       </td>
-                      <td>{loja.risco ? RISCOS_IMPLANTACAO.find((r) => r[0] === loja.risco)?.[1] || loja.risco : '—'}</td>
+                      <td>
+                        {loja.inauguracao ? (
+                          <span className="lista-lojas__data-inauguracao">
+                            <Icone name="calendar" />
+                            {formatarData(loja.inauguracao)}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td>
+                        {loja.risco ? (
+                          <span className={`lista-lojas__selo-risco lista-lojas__selo-risco--${loja.risco}`}>
+                            {RISCOS_IMPLANTACAO.find((r) => r[0] === loja.risco)?.[1] || loja.risco}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                       <td>{loja.montadora || '—'}</td>
-                      <td>{loja.situacao_impl || '—'}</td>
+                      <td>
+                        {loja.situacao_impl ? (
+                          <span className={`lista-lojas__selo-situacao lista-lojas__selo-situacao--${loja.situacao_impl}`}>
+                            {loja.situacao_impl}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                       <td className="lista-lojas__pendencias">
                         {contarPendencias(loja.id)}
+                      </td>
+                      <td className="lista-lojas__editar">
+                        <button
+                          type="button"
+                          className="lista-lojas__btn-editar"
+                          aria-label={`Editar ${loja.nome}`}
+                          title="Editar"
+                        >
+                          <Icone name="edit" />
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -349,7 +460,7 @@ export function ListaLojas({
       )}
 
       <p className="lista-lojas__rodape">
-        Selecione uma loja na lista para ver o estado no mapa e cadastrar as pendências dela.
+        Selecione uma loja na lista (círculo à esquerda) para ver o estado no mapa e cadastrar as pendências dela.
       </p>
     </section>
   );
