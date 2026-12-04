@@ -55,6 +55,59 @@ const paths = {
       <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
     </>
   ),
+  play: (
+    <>
+      <path d="M5 3l14 9-14 9V3z" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="4" width="18" height="17" rx="2" />
+      <path d="M3 10h18M9 3v3M15 3v3" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M5 5v14h2l1-4h7l-1 4h2V5h-2l1-4H5l1 4z" />
+    </>
+  ),
+  list: (
+    <>
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </>
+  ),
+  'map-pin': (
+    <>
+      <path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7zm0 10c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3-1.3 3-3 3z" />
+    </>
+  ),
+  project: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="1" />
+      <path d="M3 10h18M9 4v16" />
+    </>
+  ),
+  plus: (
+    <>
+      <path d="M12 5v14M5 12h14" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M12 2L2 20h20L12 2zm0 15h.01M12 11v3" />
+    </>
+  ),
+  'arrow-right': (
+    <>
+      <path d="M5 12h14M12 5l7 7-7 7" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type NomeIcone = keyof typeof paths;

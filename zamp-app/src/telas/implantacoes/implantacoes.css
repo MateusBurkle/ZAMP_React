@@ -1,0 +1,65 @@
+/*
+ * Estilos da tela Implantações
+ * Usa tokens CSS de src/estilos/tokens.css
+ * Responsivo: desktop 2-colunas, mobile empilhado
+ */
+
+.implantacoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-6);
+  padding: var(--espaco-lateral-conteudo);
+  max-width: var(--largura-maxima-conteudo);
+  margin: 0 auto;
+}
+
+.implantacoes h1 {
+  font-size: 1.875rem;
+  font-weight: var(--peso-titulo);
+  color: var(--cor-texto);
+  margin: 0 0 var(--espaco-4) 0;
+  font-family: var(--fonte-titulo);
+}
+
+.implantacoes section {
+  /* Estilos padrão de seções aplicados via componentes */
+}
+
+.implantacoes-g2 {
+  display: grid;
+  grid-template-columns: 60% 1fr;
+  gap: var(--espaco-6);
+}
+
+.implantacoes-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-6);
+}
+
+/* Responsividade */
+@media (max-width: 1024px) {
+  .implantacoes-g2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .implantacoes {
+    gap: var(--espaco-4);
+    padding: var(--espaco-4);
+  }
+
+  .implantacoes h1 {
+    font-size: 1.5rem;
+    margin-bottom: var(--espaco-3);
+  }
+
+  .implantacoes-g2 {
+    gap: var(--espaco-4);
+  }
+
+  .implantacoes-col {
+    gap: var(--espaco-4);
+  }
+}

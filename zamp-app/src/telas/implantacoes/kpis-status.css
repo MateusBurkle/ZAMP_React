@@ -1,0 +1,127 @@
+/*
+ * Estilos para os 9 cards de KPI
+ * Grid responsivo: 3-4 colunas no desktop, 2 no tablet, 1 no mobile
+ */
+
+.kpi-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-6);
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-grande);
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  transition: all var(--transicao-rapida);
+}
+
+.kpi-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.kpi-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--raio-medio);
+  flex-shrink: 0;
+  font-size: 24px;
+}
+
+.kpi-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  min-width: 0;
+}
+
+.kpi-card__label {
+  font-size: 0.75rem;
+  font-weight: var(--peso-texto);
+  color: var(--cor-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+
+.kpi-card__value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+  line-height: 1;
+}
+
+/* Variações de cor por tipo de KPI */
+
+.kpi-card--purple .kpi-card__icon {
+  background: rgba(168, 85, 247, 0.1);
+  color: #a855f7;
+}
+
+.kpi-card--gray .kpi-card__icon {
+  background: rgba(107, 114, 128, 0.1);
+  color: #6b7280;
+}
+
+.kpi-card--blue .kpi-card__icon {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+}
+
+.kpi-card--red .kpi-card__icon {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.kpi-card--orange .kpi-card__icon {
+  background: rgba(249, 115, 22, 0.1);
+  color: #f97316;
+}
+
+.kpi-card--magenta .kpi-card__icon {
+  background: rgba(236, 72, 153, 0.1);
+  color: #ec4899;
+}
+
+.kpi-card--green .kpi-card__icon {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+}
+
+/* Responsividade */
+
+@media (max-width: 1024px) {
+  .kpi-cards {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--espaco-3);
+  }
+
+  .kpi-card {
+    padding: var(--espaco-3);
+  }
+
+  .kpi-card__icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .kpi-card__value {
+    font-size: 1.5rem;
+  }
+}

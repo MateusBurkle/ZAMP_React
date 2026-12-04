@@ -1,0 +1,220 @@
+/*
+ * Estilos para a seção do Mapa com ranking dos estados
+ * Layout: mapa à esquerda, ranking à direita
+ */
+
+.mapa-secao {
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  padding: var(--espaco-5);
+}
+
+.mapa-secao__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-4);
+  flex-wrap: wrap;
+}
+
+.mapa-secao__header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--tamanho-subtitulo);
+  font-weight: var(--peso-titulo);
+  color: var(--cor-texto);
+  margin: 0;
+}
+
+.mapa-secao__header h2 > svg,
+.mapa-secao__header h2 > i {
+  font-size: 1.5rem;
+  color: var(--cor-primaria);
+}
+
+.mapa-secao__limpar {
+  padding: 6px 12px;
+  border: none;
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-suave);
+  color: var(--cor-primaria);
+  font-size: 0.875rem;
+  font-weight: var(--peso-texto-destaque);
+  cursor: pointer;
+  transition: all var(--transicao-rapida);
+}
+
+.mapa-secao__limpar:hover {
+  background: var(--cor-realce);
+}
+
+.mapa-secao__container {
+  display: flex;
+  gap: var(--espaco-5);
+  align-items: flex-start;
+}
+
+.mapa-secao__mapa {
+  flex: 1;
+  min-width: 0;
+}
+
+.mapa-secao__ranking {
+  flex: 0 0 160px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.mapa-secao__ranking h3 {
+  font-size: 0.875rem;
+  font-weight: var(--peso-titulo);
+  color: var(--cor-texto);
+  margin: 0 0 var(--espaco-2) 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mapa-secao__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.mapa-secao__lista li {
+  margin: 0;
+  padding: 0;
+}
+
+.mapa-secao__btn-estado {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-suave);
+  color: var(--cor-texto);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: var(--peso-texto-destaque);
+  cursor: pointer;
+  transition: all var(--transicao-rapida);
+  text-align: left;
+}
+
+.mapa-secao__btn-estado:hover {
+  background: var(--cor-realce);
+  border-color: var(--cor-primaria);
+}
+
+.mapa-secao__btn-estado--ativo {
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+  border-color: var(--cor-primaria);
+}
+
+.mapa-secao__btn-estado--ativo:hover {
+  background: var(--cor-primaria);
+  opacity: 0.9;
+}
+
+.mapa-secao__uf {
+  display: inline-block;
+  min-width: 20px;
+  font-weight: 700;
+}
+
+.mapa-secao__contagem {
+  display: inline-block;
+  font-size: 0.65rem;
+  color: var(--cor-texto-secundario);
+}
+
+.mapa-secao__btn-estado--ativo .mapa-secao__contagem {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.mapa-secao__vazio {
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+  margin: 0;
+  padding: var(--espaco-3);
+  text-align: center;
+  background: var(--cor-suave);
+  border-radius: var(--raio-pequeno);
+}
+
+/* Responsividade */
+
+@media (max-width: 1024px) {
+  .mapa-secao__container {
+    flex-direction: column;
+    gap: var(--espaco-4);
+  }
+
+  .mapa-secao__ranking {
+    flex: 0 1 auto;
+    width: 100%;
+  }
+
+  .mapa-secao__lista {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .mapa-secao__lista li {
+    flex: 0 1 48%;
+  }
+
+  .mapa-secao__btn-estado {
+    flex-direction: column;
+    gap: var(--espaco-1);
+    text-align: center;
+  }
+
+  .mapa-secao__uf,
+  .mapa-secao__contagem {
+    display: block;
+  }
+
+  .mapa-secao__contagem {
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .mapa-secao {
+    padding: var(--espaco-4);
+  }
+
+  .mapa-secao__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mapa-secao__limpar {
+    align-self: flex-end;
+  }
+
+  .mapa-secao__lista li {
+    flex: 0 1 100%;
+  }
+
+  .mapa-secao__btn-estado {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .mapa-secao__uf,
+  .mapa-secao__contagem {
+    display: inline;
+  }
+}

@@ -1,0 +1,313 @@
+/**
+ * Funções puras para cálculos de KPIs, filtros e ordenação de lojas e pendências
+ * Usadas pelos componentes da tela Implantações.
+ *
+ * Nenhuma função aqui faz I/O; todas recebem dados já carregados.
+ * Nunca acessam serviços ou localStorage diretamente.
+ */
+
+import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
+
+// ========== Tipos de suporte ==========
+
+export interface FiltrosImplantacoes {
+  uf: string;
+  cliente: string;
+  marca: string;
+  etapa: string;
+  risco: string;
+  montadora: string;
+  situacao: string;
+  busca: string;
+  agrupamento?: boolean;
+}
+
+export const FILTROS_INICIAIS: FiltrosImplantacoes = {
+  uf: '',
+  cliente: '',
+  marca: '',
+  etapa: '',
+  risco: '',
+  montadora: '',
+  situacao: '',
+  busca: '',
+  agrupamento: false,
+};
+
+// ========== Cálculos de KPI ==========
+
+/** Conta lojas com situacao === 'implantacao' */
+export function contarLojasAbertas(lojas: Loja[]): number {
+  return lojas.filter((l) => l.situacao === 'implantacao').length;
+}
+
+/** Conta lojas ativas que têm dados de implantação (etapa preenchida) */
+export function contarLojasAtivas(lojas: Loja[]): number {
+  return lojas.filter((l) => l.situacao === 'ativa' && l.etapa).length;
+}
+
+/** Conta lojas que inauguram em até N dias a partir de hoje */
+export function contarLojasPorPrazo(lojas: Loja[], dias: number, hoje?: string): number {
+  const dataHoje = hoje || new Date().toISOString().split('T')[0] || '';
+  const dataLimite = new Date(`${dataHoje}T00:00:00Z`);
+  dataLimite.setDate(dataLimite.getDate() + dias);
+
+  return lojas.filter((l) => {
+    if (!l.inauguracao) return false;
+    const dataInauguracao = new Date(`${l.inauguracao}T00:00:00Z`);
+    return dataInauguracao >= new Date(`${dataHoje}T00:00:00Z`) && dataInauguracao <= dataLimite;
+  }).length;
+}
+
+/** Conta lojas com risco === 'alto' */
+export function contarEmRisco(lojas: Loja[]): number {
+  return lojas.filter((l) => l.risco === 'alto').length;
+}
+
+/** Conta pendências vencidas (prazo < hoje e não concluídas) */
+export function contarPendenciasVencidas(
+  pendencias: PendenciaImplantacao[],
+  hoje?: string,
+): number {
+  const dataHoje = hoje || new Date().toISOString().split('T')[0] || '';
+  return pendencias.filter(
+    (p) => p.prazo && p.prazo < dataHoje && !p.concluida,
+  ).length;
+}
+
+/** Conta pendências pós-inauguração (lojas em pos_inauguracao que têm pendências não concluídas) */
+export function contarPendenciasPosPosInauguracao(
+  pendencias: PendenciaImplantacao[],
+  lojas: Loja[],
+): number {
+  const lojasPos = new Set(
+    lojas
+      .filter((l) => l.situacao_impl === 'concluida' || l.etapa === 'pos_inauguracao')
+      .map((l) => l.id),
+  );
+  return pendencias.filter(
+    (p) => lojasPos.has(p.loja_id) && !p.concluida,
+  ).length;
+}
+
+/** Conta itens que precisam de atenção: pendências críticas não concluídas + lojas em risco */
+export function contarItensAtencao(lojas: Loja[]): number {
+  return lojas.filter((l) => l.risco === 'alto' || l.escalada).length;
+}
+
+/**
+ * Calcula score de atenção para uma loja (0-100).
+ * Retorna score e lista de mensagens que justificam o score.
+ */
+export function calcularScoreAtencao(
+  loja: Loja,
+  pendencias: PendenciaImplantacao[],
+  hoje?: string,
+): { score: number; mensagens: string[] } {
+  const dataHoje = hoje || new Date().toISOString().split('T')[0] || '';
+  const mensagens: string[] = [];
+  let score = 0;
+
+  const pendenciasLoja = pendencias.filter((p) => p.loja_id === loja.id);
+  const pendenciasAbertasOuCriticas = pendenciasLoja.filter(
+    (p) => !p.concluida && (p.critica || (p.prazo && p.prazo < dataHoje)),
+  );
+
+  if (loja.risco === 'alto') {
+    score += 50;
+    mensagens.push('Risco alto');
+  } else if (loja.risco === 'medio') {
+    score += 25;
+  }
+
+  if (loja.escalada) {
+    score += 30;
+    mensagens.push('Escalada');
+  }
+
+  if (pendenciasAbertasOuCriticas.length > 0) {
+    score += Math.min(20, pendenciasAbertasOuCriticas.length * 5);
+    mensagens.push(
+      `${pendenciasAbertasOuCriticas.length} pendência(s) crítica(s)`,
+    );
+  }
+
+  return {
+    score: Math.min(100, score),
+    mensagens,
+  };
+}
+
+// ========== Filtros ==========
+
+export function filtrarPorEstado(lojas: Loja[], uf: string): Loja[] {
+  if (!uf) return lojas;
+  return lojas.filter((l) => l.uf === uf.toUpperCase());
+}
+
+export function filtrarPorCliente(lojas: Loja[], cliente: string): Loja[] {
+  if (!cliente) return lojas;
+  return lojas.filter((l) =>
+    l.cliente?.toLowerCase().includes(cliente.toLowerCase()),
+  );
+}
+
+export function filtrarPorMarca(lojas: Loja[], marca: string): Loja[] {
+  if (!marca) return lojas;
+  return lojas.filter((l) =>
+    l.marca?.toLowerCase().includes(marca.toLowerCase()),
+  );
+}
+
+export function filtrarPorEtapa(lojas: Loja[], etapa: string): Loja[] {
+  if (!etapa) return lojas;
+  return lojas.filter((l) => l.etapa === etapa);
+}
+
+export function filtrarPorRisco(lojas: Loja[], risco: string): Loja[] {
+  if (!risco) return lojas;
+  return lojas.filter((l) => l.risco === risco);
+}
+
+export function filtrarPorMontadora(lojas: Loja[], montadora: string): Loja[] {
+  if (!montadora) return lojas;
+  return lojas.filter((l) =>
+    l.montadora?.toLowerCase().includes(montadora.toLowerCase()),
+  );
+}
+
+export function filtrarPorSituacao(lojas: Loja[], situacao: string): Loja[] {
+  if (!situacao) return lojas;
+  return lojas.filter((l) => l.situacao === situacao);
+}
+
+export function filtrarPorBusca(lojas: Loja[], termo: string): Loja[] {
+  if (!termo) return lojas;
+  const t = termo.toLowerCase();
+  return lojas.filter(
+    (l) =>
+      l.nome.toLowerCase().includes(t) ||
+      l.codigo?.toLowerCase().includes(t) ||
+      l.cidade.toLowerCase().includes(t),
+  );
+}
+
+export function aplicarTodosFiltros(lojas: Loja[], filtros: FiltrosImplantacoes): Loja[] {
+  let resultado = lojas;
+  resultado = filtrarPorEstado(resultado, filtros.uf);
+  resultado = filtrarPorCliente(resultado, filtros.cliente);
+  resultado = filtrarPorMarca(resultado, filtros.marca);
+  resultado = filtrarPorEtapa(resultado, filtros.etapa);
+  resultado = filtrarPorRisco(resultado, filtros.risco);
+  resultado = filtrarPorMontadora(resultado, filtros.montadora);
+  resultado = filtrarPorSituacao(resultado, filtros.situacao);
+  resultado = filtrarPorBusca(resultado, filtros.busca);
+  return resultado;
+}
+
+// ========== Ordenação ==========
+
+export function ordenarLojas(
+  lojas: Loja[],
+  modo: 'nome' | 'atencao' | 'inauguracao',
+  pendencias?: PendenciaImplantacao[],
+  hoje?: string,
+): Loja[] {
+  const copia = [...lojas];
+
+  if (modo === 'nome') {
+    return copia.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+
+  if (modo === 'atencao' && pendencias) {
+    return copia.sort((a, b) => {
+      const scoreA = calcularScoreAtencao(a, pendencias, hoje).score;
+      const scoreB = calcularScoreAtencao(b, pendencias, hoje).score;
+      return scoreB - scoreA;
+    });
+  }
+
+  if (modo === 'inauguracao') {
+    return copia.sort((a, b) => {
+      if (!a.inauguracao && !b.inauguracao) return 0;
+      if (!a.inauguracao) return 1;
+      if (!b.inauguracao) return -1;
+      return a.inauguracao.localeCompare(b.inauguracao);
+    });
+  }
+
+  return copia;
+}
+
+// ========== Agrupamento ==========
+
+export function agruparPorMarca(lojas: Loja[]): Map<string, Loja[]> {
+  const grupos = new Map<string, Loja[]>();
+  for (const loja of lojas) {
+    const marca = loja.marca || 'Sem marca';
+    const grupo = grupos.get(marca);
+    if (grupo) {
+      grupo.push(loja);
+    } else {
+      grupos.set(marca, [loja]);
+    }
+  }
+  return grupos;
+}
+
+export function extrairValoresUnicos(lojas: Loja[], campo: keyof Loja): string[] {
+  const valores = new Set<string>();
+  for (const loja of lojas) {
+    const valor = loja[campo];
+    if (typeof valor === 'string' && valor) {
+      valores.add(valor);
+    }
+  }
+  return Array.from(valores).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+// ========== Utilitários de data ==========
+
+/**
+ * Calcula dias até uma data alvo a partir de hoje.
+ * Retorna null se a data for inválida.
+ */
+export function diasAte(dataAlvo: string, hoje?: string): number | null {
+  try {
+    const h = hoje
+      ? new Date(`${hoje}T00:00:00Z`)
+      : new Date(new Date().toISOString().split('T')[0] + 'T00:00:00Z');
+    const alvo = new Date(`${dataAlvo}T00:00:00Z`);
+    if (Number.isNaN(alvo.getTime())) return null;
+    const msPerDay = 24 * 60 * 60 * 1000;
+    return Math.ceil((alvo.getTime() - h.getTime()) / msPerDay);
+  } catch {
+    return null;
+  }
+}
+
+/** Verifica se uma data é anterior a hoje (vencida) */
+export function ehVencido(prazo: string, hoje?: string): boolean {
+  const h = hoje || new Date().toISOString().split('T')[0] || '';
+  return prazo < h;
+}
+
+/** Formata data de AAAA-MM-DD para DD/MM/AAAA */
+export function formatarData(data: string): string {
+  if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return '';
+  const [ano, mes, dia] = data.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+/** Retorna N lojas com data de inauguração mais próxima */
+export function proximasInaugurações(
+  lojas: Loja[],
+  limite: number = 5,
+  hoje?: string,
+): Loja[] {
+  const h = hoje || new Date().toISOString().split('T')[0] || '';
+  return lojas
+    .filter((l) => l.inauguracao && l.inauguracao >= h)
+    .sort((a, b) => (a.inauguracao || '').localeCompare(b.inauguracao || ''))
+    .slice(0, limite);
+}

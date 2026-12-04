@@ -1,0 +1,194 @@
+/*
+ * Estilos para a seção de Próximas Inaugurações
+ * Lista com até 5 lojas ordenadas por data
+ */
+
+.proximas-inauguracles {
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  padding: var(--espaco-5);
+}
+
+.proximas-inauguracles h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: var(--tamanho-subtitulo);
+  font-weight: var(--peso-titulo);
+  color: var(--cor-texto);
+  margin: 0 0 var(--espaco-4) 0;
+}
+
+.proximas-inauguracles h2 > svg,
+.proximas-inauguracles h2 > i {
+  font-size: 1.5rem;
+  color: var(--cor-primaria);
+}
+
+.proximas-inauguracles__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.proximas-inauguracles__lista li {
+  margin: 0;
+  padding: 0;
+}
+
+.proximas-inauguracles__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-suave);
+  color: var(--cor-texto);
+  font-family: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all var(--transicao-rapida);
+  text-align: left;
+}
+
+.proximas-inauguracles__item:hover {
+  background: var(--cor-realce);
+  border-color: var(--cor-primaria);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.proximas-inauguracles__marca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-cartao);
+  font-weight: var(--peso-titulo);
+  font-size: 0.75rem;
+  color: var(--cor-texto);
+  flex-shrink: 0;
+}
+
+.proximas-inauguracles__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.proximas-inauguracles__nome {
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-texto);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proximas-inauguracles__localizacao {
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proximas-inauguracles__data {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-texto);
+}
+
+.proximas-inauguracles__data > svg,
+.proximas-inauguracles__data > i {
+  font-size: 1rem;
+  color: var(--cor-primaria);
+}
+
+.proximas-inauguracles__risco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.25rem;
+}
+
+.proximas-inauguracles__risco > svg,
+.proximas-inauguracles__risco > i {
+  font-size: 1.25rem;
+}
+
+.proximas-inauguracles__vazio {
+  font-size: 0.875rem;
+  color: var(--cor-texto-secundario);
+  margin: 0;
+  padding: var(--espaco-4);
+  text-align: center;
+  background: var(--cor-suave);
+  border-radius: var(--raio-pequeno);
+}
+
+/* Responsividade */
+
+@media (max-width: 1024px) {
+  .proximas-inauguracles {
+    padding: var(--espaco-4);
+  }
+
+  .proximas-inauguracles__lista {
+    gap: var(--espaco-2);
+  }
+
+  .proximas-inauguracles__item {
+    padding: var(--espaco-2);
+    font-size: 0.8rem;
+  }
+
+  .proximas-inauguracles__marca {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 640px) {
+  .proximas-inauguracles {
+    padding: var(--espaco-4);
+  }
+
+  .proximas-inauguracles__item {
+    padding: var(--espaco-2);
+    gap: var(--espaco-2);
+  }
+
+  .proximas-inauguracles__marca {
+    width: 32px;
+    height: 32px;
+    font-size: 0.65rem;
+  }
+
+  .proximas-inauguracles__data {
+    font-size: 0.75rem;
+  }
+
+  .proximas-inauguracles__risco {
+    font-size: 1rem;
+  }
+
+  .proximas-inauguracles__risco > svg,
+  .proximas-inauguracles__risco > i {
+    font-size: 1rem;
+  }
+}
