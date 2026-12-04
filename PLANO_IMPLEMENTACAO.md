@@ -16,8 +16,8 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 | **2.1** | ✅ Completa | Biblioteca + Detalhe | Alta |
 | **2.2** | ✅ Completa | Mapa de lojas + Implantações | Alta |
 | **2.3** | 🟡 Parcial (Sistemas e Início implementadas e validadas visualmente pelo usuário em 04/12/2026; Mapa visual bloqueado) | Início + Sistemas + Mapa visual | Média |
-| **2.4** | ❌ Pendente | Dados e papéis + Gravações | Média |
-| **2.5** | ❌ Pendente | Demandas + Guia de uso | Baixa |
+| **2.4** | ❌ Pendente | Demandas + Guia de uso | Média |
+| **2.5** | ❌ Pendente | Dados e papéis + Gravações | Média |
 | **2.6** | ❌ Pendente | Login | Média-Alta |
 
 ---
@@ -31,7 +31,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 - **Correção do protótipo (04/12/2026):** o usuário alterou `backup/prototipo_v1_funcionando.html` para apontar para `style_atual.css`, porque o CSS do protótipo não estava carregando. A alteração já foi commitada e enviada pelo usuário (commit do usuário, hash não informado). O protótipo agora carrega o CSS e serve como referência visual confiável.
 - **Validação visual (04/12/2026):** o usuário informou que a tela Sistemas está validada e funcionando, e que a tela Início está toda certa, com os testes realizados por ele. Não foram detalhados temas nem tamanhos de tela, além do tema escuro de Sistemas já registrado.
 - **Ajuste da busca do Início (04/12/2026, commit pendente do usuário):** o botão "Abrir" dos resultados fica azul (`--primary`, texto `--primary-foreground`) no hover e no `:focus-visible` (anel de foco `outline: 2px solid var(--primary)`); o item não muda de cor no hover; em repouso nenhum item ou botão fica destacado (removidas as classes `top`/`pri` do primeiro resultado); Esc fecha a lista e devolve o foco ao campo (o texto digitado é mantido). Arquivos: `Inicio.tsx`, `inicio.css`, `Inicio.test.tsx`. Observação: hover e foco não foram conferidos no navegador (apenas leitura do CSS e testes).
-- **Próximo passo (sugerido):** Demandas (Subfase 2.5): 1) levantamento do protótipo da tela e dos dados (localizar o protótipo, mapear os dados com o PO); 2) depois, implementação pela Fase 3 seguindo o `PROMPT_CONTINUACAO_ACESSO_RAPIDO.md` (protótipo em `telas_zamp/` como template, HTML convertido para JSX, CSS do protótipo copiado integralmente e validação visual com `npm run dev`). Hoje `/demandas` é tela provisória.
+- **Próximo passo (decisão do usuário em 04/12/2026):** Demandas (Subfase 2.4) é a próxima tela, antes de Dados e papéis e Gravações (Subfase 2.5), seguindo a ordem do `PROMPT_CONTINUACAO_ACESSO_RAPIDO.md` (Acesso Rápido, Sistemas, Demandas, Gravações): 1) levantamento do protótipo da tela e dos dados (localizar o protótipo, mapear os dados com o PO); 2) depois, implementação pela Fase 3 seguindo o `PROMPT_CONTINUACAO_ACESSO_RAPIDO.md` (protótipo em `telas_zamp/` como template, HTML convertido para JSX, CSS do protótipo copiado integralmente e validação visual com `npm run dev`). Hoje `/demandas` é tela provisória.
 - **Pendências (não bloqueiam o próximo passo):**
   - Sistemas: serviço de gravações (`dados/gravacoes.json`; hoje cartão, KPI e seção mostram 0 ou "—"); fluxograma SVG, validações editáveis e botão "Novo sistema" (fora do escopo, a decidir); `?sistema=` na Biblioteca para o link "Ver todos os procedimentos"; remoção do arquivo `sistemas.css` (a regra de espelhar a seta de "voltar" foi movida para o `global.css` por decisão do usuário em 04/12/2026; o arquivo foi mantido vazio e sua remoção ainda não foi autorizada).
   - Tela de Cadastro / Novo procedimento (`/cadastro`, hoje provisória): depende de back-end, login e papel. O Acesso Rápido já aponta para ela.
@@ -285,7 +285,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 3. ✅ **Linkagem do Acesso Rápido** - concluída (Novo procedimento → `/cadastro`, Demandas → `/demandas`, Gravações → `/gravacoes`, Mapa de lojas → `/mapa`, Sistemas → `/sistemas`)
 4. ✅ **Validação visual de Sistemas e Início** - feita pelo usuário em 04/12/2026 (Sistemas validada e funcionando; Início toda certa)
 5. ✅ **Ajuste da busca do Início** - feito em 04/12/2026; commit pendente do usuário; hover e foco do botão "Abrir" ainda não conferidos no navegador
-6. ⏳ **Demandas (2.5)** - próximo passo: levantar o protótipo e os dados, depois implementar seguindo o `PROMPT_CONTINUACAO_ACESSO_RAPIDO.md`
+6. ⏳ **Demandas (2.4)** - próxima tela por decisão do usuário (04/12/2026), antes de Gravações: levantar o protótipo e os dados, depois implementar seguindo o `PROMPT_CONTINUACAO_ACESSO_RAPIDO.md`
 7. ⏳ **Mapa visual** aguarda aprovação de library (bloqueado)
 
 ### Ajustes pequenos adiados (2.3):
@@ -294,41 +294,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 ---
 
-## 2.4 ❌ **Análise e Consulta** (AGUARDANDO 2.3)
-
-### Telas a implementar:
-
-#### 1️⃣ **Dados e papéis** (`/dados`)
-- **Status:** 🟡 Provisória (apenas TelaProvisoria)
-- **Referência:** `referencia/telas/dados.js` (linha 462)
-- **Funções:** `tabDados4()`
-- **Dados:** `dados/dados_campos.json`, `dados/papeis.json`
-- **Complexidade:** 🟡 Média (duas tabelas, possivelmente com abas)
-- **Critérios de aceite:**
-  - [ ] Duas seções: Campos e Papéis
-  - [ ] Tabelas funcionais com colunas corretas
-  - [ ] Responsivo
-
-#### 2️⃣ **Gravações** (`/gravacoes`)
-- **Status:** 🟡 Provisória (apenas TelaProvisoria)
-- **Referência:** `referencia/telas/gravacoes.js` (linha 1245)
-- **Funções:** `gravView()`
-- **Dados:** `dados/gravacoes.json`, `dados/gravacao_segmentos.json`, `dados/gravacao_eventos.json`
-- **Complexidade:** 🔴 Alta (player, timeline, múltiplas visualizações)
-- **Critérios de aceite:**
-  - [ ] Lista de gravações
-  - [ ] Player de gravação funcional
-  - [ ] Segmentos/eventos visíveis na timeline
-  - [ ] Sincronização de player com timeline
-  - [ ] Responsivo
-
-### Próximos passos:
-1. Implementar Dados e papéis (tabelas simples)
-2. Implementar Gravações (requer media player ou lib)
-
----
-
-## 2.5 ❌ **Suporte** (AGUARDANDO 2.4)
+## 2.4 ❌ **Suporte** (AGUARDANDO 2.3)
 
 ### Telas a implementar:
 
@@ -361,6 +327,40 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 1. Consultar PO sobre estrutura de Demandas
 2. Mapear dados de Guia de uso (pode ser conteúdo em JSON)
 3. Implementar ambas as telas
+
+## 2.5 ❌ **Análise e Consulta** (AGUARDANDO 2.4)
+
+### Telas a implementar:
+
+#### 1️⃣ **Dados e papéis** (`/dados`)
+- **Status:** 🟡 Provisória (apenas TelaProvisoria)
+- **Referência:** `referencia/telas/dados.js` (linha 462)
+- **Funções:** `tabDados4()`
+- **Dados:** `dados/dados_campos.json`, `dados/papeis.json`
+- **Complexidade:** 🟡 Média (duas tabelas, possivelmente com abas)
+- **Critérios de aceite:**
+  - [ ] Duas seções: Campos e Papéis
+  - [ ] Tabelas funcionais com colunas corretas
+  - [ ] Responsivo
+
+#### 2️⃣ **Gravações** (`/gravacoes`)
+- **Status:** 🟡 Provisória (apenas TelaProvisoria)
+- **Referência:** `referencia/telas/gravacoes.js` (linha 1245)
+- **Funções:** `gravView()`
+- **Dados:** `dados/gravacoes.json`, `dados/gravacao_segmentos.json`, `dados/gravacao_eventos.json`
+- **Complexidade:** 🔴 Alta (player, timeline, múltiplas visualizações)
+- **Critérios de aceite:**
+  - [ ] Lista de gravações
+  - [ ] Player de gravação funcional
+  - [ ] Segmentos/eventos visíveis na timeline
+  - [ ] Sincronização de player com timeline
+  - [ ] Responsivo
+
+### Próximos passos:
+1. Implementar Dados e papéis (tabelas simples)
+2. Implementar Gravações (requer media player ou lib)
+
+---
 
 ---
 
@@ -431,8 +431,8 @@ src/telas/<nome-da-tela>/
 |------------|-----------------|--------|---------------|
 | Dados `lojas` não mapeados | 2.2 | ✅ Resolvido (JSON fictício, `7d6d1fd`) | Integração real depende do back-end |
 | Dados `implantacoes` não mapeados | 2.2 | ✅ Resolvido (JSON fictício, `7d6d1fd`) | Integração real depende do back-end |
-| Dados `demandas` não mapeados | 2.5 | ⏳ Aguardando | Consultar PO |
-| Dados `guia_uso` não definidos | 2.5 | ⏳ Aguardando | Revisar se é conteúdo estático |
+| Dados `demandas` não mapeados | 2.4 | ⏳ Aguardando | Consultar PO |
+| Dados `guia_uso` não definidos | 2.4 | ⏳ Aguardando | Revisar se é conteúdo estático |
 | Supabase não configurado | 2.6 | ⏳ Esperado na Fase 5 | Manter UI por enquanto |
 | Tela Cadastro / Novo procedimento (`/cadastro`) depende de back-end, login e papel | 2.3 (Acesso Rápido do Início) | ⏳ Aguardando back-end | Manter `/cadastro` provisória; implementar na fase de back-end |
 
@@ -447,8 +447,8 @@ src/telas/<nome-da-tela>/
 | 2.1 | 2 | 2 | 100% ✅ | Concluída |
 | 2.2 | 2 | 2 | 100% ✅ | Validação e testes aprovados em 04/12/2026 |
 | 2.3 | 2 | 3 | 67% | ✅ Sistemas + Início implementadas (2 de 3) e validadas visualmente pelo usuário em 04/12/2026. Mapa visual bloqueado (library de timeline) |
-| 2.4 | 0 | 2 | 0% | Aguardando 2.3 |
-| 2.5 | 0 | 2 | 0% | Aguardando 2.4 |
+| 2.4 | 0 | 2 | 0% | Aguardando 2.3 (Demandas + Guia de uso) |
+| 2.5 | 0 | 2 | 0% | Aguardando 2.4 (Dados e papéis + Gravações) |
 | 2.6 | 0 | 1 | 0% | Aguardando 2.5 |
 | **Total Fase 2** | **6** | **12** | **50%** | Mapa visual (2.3) bloqueado até decisão de library |
 
