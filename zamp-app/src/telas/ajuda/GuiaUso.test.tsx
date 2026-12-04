@@ -138,9 +138,11 @@ describe('Guia de uso', () => {
     expect(await screen.findByText('Tela do Mapa')).toBeTruthy();
   });
 
-  it('não há botão do passeio rápido nesta tarefa', async () => {
+  it('mostra o botão "Fazer o passeio rápido" no cabeçalho', async () => {
     renderizar();
     await secoes();
-    expect(screen.queryByRole('button', { name: /passeio/i })).toBeNull();
+    const botao = screen.getByRole('button', { name: 'Fazer o passeio rápido' });
+    expect(botao.closest('header.h4x')).toBeTruthy();
+    expect(botao.className).toContain('btn3');
   });
 });

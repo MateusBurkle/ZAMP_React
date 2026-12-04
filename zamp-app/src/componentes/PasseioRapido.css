@@ -1,0 +1,7 @@
+/*
+ * Passeio rápido. Visual do cartão (.tut-card, .tut-top, .tut-dots, .tut-hl) vem de
+ * css/style.css (bloco "tutorial de primeiro acesso"); aqui só o ajuste de foco.
+ */
+.tut-card:focus {
+  outline: none;
+}

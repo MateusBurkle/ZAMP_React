@@ -16,7 +16,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 | **2.1** | ✅ Completa | Biblioteca + Detalhe | Alta |
 | **2.2** | ✅ Completa | Mapa de lojas + Implantações | Alta |
 | **2.3** | 🟡 Parcial (Sistemas e Início implementadas e validadas visualmente pelo usuário em 04/12/2026; Mapa visual bloqueado) | Início + Sistemas + Mapa visual | Média |
-| **2.4** | ❌ Pendente | Demandas + Guia de uso | Média |
+| **2.4** | 🟡 Implementada (Demandas e Guia de uso, 04/12/2026); validação visual no navegador pendente | Demandas + Guia de uso | Média |
 | **2.5** | ❌ Pendente | Dados e papéis + Gravações | Média |
 | **2.6** | ❌ Pendente | Login | Média-Alta |
 
@@ -31,14 +31,17 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 - **Correção do protótipo (04/12/2026):** o usuário alterou `backup/prototipo_v1_funcionando.html` para apontar para `style_atual.css`, porque o CSS do protótipo não estava carregando. A alteração já foi commitada e enviada pelo usuário (commit do usuário, hash não informado). O protótipo agora carrega o CSS e serve como referência visual confiável.
 - **Validação visual (04/12/2026):** o usuário informou que a tela Sistemas está validada e funcionando, e que a tela Início está toda certa, com os testes realizados por ele. Não foram detalhados temas nem tamanhos de tela, além do tema escuro de Sistemas já registrado.
 - **Ajuste da busca do Início (04/12/2026, commit pendente do usuário):** o botão "Abrir" dos resultados fica azul (`--primary`, texto `--primary-foreground`) no hover e no `:focus-visible` (anel de foco `outline: 2px solid var(--primary)`); o item não muda de cor no hover; em repouso nenhum item ou botão fica destacado (removidas as classes `top`/`pri` do primeiro resultado); Esc fecha a lista e devolve o foco ao campo (o texto digitado é mantido). Arquivos: `Inicio.tsx`, `inicio.css`, `Inicio.test.tsx`. Observação: hover e foco não foram conferidos no navegador (apenas leitura do CSS e testes).
-- **Próximo passo (decisão do usuário em 04/12/2026):** Demandas (Subfase 2.4) é a próxima tela, antes de Dados e papéis e Gravações (Subfase 2.5), seguindo a ordem do `PROMPT_CONTINUACAO_ACESSO_RAPIDO.md` (Acesso Rápido, Sistemas, Demandas, Gravações): 1) levantamento do protótipo da tela e dos dados (localizar o protótipo, mapear os dados com o PO); 2) depois, implementação pela Fase 3 seguindo o `PROMPT_CONTINUACAO_ACESSO_RAPIDO.md` (protótipo em `telas_zamp/` como template, HTML convertido para JSX, CSS do protótipo copiado integralmente e validação visual com `npm run dev`). Hoje `/demandas` é tela provisória.
+- **Última tela concluída (Subfase 2.4, 04/12/2026):** Demandas (`/demandas`) e Guia de uso (`/ajuda`), desenvolvidas juntas por decisão do usuário. Implementadas e com testes passando; **validação visual no navegador pendente** (os agentes não têm navegador). Commit desta rodada: pendente do usuário. O usuário informou ter feito um commit geral das etapas anteriores (hash não informado).
+- **Próximo passo:** 1) o usuário valida visualmente Demandas e Guia de uso (incluindo o passeio rápido) no navegador: Chrome e Firefox para o arrastar e soltar (select dentro do cartão no Firefox, Esc durante o arrasto, rolagem horizontal ao arrastar lista), temas claro e escuro e largura de 390px; 2) depois, Subfase 2.5 (Dados e papéis + Gravações). **Antes de Gravações, checar o `dados/gravacoes.json`, que não existe** (só existem `gravacao_eventos`, `gravacao_partes`, `gravacao_segmentos` e `gravacao_meta_*`). `/gravacoes` e `/dados` seguem provisórias.
 - **Pendências (não bloqueiam o próximo passo):**
+  - Demandas e Guia de uso: arrastar e soltar não funciona em toque (os botões de mover servem); listas sem reordenação por teclado (tarefa pequena opcional: botões "mover lista"; o protótipo também não tem); abertura automática do passeio rápido no primeiro acesso não migrada (depende de modo demonstração e login).
+  - `dados/gravacoes.json` ausente: precisa ser checado para Gravações (2.5) e para o Mapa visual.
   - Sistemas: serviço de gravações (`dados/gravacoes.json`; hoje cartão, KPI e seção mostram 0 ou "—"); fluxograma SVG, validações editáveis e botão "Novo sistema" (fora do escopo, a decidir); `?sistema=` na Biblioteca para o link "Ver todos os procedimentos"; remoção do arquivo `sistemas.css` (a regra de espelhar a seta de "voltar" foi movida para o `global.css` por decisão do usuário em 04/12/2026; o arquivo foi mantido vazio e sua remoção ainda não foi autorizada).
   - Tela de Cadastro / Novo procedimento (`/cadastro`, hoje provisória): depende de back-end, login e papel. O Acesso Rápido já aponta para ela.
-  - `/demandas` e `/gravacoes` também são telas provisórias.
+  - `/gravacoes` e `/dados` também são telas provisórias.
   - Teste possivelmente instável (flaky): ver "Ajustes pequenos adiados".
-- **Bloqueio (separado das pendências):** Mapa visual (`/mapa-visual`, Subfase 2.3) aguarda decisão sobre a biblioteca de timeline.
-- **Testes:** 12 arquivos, 180 passando, 4 ignorados (skipped) e 0 falhas; lint e build ok (após o ajuste da busca do Início). Os "4 falhos" registrados antes eram, provavelmente, esses 4 ignorados (não confirmado).
+- **Bloqueio (separado das pendências):** Mapa visual (`/mapa-visual`, Subfase 2.3) segue bloqueado: aguarda decisão sobre a biblioteca de timeline e não há protótipo dele em `telas_zamp/` (a pasta `09-mapa/` é o protótipo do Mapa de lojas); `referencia/telas/mapa-visual.js` não existe; `dados/gravacoes.json` também não existe.
+- **Testes:** 22 arquivos, 371 passando, 4 ignorados (skipped) e 0 falhas; lint e build ok (após a rodada de Demandas e Guia de uso, 04/12/2026). Os "4 falhos" registrados antes eram, provavelmente, esses 4 ignorados (não confirmado).
 - **Decisões vigentes:**
   - Dados de lojas e pendências são JSON fictício (`src/dados/lojas.json`, `src/dados/implantacao_pendencias.json`) usado como carga inicial e gravado no navegador.
   - Lojas são cadastradas, editadas e excluídas pelo Mapa de lojas; a exclusão de uma loja apaga as pendências dela em cascata.
@@ -267,8 +270,8 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 ##### 3️⃣ **Mapa visual / Linha do tempo** (`/mapa-visual`) - 🔴 Alta complexidade
 - **Status:** ⏳ Bloqueado (aguarda aprovação de lib de timeline)
-- **Referência:** `referencia/telas/mapa-visual.js` (funções a localizar)
-- **Dados:** `gravacoes`, `gravacao_segmentos`
+- **Referência:** `referencia/telas/mapa-visual.js` (**não existe**; funções a localizar). Não há protótipo do Mapa visual em `telas_zamp/` (a pasta `09-mapa/` é o protótipo do Mapa de lojas).
+- **Dados:** `gravacoes` (**`dados/gravacoes.json` não existe**; existem `gravacao_eventos`, `gravacao_partes`, `gravacao_segmentos` e `gravacao_meta_*`), `gravacao_segmentos`
 - **Complexidade:** 🔴 Alta (timeline com scroll/zoom)
 - **Prioridade:** ⏬ Baixa por enquanto
 - **Bloqueador:** 📍 Decisão sobre library de timeline (Chart.js, Plotly, React Timeline, custom SVG, etc.)
@@ -285,7 +288,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 3. ✅ **Linkagem do Acesso Rápido** - concluída (Novo procedimento → `/cadastro`, Demandas → `/demandas`, Gravações → `/gravacoes`, Mapa de lojas → `/mapa`, Sistemas → `/sistemas`)
 4. ✅ **Validação visual de Sistemas e Início** - feita pelo usuário em 04/12/2026 (Sistemas validada e funcionando; Início toda certa)
 5. ✅ **Ajuste da busca do Início** - feito em 04/12/2026; commit pendente do usuário; hover e foco do botão "Abrir" ainda não conferidos no navegador
-6. ⏳ **Demandas (2.4)** - próxima tela por decisão do usuário (04/12/2026), antes de Gravações: levantar o protótipo e os dados, depois implementar seguindo o `PROMPT_CONTINUACAO_ACESSO_RAPIDO.md`
+6. ✅ **Demandas e Guia de uso (2.4)** - implementadas em 04/12/2026 (ver seção 2.4); validação visual pendente
 7. ⏳ **Mapa visual** aguarda aprovação de library (bloqueado)
 
 ### Ajustes pequenos adiados (2.3):
@@ -294,41 +297,81 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 
 ---
 
-## 2.4 ❌ **Suporte** (AGUARDANDO 2.3)
+## 2.4 🟡 **Suporte** (IMPLEMENTADA em 04/12/2026; validação visual no navegador pendente)
 
-### Telas a implementar:
+Demandas e Guia de uso foram desenvolvidas juntas por decisão do usuário. Commit: pendente do usuário (o usuário faz os próprios commits).
+
+### Telas implementadas:
 
 #### 1️⃣ **Demandas** (`/demandas`)
-- **Status:** ❌ Não iniciada
+- **Status:** ✅ Implementada, com testes passando; 🟡 validação visual no navegador pendente
+- **Data:** 04/12/2026
 - **Referência:** `referencia/telas/demandas.js` (linha 784)
 - **Funções:** `demandasView()`
-- **Dados:** A definir
-- **Complexidade:** 🟡 Média
-- **Bloqueador:** 📍 Dados ainda não mapeados
-- **Como será feita:** pela Fase 3, seguindo o `PROMPT_CONTINUACAO_ACESSO_RAPIDO.md` (protótipo em `telas_zamp/` como template, HTML convertido para JSX, CSS do protótipo copiado integralmente, validação visual com `npm run dev`). O protótipo da tela ainda precisa ser localizado.
+- **Dados:** `src/dados/demandas.json` (1 quadro, 4 listas, 10 cartões), carga inicial gravada no navegador. Usuário fixo "Eu".
+- **Arquivos (base de dados):** `src/tipos/demanda.ts`, `src/dados/demandas.json`, `src/servicos/demandas-servico.ts` (73 testes). Chaves no navegador: `zamp.quadros.v1`, `zamp.listas.v1`, `zamp.demandas.v1`.
+- **Arquivos (tela):** `src/telas/demandas/Demandas.tsx`, `demandas.css`, `demandas-utilitarios.ts`, `LinhaCartao.tsx`, `MinhasTarefas.tsx`, `CalendarioDemandas.tsx`, `usar-foco-apos-alternar.ts`, `Demandas.test.tsx`, `Demandas.visoes.test.tsx`. `VisaoEmConstrucao.tsx` removido (arquivo apagado no repositório de trabalho). Também alterado: `src/app/LayoutPrincipal.tsx`. Ícones acrescentados: cal, left, up, down, grip, chat, arch, x.
+- **Contrato:** seção 9 "Tela: Demandas" em `docs/contrato_frontend_backend.md`, com proposta de API REST a confirmar no back-end.
+- **O que a tela tem:**
+  - Cabeçalho, abas por `?vista=` e 4 KPIs.
+  - Quadro: quadros, listas, cartões, filtros e estado vazio.
+  - Botões extras no cartão, aprovados pelo usuário: mover para cima/baixo, select de lista, arquivar e excluir em 2 toques.
+  - Modal do cartão com autosave: título, descrição, etiquetas (8 cores), membros, prazo, concluir, checklist, comentários, mover, procedimento relacionado, arquivar e excluir com confirmação.
+  - Arrastar e soltar HTML5 de cartões e listas (sem biblioteca).
+  - Minhas tarefas: grupos Atrasados, Hoje, Próximos 7 dias, Depois, Sem prazo e Concluídos.
+  - Calendário: grade mensal, lista do dia, navegação por mês e por teclado; mês e dia voltam para hoje ao trocar de aba.
+- **Complexidade:** 🔴 Alta (quadro com arrastar e soltar, modal, duas visões extras)
 - **Critérios de aceite:**
-  - [ ] Lista/tabela de demandas
-  - [ ] Filtro por status/prioridade
-  - [ ] Responsivo
+  - [x] Serviço de dados com testes (73 testes em `demandas-servico.ts`)
+  - [x] Quadro com listas, cartões, filtros e estado vazio (testes da tela)
+  - [x] Modal do cartão com autosave (testes da tela)
+  - [x] Minhas tarefas e Calendário (testes das visões)
+  - [x] Arrastar e soltar de cartões e listas implementado (testes; sem conferência no navegador)
+  - [x] Dados gravados no navegador pelo serviço (a tela não acessa o localStorage)
+  - [x] Contrato e proposta de API registrados em `docs/contrato_frontend_backend.md` (seção 9)
+  - [x] Lint, build e testes ok (22 arquivos, 371 passando, 4 ignorados, 0 falhas)
+  - [~] Responsivo: o CSS segue o protótipo, mas a conferência em 390px não foi feita
+  - [~] Temas claro e escuro: não conferidos no navegador
+  - [ ] Validação visual no navegador (Chrome e Firefox; arrastar, select dentro do cartão no Firefox, Esc durante o arrasto, rolagem horizontal ao arrastar lista): pendente, a cargo do usuário
+- **Diferenças em relação ao protótipo / limites:**
+  - Cartões de lista ou quadro arquivado ficam fora das consultas (diferente do protótipo); não há função para listar ou restaurar arquivados.
+  - Arrastar e soltar não funciona em toque; os botões de mover continuam disponíveis.
+  - Sem caminho de teclado para reordenar listas (o protótipo também não tem).
+- **Pendências:**
+  - Validação visual no navegador.
+  - Opcional: botões "mover lista" para reordenar por teclado e toque.
+  - Integração real com o back-end (API do contrato), login e permissões na fase de back-end.
 
 #### 2️⃣ **Guia de uso** (`/ajuda`)
-- **Status:** ❌ Não iniciada
+- **Status:** ✅ Implementada, fiel ao protótipo, com testes passando; 🟡 validação visual no navegador pendente
+- **Data:** 04/12/2026
 - **Referência:** `referencia/telas/guia.js` (linha 1052)
 - **Funções:** `ajudaView()`
-- **Dados:** A definir
-- **Complexidade:** 🟢 Baixa (conteúdo estático)
-- **Bloqueador:** 📍 Dados ainda não mapeados
+- **Dados:** `src/dados/guia_uso.json` (11 seções); textos revisados (login, modo demonstração, Caderno e nomes de tela). Por decisão do usuário, ficam como estão os pontos duvidosos: Pendências e Cobertura, Perfis e permissões e as menções ao passeio rápido.
+- **Arquivos:** `src/tipos/guia.ts`, `src/servicos/guia-servico.ts` (busca pura), `src/telas/ajuda/GuiaUso.tsx`, `src/telas/ajuda/GuiaUso.test.tsx`. Ícones `sys` e `user` acrescentados ao `Icone`.
+- **Passeio rápido (botão "Fazer o passeio rápido", 8 passos):** `src/dados/passeio_rapido.json`, `src/tipos/passeio.ts`, `src/servicos/passeio-servico.ts` (e teste), `src/componentes/PasseioRapido.tsx`, `PasseioRapido.css` e `PasseioRapido.test.tsx`, `src/componentes/TextoComNegrito.tsx`, `src/app/passeio-contexto.ts`, `src/app/LayoutPrincipal.tsx`. Persistência de "já visto" na chave `po-tutorial-v1`.
+- **Complexidade:** 🟢 Baixa (conteúdo em JSON) mais o passeio rápido
 - **Critérios de aceite:**
-  - [ ] Conteúdo de ajuda organizado
-  - [ ] Busca de ajuda funcional
-  - [ ] Responsivo
+  - [x] Conteúdo de ajuda organizado (11 seções em JSON)
+  - [x] Busca de ajuda funcional (serviço de busca pura, com testes)
+  - [x] Botão "Fazer o passeio rápido" e passeio de 8 passos (testes)
+  - [x] Persistência "já visto" (`po-tutorial-v1`)
+  - [x] Lint, build e testes ok
+  - [~] Responsivo: o CSS segue o protótipo, mas a conferência em 390px não foi feita
+  - [ ] Validação visual no navegador, incluindo o passeio: pendente, a cargo do usuário
+- **Divergências e limites (registrados, mantidos):**
+  - A abertura automática do passeio no primeiro acesso NÃO foi migrada (depende de modo demonstração e login).
+  - Fundo inerte com Tab preso dentro do passeio (divergência de acessibilidade em relação ao protótipo).
+  - Textos do passeio no protótipo citam coisas que não existem: botão "Ajuda" do menu (passo 1), barra de abas e rascunho (passo 3), Pendências e Cobertura (passo 5) e perfil de editor (passo 8). Mantidos como no protótipo.
+- **Pendências:**
+  - Validação visual no navegador (guia e passeio).
+  - Abertura automática do passeio no primeiro acesso (depende de modo demonstração e login).
 
 ### Próximos passos:
-1. Consultar PO sobre estrutura de Demandas
-2. Mapear dados de Guia de uso (pode ser conteúdo em JSON)
-3. Implementar ambas as telas
+1. Validação visual de Demandas e Guia de uso pelo usuário (Chrome e Firefox, temas claro e escuro, 390px).
+2. Subfase 2.5: Dados e papéis e Gravações (checar a ausência de `dados/gravacoes.json` antes de Gravações).
 
-## 2.5 ❌ **Análise e Consulta** (AGUARDANDO 2.4)
+## 2.5 ❌ **Análise e Consulta** (PRÓXIMA, após a validação visual da 2.4)
 
 ### Telas a implementar:
 
@@ -347,7 +390,7 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 - **Status:** 🟡 Provisória (apenas TelaProvisoria)
 - **Referência:** `referencia/telas/gravacoes.js` (linha 1245)
 - **Funções:** `gravView()`
-- **Dados:** `dados/gravacoes.json`, `dados/gravacao_segmentos.json`, `dados/gravacao_eventos.json`
+- **Dados:** `dados/gravacoes.json` (**não existe; checar antes de começar**), `dados/gravacao_segmentos.json`, `dados/gravacao_eventos.json` (também existem `gravacao_partes` e `gravacao_meta_*`)
 - **Complexidade:** 🔴 Alta (player, timeline, múltiplas visualizações)
 - **Critérios de aceite:**
   - [ ] Lista de gravações
@@ -431,8 +474,9 @@ src/telas/<nome-da-tela>/
 |------------|-----------------|--------|---------------|
 | Dados `lojas` não mapeados | 2.2 | ✅ Resolvido (JSON fictício, `7d6d1fd`) | Integração real depende do back-end |
 | Dados `implantacoes` não mapeados | 2.2 | ✅ Resolvido (JSON fictício, `7d6d1fd`) | Integração real depende do back-end |
-| Dados `demandas` não mapeados | 2.4 | ⏳ Aguardando | Consultar PO |
-| Dados `guia_uso` não definidos | 2.4 | ⏳ Aguardando | Revisar se é conteúdo estático |
+| Dados `demandas` não mapeados | 2.4 | ✅ Resolvido (`demandas.json` fictício + serviço, 04/12/2026) | Integração real depende do back-end (contrato, seção 9) |
+| Dados `guia_uso` não definidos | 2.4 | ✅ Resolvido (`guia_uso.json`, conteúdo estático, 04/12/2026) | Nenhum |
+| `dados/gravacoes.json` ausente (existem só `gravacao_eventos`, `gravacao_partes`, `gravacao_segmentos` e `gravacao_meta_*`) | 2.5 (Gravações) e 2.3 (Mapa visual) | ⏳ A checar | Checar com o PO/dados antes de iniciar Gravações; Mapa visual segue bloqueado (sem protótipo em `telas_zamp/` e sem `referencia/telas/mapa-visual.js`) |
 | Supabase não configurado | 2.6 | ⏳ Esperado na Fase 5 | Manter UI por enquanto |
 | Tela Cadastro / Novo procedimento (`/cadastro`) depende de back-end, login e papel | 2.3 (Acesso Rápido do Início) | ⏳ Aguardando back-end | Manter `/cadastro` provisória; implementar na fase de back-end |
 
@@ -447,10 +491,10 @@ src/telas/<nome-da-tela>/
 | 2.1 | 2 | 2 | 100% ✅ | Concluída |
 | 2.2 | 2 | 2 | 100% ✅ | Validação e testes aprovados em 04/12/2026 |
 | 2.3 | 2 | 3 | 67% | ✅ Sistemas + Início implementadas (2 de 3) e validadas visualmente pelo usuário em 04/12/2026. Mapa visual bloqueado (library de timeline) |
-| 2.4 | 0 | 2 | 0% | Aguardando 2.3 (Demandas + Guia de uso) |
-| 2.5 | 0 | 2 | 0% | Aguardando 2.4 (Dados e papéis + Gravações) |
+| 2.4 | 2 | 2 | 100% ✅ | Demandas + Guia de uso implementadas em 04/12/2026, com testes; validação visual no navegador pendente |
+| 2.5 | 0 | 2 | 0% | Próxima (Dados e papéis + Gravações); checar `gravacoes.json` ausente |
 | 2.6 | 0 | 1 | 0% | Aguardando 2.5 |
-| **Total Fase 2** | **6** | **12** | **50%** | Mapa visual (2.3) bloqueado até decisão de library |
+| **Total Fase 2** | **8** | **12** | **67%** | 2+2+2+2+0+0 = 8 de 12 (66,7%). Mapa visual (2.3) bloqueado |
 
 ---
 

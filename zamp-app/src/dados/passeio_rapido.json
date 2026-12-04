@@ -1,0 +1,67 @@
+[
+  {
+    "rota": "/",
+    "titulo": "Bem-vindo ao Fidax",
+    "paragrafos": [
+      "Aqui o time **consulta, cria e acompanha** processos, demandas e lojas.",
+      "Este passeio leva cerca de um minuto. Você pode pular agora e rever quando quiser pelo botão **Ajuda** do menu."
+    ]
+  },
+  {
+    "rota": "/",
+    "titulo": "Comece pela pergunta",
+    "paragrafos": [
+      "Na página inicial, escreva **o que você precisa fazer** (por exemplo, “pedir acesso para loja nova”) e o sistema mostra os procedimentos que respondem.",
+      "Em qualquer tela, o botão **Buscar** (ou Ctrl K) procura em tudo."
+    ]
+  },
+  {
+    "rota": "/biblioteca",
+    "titulo": "Biblioteca: procedimentos",
+    "paragrafos": [
+      "A **Biblioteca** reúne Procedimentos, Sistemas, Gravações e Dados: use a barra de abas no topo para trocar entre elas.",
+      "Abra um procedimento para ver o **passo a passo**, com a linha do tempo dos passos.",
+      "Para criar o seu, use **Novo procedimento**: em branco, a partir de um modelo ou copiando um existente. Seu rascunho é salvo sozinho."
+    ]
+  },
+  {
+    "rota": "/demandas",
+    "titulo": "Demandas do time",
+    "paragrafos": [
+      "Funciona como um quadro de cartões: **quadros, listas e cartões**. Use **Novo cartão** para registrar uma tarefa e **arraste** entre as listas conforme ela avança.",
+      "Dentro do cartão há prazo, etiquetas, membros, checklist e comentários. Em **Minhas tarefas** você vê só o que é seu, e o **Calendário** mostra os prazos."
+    ]
+  },
+  {
+    "rota": "/gravacoes",
+    "titulo": "Consultar o que foi levantado",
+    "paragrafos": [
+      "**Gravações, Sistemas e Dados** (na Biblioteca), mais **Pendências e Cobertura**, mostram o que foi observado nas reuniões: as telas, por onde a informação passa, o que ainda falta confirmar e o quanto já está coberto.",
+      "São consultas: use para entender o contexto de um processo."
+    ]
+  },
+  {
+    "rota": "/mapa",
+    "titulo": "Mapa de lojas",
+    "paragrafos": [
+      "O mapa do Brasil mostra **quantas lojas há em cada estado**. Clique num estado para ver as lojas dele.",
+      "Use **Cadastrar loja** para incluir uma nova. Coloque só dados da loja, nunca dados pessoais de clientes ou colaboradores."
+    ]
+  },
+  {
+    "rota": "/implantacoes",
+    "titulo": "Implantações",
+    "paragrafos": [
+      "Acompanhe as lojas em implantação: **etapa, inauguração, risco, montadora e pendências**. É o mesmo cadastro do Mapa: a loja aparece aqui quando tem uma etapa.",
+      "Clique no círculo de uma loja para ver o estado no mapa e cadastrar as **pendências** dela."
+    ]
+  },
+  {
+    "rota": "/",
+    "titulo": "Tudo pronto",
+    "paragrafos": [
+      "Dicas finais: o botão **Tema** alterna entre fundo branco e escuro, e funciona bem no celular.",
+      "Se o seu acesso for de leitura, você consulta tudo, mas criar e editar depende de ter perfil de editor. Para aprender cada área em detalhe, abra o **Guia de uso** pelo botão **Ajuda** do menu."
+    ]
+  }
+]

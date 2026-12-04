@@ -6,7 +6,8 @@
  *
  * Etapa atual: cabeçalho, KPIs, seletor de quadro, abas, filtros, a visão Quadro (listas e
  * cartões) e o modal do cartão (ModalCartao, aberto pelo título do cartão; estado só local).
- * Minhas tarefas e Calendário mostram um marcador "em construção" (etapa 4).
+ * Minhas tarefas e Calendário (MinhasTarefas, CalendarioDemandas) usam os cartões de todos
+ * os quadros; abrir um cartão em qualquer visão usa o mesmo ModalCartao.
  * Arrastar e soltar de cartões e listas (HTML5 nativo, em QuadroKanban); o resultado é
  * anunciado na região role="status" do aviso.
  *
@@ -27,6 +28,7 @@ import {
   criarQuadro,
   excluirCartao,
   excluirQuadro,
+  hojeISO,
   listarCartoes,
   listarListas,
   listarMembros,
@@ -45,9 +47,10 @@ import DialogoConfirmacao from './DialogoConfirmacao.tsx';
 import FiltrosDemandas from './FiltrosDemandas.tsx';
 import KpisDemandas from './KpisDemandas.tsx';
 import ModalCartao, { type AvisoCartao } from './ModalCartao.tsx';
+import CalendarioDemandas from './CalendarioDemandas.tsx';
+import MinhasTarefas from './MinhasTarefas.tsx';
 import QuadroKanban from './QuadroKanban.tsx';
 import QuadroVazio from './QuadroVazio.tsx';
-import VisaoEmConstrucao from './VisaoEmConstrucao.tsx';
 import { mensagemDeErro } from './demandas-utilitarios.ts';
 import { lerVista } from './vistas.ts';
 import './demandas.css';
@@ -68,17 +71,31 @@ interface Dados {
   quadros: Quadro[];
   quadroId: string | null;
   listas: Lista[];
+  /** Cartões do quadro escolhido (visão Quadro, KPIs e abas). */
   cartoes: Demanda[];
+  /** Cartões de todos os quadros (Minhas tarefas, Calendário) e as listas de todos eles. */
+  todosCartoes: Demanda[];
+  todasListas: Lista[];
 }
 
 /** Lê tudo do serviço. Escolhe `preferido` se existir; senão, o primeiro quadro. */
 async function buscarDados(preferido: string | null): Promise<Dados> {
   const quadros = await listarQuadros();
   const escolhido = quadros.find((q) => q.id === preferido) ?? quadros[0] ?? null;
-  const [listas, cartoes] = escolhido
-    ? await Promise.all([listarListas(escolhido.id), listarCartoes(escolhido.id)])
-    : [[], []];
-  return { quadros, quadroId: escolhido?.id ?? null, listas, cartoes };
+  const [todosCartoes, listasPorQuadro] = await Promise.all([
+    listarCartoes(),
+    Promise.all(quadros.map((q) => listarListas(q.id))),
+  ]);
+  const todasListas = listasPorQuadro.flat();
+  const quadroId = escolhido?.id ?? null;
+  return {
+    quadros,
+    quadroId,
+    listas: todasListas.filter((l) => l.quadro_id === quadroId),
+    cartoes: todosCartoes.filter((c) => c.quadro_id === quadroId),
+    todosCartoes,
+    todasListas,
+  };
 }
 
 function Demandas() {
@@ -91,6 +108,8 @@ function Demandas() {
   const [quadroId, setQuadroId] = useState<string | null>(null);
   const [listas, setListas] = useState<Lista[]>([]);
   const [cartoes, setCartoes] = useState<Demanda[]>([]);
+  const [todosCartoes, setTodosCartoes] = useState<Demanda[]>([]);
+  const [todasListas, setTodasListas] = useState<Lista[]>([]);
 
   const [filtro, setFiltro] = useState<FiltroDemandas>({});
   const [editor, setEditor] = useState<EditorQuadro>(null);
@@ -108,6 +127,8 @@ function Demandas() {
     setQuadroId(dados.quadroId);
     setListas(dados.listas);
     setCartoes(dados.cartoes);
+    setTodosCartoes(dados.todosCartoes);
+    setTodasListas(dados.todasListas);
   }, []);
 
   const carregar = useCallback(
@@ -274,7 +295,7 @@ function Demandas() {
   const criarNovoCartao = (listaId: string, titulo: string) =>
     executar(() => criarCartao(listaId, titulo), 'Não foi possível criar o cartão.');
 
-  const alternarConclusao = (c: Demanda) =>
+  const alternarConclusao = (c: Demanda): Promise<boolean> =>
     executar(
       () => (c.concluida ? reabrirCartao(c.id) : concluirCartao(c.id)),
       'Não foi possível atualizar o cartão.',
@@ -416,7 +437,13 @@ function Demandas() {
   }
 
   const resumo = resumirCartoes(cartoes);
-  const cartaoAberto = cartoes.find((c) => c.id === cartaoAbertoId);
+  const cartaoAberto = todosCartoes.find((c) => c.id === cartaoAbertoId);
+  const quadroDoCartao = cartaoAberto && quadros.find((q) => q.id === cartaoAberto.quadro_id);
+  const hoje = hojeISO();
+  const abrirCartao = (id: string) => {
+    setAviso(null);
+    setCartaoAbertoId(id);
+  };
 
   return (
     <section className="pg3 pg-demandas">
@@ -466,21 +493,40 @@ function Demandas() {
           onMoverNaLista={moverNaLista}
           onArquivarCartao={arquivarUmCartao}
           onExcluirCartao={excluirUmCartao}
-          onAbrirCartao={(id) => {
-            setAviso(null);
-            setCartaoAbertoId(id);
-          }}
+          onAbrirCartao={abrirCartao}
         />
       )}
-      {vista === 'minhas' && <VisaoEmConstrucao nome="Minhas tarefas" />}
-      {vista === 'calendario' && <VisaoEmConstrucao nome="Calendário" />}
-      {cartaoAberto && (
+      {vista === 'minhas' && (
+        <MinhasTarefas
+          cartoes={todosCartoes}
+          quadros={quadros}
+          listas={todasListas}
+          filtro={filtro}
+          hoje={hoje}
+          onAlternar={alternarConclusao}
+          onAbrirCartao={abrirCartao}
+        />
+      )}
+      {vista === 'calendario' && (
+        <CalendarioDemandas
+          cartoes={todosCartoes}
+          quadros={quadros}
+          listas={todasListas}
+          filtro={filtro}
+          hoje={hoje}
+          onAlternar={alternarConclusao}
+          onAbrirCartao={abrirCartao}
+        />
+      )}
+      {cartaoAberto && quadroDoCartao && (
         <ModalCartao
           key={cartaoAberto.id}
           cartao={cartaoAberto}
-          quadro={quadro}
-          listas={listas}
-          membrosSugeridos={listarMembros(cartoes)}
+          quadro={quadroDoCartao}
+          listas={todasListas.filter((l) => l.quadro_id === cartaoAberto.quadro_id)}
+          membrosSugeridos={listarMembros(
+            todosCartoes.filter((c) => c.quadro_id === cartaoAberto.quadro_id),
+          )}
           onAlterar={alterarCartaoAberto}
           onArquivar={() => arquivarCartao(cartaoAberto.id)}
           onExcluir={() => excluirCartao(cartaoAberto.id)}

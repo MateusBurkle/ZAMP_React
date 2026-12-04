@@ -142,22 +142,22 @@ describe('Demandas: abas por ?vista=', () => {
     await carregada('/demandas?vista=outra');
     expect(screen.getByRole('tab', { name: 'Quadro' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('region', { name: 'A fazer' })).toBeInTheDocument();
-    expect(document.querySelector('[data-em-construcao]')).toBeNull();
   });
 
-  it('Minhas tarefas e Calendário mostram o marcador em construção, com KPIs e filtros', async () => {
+  it('Minhas tarefas e Calendário trocam a visão, mantendo KPIs e filtros', async () => {
     const { usuario } = await carregada('/demandas?vista=minhas');
     expect(screen.getByRole('tab', { name: 'Minhas tarefas' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    expect(screen.getByRole('status')).toHaveTextContent('Minhas tarefas: em construção.');
+    expect(screen.getByRole('region', { name: 'Atrasados' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'A fazer' })).toBeNull();
     expect(within(kpi('Demandas')).getByText('10')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Filtrar cartões' })).toBeInTheDocument();
 
     await usuario.click(screen.getByRole('tab', { name: 'Calendário' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Calendário: em construção.');
+    expect(screen.getByRole('group', { name: 'Calendário de prazos' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Atrasados' })).toBeNull();
     expect(screen.getByTestId('endereco')).toHaveTextContent('?vista=calendario');
 
     await usuario.click(screen.getByRole('tab', { name: 'Quadro' }));

@@ -51,10 +51,6 @@
   color: var(--danger-foreground);
 }
 
-.dm-construcao {
-  margin-top: 16px;
-}
-
 /* Arrastar e soltar: no protótipo o indicador de destino entre listas fica sem largura
  * (a barra de 4px de altura vive numa linha flex); aqui vira uma barra vertical. */
 .dm-lists > .dm-ind {
@@ -63,6 +59,22 @@
   height: auto;
   align-self: stretch;
   margin: 0 -2px;
+}
+
+/* Modal do cartão: .dm-main e .dm-side são grades de uma coluna implícita `auto`, que cresce
+ * até o conteúdo mais largo (selects com opções longas, input de data, formulário de membros)
+ * e passa da trilha de 230px da lateral, estourando a caixa branca. Com `minmax(0, 1fr)` a
+ * coluna respeita a largura do pai e os campos se ajustam a ela. */
+.dm-main,
+.dm-side {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dm-side .sel4,
+.dm-side .ia-in {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 @media (prefers-reduced-motion: reduce) {

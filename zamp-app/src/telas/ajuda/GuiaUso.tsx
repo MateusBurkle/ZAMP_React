@@ -4,8 +4,8 @@
  * Referência: telas_zamp/13-guia-de-uso (ajudaView).
  *
  * Cabeçalho, busca em tempo real, índice de assuntos (rolagem suave), seções numeradas
- * com passos, dicas e botão "Ir para …", e estado vazio. O botão do passeio rápido
- * entra em outra tarefa.
+ * com passos, dicas e botão "Ir para …", e estado vazio. O botão "Fazer o passeio rápido"
+ * abre o passeio, hospedado no LayoutPrincipal (ele troca de rota a cada passo).
  *
  * As classes (.gd-*, .h4x, .tb4, .se4, .chip3, .btn3, .empty4) vêm de css/style.css,
  * importado por src/estilos/global.css.
@@ -14,22 +14,13 @@
 import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router';
+import { usePasseio } from '../../app/passeio-contexto.ts';
 import Icone from '../../componentes/Icone.tsx';
+import TextoComNegrito from '../../componentes/TextoComNegrito.tsx';
 import { filtrarSecoesGuia, listarSecoesGuia } from '../../servicos/guia-servico.ts';
-import type { SecaoGuia, TextoGuia } from '../../tipos/guia.ts';
+import type { SecaoGuia } from '../../tipos/guia.ts';
 
 type EstadoCarga = 'carregando' | 'sucesso' | 'erro';
-
-/** Trechos de texto: negrito vira <b>, sem HTML bruto. */
-function Texto({ trechos }: { trechos: TextoGuia }) {
-  return (
-    <>
-      {trechos.map((t, i) =>
-        t.negrito ? <b key={i}>{t.texto}</b> : <span key={i}>{t.texto}</span>,
-      )}
-    </>
-  );
-}
 
 /** Rola até a seção (suave, salvo se o usuário pediu menos movimento) e leva o foco para ela. */
 function irParaSecao(id: string) {
@@ -47,6 +38,7 @@ function GuiaUso() {
   const [erro, setErro] = useState('');
   const [secoes, setSecoes] = useState<SecaoGuia[]>([]);
   const [termo, setTermo] = useState('');
+  const { abrirPasseio } = usePasseio();
 
   useEffect(() => {
     let ativo = true;
@@ -101,6 +93,12 @@ function GuiaUso() {
           <h1>Como usar a ferramenta</h1>
           <p>Cada área explicada passo a passo. Escolha um assunto ou pesquise.</p>
         </div>
+        <div className="h4x-r">
+          <button type="button" className="btn3 pri sm" onClick={abrirPasseio}>
+            <Icone name="play" className="i3" />
+            Fazer o passeio rápido
+          </button>
+        </div>
       </header>
 
       <div className="gd-wrap">
@@ -151,7 +149,7 @@ function GuiaUso() {
               <ol className="gd-ol">
                 {s.passos.map((p, i) => (
                   <li key={i}>
-                    <Texto trechos={p} />
+                    <TextoComNegrito trechos={p} />
                   </li>
                 ))}
               </ol>
@@ -161,7 +159,7 @@ function GuiaUso() {
                   <ul>
                     {s.dicas.map((d, i) => (
                       <li key={i}>
-                        <Texto trechos={d} />
+                        <TextoComNegrito trechos={d} />
                       </li>
                     ))}
                   </ul>
