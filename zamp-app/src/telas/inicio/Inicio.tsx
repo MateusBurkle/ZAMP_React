@@ -12,7 +12,7 @@
  * - Acesso rápido (full width)
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { obterTodosProcedimentos, buscarProcedimentos } from '../../servicos/procedimentos-servico';
 import { listarSistemas } from '../../servicos/sistemas-servico';
@@ -38,6 +38,8 @@ export function Inicio() {
   const [carregando, setCarregando] = useState(true);
   const [buscaTermo, setBuscaTermo] = useState('');
   const [resultadosBusca, setResultadosBusca] = useState<Procedimento[]>([]);
+  const [listaAberta, setListaAberta] = useState(true);
+  const campoBuscaRef = useRef<HTMLInputElement>(null);
 
   // Chips fixos de sugestão
   const chips = [
@@ -136,6 +138,7 @@ export function Inicio() {
   // Handle busca
   const handleBusca = (termo: string) => {
     setBuscaTermo(termo);
+    setListaAberta(true);
     if (termo.trim()) {
       const resultados = buscarProcedimentos(termo);
       setResultadosBusca(resultados.slice(0, 8));
@@ -182,7 +185,16 @@ export function Inicio() {
       </header>
 
       {/* Buscador */}
-      <div className="rd-box rd-ask">
+      <div
+        className="rd-box rd-ask"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && buscaTermo && listaAberta) {
+            e.preventDefault();
+            setListaAberta(false);
+            campoBuscaRef.current?.focus();
+          }
+        }}
+      >
         <div className="ask3">
           <label htmlFor="ask-q" className="sr3">
             Descreva o que você precisa fazer
@@ -193,6 +205,7 @@ export function Inicio() {
           </svg>
           <input
             id="ask-q"
+            ref={campoBuscaRef}
             type="text"
             autoComplete="off"
             spellCheck={false}
@@ -222,15 +235,15 @@ export function Inicio() {
 
         {/* Resultados */}
         <div id="ask-res" aria-live="polite">
-          {buscaTermo && resultadosBusca.length > 0 && (
+          {listaAberta && buscaTermo && resultadosBusca.length > 0 && (
             <div className="ax-list">
-              {resultadosBusca.map((proc, idx) => {
+              {resultadosBusca.map((proc) => {
                 const sistemaNome = obterNomeSistema(proc.system);
                 const statusGeral = obterStatusGeral(proc);
                 const numPassos = proc.steps?.length || 0;
 
                 return (
-                  <article key={proc.id} className={`ax ${idx === 0 ? 'top' : ''}`}>
+                  <article key={proc.id} className="ax">
                     <span className="ax-ic" title={sistemaNome}>
                       {sistemaNome.substring(0, 2).toUpperCase() || 'XX'}
                     </span>
@@ -241,7 +254,7 @@ export function Inicio() {
                       </small>
                       <span className="ax-why">Encontrado no nome</span>
                     </div>
-                    <Link to={`/biblioteca/${proc.id}`} className={`btn3 ${idx === 0 ? 'pri' : ''}`}>
+                    <Link to={`/biblioteca/${proc.id}`} className="btn3">
                       Abrir
                     </Link>
                   </article>
@@ -249,7 +262,7 @@ export function Inicio() {
               })}
             </div>
           )}
-          {buscaTermo && resultadosBusca.length === 0 && (
+          {listaAberta && buscaTermo && resultadosBusca.length === 0 && (
             <div className="ax-none">Nenhum resultado encontrado.</div>
           )}
         </div>

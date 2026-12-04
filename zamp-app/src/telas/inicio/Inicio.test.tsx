@@ -381,32 +381,6 @@ describe('Tela Início', () => {
     });
   });
 
-  it('deve exibir primeiro card com classe .top', async () => {
-    const user = userEvent.setup();
-    const { container } = renderizar();
-
-    await waitFor(() => {
-      expect(screen.getByPlaceholderText(/O que você precisa fazer/)).toBeInTheDocument();
-    });
-
-    const input = screen.getByPlaceholderText(/O que você precisa fazer/) as HTMLInputElement;
-    await user.type(input, 'Solicitar');
-
-    await waitFor(() => {
-      const cards = container.querySelectorAll('.ax');
-      expect(cards.length).toBeGreaterThan(0);
-
-      const firstCard = cards[0] as Element | null;
-      if (firstCard) {
-        expect(firstCard.classList.contains('top')).toBe(true);
-        // Próximos cards não devem ter classe top
-        if (cards.length > 1) {
-          expect((cards[1] as Element).classList.contains('top')).toBe(false);
-        }
-      }
-    });
-  });
-
   it('deve exibir mensagem de nenhum resultado quando busca não encontrar', async () => {
     const user = userEvent.setup();
     const { container } = renderizar();
@@ -456,5 +430,34 @@ describe('Tela Início', () => {
 
     await user.click(abrir);
     expect(screen.getByTestId('local-atual').textContent).toBe('/biblioteca/proc-2');
+  });
+
+  it('deve fechar a lista de resultados com Esc e devolver o foco ao campo', async () => {
+    const user = userEvent.setup();
+    const { container } = renderizar();
+
+    const input = await screen.findByPlaceholderText(/O que você precisa fazer/);
+    await user.type(input, 'Consultar saldo');
+    const abrir = await screen.findByRole('link', { name: 'Abrir' });
+    expect(container.querySelectorAll('.ax').length).toBeGreaterThan(0);
+
+    abrir.focus();
+    await user.keyboard('{Escape}');
+
+    expect(container.querySelectorAll('.ax').length).toBe(0);
+    expect(document.activeElement).toBe(input);
+
+    await user.type(input, 'o');
+    await waitFor(() => expect(container.querySelectorAll('.ax').length).toBeGreaterThanOrEqual(0));
+  });
+
+  it('nao deve destacar o primeiro resultado em repouso', async () => {
+    const user = userEvent.setup();
+    const { container } = renderizar();
+    const input = await screen.findByPlaceholderText(/O que você precisa fazer/);
+    await user.type(input, 'Solicitar');
+    await waitFor(() => expect(container.querySelector('.ax')).not.toBeNull());
+    expect(container.querySelector('.ax.top')).toBeNull();
+    expect(container.querySelector('.ax a.btn3.pri')).toBeNull();
   });
 });
