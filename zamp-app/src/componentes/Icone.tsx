@@ -135,10 +135,50 @@ const paths = {
       <path d="m5 12 5 5 9-10" />
     </>
   ),
+  sys: (
+    <>
+      <rect x="3" y="4" width="18" height="6" rx="2" />
+      <rect x="3" y="14" width="18" height="6" rx="2" />
+      <path d="M7 7h.01M7 17h.01" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20a8 8 0 0 1 16 0" />
+    </>
+  ),
   file: (
     <>
       <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
       <polyline points="13 2 13 9 20 9" />
+    </>
+  ),
+  // Demandas (I3.cal, I3.left, I3.grip, I3.chat, I3.arch do protótipo; up e down seguem o mesmo traço)
+  cal: (
+    <>
+      <rect x="4" y="5" width="16" height="15" rx="2" />
+      <path d="M4 10h16M8 3v4M16 3v4" />
+    </>
+  ),
+  left: <path d="m15 6-6 6 6 6" />,
+  up: <path d="m6 15 6-6 6 6" />,
+  down: <path d="m6 9 6 6 6-6" />,
+  grip: (
+    <>
+      <circle cx="9" cy="6" r="1.2" />
+      <circle cx="15" cy="6" r="1.2" />
+      <circle cx="9" cy="12" r="1.2" />
+      <circle cx="15" cy="12" r="1.2" />
+      <circle cx="9" cy="18" r="1.2" />
+      <circle cx="15" cy="18" r="1.2" />
+    </>
+  ),
+  chat: <path d="M5 5h14v10H10l-5 4z" />,
+  arch: (
+    <>
+      <rect x="4" y="4" width="16" height="5" rx="1" />
+      <path d="M6 9v10h12V9M10 13h4" />
     </>
   ),
 } satisfies Record<string, ReactNode>;

@@ -1,0 +1,72 @@
+/**
+ * Funções de apoio da tela Demandas (visão Quadro).
+ * Origem: protótipo (CORES, COR_ESC, iniciais, Fe e chipPrazo em referencia/telas/demandas.js
+ * e referencia/compartilhado.js).
+ */
+
+import type { CSSProperties } from 'react';
+import {
+  ErroValidacaoDemanda,
+  estaAtrasado,
+  hojeISO,
+  somarDias,
+} from '../../servicos/demandas-servico.ts';
+import type { CorEtiqueta, Demanda, Etiqueta } from '../../tipos/demanda.ts';
+
+/** Hexadecimais das 8 cores de etiqueta (CORES do protótipo). */
+export const CORES_HEX: Record<CorEtiqueta, string> = {
+  azul: '#0054EC',
+  indigo: '#2226C0',
+  ciano: '#00FAFB',
+  magenta: '#FD11A4',
+  coral: '#FD5665',
+  roxo: '#960A9C',
+  grafite: '#4A4E5E',
+  cinza: '#C9CCD6',
+};
+
+/** Cores claras: o texto da etiqueta fica escuro (COR_ESC do protótipo). */
+const CORES_CLARAS: ReadonlySet<CorEtiqueta> = new Set<CorEtiqueta>(['ciano', 'cinza']);
+
+/** Variáveis CSS --c (fundo) e --t (texto) usadas por `.dm-etq`. */
+export function estiloEtiqueta(etiqueta: Etiqueta): CSSProperties {
+  return {
+    '--c': CORES_HEX[etiqueta.cor] ?? CORES_HEX.azul,
+    '--t': CORES_CLARAS.has(etiqueta.cor) ? '#151720' : '#fff',
+  } as CSSProperties;
+}
+
+/** Iniciais de um nome ou e-mail (até 2 letras). */
+export function iniciais(nome: string): string {
+  const partes = (nome || '?')
+    .replace(/@.*/, '')
+    .split(/[\s._-]+/)
+    .filter(Boolean);
+  return `${partes[0]?.[0] ?? '?'}${partes[1]?.[0] ?? ''}`.toUpperCase();
+}
+
+/** AAAA-MM-DD para DD/MM/AAAA. */
+export function formatarData(iso: string): string {
+  return iso.split('-').reverse().join('/');
+}
+
+/** Classe do selo de prazo: concluída = ok, vencido = late, até amanhã = soon. */
+export function classePrazo(
+  cartao: Demanda,
+  hoje: string = hojeISO(),
+): '' | 'ok' | 'late' | 'soon' {
+  if (!cartao.prazo) return '';
+  if (cartao.concluida) return 'ok';
+  if (estaAtrasado(cartao, hoje)) return 'late';
+  return cartao.prazo <= somarDias(hoje, 1) ? 'soon' : '';
+}
+
+/** Texto de erro para o usuário a partir de uma falha do serviço. */
+export function mensagemDeErro(falha: unknown, padrao: string): string {
+  if (falha instanceof ErroValidacaoDemanda) {
+    const mensagens = Object.values(falha.campos).filter(Boolean);
+    if (mensagens.length) return mensagens.join(' ');
+  }
+  const detalhe = falha instanceof Error && falha.message ? ` ${falha.message}` : '';
+  return `${padrao}${detalhe}`;
+}

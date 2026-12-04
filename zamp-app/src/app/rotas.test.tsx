@@ -34,7 +34,7 @@ const cases: [path: string, title: string, activeItem: string | null, crumb: str
   ['/dados', 'Dados e papéis', 'Biblioteca', '/ Biblioteca / Dados e papéis'],
   ['/cadastro', 'Novo procedimento', 'Biblioteca', '/ Biblioteca / Procedimentos'],
   // Ajuda fica no rodapé do menu, sem destaque de item ativo.
-  ['/ajuda', 'Guia de uso', null, '/ Guia de uso'],
+  ['/ajuda', 'Como usar a ferramenta', null, '/ Guia de uso'],
 ];
 
 describe('rotas do layout principal', () => {

@@ -35,6 +35,10 @@ Compartilhados: `telas_zamp/00-compartilhado/` (`compartilhado.css`, `icones.css
 - Referência: `referencia/telas/sistemas.js`
 - Dados: `dados/sistemas.json`
 
+### Mapa de lojas (`/mapa`) - concluído
+- Protótipo: `telas_zamp/09-mapa/` (`mapa.html`, `formulario-loja.html`, `mapa.css`, `mapa.referencia.js`)
+- Referência: `referencia/telas/mapa.js`
+
 ### Demandas (`/demandas`) - próxima (2.4)
 - Protótipo: `telas_zamp/08-demandas/` (`quadro.html`, `quadro-vazio.html`, `cartao-aberto.html`, `calendario.html`, `minhas-tarefas.html`, `demandas.css`, `demandas.referencia.js`)
 - Referência: `referencia/telas/demandas.js`
@@ -57,10 +61,11 @@ Compartilhados: `telas_zamp/00-compartilhado/` (`compartilhado.css`, `icones.css
 - Referência: `referencia/telas/dados.js`
 - Dados: `dados/dados_campos.json`, `dados/papeis.json`
 
-### Mapa visual (`/mapa`) - bloqueado
-- Protótipo: `telas_zamp/09-mapa/` (`mapa.html`, `formulario-loja.html`, `mapa.css`, `mapa.referencia.js`)
-- Referência: `referencia/telas/mapa.js`
-- Bloqueador: decisão sobre a biblioteca de timeline.
+### Mapa visual / Linha do tempo (`/mapa-visual`) - bloqueado
+- Protótipo: nenhum identificado em `telas_zamp/` (a confirmar com o usuário). A pasta `09-mapa/` é do Mapa de lojas, não deste.
+- Referência: `referencia/telas/mapa-visual.js` não existe em `referencia/telas/`; as funções ainda precisam ser localizadas.
+- Dados: `dados/gravacoes.json`, `dados/gravacao_segmentos.json`, `dados/gravacao_eventos.json`, `dados/gravacao_partes.json`
+- Bloqueador: decisão sobre a biblioteca de timeline (Chart.js, Plotly, React Timeline, SVG próprio etc.).
 - Complexidade: alta
 
 ### Outras pastas existentes

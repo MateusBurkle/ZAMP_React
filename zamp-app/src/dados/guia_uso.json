@@ -1,0 +1,188 @@
+[
+  {
+    "id": "comecar",
+    "titulo": "Primeiros passos",
+    "icone": "home",
+    "resumo": "Como se mover pelo sistema.",
+    "passos": [
+      "Use o **menu** para trocar de área: fica na lateral no computador e no topo no celular (role de lado para ver todas as áreas).",
+      "Toque em **Buscar** (ou use **Ctrl K**) para procurar um procedimento, sistema, tela ou ação de qualquer lugar.",
+      "O botão **Tema** troca entre fundo branco e fundo escuro.",
+      "O botão **Ajuda** abre este guia. Nele, **Fazer o passeio rápido** repete a apresentação inicial."
+    ],
+    "dicas": ["O seu perfil define o que você pode fazer (veja “Perfis e permissões”)."],
+    "destino": { "rota": "/", "rotulo": "Ir para o Início" }
+  },
+  {
+    "id": "achar",
+    "titulo": "Encontrar um procedimento",
+    "icone": "search",
+    "resumo": "Da pergunta direta até os filtros.",
+    "passos": [
+      "Na página **Início**, escreva o que você precisa fazer (por exemplo, “saldo de PEP” ou “abertura de loja”). As respostas aparecem enquanto você digita; **Enter** abre a primeira.",
+      "Na **Biblioteca**, use a busca e os filtros de **sistema**, **situação**, **fluxo** e **gravação de origem**.",
+      "A lista junta os procedimentos **criados pelo time** e o catálogo vindo das gravações.",
+      "Cada procedimento mostra a situação: **Confirmado**, **Inferido** ou **Pendente**."
+    ],
+    "dicas": [
+      "Use a estrela para **favoritar** e voltar rápido depois.",
+      "Se não achar, tente uma palavra mais curta, como o nome do sistema."
+    ],
+    "destino": { "rota": "/biblioteca", "rotulo": "Ir para a Biblioteca" }
+  },
+  {
+    "id": "seguir",
+    "titulo": "Seguir um procedimento passo a passo",
+    "icone": "list",
+    "resumo": "O modo foco: passos, tela do sistema e linha do tempo.",
+    "passos": [
+      "Toque em um procedimento para abrir o **modo foco**, com um passo de cada vez.",
+      "A **linha do tempo** lateral lista todos os passos: toque em um para pular até ele. O botão de lateral mostra ou oculta essa linha.",
+      "Marque os passos conforme avança; o progresso aparece no procedimento. **Reiniciar progresso** zera.",
+      "Para sair, use o link de voltar do topo."
+    ],
+    "dicas": [
+      "**Copiar link** copia o endereço do passo atual, para mandar a um colega.",
+      "**Imprimir ou salvar em PDF** gera uma versão para levar."
+    ],
+    "destino": { "rota": "/biblioteca", "rotulo": "Abrir um procedimento" }
+  },
+  {
+    "id": "criar",
+    "titulo": "Criar o seu procedimento",
+    "icone": "plus",
+    "resumo": "Em branco, a partir de um modelo ou copiando outro.",
+    "passos": [
+      "Na **Biblioteca**, toque em **Novo procedimento**.",
+      "Escolha o ponto de partida: **Em branco**, **Modelos** (acesso, relatório, solicitação, conferência e comunicado) ou **Copiar um existente** (com busca).",
+      "Dê um nome e escreva o primeiro passo. **Enter** cria o passo seguinte; o botão de duplicar copia um passo; cada passo aceita uma checklist.",
+      "Use **Salvar rascunho** sempre que quiser parar; o rascunho também é guardado sozinho neste navegador.",
+      "Quando estiver pronto, use **Enviar para revisão**. Quem tem perfil de revisor confirma e **Publica**."
+    ],
+    "dicas": [
+      "Nada nasce **Confirmado**: cópias de passos confirmados viram **Inferido** até alguém revisar.",
+      "Quem criou o procedimento não publica o próprio (exceto administrador). Toda alteração gera uma versão.",
+      "Esta criação exige perfil de editor ou superior."
+    ],
+    "destino": { "rota": "/biblioteca", "rotulo": "Ir para a Biblioteca" }
+  },
+  {
+    "id": "tela",
+    "titulo": "Montar a simulação de tela de um passo",
+    "icone": "sys",
+    "resumo": "Uma tela de exemplo com os botões do próprio sistema.",
+    "passos": [
+      "No editor, dentro de um passo, toque em **Montar tela**.",
+      "Adicione elementos: **menu superior, título, campo de busca, campo de formulário, botão, abas, lista, tabela, aviso e texto**.",
+      "Escolha qual elemento é o **alvo** do passo; ele aparece destacado para quem estiver seguindo.",
+      "Confira a **pré-visualização** ao lado e ajuste os textos.",
+      "Para reaproveitar, copie a tela do passo anterior. **Remover a tela do passo** desfaz."
+    ],
+    "dicas": [
+      "Use só **exemplos fictícios**. Não coloque dados reais de lojas, clientes ou colaboradores."
+    ],
+    "destino": { "rota": "/biblioteca", "rotulo": "Ir para a Biblioteca" }
+  },
+  {
+    "id": "demandas",
+    "titulo": "Demandas: quadros, listas e cartões",
+    "icone": "task",
+    "resumo": "Como acompanhar o trabalho do time.",
+    "passos": [
+      "Em **Demandas**, escolha o quadro ou crie um com **Novo quadro**. As listas iniciais são A fazer, Em andamento, Em revisão e Concluído.",
+      "Toque em **Novo cartão** (ou em “Adicionar cartão” no pé de uma lista). **Enter** cria e deixa o campo aberto para o próximo.",
+      "**Arraste** o cartão entre as listas conforme ele avança. No celular, use as setas do cartão ou o campo “Mover para a lista”.",
+      "Abra o cartão para ver e editar: descrição, **etiquetas**, **membros**, **prazo**, **checklist** com barra de progresso e **comentários**. Tudo salva sozinho.",
+      "Crie, renomeie, arquive e **reordene listas** arrastando pela alça."
+    ],
+    "dicas": [
+      "Use a busca e os filtros por etiqueta e membro para achar cartões.",
+      "Em “Membros”, escreva o e-mail de quem vai fazer; **Atribuir a mim** usa o seu.",
+      "Arquivar tira da tela sem apagar. Excluir não tem volta e pede um segundo toque."
+    ],
+    "destino": { "rota": "/demandas", "rotulo": "Ir para Demandas" }
+  },
+  {
+    "id": "minhas",
+    "titulo": "Minhas tarefas e Calendário",
+    "icone": "calendar",
+    "resumo": "Só o que é seu, e os prazos do mês.",
+    "passos": [
+      "Em Demandas, abra **Minhas tarefas**: cartões de todos os quadros atribuídos a você, agrupados em Atrasados, Hoje, Próximos 7 dias, Depois e Sem prazo.",
+      "Marque o círculo do cartão para concluir.",
+      "Abra **Calendário**: cada dia com prazo mostra um número; toque no dia para ver os cartões. Use as setas para trocar de mês e **Hoje** para voltar."
+    ],
+    "dicas": [
+      "Para o cartão aparecer em “Minhas tarefas”, o membro precisa ser o seu e-mail.",
+      "Cartões sem prazo não aparecem no calendário."
+    ],
+    "destino": { "rota": "/demandas", "rotulo": "Ir para Demandas" }
+  },
+  {
+    "id": "lojas",
+    "titulo": "Mapa de lojas",
+    "icone": "map",
+    "resumo": "Onde estão as lojas, estado por estado.",
+    "passos": [
+      "Na tela **Mapa**, veja o Brasil por estado: quanto mais lojas, mais forte a cor, e o número aparece no estado.",
+      "Toque em **Cadastrar loja** e preencha nome, estado, cidade, código (opcional), situação e observação.",
+      "Toque em um estado (ou use “Ver todos os estados em lista”) para ver as lojas dele, **editar** ou **excluir**.",
+      "Use a busca para achar uma loja no Brasil todo e o filtro de **situação** para recolorir o mapa."
+    ],
+    "dicas": [
+      "Situações: Ativa, Em implantação, Pausada e Encerrada.",
+      "Coloque só dados da loja, nunca dados pessoais de clientes ou colaboradores.",
+      "Cadastrar e editar exige perfil de editor ou superior."
+    ],
+    "destino": { "rota": "/mapa", "rotulo": "Ir para o Mapa" }
+  },
+  {
+    "id": "consultas",
+    "titulo": "Biblioteca (Gravações, Sistemas, Dados e papéis) e consultas",
+    "icone": "play",
+    "resumo": "O que foi observado nas reuniões.",
+    "passos": [
+      "**Gravações**: as reuniões gravadas, com capítulos. O botão **Assistir** (no cartão ou dentro da gravação) abre o vídeo no SharePoint em outra aba; é preciso ter acesso à pasta. Quem edita pode **Adicionar gravação**: preenche título, data, link do vídeo, sistemas e os capítulos (um por linha, no formato horário | título | resumo | procedimento). Em gravação sem link, use **Cadastrar link do vídeo**. No cadastro também dá para colar a **transcrição** (arquivo .vtt do Teams): os nomes viram Falante 1, 2… e a gravação ganha uma pesquisa com o minuto de cada trecho.",
+      "**Sistemas**: escolha um sistema e veja o **fluxograma** de cada processo dele, na ordem dos passos. Clique no processo para abrir ou recolher o desenho. Linha tracejada vermelha = passo a confirmar; amarela = inferido; verde = confirmado. Os botões Abrir todos e Recolher ajudam quando há vários.",
+      "**Dados e papéis**: de onde cada informação vem, para onde vai e quem mexe nela. Dá para pesquisar e **Exportar dados** em planilha (CSV).",
+      "**Pendências**: o que ainda falta confirmar, em quadro por prioridade.",
+      "**Cobertura**: o quanto dos procedimentos já está confirmado, por sistema."
+    ],
+    "dicas": [
+      "Essas áreas são de consulta: servem para entender o contexto de um processo.",
+      "São observações das gravações, não homologação de processos."
+    ],
+    "destino": { "rota": "/gravacoes", "rotulo": "Ir para Gravações" }
+  },
+  {
+    "id": "perfis",
+    "titulo": "Perfis e permissões",
+    "icone": "user",
+    "resumo": "O que cada perfil pode fazer.",
+    "passos": [
+      "**Leitor**: consulta tudo, mas não cria nem altera.",
+      "**Editor**: cria procedimentos, cartões e lojas, e movimenta cartões.",
+      "**Revisor**: tudo do editor e também confirma e publica procedimentos.",
+      "**Administrador**: tudo, inclusive apagar e publicar o próprio procedimento."
+    ],
+    "dicas": [
+      "Se um botão de criar não aparece, o seu perfil provavelmente é de leitor. Peça ao administrador do sistema."
+    ],
+    "destino": null
+  },
+  {
+    "id": "faq",
+    "titulo": "Dúvidas frequentes",
+    "icone": "flag",
+    "resumo": "Respostas rápidas.",
+    "passos": [
+      "**Perdi o que estava escrevendo.** O rascunho do procedimento é guardado sozinho neste navegador; abra Novo procedimento no mesmo aparelho.",
+      "**O que criei sumiu.** Os dados criados ficam guardados só neste navegador e somem se os dados do site forem limpos.",
+      "**O botão de excluir não funcionou.** Ele pede um segundo toque para confirmar; toque de novo logo depois.",
+      "**Posso colocar dados de cliente ou de colaborador?** Não. Use só exemplos fictícios, por causa da LGPD.",
+      "**Como voltar ao passeio inicial?** Abra este guia e use “Fazer o passeio rápido”."
+    ],
+    "dicas": ["Se o problema continuar, fale com o responsável pelo sistema na sua equipe."],
+    "destino": null
+  }
+]

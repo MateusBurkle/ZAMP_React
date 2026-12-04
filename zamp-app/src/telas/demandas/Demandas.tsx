@@ -1,7 +1,456 @@
-import TelaProvisoria from '../../componentes/TelaProvisoria.tsx';
+/**
+ * Tela: Demandas
+ * Rota: /demandas (visão em ?vista=quadro|minhas|calendario; o padrão é o Quadro)
+ * Referência: referencia/telas/demandas.js (demandasView) e telas_zamp/08-demandas
+ * (quadro.html e quadro-vazio.html).
+ *
+ * Etapa atual: cabeçalho, KPIs, seletor de quadro, abas, filtros e a visão Quadro (listas e
+ * cartões). Minhas tarefas e Calendário mostram um marcador "em construção" (etapa 4).
+ * Ainda não há modal do cartão (etapa 2; ponto de extensão: `onAbrirCartao` do QuadroKanban)
+ * nem arrastar e soltar (etapa 3).
+ *
+ * Os dados vêm só de src/servicos/demandas-servico.ts. As classes (.dm-*, .rd-kpi, .h4x...)
+ * vêm de css/style.css, importado por src/estilos/global.css.
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import {
+  arquivarCartao,
+  arquivarLista,
+  arquivarQuadro,
+  cartoesDaLista,
+  concluirCartao,
+  criarCartao,
+  criarLista,
+  criarQuadro,
+  excluirCartao,
+  excluirQuadro,
+  listarCartoes,
+  listarListas,
+  listarMembros,
+  listarQuadros,
+  moverCartao,
+  reabrirCartao,
+  renomearLista,
+  renomearQuadro,
+  resumirCartoes,
+} from '../../servicos/demandas-servico.ts';
+import type { Demanda, FiltroDemandas, Lista, Quadro } from '../../tipos/demanda.ts';
+import AbasDemandas from './AbasDemandas.tsx';
+import BarraQuadro, { type EditorQuadro } from './BarraQuadro.tsx';
+import DialogoConfirmacao from './DialogoConfirmacao.tsx';
+import FiltrosDemandas from './FiltrosDemandas.tsx';
+import KpisDemandas from './KpisDemandas.tsx';
+import QuadroKanban from './QuadroKanban.tsx';
+import QuadroVazio from './QuadroVazio.tsx';
+import VisaoEmConstrucao from './VisaoEmConstrucao.tsx';
+import { mensagemDeErro } from './demandas-utilitarios.ts';
+import { lerVista } from './vistas.ts';
+import './demandas.css';
+
+type EstadoCarga = 'carregando' | 'sucesso' | 'erro';
+
+interface Aviso {
+  tipo: 'ok' | 'erro';
+  texto: string;
+}
+
+type Dialogo =
+  | { tipo: 'arquivar-quadro' }
+  | { tipo: 'excluir-quadro' }
+  | { tipo: 'arquivar-lista'; lista: Lista };
+
+interface Dados {
+  quadros: Quadro[];
+  quadroId: string | null;
+  listas: Lista[];
+  cartoes: Demanda[];
+}
+
+/** Lê tudo do serviço. Escolhe `preferido` se existir; senão, o primeiro quadro. */
+async function buscarDados(preferido: string | null): Promise<Dados> {
+  const quadros = await listarQuadros();
+  const escolhido = quadros.find((q) => q.id === preferido) ?? quadros[0] ?? null;
+  const [listas, cartoes] = escolhido
+    ? await Promise.all([listarListas(escolhido.id), listarCartoes(escolhido.id)])
+    : [[], []];
+  return { quadros, quadroId: escolhido?.id ?? null, listas, cartoes };
+}
 
 function Demandas() {
-  return <TelaProvisoria title="Demandas" />;
+  const [params, setParams] = useSearchParams();
+  const vista = lerVista(params.get('vista'));
+
+  const [estado, setEstado] = useState<EstadoCarga>('carregando');
+  const [erroCarga, setErroCarga] = useState('');
+  const [quadros, setQuadros] = useState<Quadro[]>([]);
+  const [quadroId, setQuadroId] = useState<string | null>(null);
+  const [listas, setListas] = useState<Lista[]>([]);
+  const [cartoes, setCartoes] = useState<Demanda[]>([]);
+
+  const [filtro, setFiltro] = useState<FiltroDemandas>({});
+  const [editor, setEditor] = useState<EditorQuadro>(null);
+  const [listaAdicionando, setListaAdicionando] = useState<string | null>(null);
+  const [dialogo, setDialogo] = useState<Dialogo | null>(null);
+  const [aviso, setAviso] = useState<Aviso | null>(null);
+
+  // Quadro escolhido, lido pelas ações assíncronas sem depender de estado velho.
+  const quadroAtual = useRef<string | null>(null);
+
+  const aplicar = useCallback((dados: Dados) => {
+    quadroAtual.current = dados.quadroId;
+    setQuadros(dados.quadros);
+    setQuadroId(dados.quadroId);
+    setListas(dados.listas);
+    setCartoes(dados.cartoes);
+  }, []);
+
+  const carregar = useCallback(
+    async (preferido: string | null) => aplicar(await buscarDados(preferido)),
+    [aplicar],
+  );
+
+  const [tentativa, setTentativa] = useState(0);
+
+  useEffect(() => {
+    let ativo = true;
+    buscarDados(null)
+      .then((dados) => {
+        if (!ativo) return;
+        aplicar(dados);
+        setEstado('sucesso');
+      })
+      .catch((e: unknown) => {
+        if (!ativo) return;
+        setErroCarga(e instanceof Error ? e.message : String(e));
+        setEstado('erro');
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [aplicar, tentativa]);
+
+  const tentarDeNovo = () => {
+    setEstado('carregando');
+    setTentativa((n) => n + 1);
+  };
+
+  /** Roda uma alteração, recarrega e mostra o aviso. Devolve true se deu certo. */
+  const executar = useCallback(
+    async (
+      acao: () => Promise<unknown>,
+      padrao: string,
+      sucesso?: string,
+      quadroDepois?: () => string | null,
+    ): Promise<boolean> => {
+      try {
+        await acao();
+        await carregar(quadroDepois ? quadroDepois() : quadroAtual.current);
+        setAviso(sucesso ? { tipo: 'ok', texto: sucesso } : null);
+        return true;
+      } catch (falha) {
+        setAviso({ tipo: 'erro', texto: mensagemDeErro(falha, padrao) });
+        return false;
+      }
+    },
+    [carregar],
+  );
+
+  /* ---------- quadros ---------- */
+
+  const limparFiltrosDoQuadro = () => setFiltro((f) => ({ texto: f.texto }));
+
+  const selecionarQuadro = (id: string) => {
+    setEditor(null);
+    setListaAdicionando(null);
+    limparFiltrosDoQuadro();
+    setAviso(null);
+    void executar(
+      async () => undefined,
+      'Não foi possível abrir o quadro.',
+      undefined,
+      () => id,
+    );
+  };
+
+  const salvarNomeQuadro = async (nome: string): Promise<boolean> => {
+    const id = quadroAtual.current;
+    if (editor === 'novo') {
+      let novoId: string | null = null;
+      const ok = await executar(
+        async () => {
+          novoId = (await criarQuadro(nome)).id;
+        },
+        'Não foi possível criar o quadro.',
+        undefined,
+        () => novoId,
+      );
+      if (ok) {
+        limparFiltrosDoQuadro();
+        setEditor(null);
+      }
+      return ok;
+    }
+    if (!id) return false;
+    const ok = await executar(
+      () => renomearQuadro(id, nome),
+      'Não foi possível renomear o quadro.',
+    );
+    if (ok) setEditor(null);
+    return ok;
+  };
+
+  const criarPrimeiroQuadro = async (nome: string): Promise<boolean> => {
+    let novoId: string | null = null;
+    return executar(
+      async () => {
+        novoId = (await criarQuadro(nome)).id;
+      },
+      'Não foi possível criar o quadro.',
+      undefined,
+      () => novoId,
+    );
+  };
+
+  const confirmarDialogo = async () => {
+    if (!dialogo) return;
+    const id = quadroAtual.current;
+    try {
+      if (dialogo.tipo === 'arquivar-quadro' && id) await arquivarQuadro(id);
+      else if (dialogo.tipo === 'excluir-quadro' && id) await excluirQuadro(id);
+      else if (dialogo.tipo === 'arquivar-lista') await arquivarLista(dialogo.lista.id);
+      const depoisDoQuadro = dialogo.tipo !== 'arquivar-lista';
+      await carregar(depoisDoQuadro ? null : id);
+    } catch (falha) {
+      // O diálogo mostra o erro e continua aberto.
+      throw falha instanceof Error ? falha : new Error(String(falha));
+    }
+    setAviso({
+      tipo: 'ok',
+      texto:
+        dialogo.tipo === 'arquivar-quadro'
+          ? 'Quadro arquivado'
+          : dialogo.tipo === 'excluir-quadro'
+            ? 'Quadro excluído'
+            : 'Lista arquivada',
+    });
+    if (dialogo.tipo !== 'arquivar-lista') {
+      setEditor(null);
+      setListaAdicionando(null);
+      limparFiltrosDoQuadro();
+    }
+    setDialogo(null);
+  };
+
+  /* ---------- listas ---------- */
+
+  const criarNovaLista = (nome: string) => {
+    const id = quadroAtual.current;
+    if (!id) return Promise.resolve(false);
+    return executar(() => criarLista(id, nome), 'Não foi possível criar a lista.');
+  };
+
+  const renomearUmaLista = (listaId: string, nome: string) =>
+    executar(() => renomearLista(listaId, nome), 'Não foi possível renomear a lista.');
+
+  /* ---------- cartões ---------- */
+
+  const novoCartaoNaPrimeiraLista = () => {
+    const primeira = listas[0];
+    if (!primeira) {
+      setAviso({ tipo: 'erro', texto: 'Crie uma lista primeiro.' });
+      return;
+    }
+    setAviso(null);
+    setListaAdicionando(primeira.id);
+    if (vista !== 'quadro') setParams({ vista: 'quadro' });
+  };
+
+  const criarNovoCartao = (listaId: string, titulo: string) =>
+    executar(() => criarCartao(listaId, titulo), 'Não foi possível criar o cartão.');
+
+  const alternarConclusao = (c: Demanda) =>
+    executar(
+      () => (c.concluida ? reabrirCartao(c.id) : concluirCartao(c.id)),
+      'Não foi possível atualizar o cartão.',
+    );
+
+  const moverParaLista = (c: Demanda, listaId: string) => {
+    if (listaId === c.lista_id) return;
+    void executar(() => moverCartao(c.id, listaId), 'Não foi possível mover o cartão.');
+  };
+
+  const moverNaLista = (c: Demanda, passo: -1 | 1) => {
+    const indice = cartoesDaLista(cartoes, c.lista_id).findIndex((x) => x.id === c.id);
+    void executar(
+      () => moverCartao(c.id, c.lista_id, indice + passo),
+      'Não foi possível mover o cartão.',
+    );
+  };
+
+  const arquivarUmCartao = (c: Demanda) =>
+    void executar(
+      () => arquivarCartao(c.id),
+      'Não foi possível arquivar o cartão.',
+      'Cartão arquivado',
+    );
+
+  const excluirUmCartao = (c: Demanda) =>
+    void executar(
+      () => excluirCartao(c.id),
+      'Não foi possível excluir o cartão.',
+      'Cartão excluído',
+    );
+
+  /* ---------- tela ---------- */
+
+  // div em vez de header (como o protótipo): o rotas.test.tsx exige um único landmark "banner".
+  const cabecalho = (
+    <div className="h4x">
+      <div>
+        <div className="lbl3">Gestão do time</div>
+        <h1>Demandas</h1>
+        <p>
+          Quadros com listas e cartões, no estilo Kanban: arraste, etiquete, comente e acompanhe
+          prazos.
+        </p>
+      </div>
+    </div>
+  );
+
+  if (estado === 'carregando') {
+    return (
+      <section className="pg3 pg-demandas">
+        {cabecalho}
+        <p className="empty4" role="status">
+          Carregando demandas…
+        </p>
+      </section>
+    );
+  }
+
+  if (estado === 'erro') {
+    return (
+      <section className="pg3 pg-demandas">
+        {cabecalho}
+        <p className="empty4" role="alert">
+          Não foi possível carregar as demandas. {erroCarga}{' '}
+          <button type="button" className="btn3 sm" onClick={tentarDeNovo}>
+            Tentar de novo
+          </button>
+        </p>
+      </section>
+    );
+  }
+
+  const quadro = quadros.find((q) => q.id === quadroId);
+  const blocoAviso = aviso && (
+    <p
+      className={`cap3 dm-aviso-acao ${aviso.tipo === 'erro' ? 'erro' : ''}`}
+      role={aviso.tipo === 'erro' ? 'alert' : 'status'}
+    >
+      {aviso.texto}
+    </p>
+  );
+
+  if (!quadro) {
+    return (
+      <section className="pg3 pg-demandas">
+        {cabecalho}
+        {blocoAviso}
+        <QuadroVazio onCriar={criarPrimeiroQuadro} />
+      </section>
+    );
+  }
+
+  const resumo = resumirCartoes(cartoes);
+
+  return (
+    <section className="pg3 pg-demandas">
+      {cabecalho}
+      <KpisDemandas resumo={resumo} />
+      <BarraQuadro
+        quadros={quadros}
+        quadro={quadro}
+        editor={editor}
+        onSelecionar={selecionarQuadro}
+        onNovoCartao={novoCartaoNaPrimeiraLista}
+        onAbrirEditor={(e) => {
+          setAviso(null);
+          setEditor(e);
+        }}
+        onFecharEditor={() => setEditor(null)}
+        onSalvarNome={salvarNomeQuadro}
+        onArquivar={() => setDialogo({ tipo: 'arquivar-quadro' })}
+        onExcluir={() => setDialogo({ tipo: 'excluir-quadro' })}
+      />
+      {blocoAviso}
+      <AbasDemandas vista={vista} abertos={resumo.abertos} atrasados={resumo.atrasados} />
+      <FiltrosDemandas
+        filtro={filtro}
+        etiquetas={quadro.etiquetas}
+        membros={listarMembros(cartoes)}
+        onChange={setFiltro}
+      />
+      {vista === 'quadro' && (
+        <QuadroKanban
+          quadro={quadro}
+          listas={listas}
+          cartoes={cartoes}
+          filtro={filtro}
+          listaAdicionando={listaAdicionando}
+          onAbrirAdicionar={setListaAdicionando}
+          onFecharAdicionar={() => setListaAdicionando(null)}
+          onCriarCartao={criarNovoCartao}
+          onRenomearLista={renomearUmaLista}
+          onArquivarLista={(lista) => setDialogo({ tipo: 'arquivar-lista', lista })}
+          onCriarLista={criarNovaLista}
+          onAlternar={(c) => void alternarConclusao(c)}
+          onMoverParaLista={moverParaLista}
+          onMoverNaLista={moverNaLista}
+          onArquivarCartao={arquivarUmCartao}
+          onExcluirCartao={excluirUmCartao}
+        />
+      )}
+      {vista === 'minhas' && <VisaoEmConstrucao nome="Minhas tarefas" />}
+      {vista === 'calendario' && <VisaoEmConstrucao nome="Calendário" />}
+      {dialogo && (
+        <DialogoConfirmacao
+          titulo={
+            dialogo.tipo === 'excluir-quadro'
+              ? 'Excluir quadro?'
+              : dialogo.tipo === 'arquivar-quadro'
+                ? 'Arquivar quadro?'
+                : 'Arquivar lista?'
+          }
+          rotuloConfirmar={dialogo.tipo === 'excluir-quadro' ? 'Excluir quadro' : 'Arquivar'}
+          icone={dialogo.tipo === 'excluir-quadro' ? 'trash' : 'arch'}
+          onConfirmar={confirmarDialogo}
+          onCancelar={() => setDialogo(null)}
+        >
+          {dialogo.tipo === 'excluir-quadro' && (
+            <>
+              <p>
+                O quadro <b>{quadro.nome}</b> será excluído, com TODAS as listas e cartões dele.
+              </p>
+              <p className="confirmar-exclusao__irreversivel">Esta ação não pode ser desfeita.</p>
+            </>
+          )}
+          {dialogo.tipo === 'arquivar-quadro' && (
+            <p>
+              Arquivar o quadro <b>{quadro.nome}</b>? Listas e cartões somem da tela.
+            </p>
+          )}
+          {dialogo.tipo === 'arquivar-lista' && (
+            <p>
+              Arquivar a lista <b>{dialogo.lista.nome}</b>? Os cartões dela somem do quadro.
+            </p>
+          )}
+        </DialogoConfirmacao>
+      )}
+    </section>
+  );
 }
 
 export default Demandas;

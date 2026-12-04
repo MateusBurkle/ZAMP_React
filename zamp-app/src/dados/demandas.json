@@ -1,0 +1,265 @@
+{
+  "quadros": [
+    {
+      "id": "quadro-exemplo",
+      "nome": "Demandas do time (exemplo)",
+      "etiquetas": [
+        { "id": "e-urg", "nome": "Urgente", "cor": "magenta" },
+        { "id": "e-alta", "nome": "Alta", "cor": "coral" },
+        { "id": "e-media", "nome": "Média", "cor": "azul" },
+        { "id": "e-baixa", "nome": "Baixa", "cor": "cinza" },
+        { "id": "e-bloq", "nome": "Bloqueado", "cor": "roxo" }
+      ],
+      "arquivado": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-20T12:00:00.000Z"
+    }
+  ],
+  "listas": [
+    {
+      "id": "lista-exemplo-1",
+      "quadro_id": "quadro-exemplo",
+      "nome": "A fazer",
+      "posicao": 1024,
+      "arquivada": false
+    },
+    {
+      "id": "lista-exemplo-2",
+      "quadro_id": "quadro-exemplo",
+      "nome": "Em andamento",
+      "posicao": 2048,
+      "arquivada": false
+    },
+    {
+      "id": "lista-exemplo-3",
+      "quadro_id": "quadro-exemplo",
+      "nome": "Em revisão",
+      "posicao": 3072,
+      "arquivada": false
+    },
+    {
+      "id": "lista-exemplo-4",
+      "quadro_id": "quadro-exemplo",
+      "nome": "Concluído",
+      "posicao": 4096,
+      "arquivada": false
+    }
+  ],
+  "cartoes": [
+    {
+      "id": "demanda-exemplo-01",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-1",
+      "posicao": 1024,
+      "titulo": "Atualizar o cadastro das lojas da regional Sul",
+      "descricao": "Conferir endereço, telefone e responsável de cada loja da regional.",
+      "etiquetas": ["e-alta"],
+      "responsaveis": ["Eu"],
+      "prazo_em_dias": -3,
+      "concluida": false,
+      "checklist": [
+        { "texto": "Exportar a lista atual", "feito": true },
+        { "texto": "Conferir os dados com a regional", "feito": false },
+        { "texto": "Enviar a lista corrigida", "feito": false }
+      ],
+      "comentarios": [],
+      "procedimento_ref": null,
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-21T12:00:00.000Z",
+      "atualizado_em": "2026-11-21T12:00:00.000Z"
+    },
+    {
+      "id": "demanda-exemplo-02",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-1",
+      "posicao": 2048,
+      "titulo": "Solicitar usuário para uma loja nova",
+      "descricao": "A loja abre na próxima semana e ainda não tem usuário no portal.",
+      "etiquetas": ["e-urg"],
+      "responsaveis": ["Eu"],
+      "prazo_em_dias": 0,
+      "concluida": false,
+      "checklist": [],
+      "comentarios": [
+        {
+          "autor": "Ana Exemplo",
+          "em": "2026-12-02T14:30:00.000Z",
+          "texto": "Os dados da loja já estão na planilha compartilhada."
+        }
+      ],
+      "procedimento_ref": "PROC-SOMA-USUARIO-LOJA",
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-28T12:00:00.000Z",
+      "atualizado_em": "2026-12-02T14:30:00.000Z"
+    },
+    {
+      "id": "demanda-exemplo-03",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-1",
+      "posicao": 3072,
+      "titulo": "Conferir as bandeiras habilitadas no cartão",
+      "descricao": "",
+      "etiquetas": ["e-media"],
+      "responsaveis": ["Ana Exemplo"],
+      "prazo_em_dias": 5,
+      "concluida": false,
+      "checklist": [],
+      "comentarios": [],
+      "procedimento_ref": null,
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-29T12:00:00.000Z",
+      "atualizado_em": "2026-11-29T12:00:00.000Z"
+    },
+    {
+      "id": "demanda-exemplo-04",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-1",
+      "posicao": 4096,
+      "titulo": "Documentar o fluxo de abertura de chamados",
+      "descricao": "Descrever o passo a passo para quem entra no time.",
+      "etiquetas": ["e-baixa"],
+      "responsaveis": ["Eu"],
+      "prazo_em_dias": null,
+      "concluida": false,
+      "checklist": [],
+      "comentarios": [],
+      "procedimento_ref": null,
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-30T12:00:00.000Z",
+      "atualizado_em": "2026-11-30T12:00:00.000Z"
+    },
+    {
+      "id": "demanda-exemplo-05",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-2",
+      "posicao": 1024,
+      "titulo": "Acompanhar o chamado de rede da loja piloto",
+      "descricao": "Aguardando retorno do fornecedor de conectividade.",
+      "etiquetas": ["e-urg", "e-bloq"],
+      "responsaveis": ["Eu", "Bruno Exemplo"],
+      "prazo_em_dias": -1,
+      "concluida": false,
+      "checklist": [{ "texto": "Registrar o número do chamado", "feito": true }],
+      "comentarios": [
+        {
+          "autor": "Bruno Exemplo",
+          "em": "2026-12-01T10:15:00.000Z",
+          "texto": "Fornecedor pediu mais um dia para responder."
+        },
+        { "autor": "Eu", "em": "2026-12-03T16:45:00.000Z", "texto": "Cobrei novamente por e-mail." }
+      ],
+      "procedimento_ref": "PROC-SOMA-ACOMPANHAR-CHAMADO",
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-25T12:00:00.000Z",
+      "atualizado_em": "2026-12-03T16:45:00.000Z"
+    },
+    {
+      "id": "demanda-exemplo-06",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-2",
+      "posicao": 2048,
+      "titulo": "Preparar o relatório mensal de implantações",
+      "descricao": "Resumo das lojas em implantação, riscos e pendências críticas.",
+      "etiquetas": ["e-media"],
+      "responsaveis": ["Eu"],
+      "prazo_em_dias": 2,
+      "concluida": false,
+      "checklist": [
+        { "texto": "Levantar as lojas em implantação", "feito": true },
+        { "texto": "Listar as pendências críticas", "feito": true },
+        { "texto": "Escrever o resumo", "feito": false },
+        { "texto": "Revisar com o time", "feito": false }
+      ],
+      "comentarios": [],
+      "procedimento_ref": null,
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-26T12:00:00.000Z",
+      "atualizado_em": "2026-12-01T12:00:00.000Z"
+    },
+    {
+      "id": "demanda-exemplo-07",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-3",
+      "posicao": 1024,
+      "titulo": "Revisar o checklist de inauguração",
+      "descricao": "",
+      "etiquetas": ["e-alta"],
+      "responsaveis": ["exemplo@exemplo.com"],
+      "prazo_em_dias": 10,
+      "concluida": false,
+      "checklist": [],
+      "comentarios": [],
+      "procedimento_ref": null,
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-27T12:00:00.000Z",
+      "atualizado_em": "2026-11-27T12:00:00.000Z"
+    },
+    {
+      "id": "demanda-exemplo-08",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-3",
+      "posicao": 2048,
+      "titulo": "Validar a planilha de equipamentos",
+      "descricao": "Conferir quantidades e números de série antes da entrega.",
+      "etiquetas": ["e-media"],
+      "responsaveis": ["Eu"],
+      "prazo_em_dias": 20,
+      "concluida": false,
+      "checklist": [],
+      "comentarios": [],
+      "procedimento_ref": null,
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-27T12:00:00.000Z",
+      "atualizado_em": "2026-11-27T12:00:00.000Z"
+    },
+    {
+      "id": "demanda-exemplo-09",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-4",
+      "posicao": 1024,
+      "titulo": "Publicar o guia de boas práticas",
+      "descricao": "",
+      "etiquetas": ["e-baixa"],
+      "responsaveis": ["Eu"],
+      "prazo_em_dias": -6,
+      "concluida": true,
+      "checklist": [
+        { "texto": "Escrever o texto", "feito": true },
+        { "texto": "Publicar", "feito": true }
+      ],
+      "comentarios": [],
+      "procedimento_ref": null,
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-22T12:00:00.000Z",
+      "atualizado_em": "2026-11-29T12:00:00.000Z"
+    },
+    {
+      "id": "demanda-exemplo-10",
+      "quadro_id": "quadro-exemplo",
+      "lista_id": "lista-exemplo-4",
+      "posicao": 2048,
+      "titulo": "Organizar a reunião de alinhamento do time",
+      "descricao": "",
+      "etiquetas": [],
+      "responsaveis": ["Ana Exemplo"],
+      "prazo_em_dias": null,
+      "concluida": true,
+      "checklist": [],
+      "comentarios": [],
+      "procedimento_ref": null,
+      "arquivada": false,
+      "criado_por": "Eu",
+      "criado_em": "2026-11-23T12:00:00.000Z",
+      "atualizado_em": "2026-11-30T12:00:00.000Z"
+    }
+  ]
+}
