@@ -1,7 +1,16 @@
 /*
  * Estilos para os cards de atenção (lojas em risco)
  * Exibe até 3 lojas com score alto
+ * Nota: Usa classes CSS do protótipo (imp-at, imp-br sc*, imp-tag, etc)
  */
+
+/* Sobrescrita para garantir compatibilidade com classes do protótipo */
+.imp-at > .icone {
+  width: 20px;
+  height: 20px;
+  color: var(--muted-foreground);
+  flex: none;
+}
 
 .cards-atencao {
   margin-bottom: var(--espaco-6);

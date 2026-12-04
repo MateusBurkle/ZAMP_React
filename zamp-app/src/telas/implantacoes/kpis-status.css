@@ -1,7 +1,16 @@
 /*
  * Estilos para os 9 cards de KPI
  * Grid responsivo: 3-4 colunas no desktop, 2 no tablet, 1 no mobile
+ * Nota: Usa classes CSS do protótipo (rd-kpi, rd-ki, rd-kt)
  */
+
+/* Garantir que ícones dentro de .rd-ki sejam renderizados corretamente */
+.rd-ki .icone {
+  width: 24px;
+  height: 24px;
+  color: inherit;
+  flex: none;
+}
 
 .kpi-cards {
   display: grid;

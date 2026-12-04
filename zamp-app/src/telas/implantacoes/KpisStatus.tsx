@@ -39,6 +39,20 @@ interface KpiCard {
 export function KpisStatus({ lojas, pendencias }: KpisStatusProps) {
   const lojasAbertas = lojas.filter((l) => l.situacao === 'implantacao' && l.etapa);
 
+  // Mapear cores: purple → v, gray → g, blue → b, red → r, orange → o, magenta → m
+  const corParaClasse = (cor: string): string => {
+    const mapa: { [key: string]: string } = {
+      'purple': 'v',
+      'gray': 'g',
+      'blue': 'b',
+      'red': 'r',
+      'orange': 'o',
+      'magenta': 'm',
+      'green': 'g',
+    };
+    return mapa[cor] || 'v';
+  };
+
   const kpis: KpiCard[] = [
     {
       icone: 'tpl',
@@ -97,15 +111,15 @@ export function KpisStatus({ lojas, pendencias }: KpisStatusProps) {
   ];
 
   return (
-    <div className="kpi-cards">
+    <div className="imp-kp">
       {kpis.map((kpi, idx) => (
-        <div key={idx} className={`kpi-card kpi-card--${kpi.cor}`}>
-          <div className="kpi-card__icon">
+        <div key={idx} className="rd-kpi">
+          <span className={`rd-ki ${corParaClasse(kpi.cor)}`}>
             <Icone name={kpi.icone} />
-          </div>
-          <div className="kpi-card__content">
-            <div className="kpi-card__label">{kpi.titulo}</div>
-            <div className="kpi-card__value">{kpi.valor}</div>
+          </span>
+          <div className="rd-kt">
+            <small>{kpi.titulo}</small>
+            <b>{kpi.valor}</b>
           </div>
         </div>
       ))}

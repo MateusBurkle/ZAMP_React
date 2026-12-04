@@ -120,15 +120,15 @@ export function contarItensAtencao(lojas: Loja[]): number {
 
 /**
  * Calcula score de atenção para uma loja (0-100).
- * Retorna score e lista de mensagens que justificam o score.
+ * Retorna score e lista de mensagens com tipologia (bad/warn/info) que justificam o score.
  */
 export function calcularScoreAtencao(
   loja: Loja,
   pendencias: PendenciaImplantacao[],
   hoje?: string,
-): { score: number; mensagens: string[] } {
+): { score: number; mensagens: Array<[string, string]> } {
   const dataHoje = hoje || new Date().toISOString().split('T')[0] || '';
-  const mensagens: string[] = [];
+  const mensagens: Array<[string, string]> = [];
   let score = 0;
 
   const pendenciasLoja = pendencias.filter((p) => p.loja_id === loja.id);
@@ -138,27 +138,66 @@ export function calcularScoreAtencao(
 
   if (loja.risco === 'alto') {
     score += 50;
-    mensagens.push('Risco alto');
+    mensagens.push(['bad', 'Risco alto']);
   } else if (loja.risco === 'medio') {
     score += 25;
   }
 
   if (loja.escalada) {
     score += 30;
-    mensagens.push('Escalada');
+    mensagens.push(['bad', 'Escalada']);
   }
 
   if (pendenciasAbertasOuCriticas.length > 0) {
     score += Math.min(20, pendenciasAbertasOuCriticas.length * 5);
     mensagens.push(
-      `${pendenciasAbertasOuCriticas.length} pendência(s) crítica(s)`,
+      ['bad', `${pendenciasAbertasOuCriticas.length} pendência(s) crítica(s)`],
     );
+  }
+
+  // Verificar atrasos de inauguração e prazos futuros
+  const dias = diasAte(loja.inauguracao || '', dataHoje);
+  if (dias !== null && dias < 0 && loja.etapa !== 'pos_inauguracao') {
+    // Inauguração atrasada
+    mensagens.push(['bad', `Inauguração atrasada há ${-dias} dia${dias === -1 ? '' : 's'}`]);
+  } else if (dias !== null && dias >= 0 && dias <= 7 && loja.etapa && ['planejamento', 'aprovacao', 'obras', 'equipamentos'].includes(loja.etapa)) {
+    // Inauguração próxima (até 7 dias)
+    mensagens.push(['warn', dias === 0 ? 'Inaugura hoje' : `Inaugura em ${dias} dia${dias === 1 ? '' : 's'}`]);
+  }
+
+  // Verificar pendências de montadora vencidas
+  if (pendenciasLoja.some((p) => p.categoria === 'montadora' && !p.concluida && p.prazo && p.prazo < dataHoje)) {
+    mensagens.push(['warn', 'Montadora atrasada']);
+  }
+
+  // Verificar pendências vencidas
+  const vencidas = pendenciasLoja.filter((p) => !p.concluida && p.prazo && p.prazo < dataHoje).length;
+  if (vencidas > 0) {
+    mensagens.push(['warn', `${vencidas} pendência${vencidas === 1 ? '' : 's'} vencida${vencidas === 1 ? '' : 's'}`]);
+  }
+
+  // Documentação pendente (info)
+  if (pendenciasLoja.some((p) => p.categoria === 'documentacao' && !p.concluida)) {
+    mensagens.push(['info', 'Documentação pendente']);
   }
 
   return {
     score: Math.min(100, score),
     mensagens,
   };
+}
+
+/**
+ * Calcula a cor de marca (0-5) baseado em hash da string
+ * Retorna um número entre 0 e 5 para ser usado em sc0, sc1, ..., sc5
+ */
+export function rdCor(id: string): number {
+  if (!id) return 0;
+  let h = 0;
+  for (const ch of String(id)) {
+    h = (h * 31 + ch.charCodeAt(0)) % 6;
+  }
+  return h;
 }
 
 // ========== Filtros ==========

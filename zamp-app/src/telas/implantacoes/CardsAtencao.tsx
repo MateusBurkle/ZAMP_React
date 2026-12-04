@@ -11,7 +11,7 @@
 
 import Icone from '../../componentes/Icone.tsx';
 import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
-import { calcularScoreAtencao, ini } from './implantacoes-utilitarios.ts';
+import { calcularScoreAtencao, ini, rdCor } from './implantacoes-utilitarios.ts';
 import './cards-atencao.css';
 
 interface CardsAtencaoProps {
@@ -37,38 +37,37 @@ export function CardsAtencao({ lojas, pendencias, onSelecionar }: CardsAtencaoPr
     return null;
   }
 
+  // Determina se tem mensagens críticas (bad) para definir classe do card
+  const temMensagensCriticas = (msgs: Array<[string, string]>) => msgs.some(([tipo]) => tipo === 'bad');
+
   return (
-    <section className="cards-atencao">
-      <h2 className="cards-atencao__titulo">
+    <section aria-label="Exige atenção agora">
+      <h2 className="imp-h">
         <Icone name="alert" /> Exige atenção agora
       </h2>
-      <div className="cards-atencao__grid">
+      <div className="imp-ats">
         {lojasComScore.map(({ loja, scoreInfo }) => (
           <button
             key={loja.id}
             type="button"
-            className={`cards-atencao__card ${
-              scoreInfo.mensagens.some((m) => m.includes('Risco'))
-                ? 'cards-atencao__card--critical'
-                : 'cards-atencao__card--warning'
-            }`}
+            className={`imp-at ${temMensagensCriticas(scoreInfo.mensagens) ? 'bad' : 'info'}`}
             onClick={() => onSelecionar?.(loja.id)}
             aria-label={`Selecionar ${loja.nome}`}
           >
-            <div className="cards-atencao__marca">{ini(loja.marca || '') || '—'}</div>
-            <div className="cards-atencao__content">
-              <div className="cards-atencao__nome">{loja.nome}</div>
-              <div className="cards-atencao__mensagens">
-                {scoreInfo.mensagens.slice(0, 3).map((msg, idx) => (
-                  <span key={idx} className="cards-atencao__tag">
+            <div className={`imp-br sc${rdCor(loja.marca || '')}`} title={loja.marca || 'Sem marca'}>
+              {ini(loja.marca || '') || '—'}
+            </div>
+            <div className="imp-at-t">
+              <b>{loja.nome}</b>
+              <div className="imp-at-m">
+                {scoreInfo.mensagens.slice(0, 3).map(([tipo, msg], idx) => (
+                  <span key={idx} className={`imp-tag ${tipo}`}>
                     {msg}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="cards-atencao__seta">
-              <Icone name="right" />
-            </div>
+            <Icone name="right" />
           </button>
         ))}
       </div>
