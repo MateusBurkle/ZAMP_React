@@ -54,3 +54,19 @@
 .dm-construcao {
   margin-top: 16px;
 }
+
+/* Arrastar e soltar: no protótipo o indicador de destino entre listas fica sem largura
+ * (a barra de 4px de altura vive numa linha flex); aqui vira uma barra vertical. */
+.dm-lists > .dm-ind {
+  flex: 0 0 4px;
+  width: 4px;
+  height: auto;
+  align-self: stretch;
+  margin: 0 -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-list {
+    transition: none;
+  }
+}

@@ -50,6 +50,14 @@ export function formatarData(iso: string): string {
   return iso.split('-').reverse().join('/');
 }
 
+/** Data e hora ISO para DD/MM/AAAA HH:mm, no horário local. Texto inválido volta como veio. */
+export function formatarDataHora(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 /** Classe do selo de prazo: concluída = ok, vencido = late, até amanhã = soon. */
 export function classePrazo(
   cartao: Demanda,

@@ -2,10 +2,19 @@
  * Lista do Quadro (listaHtml do protótipo): nome editável, contagem, cartões, e o botão
  * (ou formulário) de criar cartão. No formulário, Enter cria o cartão e mantém o campo
  * aberto para o próximo; Esc ou Cancelar fecha.
- * O puxador de arrastar (dm-grip) entra junto com o arrastar e soltar, na etapa 3.
+ * O puxador (dm-grip) é a única parte da lista que arrasta; o cartão arrasta inteiro.
+ * O estado do arrasto fica em QuadroKanban e chega aqui por `dnd`.
  */
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import Icone from '../../componentes/Icone.tsx';
 import type { Demanda, Lista, Quadro } from '../../tipos/demanda.ts';
 import CartaoKanban from './CartaoKanban.tsx';
@@ -19,7 +28,27 @@ export interface AcoesCartao {
   onExcluirCartao: (cartao: Demanda) => void;
 }
 
+/** Arrastar e soltar: o que a lista precisa saber e chamar. */
+export interface DndLista {
+  /** Falso com modal ou diálogo aberto. */
+  ativo: boolean;
+  /** Id do cartão em arrasto, para o estilo "arrastando". */
+  cartaoArrastando: string | null;
+  /** Esta lista está sendo arrastada. */
+  listaArrastando: boolean;
+  /** Um cartão está sobre esta lista. */
+  sobre: boolean;
+  /** Indicador de destino: undefined = sem indicador; id = antes desse cartão; null = no fim. */
+  indicadorAntesDe: string | null | undefined;
+  aoIniciarCartao: (ev: DragEvent<HTMLElement>, cartao: Demanda) => void;
+  aoIniciarLista: (ev: DragEvent<HTMLElement>, listaId: string, secao: HTMLElement | null) => void;
+  aoSobre: (ev: DragEvent<HTMLElement>, listaId: string) => void;
+  aoSoltar: (ev: DragEvent<HTMLElement>, listaId: string) => void;
+  aoTerminar: () => void;
+}
+
 interface ListaKanbanProps extends AcoesCartao {
+  dnd: DndLista;
   lista: Lista;
   quadro: Quadro;
   listas: readonly Lista[];
@@ -43,6 +72,7 @@ function ListaKanban({
   listas,
   todos,
   visiveis,
+  dnd,
   adicionando,
   onRenomear,
   onArquivar,
@@ -56,6 +86,7 @@ function ListaKanban({
   const nome = rascunho ?? lista.nome;
   // Esc marca o descarte: o blur que vem logo depois não pode salvar o rascunho.
   const descartar = useRef(false);
+  const secao = useRef<HTMLElement>(null);
   const contagem =
     visiveis.length !== todos.length ? `${visiveis.length}/${todos.length}` : `${visiveis.length}`;
 
@@ -83,8 +114,27 @@ function ListaKanban({
   };
 
   return (
-    <section className="dm-list" aria-label={lista.nome}>
+    <section
+      ref={secao}
+      className={`dm-list ${dnd.sobre ? 'sobre' : ''} ${dnd.listaArrastando ? 'arrastando' : ''}`}
+      aria-label={lista.nome}
+      data-dm-list={lista.id}
+      onDragOver={(ev) => dnd.aoSobre(ev, lista.id)}
+      onDrop={(ev) => dnd.aoSoltar(ev, lista.id)}
+    >
       <div className="dm-lh">
+        {dnd.ativo && (
+          <span
+            className="dm-grip"
+            draggable
+            title="Arraste para reordenar"
+            aria-hidden="true"
+            onDragStart={(ev) => dnd.aoIniciarLista(ev, lista.id, secao.current)}
+            onDragEnd={dnd.aoTerminar}
+          >
+            <Icone name="grip" className="i3" />
+          </span>
+        )}
         <input
           className="dm-ln"
           aria-label="Nome da lista"
@@ -108,21 +158,28 @@ function ListaKanban({
       </div>
       <div className="dm-cards">
         {visiveis.map((c) => (
-          <CartaoKanban
-            key={c.id}
-            cartao={c}
-            quadro={quadro}
-            listas={listas}
-            indiceNaLista={todos.findIndex((t) => t.id === c.id)}
-            totalNaLista={todos.length}
-            onAbrir={acoes.onAbrirCartao}
-            onAlternar={acoes.onAlternar}
-            onMoverParaLista={acoes.onMoverParaLista}
-            onMoverNaLista={acoes.onMoverNaLista}
-            onArquivar={acoes.onArquivarCartao}
-            onExcluir={acoes.onExcluirCartao}
-          />
+          <Fragment key={c.id}>
+            {dnd.indicadorAntesDe === c.id && <div className="dm-ind" />}
+            <CartaoKanban
+              cartao={c}
+              quadro={quadro}
+              listas={listas}
+              indiceNaLista={todos.findIndex((t) => t.id === c.id)}
+              totalNaLista={todos.length}
+              onAbrir={acoes.onAbrirCartao}
+              onAlternar={acoes.onAlternar}
+              onMoverParaLista={acoes.onMoverParaLista}
+              onMoverNaLista={acoes.onMoverNaLista}
+              onArquivar={acoes.onArquivarCartao}
+              onExcluir={acoes.onExcluirCartao}
+              arrastavel={dnd.ativo}
+              arrastando={dnd.cartaoArrastando === c.id}
+              onArrastarInicio={dnd.aoIniciarCartao}
+              onArrastarFim={dnd.aoTerminar}
+            />
+          </Fragment>
         ))}
+        {dnd.indicadorAntesDe === null && <div className="dm-ind" />}
       </div>
       {adicionando ? (
         <FormularioNovoCartao

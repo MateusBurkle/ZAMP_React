@@ -4,10 +4,11 @@
  * Referência: referencia/telas/demandas.js (demandasView) e telas_zamp/08-demandas
  * (quadro.html e quadro-vazio.html).
  *
- * Etapa atual: cabeçalho, KPIs, seletor de quadro, abas, filtros e a visão Quadro (listas e
- * cartões). Minhas tarefas e Calendário mostram um marcador "em construção" (etapa 4).
- * Ainda não há modal do cartão (etapa 2; ponto de extensão: `onAbrirCartao` do QuadroKanban)
- * nem arrastar e soltar (etapa 3).
+ * Etapa atual: cabeçalho, KPIs, seletor de quadro, abas, filtros, a visão Quadro (listas e
+ * cartões) e o modal do cartão (ModalCartao, aberto pelo título do cartão; estado só local).
+ * Minhas tarefas e Calendário mostram um marcador "em construção" (etapa 4).
+ * Arrastar e soltar de cartões e listas (HTML5 nativo, em QuadroKanban); o resultado é
+ * anunciado na região role="status" do aviso.
  *
  * Os dados vêm só de src/servicos/demandas-servico.ts. As classes (.dm-*, .rd-kpi, .h4x...)
  * vêm de css/style.css, importado por src/estilos/global.css.
@@ -34,6 +35,7 @@ import {
   reabrirCartao,
   renomearLista,
   renomearQuadro,
+  reordenarLista,
   resumirCartoes,
 } from '../../servicos/demandas-servico.ts';
 import type { Demanda, FiltroDemandas, Lista, Quadro } from '../../tipos/demanda.ts';
@@ -42,6 +44,7 @@ import BarraQuadro, { type EditorQuadro } from './BarraQuadro.tsx';
 import DialogoConfirmacao from './DialogoConfirmacao.tsx';
 import FiltrosDemandas from './FiltrosDemandas.tsx';
 import KpisDemandas from './KpisDemandas.tsx';
+import ModalCartao, { type AvisoCartao } from './ModalCartao.tsx';
 import QuadroKanban from './QuadroKanban.tsx';
 import QuadroVazio from './QuadroVazio.tsx';
 import VisaoEmConstrucao from './VisaoEmConstrucao.tsx';
@@ -94,6 +97,7 @@ function Demandas() {
   const [listaAdicionando, setListaAdicionando] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
   const [aviso, setAviso] = useState<Aviso | null>(null);
+  const [cartaoAbertoId, setCartaoAbertoId] = useState<string | null>(null);
 
   // Quadro escolhido, lido pelas ações assíncronas sem depender de estado velho.
   const quadroAtual = useRef<string | null>(null);
@@ -289,6 +293,22 @@ function Demandas() {
     );
   };
 
+  const soltarCartao = (c: Demanda, destino: Lista, indice: number) => {
+    const total = cartoesDaLista(cartoes, destino.id).filter((x) => x.id !== c.id).length + 1;
+    void executar(
+      () => moverCartao(c.id, destino.id, indice),
+      'Não foi possível mover o cartão.',
+      `Cartão "${c.titulo}" movido para a lista ${destino.nome}, posição ${indice + 1} de ${total}`,
+    );
+  };
+
+  const soltarLista = (l: Lista, indice: number) =>
+    void executar(
+      () => reordenarLista(l.id, indice),
+      'Não foi possível mover a lista.',
+      `Lista ${l.nome} movida para a posição ${indice + 1} de ${listas.length}`,
+    );
+
   const arquivarUmCartao = (c: Demanda) =>
     void executar(
       () => arquivarCartao(c.id),
@@ -302,6 +322,37 @@ function Demandas() {
       'Não foi possível excluir o cartão.',
       'Cartão excluído',
     );
+
+  /* ---------- modal do cartão ---------- */
+
+  /** Roda a alteração do modal e recarrega (o quadro muda ao vivo). Lança se a alteração falhar. */
+  const alterarCartaoAberto = useCallback(
+    async (acao: () => Promise<unknown>) => {
+      try {
+        await acao();
+      } finally {
+        // Recarrega mesmo se a alteração falhou (ela pode ter feito só parte do trabalho).
+        await carregar(quadroAtual.current).catch(() => undefined);
+      }
+    },
+    [carregar],
+  );
+
+  const fecharCartao = useCallback(
+    (opcoes?: { aviso?: AvisoCartao; recarregar?: boolean }) => {
+      setCartaoAbertoId(null);
+      if (opcoes?.aviso) setAviso(opcoes.aviso);
+      if (opcoes?.recarregar) {
+        void carregar(quadroAtual.current).catch((falha: unknown) =>
+          setAviso({
+            tipo: 'erro',
+            texto: mensagemDeErro(falha, 'Não foi possível atualizar o quadro.'),
+          }),
+        );
+      }
+    },
+    [carregar],
+  );
 
   /* ---------- tela ---------- */
 
@@ -365,6 +416,7 @@ function Demandas() {
   }
 
   const resumo = resumirCartoes(cartoes);
+  const cartaoAberto = cartoes.find((c) => c.id === cartaoAbertoId);
 
   return (
     <section className="pg3 pg-demandas">
@@ -406,15 +458,35 @@ function Demandas() {
           onRenomearLista={renomearUmaLista}
           onArquivarLista={(lista) => setDialogo({ tipo: 'arquivar-lista', lista })}
           onCriarLista={criarNovaLista}
+          arrastavel={!cartaoAberto && !dialogo && editor === null}
+          onSoltarCartao={soltarCartao}
+          onSoltarLista={soltarLista}
           onAlternar={(c) => void alternarConclusao(c)}
           onMoverParaLista={moverParaLista}
           onMoverNaLista={moverNaLista}
           onArquivarCartao={arquivarUmCartao}
           onExcluirCartao={excluirUmCartao}
+          onAbrirCartao={(id) => {
+            setAviso(null);
+            setCartaoAbertoId(id);
+          }}
         />
       )}
       {vista === 'minhas' && <VisaoEmConstrucao nome="Minhas tarefas" />}
       {vista === 'calendario' && <VisaoEmConstrucao nome="Calendário" />}
+      {cartaoAberto && (
+        <ModalCartao
+          key={cartaoAberto.id}
+          cartao={cartaoAberto}
+          quadro={quadro}
+          listas={listas}
+          membrosSugeridos={listarMembros(cartoes)}
+          onAlterar={alterarCartaoAberto}
+          onArquivar={() => arquivarCartao(cartaoAberto.id)}
+          onExcluir={() => excluirCartao(cartaoAberto.id)}
+          onFechar={fecharCartao}
+        />
+      )}
       {dialogo && (
         <DialogoConfirmacao
           titulo={

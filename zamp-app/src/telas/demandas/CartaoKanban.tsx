@@ -3,12 +3,15 @@
  * selo de prazo, contadores (checklist, comentários, descrição, procedimento), membros e
  * a barra de movimento (setas, lista de destino, arquivar e excluir).
  *
- * Ponto de extensão (etapa 2): `onAbrir` é chamado ao clicar no título. Quando o modal do
- * cartão existir, a tela só precisa passar essa função.
- * Arrastar e soltar entra na etapa 3.
+ * `onAbrir` é chamado ao clicar no título (a tela abre o modal do cartão). O botão do título
+ * leva `data-cartao-id` para o modal devolver o foco a ele ao fechar.
+ *
+ * Arrastar e soltar (HTML5 nativo): o cartão inteiro é arrastável, menos quando o toque
+ * começa na barra de movimento ou em campos (select, input), para não atrapalhar os controles.
+ * O estado do arrasto e o indicador de destino são geridos por QuadroKanban.
  */
 
-import { useState } from 'react';
+import { useRef, useState, type DragEvent, type PointerEvent } from 'react';
 import Icone from '../../componentes/Icone.tsx';
 import { obterProcedimentoPorId } from '../../servicos/procedimentos-servico.ts';
 import { estaAtrasado } from '../../servicos/demandas-servico.ts';
@@ -28,6 +31,11 @@ interface CartaoKanbanProps {
   onMoverNaLista: (cartao: Demanda, passo: -1 | 1) => void;
   onArquivar: (cartao: Demanda) => void;
   onExcluir: (cartao: Demanda) => void;
+  /** Arrastar e soltar: false quando há modal ou diálogo aberto. */
+  arrastavel?: boolean;
+  arrastando?: boolean;
+  onArrastarInicio?: (ev: DragEvent<HTMLElement>, cartao: Demanda) => void;
+  onArrastarFim?: () => void;
 }
 
 function CartaoKanban({
@@ -42,7 +50,13 @@ function CartaoKanban({
   onMoverNaLista,
   onArquivar,
   onExcluir,
+  arrastavel = false,
+  arrastando = false,
+  onArrastarInicio,
+  onArrastarFim,
 }: CartaoKanbanProps) {
+  // O arrasto não pode nascer nos controles da barra de movimento nem em campos.
+  const origemBloqueada = useRef(false);
   // Exclusão em dois toques: o primeiro arma, o segundo confirma; sair do botão desarma.
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
 
@@ -68,7 +82,23 @@ function CartaoKanban({
   };
 
   return (
-    <article className={`dm-card ${cartao.concluida ? 'feito' : ''}`}>
+    <article
+      className={`dm-card ${cartao.concluida ? 'feito' : ''} ${arrastando ? 'arrastando' : ''}`}
+      data-dm-card={cartao.id}
+      draggable={arrastavel}
+      onPointerDown={(ev: PointerEvent<HTMLElement>) => {
+        origemBloqueada.current =
+          ev.target instanceof Element && !!ev.target.closest('.dm-mv, input, textarea, select');
+      }}
+      onDragStart={(ev) => {
+        if (origemBloqueada.current || !arrastavel) {
+          ev.preventDefault();
+          return;
+        }
+        onArrastarInicio?.(ev, cartao);
+      }}
+      onDragEnd={() => onArrastarFim?.()}
+    >
       {etiquetas.length > 0 && (
         <div className="dm-etqs">
           {etiquetas.map((e) => (
@@ -88,7 +118,12 @@ function CartaoKanban({
         >
           {cartao.concluida && <Icone name="check" className="i3" />}
         </button>
-        <button type="button" className="dm-t" onClick={() => onAbrir?.(cartao.id)}>
+        <button
+          type="button"
+          className="dm-t"
+          data-cartao-id={cartao.id}
+          onClick={() => onAbrir?.(cartao.id)}
+        >
           {cartao.titulo}
         </button>
       </div>
