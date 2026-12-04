@@ -1,87 +1,98 @@
-# 🔗 Prompt de Continuação: Linkagem dos Itens do Acesso Rápido
+# Prompt de Continuação: Próximas Telas após o Acesso Rápido
 
 ## Contexto
 
-A tela **Início** foi concluída (2026-12-04) com UI, buscador, KPIs, grid Bento e seção "Acesso Rápido" estruturada.
+Estado em 04/12/2026, branch `feature/fase-3-inicio`:
 
-**Próximo passo:** Adicionar funcionalidade de navegação aos 5 itens do Acesso Rápido:
-1. Novo procedimento → `/biblioteca?novo=1`
-2. Demandas → `/demandas`
-3. Gravações → `/gravacoes`
-4. Mapa de lojas → `/mapa`
-5. Sistemas → `/sistemas`
+- **Início**: concluído e validado pelo usuário (UI, buscador, KPIs, grid Bento e seção "Acesso Rápido").
+- **Acesso Rápido**: ligado às rotas (Novo procedimento `/biblioteca?novo=1`, Demandas `/demandas`, Gravações `/gravacoes`, Mapa de lojas `/mapa`, Sistemas `/sistemas`).
+- **Sistemas**: concluído e validado pelo usuário.
 
-## Estratégia: Reutilizar Protótipo como Template
+Ordem decidida pelo usuário (04/12/2026):
 
-**Sempre que for implementar uma tela, siga este processo:**
+1. **Demandas** e **Guia de uso** (subfase 2.4), desenvolvidas juntas.
+2. **Gravações** e **Dados e papéis** (subfase 2.5).
+3. **Mapa visual**: bloqueado até a decisão da biblioteca de timeline.
 
-1. **Consulte o protótipo em `telas_zamp/`** para a tela desejada
-2. **Use HTML/CSS do protótipo como template** base
-3. **Converta o HTML em React JSX** (mantendo estrutura 100% idêntica)
-4. **Copie o CSS do protótipo integralmente** para garantir estilos corretos
-5. **Teste visualmente** com `npm run dev` antes de aceitar
-6. **Use Visual Validator** se houver desalinhamentos
+## Estratégia: Protótipo como Template
 
-Essa abordagem garante 100% de conformidade com o protótipo e evita iterações infinitas.
+Ao implementar uma tela:
 
-## Arquivos de Referência para Próximas Telas
+1. Consulte o protótipo em `telas_zamp/` para a tela desejada (HTML + CSS + `*.referencia.js`).
+2. Use o HTML do protótipo como template e converta para JSX, mantendo a estrutura.
+3. Use o CSS do protótipo integralmente como base, mas reaproveite as classes já existentes em `css/style.css`/`global.css` e os componentes React já criados (nas telas Início e Sistemas), em vez de duplicar estilos.
+4. Quando o protótipo divergir do `PLANO_IMPLEMENTACAO.md`, o protótipo vale.
+5. Valide visualmente com `npm run dev` antes de aceitar.
+6. Acesse dados somente por `src/servicos/`.
+7. Rode lint, build e testes antes de entregar.
 
-### Tela Sistemas (`/sistemas`)
-- Protótipo: `telas_zamp/05-sistemas/sistemas.html` + `sistemas.css`
-- Referência React: `referencia/telas/sistemas.js`
-- Dados: `dados/sistemas.json` (10 sistemas)
-- Complexidade: 🟢 Baixa
+## Arquivos de Referência
 
-### Tela Demandas (`/demandas`)
-- Protótipo: `telas_zamp/[?]/demandas.html` + CSS
-- Referência React: `referencia/telas/demandas.js`
-- Dados: A definir (estrutura similar a implantações)
-- Complexidade: 🟡 Média
+Compartilhados: `telas_zamp/00-compartilhado/` (`compartilhado.css`, `icones.css`, `compartilhado.referencia.js`, `dados.referencia.js`, `busca.html`, `tutorial.html`).
 
-### Tela Gravações (`/gravacoes`)
-- Protótipo: `telas_zamp/[?]/gravacoes.html` + CSS
-- Referência React: `referencia/telas/gravacoes.js`
-- Dados: `dados/gravacoes.json`, segmentos, eventos
-- Complexidade: 🔴 Alta (player + timeline)
+### Sistemas (`/sistemas`) - concluído
+- Protótipo: `telas_zamp/05-sistemas/` (`cartoes.html`, `detalhe.html`, `formulario.html`, `editor-fluxograma.html`, `sistemas.css`, `sistemas.referencia.js`)
+- Referência: `referencia/telas/sistemas.js`
+- Dados: `dados/sistemas.json`
 
-### Tela Mapa Visual (`/mapa-visual`)
-- Protótipo: `telas_zamp/[?]/mapa-visual.html` + CSS
-- Referência React: `referencia/telas/mapa-visual.js`
-- Dados: `dados/gravacoes.json`, segmentos, eventos
-- Bloqueador: Decisão sobre library de timeline
-- Complexidade: 🔴 Alta
+### Demandas (`/demandas`) - próxima (2.4)
+- Protótipo: `telas_zamp/08-demandas/` (`quadro.html`, `quadro-vazio.html`, `cartao-aberto.html`, `calendario.html`, `minhas-tarefas.html`, `demandas.css`, `demandas.referencia.js`)
+- Referência: `referencia/telas/demandas.js`
+- Dados: não há JSON de demandas em `dados/`; definir com o orquestrador antes de criar qualquer dado.
+- Complexidade: média
 
-## Próximos Passos (Ordem Sugerida)
+### Guia de uso (`/guia`) - próxima (2.4, junto com Demandas)
+- Protótipo: `telas_zamp/13-guia-de-uso/` (`guia.html`, `guia-de-uso.css`, `guia-de-uso.referencia.js`)
+- Referência: `referencia/telas/guia.js`
+- Complexidade: baixa
 
-1. ✅ Linkagem de Acesso Rápido na tela Início (1-2h, apenas adicionar rotas)
-2. ✅ Implementar **Sistemas** (2-3h, tabela simples, dados prontos)
-3. ⏳ Implementar **Demandas** (3-4h, similar a Implantações)
-4. ⏳ Implementar **Gravações** (5-6h, requer player de vídeo)
-5. ⏳ **Mapa visual** aguarda aprovação de library
+### Gravações (`/gravacoes`) - depois (2.5)
+- Protótipo: `telas_zamp/06-gravacoes/` (`lista.html`, `detalhe.html`, `formulario.html`, `gravacoes.css`, `gravacoes.referencia.js`)
+- Referência: `referencia/telas/gravacoes.js`
+- Dados: `dados/gravacoes.json`, `dados/gravacao_segmentos.json`, `dados/gravacao_eventos.json`, `dados/gravacao_partes.json`
+- Complexidade: alta (player + timeline)
 
-## Commits Esperados
+### Dados e papéis - depois (2.5)
+- Protótipo: `telas_zamp/07-dados/` (`dados.html`, `dados.css`, `dados.referencia.js`)
+- Referência: `referencia/telas/dados.js`
+- Dados: `dados/dados_campos.json`, `dados/papeis.json`
 
-Após cada tela concluída, commit com:
+### Mapa visual (`/mapa`) - bloqueado
+- Protótipo: `telas_zamp/09-mapa/` (`mapa.html`, `formulario-loja.html`, `mapa.css`, `mapa.referencia.js`)
+- Referência: `referencia/telas/mapa.js`
+- Bloqueador: decisão sobre a biblioteca de timeline.
+- Complexidade: alta
+
+### Outras pastas existentes
+- `telas_zamp/11-pendencias/` e `telas_zamp/12-cobertura/` (fora da ordem atual).
+
+## Próximos Passos
+
+1. [x] Acesso Rápido ligado na tela Início
+2. [x] Sistemas
+3. [ ] Demandas + Guia de uso (subfase 2.4, juntas) - próximo
+4. [ ] Gravações e Dados e papéis (subfase 2.5)
+5. [ ] Mapa visual - bloqueado até decisão da biblioteca de timeline
+
+## Commits
+
+O usuário faz os commits; o agente não commita sem ordem do orquestrador. Padrão atual: mensagens curtas em português, no formato `tipo: descrição`, por exemplo:
+
 ```
-feat: implementa tela <TELA> usando protótipo como template
-
-- Estrutura HTML/React 100% conforme telas_zamp/
-- CSS copiado integralmente do protótipo
-- Dados carregados de src/servicos/
-- Validação visual com npm run dev
-- Testes: X passed, Y skipped
-
-Co-Authored-By: Claude <agente>
+feat: implementa tela de Demandas a partir do protótipo
+docs: atualiza prompt de continuação com o estado atual
 ```
+
+Quando o commit for feito pelo agente por ordem expressa, incluir as linhas de atribuição indicadas na sessão.
 
 ## Arquivos a Atualizar Após Cada Tela
 
-- `PLANO_IMPLEMENTACAO.md` - atualizar status e % completo
-- `docs/contrato_frontend_backend.md` - se houver novas APIs
-- `src/tipos/` - se houver novos tipos de dados
-- `src/servicos/` - se houver novos serviços
+- `PLANO_IMPLEMENTACAO.md`: atualizar status e % completo
+- `docs/contrato_frontend_backend.md`: se houver novas APIs
+- `src/tipos/`: se houver novos tipos de dados
+- `src/servicos/`: se houver novos serviços
 
 ---
 
-**Mantido por:** `mateus.burkle@faiston.com`  
-**Data:** 2026-12-04
+**Mantido por:** `mateus.burkle@faiston.com`
+**Data:** 04/12/2026
