@@ -4,6 +4,9 @@
  * Fontes Roboto, Roboto Slab e Geist Mono carregadas por src/estilos/fontes.ts.
  */
 
+/* Importa todas as classes do protótipo (.imp-*, .rd-ki, .sc0–sc5, etc.) - DEVE VIR PRIMEIRO */
+@import '../../../css/style.css';
+
 *,
 *::before,
 *::after {
