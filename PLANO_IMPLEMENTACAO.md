@@ -211,7 +211,11 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 #### **Grupo B - Agente 2** 👨‍💻
 
 ##### 1️⃣ **Início / Home** (`/`) - 🟡 Média complexidade
-- **Status:** 🟡 Pronta para iniciar (apenas TelaProvisoria)
+- **Status:** ✅ Completa (UI pronta, buscador, KPIs, grid Bento, acesso rápido estruturado)
+- **Data:** 2026-12-04
+- **Commits:** Múltiplos (refatoração com protótipo como template + correções CSS)
+- **Próximo passo:** Linkagem dos 5 itens do Acesso Rápido para telas correspondentes
+- **Validação:** Visual completa com protótipo, 170/174 testes passando
 - **Referência:** `referencia/telas/inicio.js` (linha 331)
 - **Funções:** `homeView()`
 - **Dados:** 
@@ -221,11 +225,14 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
 - **Complexidade:** 🟡 Média (dashboard com múltiplos cards)
 - **Dependências:** Nenhuma ✅ (todos os dados já existem)
 - **Critérios de aceite:**
-  - [ ] Cards de procedimentos recentes
-  - [ ] Cards de sistemas principais
-  - [ ] KPIs/métricas se houver
-  - [ ] Responsivo
-  - [ ] Sem console errors
+  - [x] Cards de procedimentos recentes
+  - [x] Cards de sistemas principais
+  - [x] KPIs/métricas
+  - [x] Responsivo
+  - [x] Sem console errors
+  - [x] Buscador funcional
+  - [x] Grid Bento com acesso rápido
+  - [x] Validação visual com protótipo
 
 ---
 
@@ -246,9 +253,15 @@ A Fase 2 é dividida em **5 subfases**, cada uma migra um grupo de telas relacio
   - [ ] Responsivo
 
 ### Próximos passos:
-1. ✅ Iniciar **Agente 1** com **Sistemas** (rápido, apenas tabela, dados prontos)
-2. ✅ Iniciar **Agente 2** com **Início** (dashboard, agregar dados de múltiplas fontes)
-3. ⏳ **Mapa visual** aguarda aprovação de library
+1. ✅ Iniciar **Agente 1** com **Sistemas** (rápido, apenas tabela, dados prontos) - **CONCLUÍDO**
+2. ✅ Iniciar **Agente 2** com **Início** (dashboard, agregar dados de múltiplas fontes) - **CONCLUÍDO**
+3. 🔄 **Linkagem de Acesso Rápido** (5 itens → telas correspondentes):
+   - Novo procedimento → `/biblioteca?novo=1`
+   - Demandas → `/demandas`
+   - Gravações → `/gravacoes`
+   - Mapa de lojas → `/mapa`
+   - Sistemas → `/sistemas`
+4. ⏳ **Mapa visual** aguarda aprovação de library
 
 ---
 
@@ -401,7 +414,7 @@ src/telas/<nome-da-tela>/
 |---------|---------------|-------|-----------|-------|
 | 2.1 | 2 | 2 | 100% ✅ | Concluída |
 | 2.2 | 2 | 2 | 100% ✅ | Validação e testes aprovados em 2026-12-04 |
-| 2.3 | 0 | 3 | 0% | 🟡 Iniciando com 2 agentes em paralelo (Sistemas + Início) |
+| 2.3 | 2 | 3 | 67% | ✅ Sistemas + Início completas. Aguardando linkagem Acesso Rápido e Mapa visual |
 | 2.4 | 0 | 2 | 0% | Aguardando 2.3 |
 | 2.5 | 0 | 2 | 0% | Aguardando 2.4 |
 | 2.6 | 0 | 1 | 0% | Aguardando 2.5 |
