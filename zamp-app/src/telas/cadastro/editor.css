@@ -98,7 +98,7 @@
 /* Rodapé fixo (T2b): marcação e classes do protótipo (.fx-foot.ia-foot em css/style.css).
  * O foco por Tab não pode ficar atrás da barra sticky; até 640px ela é estática. */
 :root:has(.ia-foot) {
-  scroll-padding-bottom: 96px;
+  scroll-padding-bottom: var(--ia-foot-h, 168px);
 }
 
 /* scroll-padding só vale quando há rolagem; scroll-margin força a rolagem ao focar um
@@ -109,7 +109,7 @@
 .ia-ed .ia-vsel,
 .ia-ed .fx-tool,
 .ia-ed .btn3 {
-  scroll-margin-bottom: 96px;
+  scroll-margin-bottom: var(--ia-foot-h, 168px);
 }
 
 /* Títulos de bloco herdam a fonte do corpo e a altura de linha do protótipo. */
@@ -122,6 +122,19 @@
 .ia-chk-link:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* Entre 641 e ~1100px a barra (status + até 4 botões) não cabe em uma linha: o css/style.css só
+   permite quebra até 640px e fixa .fx-acts em 100% até 800px. Permitir quebra ordenada. */
+.ia-foot {
+  flex-wrap: wrap;
+}
+
+.ia-foot .fx-acts {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ia-foot .btn3[aria-disabled='true'] {

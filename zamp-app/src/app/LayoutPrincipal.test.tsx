@@ -1,8 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from './rotas.tsx';
 
 function renderLayout(path = '/') {
@@ -11,6 +11,13 @@ function renderLayout(path = '/') {
   render(<RouterProvider router={router} />);
   return { router, user };
 }
+
+const scrollTo = vi.fn();
+
+beforeEach(() => {
+  scrollTo.mockClear();
+  window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+});
 
 afterEach(() => {
   window.localStorage.clear();
@@ -151,5 +158,48 @@ describe('LayoutPrincipal: tema', () => {
 
     await user.click(button);
     expect(document.documentElement.dataset.mode).toBe('light');
+  });
+});
+
+describe('LayoutPrincipal: troca de rota', () => {
+  it('não rola nem move o foco no primeiro carregamento', async () => {
+    renderLayout('/biblioteca');
+
+    await screen.findByRole('banner');
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(document.getElementById('conteudo')).not.toHaveFocus();
+  });
+
+  it('ao mudar o pathname volta ao topo, sem animação, e leva o foco ao conteúdo', async () => {
+    const { user } = renderLayout('/biblioteca');
+
+    await user.click(await screen.findByRole('link', { name: 'Ajuda' }));
+    await screen.findByRole('heading', { level: 1 });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
+    expect(document.getElementById('conteudo')).toHaveFocus();
+    expect(document.getElementById('conteudo')).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('mudar só os parâmetros de busca não rola nem mexe no foco', async () => {
+    const { router } = renderLayout('/cadastro');
+
+    await screen.findByRole('banner');
+    await act(() => router.navigate('/cadastro?passo=2'));
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('se a tela já moveu o foco para um elemento dela, o foco da tela prevalece', async () => {
+    const { router } = renderLayout('/biblioteca');
+    await screen.findByRole('banner');
+
+    // Simula uma tela que atribui o foco no próprio efeito de montagem, antes do layout.
+    const campo = document.createElement('button');
+    campo.textContent = 'campo da tela';
+    document.getElementById('conteudo')?.appendChild(campo);
+    campo.focus();
+    await act(() => router.navigate('/ajuda'));
+
+    expect(scrollTo).toHaveBeenCalled();
+    expect(campo).toHaveFocus();
   });
 });

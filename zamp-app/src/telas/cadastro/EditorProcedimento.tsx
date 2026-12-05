@@ -30,6 +30,7 @@ import {
   removerPasso,
   subirPasso,
 } from './rascunho-utilitarios.ts';
+import { useAlturaRodape } from './usar-altura-rodape.ts';
 import './editor.css';
 
 /** Mensagens de erro por campo (a T4 preenche ao salvar). `passos` usa o id do passo. */
@@ -138,6 +139,7 @@ function EditorProcedimento({
   modoEdicao,
 }: Props) {
   const h1 = useRef<HTMLHeadingElement>(null);
+  const refRodape = useAlturaRodape();
   const focoPendente = useRef<string | null>(null);
   const [sistemas, setSistemas] = useState<Sistema[] | null>(null);
   const [erroSistemas, setErroSistemas] = useState(false);
@@ -514,7 +516,7 @@ function EditorProcedimento({
         </aside>
       </div>
 
-      <footer className="fx-foot ia-foot">
+      <footer className="fx-foot ia-foot" ref={refRodape}>
         <span className="cap3">
           {modoEdicao
             ? `Status atual: ${rotuloStatusTime(modoEdicao.statusAtual)}`

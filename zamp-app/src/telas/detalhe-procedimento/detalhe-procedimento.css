@@ -81,6 +81,12 @@
   min-width: 120px;
 }
 
+@media (max-width: 640px) {
+  .detalhe-procedimento__botao-voltar {
+    min-height: 44px;
+  }
+}
+
 .detalhe-procedimento__botao-voltar:hover {
   background: var(--cor-primaria);
   opacity: 0.8;

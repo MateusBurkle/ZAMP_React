@@ -1,7 +1,9 @@
-/* Avisos rápidos: topo à direita; não cobre o rodapé fixo. */
+/* Avisos rápidos: à direita, abaixo do cabeçalho (.topo termina em 86px com a página no topo)
+   e, até 800px, abaixo da barra de navegação sticky e do .topo (termina em 128px). Assim não
+   cobre o cabeçalho nem a barra, com a página no topo ou rolada. Não cobre o rodapé fixo. */
 .avisos {
   position: fixed;
-  top: 16px;
+  top: 96px;
   right: 16px;
   z-index: 1000;
   display: flex;
@@ -41,10 +43,38 @@
   border-left-color: var(--primary);
 }
 
+/* Modo foco (/biblioteca/:id): não há .topo; o toast fica abaixo dos botões Editar e Criar cópia
+   do cabeçalho do Detalhe (terminam em 110px a partir de 641px e em 191px a 390px). */
+.layout[data-foco='true'] .avisos {
+  top: 120px;
+}
+
+/* Entre 801 e 900px a trilha do .topo quebra em 3 linhas e ele chega a 106px. */
+@media (min-width: 801px) and (max-width: 900px) {
+  .avisos {
+    top: 112px;
+  }
+
+  .layout[data-foco='true'] .avisos {
+    top: 120px;
+  }
+}
+
+@media (max-width: 800px) {
+  .avisos,
+  .layout[data-foco='true'] .avisos {
+    top: 136px;
+  }
+}
+
 @media (max-width: 640px) {
   .avisos {
     left: 16px;
     right: 16px;
     max-width: none;
+  }
+
+  .layout[data-foco='true'] .avisos {
+    top: 200px;
   }
 }

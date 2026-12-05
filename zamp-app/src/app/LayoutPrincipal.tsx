@@ -37,6 +37,23 @@ function LayoutPrincipal() {
   const wasTourOpenRef = useRef(false);
   const tourSteps = useMemo(() => listarPassosPasseio(), []);
 
+  // Ao trocar de rota (só o pathname; mudar parâmetros de busca não conta): volta ao topo,
+  // sem animação (vale também para prefers-reduced-motion), e leva o foco ao conteúdo.
+  // Efeitos de filhos rodam antes deste; por isso, se a tela já pôs o foco num elemento
+  // dela, o foco da tela prevalece. Não age no primeiro carregamento.
+  const previousPathRef = useRef(pathname);
+  useEffect(() => {
+    if (previousPathRef.current === pathname) return;
+    previousPathRef.current = pathname;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    const content = document.getElementById('conteudo');
+    const active = document.activeElement;
+    const screenMovedFocus = content && active && active !== content && content.contains(active);
+    // O passeio rápido (diálogo) também troca de rota e mantém o foco dele.
+    const inDialog = active instanceof Element && active.closest('[role="dialog"]') !== null;
+    if (content && !screenMovedFocus && !inDialog) content.focus({ preventScroll: true });
+  }, [pathname]);
+
   const isFocus = isFocusRoute(pathname);
   const sectionTitle = getSectionTitle(pathname);
   const isDark = theme === 'dark';
