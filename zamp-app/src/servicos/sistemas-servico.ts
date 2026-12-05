@@ -54,6 +54,11 @@ function calcularValidacao(procedimentos: Procedimento[]): ValidacaoSistema {
   return validacao;
 }
 
+/** Nome de exibição do sistema (como o protótipo, W(id).name). Síncrona; cai no id se não achar. */
+export function obterNomeSistema(id: string): string {
+  return (sistemasData as Sistema[]).find((s) => s.id === id)?.name ?? id;
+}
+
 /**
  * Lista todos os sistemas disponíveis.
  * @returns Promise<Sistema[]> Array de sistemas
@@ -68,7 +73,7 @@ export async function listarSistemas(): Promise<Sistema[]> {
  */
 export async function listarSistemasEnriquecidos(): Promise<SistemaEnriquecido[]> {
   const sistemas = await listarSistemas();
-  // Catálogo + complementares do time, como no protótipo (G + GX)
+  // Catálogo (33), como no protótipo (G + GX, com GX vazio)
   const procedimentos = obterTodosProcedimentos();
 
   const enriquecidos = sistemas.map((sistema) => {

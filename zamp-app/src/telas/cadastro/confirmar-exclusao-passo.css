@@ -1,0 +1,84 @@
+/**
+ * Diálogo de remoção de passo (T2a). Mesmo desenho de confirmar-exclusao-loja.css, só com
+ * tokens; o vermelho de ação destrutiva é o coral da marca (manual, página 5).
+ */
+
+.cr-confirma {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco-4);
+  background: var(--cor-fundo-sobreposicao);
+}
+
+.cr-confirma__caixa {
+  --cor-destrutiva-texto: color-mix(in srgb, var(--cor-coral) 62%, var(--cor-texto));
+
+  display: grid;
+  gap: var(--espaco-4);
+  width: min(440px, 100%);
+  max-height: calc(100vh - 2 * var(--espaco-4));
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 22px var(--espaco-5);
+  border: 1px solid var(--cor-linha);
+  border-top: 4px solid var(--cor-coral);
+  border-radius: var(--raio-grande);
+  background: var(--cor-popover);
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--cor-texto) 45%, transparent);
+}
+
+.cr-confirma__titulo {
+  margin: 0;
+  font: var(--peso-titulo) 1.25rem var(--fonte-titulo);
+  line-height: var(--altura-linha-titulo);
+}
+
+.cr-confirma__texto {
+  line-height: var(--altura-linha-texto);
+  overflow-wrap: anywhere;
+}
+
+.cr-confirma__texto p {
+  margin: 0;
+}
+
+.cr-confirma__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-linha);
+}
+
+.cr-confirma__remover {
+  border-color: var(--cor-coral);
+  background: color-mix(in srgb, var(--cor-coral) 12%, var(--cor-popover));
+  color: var(--cor-destrutiva-texto);
+}
+
+.cr-confirma__remover:hover {
+  background: color-mix(in srgb, var(--cor-coral) 22%, var(--cor-popover));
+}
+
+.cr-confirma .btn3:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .cr-confirma {
+    align-items: end;
+    padding: var(--espaco-3);
+  }
+
+  .cr-confirma__acoes > .btn3 {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+}

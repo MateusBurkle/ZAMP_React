@@ -45,6 +45,12 @@ export interface Procedimento {
   flow?: string;
   evidence?: string;
   decisions?: string[];
+  /** Só nos procedimentos criados pela equipe (Novo procedimento): 'rascunho' | 'em_revisao'. */
+  status?: string;
+  /** Só nos criados pela equipe: código sequencial (ex.: DEMO-001). */
+  codigo?: string;
+  /** Marca de "criado pela equipe" (ia do protótipo). */
+  time?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }

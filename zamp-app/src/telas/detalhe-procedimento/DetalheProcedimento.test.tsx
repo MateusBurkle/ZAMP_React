@@ -8,6 +8,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router';
 import DetalheProcedimento from './DetalheProcedimento.tsx';
 import * as procedimentosServico from '../../servicos/procedimentos-servico.ts';
+import { listarRecentes } from '../../servicos/favoritos-servico.ts';
 import * as capturasServico from '../../servicos/capturas-servico.ts';
 
 // Mocks
@@ -79,8 +80,21 @@ describe('DetalheProcedimento', () => {
     );
   };
 
+  it('registra o procedimento aberto em Recentes (e não registra id inexistente)', () => {
+    window.localStorage.clear();
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(undefined);
+    vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue([]);
+    renderWithRoute('invalid-id');
+    expect(listarRecentes()).toEqual([]);
+
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
+    renderWithRoute('PROC-TEST-01');
+    expect(listarRecentes().map((r) => r.id)).toEqual(['PROC-TEST-01']);
+    window.localStorage.clear();
+  });
+
   it('deve renderizar a tela de procedimento não encontrado quando ID é inválido', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(undefined);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(undefined);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue([]);
 
     renderWithRoute('invalid-id');
@@ -92,7 +106,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve renderizar procedimento encontrado', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -103,7 +117,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve exibir breadcrumb corretamente', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -113,7 +127,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve exibir etapas do procedimento', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -122,7 +136,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve exibir pré-requisitos', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -132,7 +146,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve exibir valor do primeiro passo', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -142,7 +156,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve permitir clicar em um passo para navegar', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -153,7 +167,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve exibir barra de progresso', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -162,7 +176,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve exibir lacunas quando existirem', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -172,7 +186,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve exibir capturas quando disponíveis', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -181,7 +195,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve exibir categoria na seção Sobre', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');
@@ -190,7 +204,7 @@ describe('DetalheProcedimento', () => {
   });
 
   it('deve ter botão anterior no rodapé', () => {
-    vi.mocked(procedimentosServico.obterProcedimentoPorId).mockReturnValue(mockProcedimento);
+    vi.mocked(procedimentosServico.obterProcedimentoPorIdComTime).mockReturnValue(mockProcedimento);
     vi.mocked(capturasServico.obterTodasAsCapturas).mockReturnValue(mockCapturas);
 
     renderWithRoute('PROC-TEST-01');

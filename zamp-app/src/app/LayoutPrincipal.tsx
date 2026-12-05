@@ -4,6 +4,7 @@ import BuscaGlobal from '../componentes/BuscaGlobal.tsx';
 import Icone from '../componentes/Icone.tsx';
 import LogoFidax from '../componentes/LogoFidax.tsx';
 import PasseioRapido from '../componentes/PasseioRapido.tsx';
+import RegiaoAvisos from '../componentes/RegiaoAvisos.tsx';
 import { listarPassosPasseio } from '../servicos/passeio-servico.ts';
 import type { ItemBusca } from '../utilitarios/busca-global.ts';
 import { applyTheme, getInitialTheme, type Tema } from '../utilitarios/tema.ts';
@@ -125,6 +126,7 @@ function LayoutPrincipal() {
         <a className="layout__pular" href="#conteudo">
           Pular para o conteúdo
         </a>
+        <RegiaoAvisos />
 
         <aside className="menu" aria-label="Seções do Caderno">
           <Link className="menu__marca" to="/" aria-label="Fidax · Caderno">

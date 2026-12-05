@@ -1,0 +1,158 @@
+/*
+ * Editor de "Novo procedimento" (T2a). Os estilos principais vêm de css/style.css
+ * (.ia-banner, .ia-ed, .ia-card, .ia-st, .ia-li, .fx-tool, .sel4...). Aqui ficam só:
+ * foco visível, mensagem de erro de campo e alvos de toque de 44px / campo de 16px até 640px.
+ */
+
+.ia-ed .ia-in:focus-visible,
+.ia-ed .ia-ta:focus-visible,
+.ia-ed .sel4:focus-visible,
+.ia-ed .ia-vsel:focus-visible,
+.ia-ed .fx-tool:focus-visible,
+.ia-ed .btn3:focus-visible,
+.ia-steps .btn3:focus-visible,
+.ia-ed h1:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.pg-procedimentos h1:focus {
+  outline: none;
+}
+
+.fx-tool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Campo com erro: borda e texto no vermelho do protótipo. */
+.ia-ed [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.ia-err {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+/* Em telas estreitas o cabeçalho do passo quebra sem cortar. */
+.ia-st-h select {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .pg-procedimentos .bk4 {
+    min-height: 44px;
+  }
+
+  .ia-ed .ia-in,
+  .ia-ed .ia-in.mono,
+  .ia-ed .ia-ta,
+  .ia-ed .sel4,
+  .ia-ed .sel4.sm,
+  .ia-ed .ia-vsel {
+    font-size: 16px;
+  }
+
+  .ia-ed .ia-in,
+  .ia-ed .sel4,
+  .ia-ed .sel4.sm,
+  .ia-ed .ia-vsel {
+    height: 44px;
+  }
+
+  .ia-ed .ia-in.big {
+    height: 48px;
+  }
+
+  .ia-ed .fx-tool {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ia-ed .btn3,
+  .ia-ed .btn3.sm,
+  .ia-steps .btn3 {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  /* Com alvos de 44px e campos de 16px o cabeçalho não cabe em 2 linhas: fica em 3
+     (número e ação / validação / botões), sem cortar o rótulo "Pendente de validação". */
+  .ia-st-h .grow {
+    display: none;
+  }
+  .ia-st-h .sel4.sm {
+    flex: 1 1 auto;
+  }
+  .ia-st-h .ia-vsel {
+    flex: 1 0 100%;
+  }
+  .ia-st-h .ia-vsel + .grow + .fx-tool {
+    margin-left: auto;
+  }
+}
+
+/* Rodapé fixo (T2b): marcação e classes do protótipo (.fx-foot.ia-foot em css/style.css).
+ * O foco por Tab não pode ficar atrás da barra sticky; até 640px ela é estática. */
+:root:has(.ia-foot) {
+  scroll-padding-bottom: 96px;
+}
+
+/* scroll-padding só vale quando há rolagem; scroll-margin força a rolagem ao focar um
+   controle que já cabe na janela mas ficaria sob a barra. */
+.ia-ed .ia-in,
+.ia-ed .ia-ta,
+.ia-ed .sel4,
+.ia-ed .ia-vsel,
+.ia-ed .fx-tool,
+.ia-ed .btn3 {
+  scroll-margin-bottom: 96px;
+}
+
+/* Títulos de bloco herdam a fonte do corpo e a altura de linha do protótipo. */
+.ia-ed h3 {
+  font-family: var(--fonte-texto);
+  line-height: 22px;
+}
+
+.ia-foot .btn3:focus-visible,
+.ia-chk-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.ia-foot .btn3[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  :root:has(.ia-foot) {
+    scroll-padding-bottom: 0;
+  }
+
+  .ia-ed .ia-in,
+  .ia-ed .ia-ta,
+  .ia-ed .sel4,
+  .ia-ed .ia-vsel,
+  .ia-ed .fx-tool,
+  .ia-ed .btn3 {
+    scroll-margin-bottom: 0;
+  }
+
+  .ia-ed .ia-li .fx-tool {
+    flex: none;
+  }
+
+  .ia-ed .ia-li .ia-in {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .ia-foot .btn3 {
+    min-height: 44px;
+  }
+}

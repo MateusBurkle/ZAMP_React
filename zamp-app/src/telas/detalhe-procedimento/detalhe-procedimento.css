@@ -678,3 +678,25 @@
     width: 100%;
   }
 }
+
+/* Procedimento do time: selo, Editar e Criar cópia no cabeçalho; caixa de origem na lateral */
+.detalhe-procedimento__ferramentas {
+  margin-left: auto;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.detalhe-procedimento__origem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .detalhe-procedimento__ferramentas .fx-tool {
+    width: 44px;
+    height: 44px;
+  }
+}

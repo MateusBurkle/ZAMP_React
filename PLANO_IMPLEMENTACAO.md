@@ -2,7 +2,7 @@
 
 **Branch:** `feature/fase-3-inicio`  
 **Data de criação:** 02/12/2026  
-**Última atualização:** 04/12/2026  
+**Última atualização:** 05/12/2026  
 **Status geral:** ⏳ Em andamento
 
 ---
@@ -18,7 +18,7 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026), cada uma mi
 | **2.3** | 🟡 Parcial (Sistemas e Início implementadas e validadas visualmente pelo usuário em 04/12/2026; Mapa visual bloqueado) | Início + Sistemas + Mapa visual | Média |
 | **2.4** | 🟡 Implementada (Demandas e Guia de uso, 04/12/2026); validação visual no navegador pendente | Demandas + Guia de uso | Média |
 | **2.5** | ✅ Concluída em 04/12/2026 (9 de 9 itens implementados e validados pelo visual-validator); validação visual manual do usuário PENDENTE | Implantações: ajustes estéticos e de acessibilidade | Alta |
-| **2.6** | ❌ Pendente (nova) | Biblioteca: ajustar seguindo o layout e reutilizando o código do protótipo | Média |
+| **2.6** | ✅ Concluída (05/12/2026) | Biblioteca: ajustar seguindo o layout e reutilizando o código do protótipo | Média |
 | **2.7** | ❌ Pendente (nova) | Vídeos: ajustar a estrutura dos vídeos pelo OneDrive | Média |
 | **2.8** | ❌ Pendente (antiga 2.5) | Dados e papéis + Gravações (local a definir pelo usuário) | Média |
 | **2.9** | ❌ Pendente (antiga 2.6) | Login | Média-Alta |
@@ -27,9 +27,10 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026), cada uma mi
 
 ## ▶️ Onde parei / como continuar
 
-- **Data:** 04/12/2026
+- **Data:** 05/12/2026
 - **Branch:** `feature/fase-3-inicio` (nota: a Fase 2 foi desenvolvida em `feature/fase-2-telas-agrupadas`, mantida como histórico)
-- **Última tela concluída:** Implantações (`/implantacoes`) ✅ Subfase 2.2 completa com validação visual e testes aprovados (commits `d722886`, `6dcaf17`, `a4c4491`, `ab02069`).
+- **Última tela concluída (05/12/2026, Subfase 2.6):** Biblioteca (`/biblioteca`, título "Procedimentos"), refeita com o markup do protótipo, aprovada pelo visual-validator e validada manualmente pelo usuário (informado em 05/12/2026, sem detalhar temas e tamanhos). Commit pendente do usuário. Detalhes na seção 2.6.
+- **Tela concluída anteriormente:** Implantações (`/implantacoes`) ✅ Subfase 2.2 completa com validação visual e testes aprovados (commits `d722886`, `6dcaf17`, `a4c4491`, `ab02069`).
 - **Última tela concluída (Subfase 2.3):** Sistemas (`/sistemas`, refeita conforme o protótipo nesta rodada) e Início (`/`, com Acesso Rápido e links ligados). Commits anteriores: `55d4b72`, `171754e`, `23505b3`, `fe4dfdd`. Commits desta rodada: `03b12bd` (fix(inicio): Acesso Rápido, botão Abrir e links com react-router), `54c6abf` (refactor(sistemas): tela alinhada ao protótipo, grade de cartões e detalhe por `?sis=`) e `a54bcb8` (docs: atualiza PLANO_IMPLEMENTACAO.md).
 - **Correção do protótipo (04/12/2026):** o usuário alterou `backup/prototipo_v1_funcionando.html` para apontar para `style_atual.css`, porque o CSS do protótipo não estava carregando. A alteração já foi commitada e enviada pelo usuário (commit do usuário, hash não informado). O protótipo agora carrega o CSS e serve como referência visual confiável.
 - **Validação visual (04/12/2026):** o usuário informou que a tela Sistemas está validada e funcionando, e que a tela Início está toda certa, com os testes realizados por ele. Não foram detalhados temas nem tamanhos de tela, além do tema escuro de Sistemas já registrado.
@@ -43,7 +44,7 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026), cada uma mi
   - **Passada do validador no Guia de uso e Passeio rápido: parcial.** Pendentes: balão do passeio translúcido no tema escuro (alta, `.tut-card`) e contraste de `.gd-n` no escuro (média); alvos de toque e placeholder da busca (baixas).
   - Observação O1 (anel roxo no ícone do calendário): não reproduzida. Avisos de React sobre `stroke-dasharray`/`stroke-dashoffset` no gráfico de rosca do Início: pendentes.
   - **A definir pelo usuário:** onde ficam Dados e papéis, Gravações, Mapa visual e Login (antes na 2.5/2.6 antiga; hoje 2.8/2.9 só renumeradas), e o `dados/gravacoes.json` ausente.
-- **Próximo passo:** 1) o usuário faz a validação visual manual da 2.5 (principalmente o layout do item 7 e o tema escuro) e de Demandas e Guia de uso no navegador (Chrome e Firefox, temas claro e escuro, 390px); 2) o usuário faz os commits por grupos (sugestão: correções de Demandas e Guia, layout compartilhado, 2.5, plano); 3) depois, a Subfase 2.6 (Biblioteca), com escopo a definir pelo usuário (a 2.7, Vídeos pelo OneDrive, também a detalhar). Dados e papéis, Gravações, Mapa visual e Login continuam "a definir pelo usuário". Antes de Gravações (2.8), checar o `dados/gravacoes.json`, que não existe. `/gravacoes` e `/dados` seguem provisórias.
+- **Próximo passo:** 1) o usuário vai passar as orientações da tela de Novo procedimento (`/cadastro`, hoje provisória; depende de back-end, login e papel); 2) a 2.7 (Vídeos pelo OneDrive) e a 2.8/2.9 seguem pendentes; 3) o usuário faz os commits por grupos (a 2.6 está com commit pendente do usuário); 4) a validação visual manual da 2.5 (principalmente o layout do item 7 e o tema escuro) e de Demandas e Guia de uso (Chrome e Firefox, temas claro e escuro, 390px) segue pendente, conforme registrado antes. Dados e papéis, Gravações, Mapa visual e Login continuam "a definir pelo usuário". Antes de Gravações (2.8), checar o `dados/gravacoes.json`, que não existe. `/gravacoes` e `/dados` seguem provisórias.
 - **Subfase 2.5 CONCLUÍDA (04/12/2026):** 9 de 9 itens implementados e validados pelo visual-validator (passada final e revalidação curta; código, lint, build e testes ok: 26 arquivos, 405 passaram, 4 ignorados). **Validação visual manual do usuário PENDENTE** (principalmente o layout do item 7 e o tema escuro). `pipeline-implantacao.css` removido em 04/12/2026 (autorização do usuário). Divergências intencionais em relação ao protótipo, V2 recusado e V8 aplicado: ver seção 2.5.
 - **Pendências (não bloqueiam o próximo passo):**
   - Demandas e Guia de uso: arrastar e soltar não funciona em toque (os botões de mover servem); listas sem reordenação por teclado (tarefa pequena opcional: botões "mover lista"; o protótipo também não tem); abertura automática do passeio rápido no primeiro acesso não migrada (depende de modo demonstração e login).
@@ -53,7 +54,7 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026), cada uma mi
   - `/gravacoes` e `/dados` também são telas provisórias.
   - Teste possivelmente instável (flaky): ver "Ajustes pequenos adiados".
 - **Bloqueio (separado das pendências):** Mapa visual (`/mapa-visual`, Subfase 2.3) segue bloqueado: aguarda decisão sobre a biblioteca de timeline e não há protótipo dele em `telas_zamp/` (a pasta `09-mapa/` é o protótipo do Mapa de lojas); `referencia/telas/mapa-visual.js` não existe; `dados/gravacoes.json` também não existe.
-- **Testes:** 26 arquivos, 405 passando, 4 ignorados (skipped) e 0 falhas; lint e build ok (após o fechamento da 2.5, 04/12/2026). Os "4 falhos" registrados antes eram, provavelmente, esses 4 ignorados (não confirmado).
+- **Testes:** 28 arquivos, 452 passaram, 4 ignorados (skipped) e 0 falhas; lint e build ok (após o fechamento da 2.6, 05/12/2026). Antes: 26 arquivos, 405 passaram (fechamento da 2.5, 04/12/2026). Os "4 falhos" registrados antes eram, provavelmente, esses 4 ignorados (não confirmado).
 - **Decisões vigentes:**
   - Dados de lojas e pendências são JSON fictício (`src/dados/lojas.json`, `src/dados/implantacao_pendencias.json`) usado como carga inicial e gravado no navegador.
   - Lojas são cadastradas, editadas e excluídas pelo Mapa de lojas; a exclusão de uma loja apaga as pendências dela em cascata.
@@ -446,7 +447,7 @@ Itens em ordem do mais fácil ao mais complexo. Os 9 itens foram implementados e
    - **V8 aplicado por decisão do usuário** (escurecer o texto até >= 4,5:1, só no React): tag "bad" claro 3,90 para 4,62; tag "warn" claro 4,43 para 4,97; legenda do mapa claro 4,31 para 4,67 (override só dentro de `.mapa-secao`, variável `--mapa-legenda-cor`; `/mapa` inalterado, 4,31); iniciais "MC" 3,97 para 4,74 (fundo da bolha #0A6FE6). Tema escuro sem alteração (já passava: 7,20 a 8,36). Arquivos: `cards-atencao.css`, `componentes/MapaBrasil.css` e `mapa-secao.css`.
    - **V2 RECUSADO pelo usuário** (44px no desktop em selects e botão de "Próximas inaugurações"): a regra é 44px só até 640px.
    - **Remoção:** `pipeline-implantacao.css` removido em 04/12/2026 (autorização do usuário).
-   - **Transbordo conhecido fora da 2.5:** o de `/biblioteca` a 390px fica como pendência da 2.6.
+   - **Transbordo conhecido fora da 2.5:** o de `/biblioteca` a 390px era pendência da 2.6 e foi resolvido em 05/12/2026 (ver seção 2.6).
    - **Observações sem decisão:** o placeholder do campo "Nova pendência" fica truncado no celular (só o placeholder); os alvos do input do checkbox continuam 18x18 (a área clicável de 44px é o rótulo); o foco nos estados do SVG do mapa usa `path` (`componentes/MapaBrasil.css:74`) e foi lido só no CSS.
    - **Critério de aceite:** [x] passada do visual-validator em 1280, 1024, 768 e 390px, nos temas claro e escuro (parcial com correções, depois revalidação curta); [x] contraste, foco visível e alvos de toque verificados; [x] lint, build e testes ok (26 arquivos, 405 passaram, 4 ignorados, 0 falhas); [ ] validação visual manual do usuário (pendente).
 
@@ -462,15 +463,51 @@ Itens em ordem do mais fácil ao mais complexo. Os 9 itens foram implementados e
 ### Próximos passos:
 1. O usuário valida visualmente a 2.5, principalmente o layout do item 7 e o tema escuro (teste manual do lápis do "Pend", item 8, também pendente).
 2. O usuário faz os commits por grupos (sugestão: correções de Demandas e Guia, layout compartilhado, 2.5, plano).
-3. Depois, a Subfase 2.6 (Biblioteca), com escopo a definir pelo usuário.
+3. A Subfase 2.6 (Biblioteca) foi concluída em 05/12/2026 (ver seção 2.6).
 
 ---
 
-## 2.6 ❌ **Biblioteca: ajustar seguindo o layout e reutilizando o código do protótipo** (NOVA, PENDENTE)
+## 2.6 ✅ **Biblioteca: ajustar seguindo o layout e reutilizando o código do protótipo** (CONCLUÍDA em 05/12/2026)
 
-- **Status:** ❌ Pendente (detalhamento a definir; ainda não iniciado)
-- A Biblioteca (`/biblioteca`) foi entregue na 2.1; esta subfase ajusta a tela ao layout do protótipo, reutilizando o código dele.
-- **Pendência registrada:** transbordo horizontal de `/biblioteca` a 390px (encontrado na 2.5).
+- **Status:** ✅ Concluída em 05/12/2026. Aprovada pelo visual-validator; validação manual do usuário feita e aprovada (informado em 05/12/2026, sem detalhar temas e tamanhos). Commit pendente do usuário.
+- A Biblioteca (`/biblioteca`) foi entregue na 2.1; esta subfase a ajustou ao layout do protótipo, reutilizando o código dele.
+- **Pendência registrada: transbordo de `/biblioteca` a 390px (encontrado na 2.5):** ✅ resolvida em 05/12/2026.
+
+### O que foi feito
+- **Tela refeita com o markup e as classes do protótipo** (`telas_zamp/03-procedimentos/lista.html`): `section.pg3.pg-procedimentos`, `.h4x` (ícone de lista via `biblioteca.css`, escopo `.pg-procedimentos`), `.rd-kpis`, `.pc2-bar`, `form.pc2-filt`, `.list-bar`, `.pc2-grid`, `.pc2` (faixa lateral, selos de sistema e de validação, seta) e `nav.pg2` (12 itens por página). Título "Procedimentos". "Novo procedimento" aponta para `/cadastro`. Transbordo de 390px corrigido.
+- **Dados:** a Biblioteca lista os 33 procedimentos do catálogo (antes eram 42, por soma duplicada dos 9 complementares, com os mesmos ids). `obterTodosProcedimentos()` devolve só o catálogo; `obterProcedimentosComplementares()` é exportada separada; KPI "33 do catálogo · 0 do time". Efeitos: os totais em Sistemas caíram (soma 13 para 9, excel 7 para 5, outlook 8 para 7, whatsapp 5 para 4, nota-fiscal 2 para 1; Power BI agora aparece antes de Nota fiscal (PDF)); o Início e o seletor do modal de Demandas passam de 42 para 33.
+- **Selo e filtro "Inferido":** regra do protótipo `overall` (`referencia/compartilhado.js:51`: pendente > inferido > confirmado), com `estadoValidacao` e `EstadoValidacao`. O nome do sistema vem de `sistemas.json` (`obterNomeSistema`), por exemplo "SOMA", sem forçar maiúsculas em todos. Selo "Sem passos" removido.
+- **Favoritos e Recentes funcionais:** `src/servicos/favoritos-servico.ts` (e teste); chaves `zamp.procedimentos.favoritos.v1` e `zamp.procedimentos.recentes.v1`; limite de 12 recentes; estrela `button.star-btn` com `aria-pressed`; abas com contagem e estados vazios do protótipo; "recente" registrado ao abrir o Detalhe (`DetalheProcedimento.tsx`); seção em `docs/contrato_frontend_backend.md` com proposta de API a confirmar no back-end. A ordem nas abas segue o protótipo (ordem do catálogo). O protótipo grava de forma global (`po-caderno-v2`); aqui é por navegador, sem login.
+- **KPIs:**
+  - "Procedimentos": botão "limpar tudo" (limpa busca, filtros, KPI e aba e volta à página 1); sem destaque em repouso; classe `rd-kpi-acao`.
+  - "Confirmados" (4) e "Com passos a confirmar" (12): filtros com `aria-pressed`, com o mesmo critério do número (`ehConfirmadoKpi` e `temPassoPendenteKpi`).
+  - "Em revisão" (0): também clicável; com 0 itens a lista segue com todos, sem estado vazio nem aviso. `obterEmRevisaoDoTime()` devolve `[]` (o time não tem fonte de dados; regra futura `status==='em_revisao'`, `referencia/telas/biblioteca.js:120`) e `aplicarFiltroEmRevisaoKpi`.
+- **Correções do validador:** foco visível do cartão (V2), ícone do cabeçalho (V1) e paginação de 44px até 640px (V5).
+- **Arquivos:** `Biblioteca.tsx`, `biblioteca.css`, `Biblioteca.test.tsx`, `src/componentes/CartaoProcedimento.tsx`, `procedimentos-servico.ts`, `sistemas-servico.ts`, `favoritos-servico.ts` e teste, `procedimentos-em-revisao.test.ts`, `DetalheProcedimento.tsx` e teste, `Sistemas.test.tsx`, `rotas.test.tsx` (título esperado "Procedimentos") e `docs/contrato_frontend_backend.md`. `src/estilos/cartao-procedimento.css` **REMOVIDO em 05/12/2026** (autorização do usuário). `biblioteca.css` mantido.
+
+### Critérios de aceite
+- [x] Tela com o markup e as classes do protótipo
+- [x] Validação do visual-validator em 1280, 1024, 768 e 390px, nos temas claro e escuro
+- [x] Sem transbordo horizontal (inclui o de 390px, pendente desde a 2.5)
+- [x] Console limpo
+- [x] Lint, build e testes ok (28 arquivos, 452 passaram, 4 ignorados, 0 falhas)
+- [x] Favoritos e Recentes funcionais, com testes
+- [x] Validação manual do usuário feita (05/12/2026, sem detalhar temas e tamanhos)
+
+### Divergências intencionais em relação ao protótipo (2.6)
+- KPIs "Procedimentos", "Confirmados", "Com passos a confirmar" e "Em revisão" clicáveis (no protótipo são informativos).
+- Favoritos e recentes por navegador, sem login.
+- "Limpar filtros" visível (já existia) mantém a aba atual, enquanto "Procedimentos" limpa também a aba (aprovado pelo usuário).
+
+### Pendências e decisões do usuário (2.6)
+- **Mantidas como o protótipo, por decisão do usuário em 05/12/2026:**
+  - V3: anel de foco dos campos e da estrela (~2,3:1 no tema claro).
+  - V4: contraste das etiquetas de sistema, do selo "Confirmado" e da estrela favorita no tema claro.
+  - V6: abas com `role="tab"` sem navegação por setas.
+  - V7: estado ativo do KPI distinto do hover só por anel de 1px.
+  - Ícone `.rd-ki` de 42px contra 46px do protótipo entre 768 e 1024px, causado pela regra global `zamp-app/src/telas/inicio/inicio.css:192-197` (`@media (max-width:1100px)`). Restringir essa regra ao Início fica para depois, se o usuário quiser.
+- **Adiados por decisão do usuário:** sub-navegação `.rd-sub` (Procedimentos, Sistemas, Gravações, Dados; resolver por último), "Mais filtros", "Exportar lista", "Gravação de dd/mm" e fonte de dados do time (para "Em revisão" e "0 do time"), a ser tratada na tela de Novo procedimento.
+- **Não verificados pelo validador:** aba Recentes com itens reais e paginação de várias páginas dentro de um KPI.
 
 ## 2.7 ❌ **Vídeos: ajustar a estrutura dos vídeos pelo OneDrive** (NOVA, PENDENTE)
 
@@ -592,7 +629,7 @@ src/telas/<nome-da-tela>/
 
 ## 📊 Status atualizado
 
-**Última verificação:** 04/12/2026
+**Última verificação:** 05/12/2026
 
 | Subfase | Telas prontas | Total | % Completo | Notas |
 |---------|---------------|-------|-----------|-------|
@@ -601,7 +638,7 @@ src/telas/<nome-da-tela>/
 | 2.3 | 2 | 3 | 67% | ✅ Sistemas + Início implementadas (2 de 3) e validadas visualmente pelo usuário em 04/12/2026. Mapa visual bloqueado (library de timeline) |
 | 2.4 | 2 | 2 | 100% ✅ | Demandas + Guia de uso implementadas em 04/12/2026, com testes; validação visual no navegador pendente |
 | 2.5 | 9 itens | 9 itens | 100% (9 de 9 implementados e validados pelo visual-validator; validação visual manual do usuário pendente) | Implantações: concluída em 04/12/2026 (26 arquivos, 405 testes passaram, 4 ignorados, 0 falhas; lint e build ok); `pipeline-implantacao.css` removido; divergências intencionais registradas na seção 2.5 |
-| 2.6 | 0 | 1 | 0% | Biblioteca: ajustar ao layout e ao código do protótipo (pendente) |
+| 2.6 | 1 | 1 | 100% ✅ | Biblioteca: concluída em 05/12/2026 (28 arquivos, 452 testes passaram, 4 ignorados, 0 falhas; lint e build ok); aprovada pelo visual-validator e validada manualmente pelo usuário; pendências e divergências na seção 2.6 |
 | 2.7 | 0 | 1 | 0% | Vídeos: estrutura pelo OneDrive (pendente) |
 | 2.8 | 0 | 2 | 0% | Análise e Consulta (Dados e papéis + Gravações); local a definir pelo usuário; checar `gravacoes.json` ausente |
 | 2.9 | 0 | 1 | 0% | Autenticação (Login); aguardando definição |

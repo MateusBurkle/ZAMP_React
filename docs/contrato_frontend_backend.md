@@ -304,6 +304,66 @@
   - Com login, `criado_por`, o autor dos comentários e "Atribuir a mim" passam a usar o usuário autenticado; o back-end repete as regras de validação.
 - **Referência:** `src/dados/demandas.json` (1 quadro, 4 listas, 10 cartões), protótipo (bloco Demandas, `criarQuadro`, `moverCartao`, `dmMinhas`, `dmCalendario`)
 
+### Favoritos e Recentes da Biblioteca (`src/servicos/favoritos-servico.ts`)
+
+- **Regra do protótipo** (`js/app.js`, linhas 172-180; `referencia/telas/biblioteca.js`, linhas 133-142): a lista é global do navegador (sem login nesta fase; com login passa a ser por usuário). Favoritar põe o id no início; desfavoritar remove. Abrir o detalhe de um procedimento registra "recente": vai para o início, sem duplicar, limite de 12. As abas Favoritos e Recentes apenas filtram o catálogo (ordem do catálogo), combinando com busca, filtros e paginação; as contagens das abas contam só ids que existem no catálogo e não dependem dos filtros.
+- **Funções:**
+
+  | Função | Retorno | Notas |
+  |---|---|---|
+  | `listarFavoritos()` | `string[]` | Ids, do mais recente para o mais antigo; dado inválido vira `[]` |
+  | `ehFavorito(id)` | `boolean` | |
+  | `alternarFavorito(id)` | `string[]` | Nova lista de favoritos |
+  | `listarRecentes()` | `{ id, ts }[]` | Mais recente primeiro, no máximo 12 (`LIMITE_RECENTES`) |
+  | `registrarRecente(id, agora?)` | `{ id, ts }[]` | Chamado ao abrir o Detalhe; ignora id vazio |
+
+- **Fase atual: gravação no navegador.** Chaves versionadas `zamp.procedimentos.favoritos.v1` (`string[]`) e `zamp.procedimentos.recentes.v1` (`{ id, ts }[]`), via `armazenamento-local.ts`. O protótipo guardava tudo em `po-caderno-v2` (`{ fav, rec, done }`) e `rec` incluía `passo`; aqui `passo` não é gravado (o Detalhe não tem passo na URL).
+- **Proposta para o back-end (a confirmar):**
+  - `GET /api/procedimentos/favoritos` (ids do usuário autenticado); `PUT /api/procedimentos/{id}/favorito` e `DELETE /api/procedimentos/{id}/favorito` (`204`; idempotentes)
+  - `GET /api/procedimentos/recentes` (até 12, mais recente primeiro, `{ id, ts }`); `POST /api/procedimentos/{id}/acesso` (`204`; o servidor aplica o limite de 12 e remove duplicados)
+  - `404` se o procedimento não existir. Dados por usuário autenticado; nesta fase não há controle de acesso.
+
+### Rascunho do Novo procedimento (`src/servicos/rascunho-procedimento-servico.ts`)
+
+- **Regra do protótipo** (`procedimentos.referencia.js`, linhas 122-125, 179, 227-228 e 261): o rascunho é gravado 300 ms depois de qualquer alteração, só com o editor aberto; há um único rascunho por navegador; a leitura ignora rascunho sem nome e sem passo com título; o guardado é apagado ao descartar (na faixa ou no editor) e, quando existir o salvar (T4), ao salvar. Escolher modelo, "Começar novo" ou cópia não apaga o guardado: ele só é sobrescrito quando o novo rascunho tiver conteúdo.
+- **Funções:**
+
+  | Função | Retorno | Notas |
+  |---|---|---|
+  | `lerRascunhoGuardado()` | `{ rascunho, em } \| null` | `null` se vazio, corrompido, formato inesperado ou sem armazenamento; nunca lança. O `id` local dos passos é regenerado |
+  | `guardarRascunho(rascunho, agora?)` | `boolean` | Sobrescreve; não grava rascunho vazio; `false` se o navegador recusar |
+  | `limparRascunhoGuardado()` | `void` | Não lança se o armazenamento falhar |
+
+- **Fase atual: gravação no navegador.** Chave `zamp.procedimentos.rascunho.v1` com `{ versao: 1, em: ISO 8601, rascunho: { nome, objetivo, sistema, categoria, pre_requisitos[], lacunas[], palavras_chave[], passos: [{ titulo, descricao, acao, valor, observacao, validacao }], origem: { tipo: 'branco' | 'modelo' | 'copia', nome? } } }`. As chaves do protótipo não são migradas.
+- **Proposta para o back-end (a confirmar):** `GET /api/procedimentos/rascunho` (rascunho do usuário autenticado; `204` se não houver), `PUT /api/procedimentos/rascunho` (corpo = `rascunho`; o servidor registra `em`; `204`), `DELETE /api/procedimentos/rascunho` (`204`, idempotente). Com login, o rascunho passa a ser por usuário; decidir se haverá mais de um rascunho.
+
+
+### Procedimentos do time (`src/servicos/procedimentos-time-servico.ts`)
+
+- **Regra do protótipo** (`procedimentos.referencia.js`, `salvar` linhas 137-148, `salvarDemo`, `carregarDemo`, `linhaParaProc`): "Salvar rascunho" e "Enviar para revisão" aplicam as MESMAS 4 validações, nesta ordem: 1) nome vazio: "Dê um nome ao procedimento"; 2) sistema vazio: "Escolha o sistema"; 3) passos sem título: "Há passos sem título"; 4) nenhum passo: "Inclua pelo menos um passo". Sucesso: "Rascunho salvo" ou "Enviado para revisão", e a tela vai ao Detalhe (`/biblioteca/<id>`). Ao salvar, o rascunho guardado é apagado.
+- **Funções:**
+
+  | Função | Retorno | Notas |
+  |---|---|---|
+  | `validarRascunhoParaSalvar(rascunho)` | `{ primeiro, todos }` | Pura. `primeiro` = erro pela ordem acima; `todos` = todos os campos inválidos (`campo`: `nome`, `sistema`, `passo_titulo` com `passoId`, `passos`) |
+  | `salvarProcedimentoDoTime(rascunho, status, agora?)` | `{ ok: true, linha }` ou `{ ok: false, motivo: 'validacao' \| 'armazenamento' }` | Valida, gera `id`, `codigo`, `versao`, datas e grava no início da lista. Nunca lança |
+  | `listarProcedimentosDoTime()` | `LinhaProcedimentoTime[]` | Mais novo primeiro; dado ausente/corrompido vira `[]` |
+  | `obterProcedimentoDoTimePorId(id)` | `LinhaProcedimentoTime \| undefined` | |
+  | `excluirProcedimentoDoTime(id)` | `boolean` | `false` se o navegador recusar; id inexistente é `true` (uso futuro) |
+  | `atualizarProcedimentoDoTime(id, rascunho, status, agora?)` | `{ ok: true, linha }` ou `{ ok: false, motivo: 'validacao' \| 'armazenamento' \| 'inexistente' }` | Edição (T5b): mesmas 4 validações; mantém `id`, `codigo`, `criado_em`, `origem` e a posição na lista; soma 1 em `versao`; atualiza `atualizado_em`; define `status` (`rascunho` ou `em_revisao`, conforme o botão). Nunca lança |
+  | `linhaParaProcedimento(linha)` | `Procedimento` | Pura. Mapeia para o tipo do React (`name`, `system`, `steps[{ id: 'sN', title, body, action, value, note, validation, time }]`, `path: [nome do sistema, categoria ou 'Criado pela equipe']`, `sources: ['Criado pela equipe']`, `time: true`, `ia: true`, `status`, `codigo`) |
+
+- **Formato da linha gravada** (snake_case): `{ id, codigo, nome, objetivo, sistema, categoria | null, pre_requisitos[], lacunas[], palavras_chave[], passos: [{ titulo, descricao, acao, valor | null, observacao | null, validacao, tempo | null }], status, origem: 'manual', criado_em, atualizado_em, versao }`.
+- **Status:** `rascunho` ou `em_revisao`. Sem `publicado` e sem `revisado_em`; os campos `validado_*` dos passos não são gravados (dependem de revisor). Sem campos de vídeo (D4).
+- **`id`:** `time-<base36 do timestamp em ms>` (sem dois-pontos, cabe na URL; se já existir, soma 1 ms). **`codigo`:** `DEMO-NNN` (3 dígitos), pela contagem do time + 1; nunca repete um número já usado, mesmo depois de excluir. **`versao`:** começa em 1 e soma 1 a cada salvamento da mesma linha (edição, T5b).
+- **Fase atual: gravação no navegador.** Chave versionada `zamp.procedimentos.time.v1` (array de linhas), via `armazenamento-local.ts`. Se o navegador recusar a gravação, o serviço devolve `motivo: 'armazenamento'` e a tela mantém o rascunho e avisa. A chave `po-ia-demo` do protótipo não é migrada.
+- **Proposta para o back-end (a confirmar):** `GET /api/procedimentos-time` (lista), `GET /api/procedimentos-time/{id}`, `POST /api/procedimentos-time` (corpo = linha sem `id`, `codigo`, `versao` e datas, que o servidor gera; `201` com a linha), `PUT /api/procedimentos-time/{id}` (soma 1 em `versao`), `DELETE /api/procedimentos-time/{id}` (`204`). Erros: `400` com `{ "campos": { "<campo>": "<mensagem>" } }`; `404` se não existir. O servidor repete as 4 validações.
+- **Edição, status e exclusão (T5b):** rota `/cadastro?passo=editor&editar=<id>` (o dado vem do serviço, não da URL). "Salvar rascunho" grava `status: rascunho`; "Enviar para revisão" grava `status: em_revisao`; ambos criam nova versão do MESMO item. "Excluir" só existe com o status atual `rascunho`, com confirmação, e remove o item da Biblioteca (favoritos e recentes de ids removidos são ignorados pela lista). Sem "Publicar" e sem checagem de papel (D6). A edição não grava o rascunho automático.
+- **Proposta para o back-end da edição (a confirmar):** `PUT /api/procedimentos-time/{id}` com a linha editável (`nome`, `objetivo`, `sistema`, `categoria`, `pre_requisitos`, `lacunas`, `palavras_chave`, `passos`, `status` em `rascunho` \| `em_revisao`); o servidor mantém `id`, `codigo`, `criado_em`, soma 1 em `versao`, define `atualizado_em` e responde `200` com a linha; `400` com `{ "campos": {...} }` nas validações; `404` se não existir. `DELETE /api/procedimentos-time/{id}` só para `status = rascunho` (`204`; `409` se o item estiver em revisão); `404` se não existir. Concorrência (duas pessoas editando): sugerir `If-Match` com `versao`, resposta `409` em conflito.
+- **Fica para a fase com back-end e login:** `publicado`/`revisado_em` e a ação "Publicar", papéis (quem cria, revisa e publica), a regra de "Confirmado" (só um revisor marca) e o autor (`criado_por`).
+
+---
+
 ---
 
 ## Telas com dados a definir

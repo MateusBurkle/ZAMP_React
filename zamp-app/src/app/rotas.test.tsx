@@ -24,7 +24,7 @@ function getActiveLinks() {
 // Rota, título da tela, item do menu que fica ativo e complemento do breadcrumb.
 const cases: [path: string, title: string, activeItem: string | null, crumb: string | null][] = [
   ['/', 'Visão Executiva', 'Início', null],
-  ['/biblioteca', 'Biblioteca de procedimentos', 'Biblioteca', '/ Biblioteca / Procedimentos'],
+  ['/biblioteca', 'Procedimentos', 'Biblioteca', '/ Biblioteca / Procedimentos'],
   ['/demandas', 'Demandas', 'Demandas', '/ Demandas'],
   ['/mapa', 'Mapa de lojas', 'Mapa', '/ Mapa de lojas'],
   ['/implantacoes', 'Implantações', 'Implantações', '/ Implantações'],
@@ -32,7 +32,7 @@ const cases: [path: string, title: string, activeItem: string | null, crumb: str
   ['/sistemas', 'Sistemas', 'Biblioteca', '/ Biblioteca / Sistemas'],
   ['/gravacoes', 'Gravações', 'Biblioteca', '/ Biblioteca / Gravações'],
   ['/dados', 'Dados e papéis', 'Biblioteca', '/ Biblioteca / Dados e papéis'],
-  ['/cadastro', 'Novo procedimento', 'Biblioteca', '/ Biblioteca / Procedimentos'],
+  ['/cadastro', 'Como você quer começar?', 'Biblioteca', '/ Biblioteca / Procedimentos'],
   // Ajuda fica no rodapé do menu, sem destaque de item ativo.
   ['/ajuda', 'Como usar a ferramenta', null, '/ Guia de uso'],
 ];

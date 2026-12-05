@@ -6,9 +6,12 @@
  * Referência: referencia/telas/procedimento.js, backup/prototipo_v1_funcionando.html
  */
 
-import { useParams, useNavigate } from 'react-router';
-import { useState } from 'react';
-import { obterProcedimentoPorId } from '../../servicos/procedimentos-servico.ts';
+import { Link, useParams, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { obterProcedimentoPorIdComTime } from '../../servicos/procedimentos-servico.ts';
+import { ChipStatusTime } from '../../componentes/CartaoProcedimento.tsx';
+import { formatarDataBr } from '../cadastro/rascunho-utilitarios.ts';
+import { registrarRecente } from '../../servicos/favoritos-servico.ts';
 import { obterTodasAsCapturas } from '../../servicos/capturas-servico.ts';
 import './detalhe-procedimento.css';
 
@@ -18,8 +21,14 @@ export default function DetalheProcedimento() {
   const [passoAtual, setPassoAtual] = useState(0);
 
   // Busca procedimento por ID
-  const procedimento = id ? obterProcedimentoPorId(id) : undefined;
+  const procedimento = id ? obterProcedimentoPorIdComTime(id) : undefined;
   const capturas = obterTodasAsCapturas();
+
+  // Abrir o detalhe registra o procedimento em "Recentes" (regra do protótipo).
+  const idEncontrado = procedimento?.id;
+  useEffect(() => {
+    if (idEncontrado) registrarRecente(idEncontrado);
+  }, [idEncontrado]);
 
   // Se procedimento não encontrado
   if (!procedimento) {
@@ -67,6 +76,12 @@ export default function DetalheProcedimento() {
   const totalPassos = procedimento.steps.length;
   const percentualConcluido = Math.round(((passoValidado + 1) / totalPassos) * 100);
   const ehUltimoPasso = passoValidado === totalPassos - 1;
+  const ehTime = procedimento.time === true;
+  const dataCriacao =
+    ehTime && procedimento.criado_em ? formatarDataBr(procedimento.criado_em) : '';
+  // "Criar cópia": abre o editor direto; só o id vai no estado de navegação (sem conteúdo na URL).
+  const criarCopia = () =>
+    navigate('/cadastro?passo=editor', { state: { copiarDe: procedimento.id } });
 
   return (
     <div className="detalhe-procedimento">
@@ -83,6 +98,53 @@ export default function DetalheProcedimento() {
               ← Voltar
             </button>
             <div className="detalhe-procedimento__breadcrumb">{procedimento.path?.join(' › ')}</div>
+            {ehTime && (
+              <div className="detalhe-procedimento__ferramentas fx-tools">
+                <ChipStatusTime status={procedimento.status} />
+                <Link
+                  className="fx-tool"
+                  to={`/cadastro?passo=editor&editar=${encodeURIComponent(procedimento.id)}`}
+                  title="Editar"
+                  aria-label="Editar procedimento"
+                >
+                  <svg
+                    className="i3"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M4 20h4L19 9l-4-4L4 16z" />
+                  </svg>
+                </Link>
+                <button
+                  type="button"
+                  className="fx-tool"
+                  title="Criar uma cópia"
+                  aria-label="Criar uma cópia deste procedimento"
+                  onClick={criarCopia}
+                >
+                  <svg
+                    className="i3"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <rect x="9" y="9" width="11" height="11" rx="2" />
+                    <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+                  </svg>
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="detalhe-procedimento__titulo-bloco">
@@ -114,6 +176,22 @@ export default function DetalheProcedimento() {
         <div className="detalhe-procedimento__grid">
           {/* Coluna esquerda: Navegação de passos */}
           <aside className="detalhe-procedimento__lateral-esquerda">
+            {ehTime && (
+              <div className="fx-box detalhe-procedimento__origem">
+                <h3>Origem</h3>
+                <p>
+                  <ChipStatusTime status={procedimento.status} />{' '}
+                  <span className="mono3">{procedimento.codigo}</span>
+                </p>
+                <p className="cap3">
+                  Criado pela equipe{dataCriacao ? ` em ${dataCriacao}` : ''}. Versão{' '}
+                  {procedimento.versao || 1}.
+                  {procedimento.status !== 'publicado'
+                    ? ' Ainda não revisado: não use como instrução oficial.'
+                    : ''}
+                </p>
+              </div>
+            )}
             {/* Seção: Passos do procedimento */}
             <section className="detalhe-procedimento__secao detalhe-procedimento__secao-passos">
               <h2 className="detalhe-procedimento__secao-titulo">Etapas do procedimento</h2>
@@ -181,7 +259,7 @@ export default function DetalheProcedimento() {
                   <strong>Fonte:</strong> {procedimento.sources.join(', ')}
                 </p>
               )}
-              {procedimento.reviewedAt && (
+              {!ehTime && procedimento.reviewedAt && (
                 <p className="detalhe-procedimento__texto-metadados">
                   <strong>Revisão:</strong> {procedimento.reviewedAt}
                 </p>
@@ -332,7 +410,7 @@ export default function DetalheProcedimento() {
           {/* Coluna direita: Capturas e validações */}
           <aside className="detalhe-procedimento__lateral-direita">
             {/* Capturas da gravação */}
-            {capturas.length > 0 && (
+            {!ehTime && capturas.length > 0 && (
               <section className="detalhe-procedimento__secao detalhe-procedimento__secao-capturas">
                 <h2 className="detalhe-procedimento__secao-titulo">
                   <span className="detalhe-procedimento__secao-icone">📹</span>

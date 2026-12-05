@@ -2,21 +2,37 @@
  * Tela: Biblioteca de procedimentos
  * Rota: /biblioteca
  * Lista e busca de procedimentos do catálogo e do time
- * Referência: referencia/telas/biblioteca.js, backup/prototipo_v1_funcionando.html
+ * Referência: referencia/telas/biblioteca.js, telas_zamp/03-procedimentos/lista.html
+ *
+ * Todas as classes (.h4x, .rd-kpi, .pc2-*, .list-bar, .pg2...) vêm de css/style.css,
+ * importado por src/estilos/global.css.
  */
 
 import { useState, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { CartaoProcedimento } from '../../componentes/CartaoProcedimento.tsx';
 import {
-  obterTodosProcedimentos,
+  obterProcedimentosDaBiblioteca,
   obterCategorias,
   obterSistemas,
   filtrarProcedimentos,
+  ehConfirmadoKpi,
+  temPassoPendenteKpi,
+  aplicarFiltroEmRevisaoKpi,
+  type EstadoValidacao,
 } from '../../servicos/procedimentos-servico.ts';
+import { obterNomeSistema } from '../../servicos/sistemas-servico.ts';
+import {
+  alternarFavorito,
+  listarFavoritos,
+  listarRecentes,
+} from '../../servicos/favoritos-servico.ts';
 import './biblioteca.css';
 
 type Vista = 'todos' | 'favoritos' | 'recentes';
-type Validacao = '' | 'CONFIRMADO' | 'PENDENTE';
+type Validacao = '' | EstadoValidacao;
+type FiltroKpi = '' | 'confirmados' | 'pendentes' | 'revisao';
 
 interface FiltrosAtivos {
   termo: string;
@@ -25,7 +41,7 @@ interface FiltrosAtivos {
   validacao: Validacao;
 }
 
-const ITENS_POR_PAGINA = 20;
+const ITENS_POR_PAGINA = 12;
 
 export default function Biblioteca() {
   const [vista, setVista] = useState<Vista>('todos');
@@ -35,22 +51,43 @@ export default function Biblioteca() {
     sistema: '',
     validacao: '',
   });
+  const [filtroKpi, setFiltroKpi] = useState<FiltroKpi>('');
   const [pagina, setPagina] = useState(1);
+  const [favoritos, setFavoritos] = useState<string[]>(listarFavoritos);
+  // Recentes só mudam ao abrir um detalhe; lidos ao montar a tela.
+  const [recentes] = useState<string[]>(() => listarRecentes().map((r) => r.id));
 
-  // Dados
-  const todosProcedimentos = obterTodosProcedimentos();
-  const categorias = obterCategorias();
-  const sistemas = obterSistemas();
+  // Dados: [...time, ...catálogo] (time primeiro, como o protótipo). Lido ao montar a tela.
+  const todosProcedimentos = useMemo(() => obterProcedimentosDaBiblioteca(), []);
+  const categorias = useMemo(() => obterCategorias(todosProcedimentos), [todosProcedimentos]);
+  const sistemas = useMemo(() => obterSistemas(todosProcedimentos), [todosProcedimentos]);
+  const emRevisaoTime = useMemo(
+    () => todosProcedimentos.filter((p) => p.time === true && p.status === 'em_revisao'),
+    [todosProcedimentos],
+  );
 
   // Calcula procedimentos filtrados
   const procedimentosFiltrados = useMemo(() => {
-    return filtrarProcedimentos({
+    // Como no protótipo, as abas filtram a lista inteira (time e catálogo), na ordem dela.
+    const ids = vista === 'favoritos' ? favoritos : vista === 'recentes' ? recentes : null;
+    const base = filtrarProcedimentos({
+      base: todosProcedimentos,
       termo: filtros.termo,
       categoria: filtros.categoria || undefined,
       sistema: filtros.sistema || undefined,
-      validacao: filtros.validacao ? (filtros.validacao as 'CONFIRMADO' | 'PENDENTE') : undefined,
-    });
-  }, [filtros]);
+      validacao: filtros.validacao || undefined,
+    }).filter((p) => ids === null || ids.includes(p.id));
+    if (filtroKpi === 'revisao') {
+      return aplicarFiltroEmRevisaoKpi(base, emRevisaoTime);
+    }
+    return base.filter((p) =>
+      filtroKpi === 'confirmados'
+        ? ehConfirmadoKpi(p)
+        : filtroKpi === 'pendentes'
+          ? temPassoPendenteKpi(p)
+          : true,
+    );
+  }, [filtros, vista, favoritos, recentes, filtroKpi, todosProcedimentos, emRevisaoTime]);
 
   // Paginação
   const totalPaginas = Math.ceil(procedimentosFiltrados.length / ITENS_POR_PAGINA);
@@ -60,145 +97,284 @@ export default function Biblioteca() {
   const procedimentosVistos = procedimentosFiltrados.slice(inicio, fim);
 
   // Contadores por vista
-  const totalCatalogo = todosProcedimentos.length;
-  const confirmados = todosProcedimentos.filter(
-    (p) => p.steps.length > 0 && p.steps.every((s) => s.validation === 'CONFIRMADO'),
-  ).length;
-  const comPendencia = todosProcedimentos.filter((p) =>
-    p.steps.some((s) => s.validation === 'PENDENTE'),
-  ).length;
+  const totalTime = todosProcedimentos.filter((p) => p.time === true).length;
+  // Regra de referencia/telas/biblioteca.js:120 (status === 'em_revisao' entre os do time).
+  const emRevisao = emRevisaoTime.length;
+  const totalCatalogo = todosProcedimentos.length - totalTime;
+  const idsCatalogo = new Set(todosProcedimentos.map((p) => p.id));
+  const totalFavoritos = favoritos.filter((id) => idsCatalogo.has(id)).length;
+  const totalRecentes = new Set(recentes.filter((id) => idsCatalogo.has(id))).size;
+  const alternarFav = (id: string) => setFavoritos(alternarFavorito(id));
+  const confirmados = todosProcedimentos.filter(ehConfirmadoKpi).length;
+  const comPendencia = todosProcedimentos.filter(temPassoPendenteKpi).length;
+  const alternarKpi = (k: Exclude<FiltroKpi, ''>) => {
+    setFiltroKpi((atual) => (atual === k ? '' : k));
+    setPagina(1);
+  };
+
+  // "Limpar tudo": filtros, KPI, aba e página. O foco permanece no botão; o contador (role="status") anuncia o resultado.
+  const mostrarTodos = () => {
+    setFiltros({ termo: '', categoria: '', sistema: '', validacao: '' });
+    setFiltroKpi('');
+    setVista('todos');
+    setPagina(1);
+  };
 
   const handleFiltroMudou = (novosFiltros: Partial<FiltrosAtivos>) => {
     setFiltros((prev) => ({ ...prev, ...novosFiltros }));
     setPagina(1); // Reset paginação ao filtrar
   };
 
+  const intervalo = Math.min(fim, procedimentosFiltrados.length);
+  const temFiltro = Boolean(
+    filtros.termo || filtros.categoria || filtros.sistema || filtros.validacao || filtroKpi,
+  );
+  // Textos do estado vazio, como no protótipo (referencia/telas/biblioteca.js, linha 142).
+  const vazio =
+    vista === 'favoritos'
+      ? {
+          titulo: 'Nenhum favorito ainda',
+          detalhe: 'Toque na estrela de um procedimento para fixá-lo aqui.',
+        }
+      : vista === 'recentes'
+        ? {
+            titulo: 'Nada visto recentemente',
+            detalhe: 'Os procedimentos que você abrir aparecem aqui, só neste navegador.',
+          }
+        : {
+            titulo: 'Nenhum procedimento encontrado',
+            detalhe: 'Tente outra palavra ou limpe os filtros.',
+          };
+  const trocarVista = (v: Vista) => {
+    setVista(v);
+    setPagina(1);
+  };
+
   return (
-    <div className="biblioteca">
-      {/* Cabeçalho */}
-      <section className="biblioteca__header" aria-labelledby="biblioteca-titulo">
+    <section className="pg3 pg-procedimentos">
+      <header className="h4x" role="region" aria-label="Cabeçalho de Procedimentos">
         <div>
-          <div className="biblioteca__label">Referência</div>
-          <h1 id="biblioteca-titulo" className="biblioteca__titulo">
-            Biblioteca de procedimentos
-          </h1>
-          <p className="biblioteca__descricao">
-            Consulte os procedimentos do ZAMP, passo a passo, com as fontes de gravação e validação.
-          </p>
+          <div className="lbl3">Catálogo</div>
+          <h1>Procedimentos</h1>
+          <p>Os criados pelo time e o catálogo vindo das gravações.</p>
         </div>
-      </section>
+      </header>
 
-      {/* KPIs */}
-      <section className="biblioteca__kpis" aria-label="Resumo de procedimentos">
-        <div className="kpi">
-          <div className="kpi__valor">{totalCatalogo}</div>
-          <div className="kpi__titulo">Procedimentos</div>
-          <div className="kpi__descricao">{totalCatalogo} total</div>
-        </div>
-        <div className="kpi">
-          <div className="kpi__valor">{confirmados}</div>
-          <div className="kpi__titulo">Confirmados</div>
-          <div className="kpi__descricao">100% dos passos validados</div>
-        </div>
-        <div className="kpi">
-          <div className="kpi__valor">{comPendencia}</div>
-          <div className="kpi__titulo">Com passos a confirmar</div>
-          <div className="kpi__descricao">Ainda há pendências</div>
-        </div>
-      </section>
-
-      {/* Abas de vista */}
-      <div className="biblioteca__abas" role="tablist" aria-label="Visões da biblioteca">
+      <div className="rd-kpis">
         <button
-          role="tab"
-          aria-selected={vista === 'todos'}
-          className={`biblioteca__aba ${vista === 'todos' ? 'biblioteca__aba--ativo' : ''}`}
-          onClick={() => {
-            setVista('todos');
-            setPagina(1);
-          }}
+          type="button"
+          className="rd-kpi rd-kpi-acao"
+          aria-label={`Mostrar todos os procedimentos, ${todosProcedimentos.length}`}
+          onClick={mostrarTodos}
         >
-          Todos
-          <span className="biblioteca__aba-count">{totalCatalogo}</span>
+          <span className="rd-ki v">
+            <Tracos>
+              <path d="M8 6h13M8 12h13M8 18h13" />
+              <circle cx="3.5" cy="6" r="1" />
+              <circle cx="3.5" cy="12" r="1" />
+              <circle cx="3.5" cy="18" r="1" />
+            </Tracos>
+          </span>
+          <div className="rd-kt">
+            <small>Procedimentos</small>
+            <b>{todosProcedimentos.length}</b>
+            <em>
+              {totalCatalogo} do catálogo · {totalTime} do time
+            </em>
+          </div>
         </button>
         <button
-          role="tab"
-          aria-selected={vista === 'favoritos'}
-          className={`biblioteca__aba ${vista === 'favoritos' ? 'biblioteca__aba--ativo' : ''}`}
-          onClick={() => {
-            setVista('favoritos');
-            setPagina(1);
-          }}
+          type="button"
+          className="rd-kpi rd-kpi-filtro"
+          aria-pressed={filtroKpi === 'confirmados'}
+          aria-label={`Filtrar: Confirmados, ${confirmados}`}
+          onClick={() => alternarKpi('confirmados')}
         >
-          Favoritos
-          <span className="biblioteca__aba-count">0</span>
+          <span className="rd-ki g">
+            <Tracos>
+              <path d="m5 12 5 5 9-10" />
+            </Tracos>
+          </span>
+          <div className="rd-kt">
+            <small>Confirmados</small>
+            <b>{confirmados}</b>
+            <em>100% dos passos</em>
+          </div>
         </button>
         <button
-          role="tab"
-          aria-selected={vista === 'recentes'}
-          className={`biblioteca__aba ${vista === 'recentes' ? 'biblioteca__aba--ativo' : ''}`}
-          onClick={() => {
-            setVista('recentes');
-            setPagina(1);
-          }}
+          type="button"
+          className="rd-kpi rd-kpi-filtro"
+          aria-pressed={filtroKpi === 'pendentes'}
+          aria-label={`Filtrar: Com passos a confirmar, ${comPendencia}`}
+          onClick={() => alternarKpi('pendentes')}
         >
-          Recentes
-          <span className="biblioteca__aba-count">0</span>
+          <span className="rd-ki o">
+            <Tracos>
+              <path d="M5 21V4h11l-2 4 2 4H5" />
+            </Tracos>
+          </span>
+          <div className="rd-kt">
+            <small>Com passos a confirmar</small>
+            <b>{comPendencia}</b>
+            <em>ainda há pendências</em>
+          </div>
+        </button>
+        <button
+          type="button"
+          className="rd-kpi rd-kpi-filtro"
+          aria-pressed={filtroKpi === 'revisao'}
+          aria-label={`Filtrar: Em revisão, ${emRevisao}`}
+          onClick={() => alternarKpi('revisao')}
+        >
+          <span className="rd-ki b">
+            <Tracos>
+              <path d="M4 20h4L19 9l-4-4L4 16z" />
+            </Tracos>
+          </span>
+          <div className="rd-kt">
+            <small>Em revisão</small>
+            <b>{emRevisao}</b>
+            <em>criados pelo time</em>
+          </div>
         </button>
       </div>
 
-      {/* Filtros */}
+      <div className="pc2-bar">
+        <div className="pc2-tabs" role="tablist" aria-label="Visões">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={vista === 'todos'}
+            className={`pc2-tab${vista === 'todos' ? ' on' : ''}`}
+            onClick={() => trocarVista('todos')}
+          >
+            <Tracos>
+              <path d="M8 6h13M8 12h13M8 18h13" />
+              <circle cx="3.5" cy="6" r="1" />
+              <circle cx="3.5" cy="12" r="1" />
+              <circle cx="3.5" cy="18" r="1" />
+            </Tracos>
+            Todos <b>{todosProcedimentos.length}</b>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={vista === 'favoritos'}
+            className={`pc2-tab${vista === 'favoritos' ? ' on' : ''}`}
+            onClick={() => trocarVista('favoritos')}
+          >
+            <Tracos>
+              <path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z" />
+            </Tracos>
+            Favoritos <b>{totalFavoritos}</b>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={vista === 'recentes'}
+            className={`pc2-tab${vista === 'recentes' ? ' on' : ''}`}
+            onClick={() => trocarVista('recentes')}
+          >
+            <Tracos>
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8v4l3 2" />
+            </Tracos>
+            Recentes <b>{totalRecentes}</b>
+          </button>
+        </div>
+        <Link className="btn3 pri big" to="/cadastro">
+          <Tracos>
+            <path d="M12 5v14M5 12h14" />
+          </Tracos>
+          Novo procedimento
+        </Link>
+      </div>
+
       <form
-        className="biblioteca__filtros"
+        className="pc2-filt"
         role="search"
-        aria-label="Filtrar procedimentos"
+        aria-label="Pesquisar procedimentos"
         onSubmit={(e) => e.preventDefault()}
       >
-        <div className="biblioteca__filtro-grupo">
-          <label htmlFor="biblioteca-busca" className="biblioteca__label-filtro">
+        <div className="pc2-q">
+          <label className="label" htmlFor="biblioteca-busca">
             Pesquisar
           </label>
-          <input
-            id="biblioteca-busca"
-            type="search"
-            placeholder="Buscar procedimento, sistema, palavra-chave…"
-            value={filtros.termo}
-            onChange={(e) => handleFiltroMudou({ termo: e.target.value })}
-            className="biblioteca__input"
-            aria-describedby="biblioteca-dicas"
-          />
+          <div className="relative mt-1">
+            <svg
+              className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="biblioteca-busca"
+              type="search"
+              className="field"
+              style={{ paddingLeft: '2.25rem', minWidth: 0 }}
+              placeholder="Buscar procedimento, sistema, palavra-chave…"
+              value={filtros.termo}
+              onChange={(e) => handleFiltroMudou({ termo: e.target.value })}
+            />
+          </div>
         </div>
 
-        <div className="biblioteca__filtro-grupo">
-          <label htmlFor="biblioteca-sistema" className="biblioteca__label-filtro">
+        <div>
+          <label className="label" htmlFor="biblioteca-sistema">
             Sistema
           </label>
           <select
             id="biblioteca-sistema"
+            className="field mt-1"
+            style={{ minWidth: 0 }}
             value={filtros.sistema}
             onChange={(e) => handleFiltroMudou({ sistema: e.target.value })}
-            className="biblioteca__select"
           >
-            <option value="">Todos os sistemas</option>
+            <option value="">Todos</option>
             {sistemas.map((sistema) => (
               <option key={sistema} value={sistema}>
-                {sistema}
+                {obterNomeSistema(sistema)}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="biblioteca__filtro-grupo">
-          <label htmlFor="biblioteca-categoria" className="biblioteca__label-filtro">
+        <div>
+          <label className="label" htmlFor="biblioteca-validacao">
+            Validação
+          </label>
+          <select
+            id="biblioteca-validacao"
+            className="field mt-1"
+            style={{ minWidth: 0 }}
+            value={filtros.validacao}
+            onChange={(e) => handleFiltroMudou({ validacao: e.target.value as Validacao })}
+          >
+            <option value="">Todas</option>
+            <option value="CONFIRMADO">Confirmado</option>
+            <option value="INFERIDO">Inferido</option>
+            <option value="PENDENTE">Pendente de validação</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="label" htmlFor="biblioteca-categoria">
             Categoria
           </label>
           <select
             id="biblioteca-categoria"
+            className="field mt-1"
+            style={{ minWidth: 0 }}
             value={filtros.categoria}
             onChange={(e) => handleFiltroMudou({ categoria: e.target.value })}
-            className="biblioteca__select"
           >
-            <option value="">Todas as categorias</option>
+            <option value="">Todos</option>
             {categorias.map((categoria) => (
               <option key={categoria} value={categoria}>
                 {categoria}
@@ -207,96 +383,95 @@ export default function Biblioteca() {
           </select>
         </div>
 
-        <div className="biblioteca__filtro-grupo">
-          <label htmlFor="biblioteca-validacao" className="biblioteca__label-filtro">
-            Validação
-          </label>
-          <select
-            id="biblioteca-validacao"
-            value={filtros.validacao}
-            onChange={(e) => handleFiltroMudou({ validacao: e.target.value as Validacao })}
-            className="biblioteca__select"
-          >
-            <option value="">Qualquer estado</option>
-            <option value="CONFIRMADO">Confirmados</option>
-            <option value="PENDENTE">Com pendências</option>
-          </select>
-        </div>
-
-        {(filtros.termo || filtros.categoria || filtros.sistema || filtros.validacao) && (
+        {temFiltro && (
           <button
             type="button"
+            className="btn3"
             onClick={() => {
               setFiltros({ termo: '', categoria: '', sistema: '', validacao: '' });
+              setFiltroKpi('');
               setPagina(1);
             }}
-            className="biblioteca__btn-limpar"
-            aria-label="Limpar filtros"
           >
             Limpar filtros
           </button>
         )}
       </form>
 
-      {/* Contagem de resultados */}
-      <div className="biblioteca__info" role="status">
-        <p className="biblioteca__info-texto">
+      <div className="list-bar">
+        <p className="text-sm text-muted-foreground" role="status">
           {procedimentosFiltrados.length} procedimento
           {procedimentosFiltrados.length !== 1 ? 's' : ''}
-          {procedimentosFiltrados.length > 0
-            ? ` · mostrando ${inicio + 1} a ${Math.min(fim, procedimentosFiltrados.length)}`
-            : ''}
+          {procedimentosFiltrados.length > 0 ? ` · mostrando ${inicio + 1} a ${intervalo}` : ''}
         </p>
       </div>
 
-      {/* Lista de procedimentos */}
       {procedimentosVistos.length === 0 ? (
-        <div className="biblioteca__vazio" role="status">
-          <div className="biblioteca__vazio-titulo">Nenhum procedimento encontrado</div>
-          <div className="biblioteca__vazio-desc">
-            {filtros.termo
-              ? 'Tente outra palavra ou limpe os filtros.'
-              : vista === 'favoritos'
-                ? 'Toque na estrela de um procedimento para fixá-lo aqui.'
-                : vista === 'recentes'
-                  ? 'Os procedimentos que você abrir aparecem aqui, só neste navegador.'
-                  : 'Nenhum procedimento disponível.'}
-          </div>
+        <div className="empty-state" role="status">
+          <p className="font-medium">{vazio.titulo}</p>
+          <p className="text-sm text-muted-foreground">{vazio.detalhe}</p>
         </div>
       ) : (
-        <ul className="biblioteca__lista" role="list">
+        <ul className="pc2-grid">
           {procedimentosVistos.map((proc) => (
-            <CartaoProcedimento key={proc.id} procedimento={proc} destaqueTime={false} />
+            <CartaoProcedimento
+              key={proc.id}
+              procedimento={proc}
+              favorito={favoritos.includes(proc.id)}
+              aoAlternarFavorito={alternarFav}
+            />
           ))}
         </ul>
       )}
 
-      {/* Paginação */}
       {totalPaginas > 1 && (
-        <nav className="biblioteca__paginacao" aria-label="Paginação">
-          <button
-            onClick={() => setPagina((p) => Math.max(1, p - 1))}
-            disabled={paginaAtual === 1}
-            className="biblioteca__btn-paginacao"
-            aria-label="Página anterior"
-          >
-            Anterior
-          </button>
-
-          <div className="biblioteca__info-paginacao">
-            Página {paginaAtual} de {totalPaginas}
-          </div>
-
-          <button
-            onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-            disabled={paginaAtual === totalPaginas}
-            className="biblioteca__btn-paginacao"
-            aria-label="Próxima página"
-          >
-            Próxima
-          </button>
+        <nav className="pg2" aria-label="Páginas">
+          {paginaAtual === 1 ? (
+            <span className="pg2-b dis ant">← Anterior</span>
+          ) : (
+            <button type="button" className="pg2-b ant" onClick={() => setPagina(paginaAtual - 1)}>
+              ← Anterior
+            </button>
+          )}
+          {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={`pg2-b${n === paginaAtual ? ' on' : ''}`}
+              aria-current={n === paginaAtual ? 'page' : undefined}
+              onClick={() => setPagina(n)}
+            >
+              {n}
+            </button>
+          ))}
+          {paginaAtual === totalPaginas ? (
+            <span className="pg2-b dis prox">Próxima →</span>
+          ) : (
+            <button type="button" className="pg2-b prox" onClick={() => setPagina(paginaAtual + 1)}>
+              Próxima →
+            </button>
+          )}
         </nav>
       )}
-    </div>
+    </section>
+  );
+}
+
+/** Ícone de traço do protótipo (classe i3, tamanho vem do CSS do contêiner). */
+function Tracos({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      className="i3"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
   );
 }

@@ -1,0 +1,49 @@
+/* Estilos vêm de css/style.css (.cr-*, .h4x, .bk4, .pg3). Só ajustes de acessibilidade e o ícone do cabeçalho. */
+
+/* Ícone de lista do cabeçalho, igual ao da Biblioteca (o seletor vence `.h4x::before { display: none }`). */
+.pg-procedimentos .h4x::before {
+  display: block;
+  background-image:
+    url('data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%206h13M8%2012h13M8%2018h13%22%2F%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%226%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%2212%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%2218%22%20r%3D%221%22%2F%3E%3C%2Fsvg%3E'),
+    var(--rd-g);
+}
+
+.cr-pick button:focus-visible,
+.cr-opt .btn3:focus-visible,
+.cr-resume .btn3:focus-visible,
+.pg-procedimentos h1:focus-visible,
+.cr-opt .ia-in:focus-visible,
+.bk4:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Alvos de toque de 44px e campo de 16px só até 640px. */
+@media (max-width: 640px) {
+  .cr-opt .btn3,
+  .cr-resume .btn3,
+  .cr-pick button,
+  .bk4 {
+    min-height: 44px;
+  }
+  .cr-opt .ia-in {
+    height: 44px;
+    font-size: 16px;
+  }
+  .cr-resume .fx-acts {
+    flex-wrap: wrap;
+  }
+  .cr-resume .fx-acts .btn3 {
+    flex: 1 1 auto;
+  }
+  .bk4 {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Faixa de retomada: o texto longo quebra em vez de transbordar. */
+.cr-resume > div:first-child b,
+.cr-resume > div:first-child .cap3 {
+  overflow-wrap: anywhere;
+}

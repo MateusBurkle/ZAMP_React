@@ -19,6 +19,16 @@ export function lerJson(chave: string): unknown {
   }
 }
 
+/** Apaga a chave. Retorna `false` se o armazenamento não estiver disponível. */
+export function removerJson(chave: string): boolean {
+  try {
+    window.localStorage.removeItem(chave);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Grava o valor como JSON. Retorna `false` se o navegador recusar a gravação. */
 export function gravarJson(chave: string, valor: unknown): boolean {
   try {
