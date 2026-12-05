@@ -26,6 +26,8 @@ interface PainelPendenciasProps {
   onReabrir?: (pendenciaId: string) => void;
   onFechar?: () => void;
   onPendenciaAdicionada?: () => void;
+  /** Ref da seção, para a tela mover foco e rolagem até o painel. */
+  painelRef?: React.Ref<HTMLElement>;
 }
 
 export function PainelPendencias({
@@ -39,6 +41,7 @@ export function PainelPendencias({
   onReabrir,
   onFechar,
   onPendenciaAdicionada,
+  painelRef,
 }: PainelPendenciasProps) {
   // Estado para o formulário
   const [formData, setFormData] = useState({
@@ -111,7 +114,12 @@ export function PainelPendencias({
   };
 
   return (
-    <section className="rd-box imp-pend" aria-label="Pendências da loja">
+    <section
+      ref={painelRef}
+      tabIndex={-1}
+      className="rd-box imp-pend"
+      aria-label="Pendências da loja"
+    >
       <h2>
         <Icone name="flag" />
         Pendências · {loja.nome}

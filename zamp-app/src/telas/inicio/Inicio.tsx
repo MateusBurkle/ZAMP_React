@@ -380,8 +380,8 @@ export function Inicio() {
                   r="60"
                   cx="80"
                   cy="80"
-                  stroke-dasharray={`${dashConfirmado} ${circunferencia}`}
-                  stroke-dashoffset="0"
+                  strokeDasharray={`${dashConfirmado} ${circunferencia}`}
+                  strokeDashoffset="0"
                 >
                   <title>{passosStatus.CONFIRMADO} confirmados ({pctConfirmado}%)</title>
                 </circle>
@@ -390,8 +390,8 @@ export function Inicio() {
                   r="60"
                   cx="80"
                   cy="80"
-                  stroke-dasharray={`${dashInferido} ${circunferencia}`}
-                  stroke-dashoffset={`-${dashConfirmado}`}
+                  strokeDasharray={`${dashInferido} ${circunferencia}`}
+                  strokeDashoffset={`-${dashConfirmado}`}
                 >
                   <title>
                     {passosStatus.INFERIDO} inferidos ({Math.round((passosStatus.INFERIDO / totalPassos) * 100)}%)
@@ -402,8 +402,8 @@ export function Inicio() {
                   r="60"
                   cx="80"
                   cy="80"
-                  stroke-dasharray={`${(passosStatus.PENDENTE / totalPassos) * circunferencia} ${circunferencia}`}
-                  stroke-dashoffset={`-${dashConfirmado + dashInferido}`}
+                  strokeDasharray={`${(passosStatus.PENDENTE / totalPassos) * circunferencia} ${circunferencia}`}
+                  strokeDashoffset={`-${dashConfirmado + dashInferido}`}
                 >
                   <title>
                     {passosStatus.PENDENTE} pendente ({Math.round((passosStatus.PENDENTE / totalPassos) * 100)}%)

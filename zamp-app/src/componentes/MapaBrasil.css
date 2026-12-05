@@ -119,7 +119,8 @@
   gap: var(--espaco-2) var(--espaco-3);
   margin-top: var(--espaco-3);
   font-size: 0.75rem;
-  color: var(--cor-texto-secundario);
+  /* --mapa-legenda-cor permite a uma tela escurecer a legenda sem afetar as demais. */
+  color: var(--mapa-legenda-cor, var(--cor-texto-secundario));
 }
 
 .mapa-brasil__legenda span {

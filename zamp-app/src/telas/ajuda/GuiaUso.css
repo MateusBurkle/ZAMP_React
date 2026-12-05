@@ -1,0 +1,18 @@
+/* Guia de uso: ajustes de contraste e de alvo de toque sobre css/style.css. */
+
+/* Escuro: branco sobre #8B7DFF dá 3,24:1; #151720 sobre #8B7DFF dá 5,51:1. */
+[data-mode='dark'] .gd-n {
+  color: #151720;
+}
+
+/* Alvos de toque de 44px só no celular (até 640px). */
+@media (max-width: 640px) {
+  .tut-card .fx-tool {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .gd-idx .chip3,
+  .gd-go {
+    min-height: 44px;
+  }
+}

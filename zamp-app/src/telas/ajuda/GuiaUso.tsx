@@ -19,6 +19,7 @@ import Icone from '../../componentes/Icone.tsx';
 import TextoComNegrito from '../../componentes/TextoComNegrito.tsx';
 import { filtrarSecoesGuia, listarSecoesGuia } from '../../servicos/guia-servico.ts';
 import type { SecaoGuia } from '../../tipos/guia.ts';
+import './GuiaUso.css';
 
 type EstadoCarga = 'carregando' | 'sucesso' | 'erro';
 

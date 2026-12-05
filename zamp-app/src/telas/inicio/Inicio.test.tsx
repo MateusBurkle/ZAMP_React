@@ -185,6 +185,21 @@ describe('Tela Início', () => {
     });
   });
 
+  it('nao deve emitir aviso do React por prop SVG desconhecida no donut', async () => {
+    const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { container } = renderizar();
+
+    await waitFor(() => {
+      expect(screen.getByText('Status dos passos')).toBeInTheDocument();
+    });
+
+    const circulos = container.querySelectorAll('circle[stroke-dasharray]');
+    expect(circulos.length).toBe(3);
+    const avisos = erro.mock.calls.filter((c) => String(c[0]).includes('stroke-dash'));
+    expect(avisos).toHaveLength(0);
+    erro.mockRestore();
+  });
+
   it('deve contar status dos passos corretamente', async () => {
     renderizar();
 

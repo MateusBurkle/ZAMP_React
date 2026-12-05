@@ -5,3 +5,15 @@
 .tut-card:focus {
   outline: none;
 }
+
+/* Tema escuro: --card é translúcido; o balão precisa de fundo opaco para o texto não misturar com a página. */
+[data-mode='dark'] .tut-card {
+  background: var(--popover);
+}
+
+/* Alvos de toque de 44px só no celular. */
+@media (max-width: 640px) {
+  .tut-card .btn3.sm {
+    min-height: 44px;
+  }
+}

@@ -256,6 +256,14 @@
   padding: 20px var(--espaco-lateral-conteudo) 72px;
 }
 
+/* Telas com .pg3 já trazem largura máxima, centralização e padding próprios
+   (css/style.css). Evita aplicar o padding lateral duas vezes. */
+.layout__pagina:has(> .pg3) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 /* ---- modo foco (/biblioteca/:id): menu estreito, sem cabeçalho (.s3.is-focus) ---- */
 .layout[data-foco='true'] {
   grid-template-columns: 84px minmax(0, 1fr);

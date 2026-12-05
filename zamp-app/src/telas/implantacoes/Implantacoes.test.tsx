@@ -13,7 +13,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Implantacoes from './Implantacoes.tsx';
 import * as lojasServico from '../../servicos/lojas-servico.ts';
@@ -100,6 +100,28 @@ describe('Implantacoes - Testes de Integração', () => {
     render(<Implantacoes />);
 
     expect(await screen.findByText('Implantações')).toBeInTheDocument();
+  });
+
+  it('[Layout] mapa em faixa única, seguido de pipeline e próximas inaugurações lado a lado, e da lista', async () => {
+    vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
+    vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
+
+    const { container } = render(<Implantacoes />);
+    await screen.findByText('Implantações');
+
+    const raiz = container.querySelector('.implantacoes') as HTMLElement;
+    const filhos = Array.from(raiz.children);
+    const mapa = raiz.querySelector(':scope > .mapa-secao') as HTMLElement;
+    const grade = raiz.querySelector(':scope > .implantacoes-g2') as HTMLElement;
+    const lista = raiz.querySelector(':scope > .lista-lojas') as HTMLElement;
+
+    // Ordem: mapa, grade (pipeline + próximas), lista
+    expect(filhos.indexOf(mapa)).toBeLessThan(filhos.indexOf(grade));
+    expect(filhos.indexOf(grade)).toBeLessThan(filhos.indexOf(lista));
+    expect(grade.querySelector('.imp-pipeline')).not.toBeNull();
+    expect(grade.children).toHaveLength(2);
+    // Ranking fica dentro do mesmo cartão do mapa, ao lado dele
+    expect(mapa.querySelector('.mapa-secao__ranking')).not.toBeNull();
   });
 
   it('deve exibir mensagem de erro se falhar ao carregar', async () => {
@@ -345,6 +367,37 @@ describe('Implantacoes - Testes de Integração', () => {
     }
   });
 
+  it('[Pipeline] deve renderizar o pipeline antigo do protótipo com barras e rosca', async () => {
+    vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
+    vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
+
+    const { container } = render(<Implantacoes />);
+
+    await screen.findByText('Implantações');
+
+    const secao = screen.getByRole('region', { name: 'Pipeline de implantação' });
+    expect(secao).toHaveClass('rd-box');
+
+    // Seis etapas, na ordem do protótipo
+    const nomes = Array.from(secao.querySelectorAll('.rd-bn')).map((e) => e.textContent);
+    expect(nomes).toEqual([
+      'Planejamento',
+      'Aprovação',
+      'Obras',
+      'Equipamentos',
+      'Pré-inauguração',
+      'Pós-inauguração',
+    ]);
+
+    // Só a Loja Vila Nova tem etapa (planejamento): 1 loja, 100%
+    const primeira = secao.querySelector('.rd-bars li b');
+    expect(primeira?.textContent).toBe('1 (100%)');
+
+    // Rosca acessível com o total de lojas
+    expect(screen.getByRole('img', { name: '1 lojas no total' })).toBeInTheDocument();
+    expect(container.querySelectorAll('.imp-don circle')).toHaveLength(2);
+  });
+
   it('[Teste 8] deve renderizar KPIs com dados corretos', async () => {
     vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
     vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
@@ -361,5 +414,144 @@ describe('Implantacoes - Testes de Integração', () => {
       // KPIs foram renderizados
       expect(kpiLabels.length).toBeGreaterThan(0);
     }
+  });
+
+  // ===== Mapa leva às implantações =====
+
+  describe('mapa leva à lista', () => {
+    const lojasMapa: Loja[] = [
+      ...lojasFixture,
+      {
+        id: 'loja-004',
+        nome: 'Loja Orla',
+        uf: 'RJ',
+        cidade: 'Rio de Janeiro',
+        codigo: 'LJ-004',
+        situacao: 'implantacao',
+        etapa: 'obras',
+        risco: 'baixo',
+        situacao_impl: 'aberto',
+        cliente: 'Cliente Beta',
+        marca: 'Marca Brisa',
+        montadora: 'Montadora Exemplo Dois',
+      },
+    ];
+
+    async function abrir() {
+      vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasMapa);
+      vi.mocked(lojasServico.listarPendencias).mockResolvedValue([]);
+      render(<Implantacoes />);
+      await screen.findByText('Implantações');
+      const rolar = vi.fn();
+      window.HTMLElement.prototype.scrollIntoView = rolar;
+      return { rolar, user: userEvent.setup() };
+    }
+
+    const titulo = () => screen.getByRole('heading', { name: /Lista de implantações/i });
+    const linhasLoja = () =>
+      within(screen.getByRole('table')).queryAllByRole('button', { name: /^Selecionar Loja/ });
+
+    it('clique no estado filtra, rola até a lista, foca o título e avisa', async () => {
+      const { rolar, user } = await abrir();
+      await user.click(screen.getByRole('button', { name: /^Rio de Janeiro:/ }));
+
+      expect(linhasLoja()).toHaveLength(1);
+      expect(screen.getByRole('button', { name: 'Selecionar Loja Orla' })).toBeInTheDocument();
+      expect(rolar).toHaveBeenCalledTimes(1);
+      expect(rolar).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+      expect(titulo()).toHaveFocus();
+      expect(titulo()).toHaveAttribute('tabindex', '-1');
+      expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain('1 implantação em Rio de Janeiro.');
+    });
+
+    it('Enter e Espaço no estado têm o mesmo efeito do clique', async () => {
+      const { rolar, user } = await abrir();
+      const rj = screen.getByRole('button', { name: /^Rio de Janeiro:/ });
+      rj.focus();
+      await user.keyboard('{Enter}');
+      expect(linhasLoja()).toHaveLength(1);
+      expect(rolar).toHaveBeenCalledTimes(1);
+      expect(titulo()).toHaveFocus();
+
+      // Estado já ativo: limpa sem rolar
+      rj.focus();
+      await user.keyboard(' ');
+      expect(linhasLoja()).toHaveLength(2);
+      expect(rolar).toHaveBeenCalledTimes(1);
+    });
+
+    it('clique no estado ativo e "Ver o Brasil todo" limpam o filtro sem rolar', async () => {
+      const { rolar, user } = await abrir();
+      const rj = screen.getByRole('button', { name: /^Rio de Janeiro:/ });
+      await user.click(rj);
+      await user.click(rj);
+      expect(linhasLoja()).toHaveLength(2);
+
+      await user.click(screen.getByRole('button', { name: /^Rio de Janeiro:/ }));
+      await user.click(screen.getByRole('button', { name: 'Ver o Brasil todo' }));
+      expect(linhasLoja()).toHaveLength(2);
+      expect(rolar).toHaveBeenCalledTimes(2);
+    });
+
+    it('respeita prefers-reduced-motion', async () => {
+      const original = window.matchMedia;
+      window.matchMedia = ((q: string) => ({
+        matches: q.includes('reduce'),
+        media: q,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      })) as unknown as typeof window.matchMedia;
+      try {
+        const { rolar, user } = await abrir();
+        await user.click(screen.getByRole('button', { name: /^Rio de Janeiro:/ }));
+        expect(rolar).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+      } finally {
+        window.matchMedia = original;
+      }
+    });
+
+    it('estado sem implantações filtra e avisa, sem rolar', async () => {
+      const { rolar, user } = await abrir();
+      await user.click(screen.getByRole('button', { name: /^Acre:/ }));
+      expect(rolar).not.toHaveBeenCalled();
+      expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain('Nenhuma implantação em Acre.');
+      expect(screen.getByText('Nenhuma implantação neste filtro.')).toBeInTheDocument();
+    });
+  });
+
+  describe('lápis de editar pendências na lista', () => {
+    const preparar = async () => {
+      vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
+      vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
+      render(<Implantacoes />);
+      await screen.findByText('Implantações');
+      return userEvent.setup();
+    };
+
+    it('abre o painel da loja, com foco e rolagem, ao clicar', async () => {
+      const scroll = vi.fn();
+      window.HTMLElement.prototype.scrollIntoView = scroll;
+      const user = await preparar();
+      const lapis = screen.getByRole('button', { name: 'Editar pendências de Loja Vila Nova' });
+      await user.click(lapis);
+      const painel = await screen.findByRole('region', { name: 'Pendências da loja' });
+      expect(within(painel).getByText(/Pendências · Loja Vila Nova/)).toBeInTheDocument();
+      expect(painel).toHaveFocus();
+      expect(scroll).toHaveBeenCalled();
+    });
+
+    it('abre o painel por teclado (Enter e Espaço)', async () => {
+      const user = await preparar();
+      const lapis = screen.getByRole('button', { name: 'Editar pendências de Loja Vila Nova' });
+      lapis.focus();
+      await user.keyboard('{Enter}');
+      const painel = await screen.findByRole('region', { name: 'Pendências da loja' });
+      expect(painel).toHaveFocus();
+      await user.click(within(painel).getByRole('button', { name: /Fechar painel/ }));
+      expect(screen.queryByRole('region', { name: 'Pendências da loja' })).not.toBeInTheDocument();
+      screen.getByRole('button', { name: 'Editar pendências de Loja Vila Nova' }).focus();
+      await user.keyboard(' ');
+      expect(await screen.findByRole('region', { name: 'Pendências da loja' })).toHaveFocus();
+    });
   });
 });

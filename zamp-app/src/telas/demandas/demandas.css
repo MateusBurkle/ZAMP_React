@@ -94,3 +94,93 @@
   outline-offset: 2px;
   border-color: var(--primary);
 }
+
+/* V2: células do calendário. O protótipo combina aspect-ratio 1/.82 com min-height, o que
+ * impõe uma largura mínima de ~49px e faz a célula passar da coluna de 38px a 390px. */
+.dm-cel {
+  min-width: 0;
+  width: 100%;
+}
+
+/* V5: contraste mínimo de 4,5:1 no texto sobre fundo de destaque.
+ * Escuro: o fundo de destaque (#8B7DFF, verde #71C38F) é claro demais para texto branco;
+ * o texto passa a #090A1D (a cor de fundo da página no tema escuro). */
+[data-mode='dark'] .dm-prazo.ok,
+[data-mode='dark'] .dm-av,
+[data-mode='dark'] .dm-ct:not(.late) {
+  color: #090a1d;
+}
+
+/* Telas de celular (até 640px): alvos de toque de 44px e calendário sem sobreposição.
+ * No desktop os controles compactos do protótipo ficam como estão. */
+@media (max-width: 640px) {
+  .dm-cel {
+    aspect-ratio: auto;
+    min-height: 44px;
+    align-items: start;
+    padding: 6px 0 0;
+  }
+
+  .dm-ct {
+    right: 3px;
+    bottom: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+
+  .pg-demandas .btn3.sm,
+  .dm-ov .btn3.sm {
+    height: 44px;
+    min-width: 44px;
+  }
+
+  .pg-demandas .sg4,
+  .dm-ov .sg4 {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .pg-demandas .fx-tool,
+  .dm-ov .fx-tool {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+
+  .pg-demandas .dm-t,
+  .dm-ov .dm-t {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .pg-demandas .dm-ln,
+  .dm-ov .dm-ln {
+    min-height: 44px;
+  }
+
+  /* Bolinha de 20px visível; a área de toque de 44x44 vem do ::before. A margem à direita
+   * evita que essa área invada o título ao lado. */
+  .pg-demandas .dm-ck,
+  .dm-ov .dm-ck {
+    position: relative;
+    margin: 12px 12px 12px 0;
+  }
+
+  .pg-demandas .dm-ck::before,
+  .dm-ov .dm-ck::before {
+    content: '';
+    position: absolute;
+    inset: -13.5px;
+  }
+
+  .pg-demandas .sel4,
+  .pg-demandas .ia-in,
+  .dm-ov .sel4,
+  .dm-ov .ia-in {
+    min-height: 44px;
+    height: 44px;
+  }
+}

@@ -5,7 +5,7 @@
  * Estado: carregamento, loja selecionada, filtros, diálogos de pendência.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   listarLojas,
   listarPendencias,
@@ -57,12 +57,45 @@ function Implantacoes() {
   const [lojas, setLojas] = useState<Loja[]>([]);
   const [pendencias, setPendencias] = useState<PendenciaImplantacao[]>([]);
   const [versao, setVersao] = useState(0);
-  const [ufSelecionada, setUfSelecionada] = useState('');
+  const tituloListaRef = useRef<HTMLHeadingElement>(null);
+  const painelRef = useRef<HTMLElement>(null);
   const [lojaSelecionada, setLojaSelecionada] = useState<string | null>(null);
+  // Incrementa a cada clique no lápis; leva foco e rolagem ao painel já renderizado
+  const [pedidoFocoPainel, setPedidoFocoPainel] = useState(0);
   const [filtros, setFiltros] = useState<FiltrosImplantacoes>(FILTROS_INICIAIS);
   const [formularioPendencia, setFormularioPendencia] = useState<FormularioAberto | null>(null);
   const [exclusaoPendencia, setExclusaoPendencia] = useState<ExclusaoAberta | null>(null);
   const [formularioLoja, setFormularioLoja] = useState<FormularioLojaAberto | null>(null);
+
+  // O mapa e a lista compartilham o filtro de UF (filtros.uf)
+  const aoMudarUf = (uf: string) => setFiltros((f) => ({ ...f, uf }));
+
+  // Leva a tela até a lista e move o foco para o título dela
+  const irParaLista = () => {
+    const titulo = tituloListaRef.current;
+    if (!titulo) return;
+    titulo.focus({ preventScroll: true });
+    const reduzir =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    titulo.scrollIntoView?.({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  const abrirPendencias = (lojaId: string) => {
+    setLojaSelecionada(lojaId);
+    setPedidoFocoPainel((n) => n + 1);
+  };
+
+  useEffect(() => {
+    if (pedidoFocoPainel === 0) return;
+    const painel = painelRef.current;
+    if (!painel) return;
+    painel.focus({ preventScroll: true });
+    const reduzir =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    painel.scrollIntoView?.({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+  }, [pedidoFocoPainel]);
 
   // Carrega lojas e pendências ao montar e quando versao muda
   useEffect(() => {
@@ -117,19 +150,25 @@ function Implantacoes() {
       {/* Indicadores de status (KPIs) */}
       <KpisStatus lojas={lojas} pendencias={pendencias} />
 
-      {/* Grid 2-colunas: Mapa (esq) + Pipeline + Próximas (dir) */}
+      {/* Mapa em faixa única (mapa + ranking lado a lado), sem coluna vizinha que gere vazio */}
+      <MapaSecao
+        lojas={lojas}
+        uf={filtros.uf}
+        onUfChange={aoMudarUf}
+        onIrParaLista={irParaLista}
+      />
+
+      {/* Pipeline e Próximas inaugurações lado a lado, no topo da mesma linha */}
       <div className="implantacoes-g2">
-        <MapaSecao lojas={lojas} uf={ufSelecionada} onUfChange={setUfSelecionada} />
-        <div className="implantacoes-col">
-          <PipelineImplantacao lojas={lojas} />
-          <ProximasInauguracles lojas={lojas} onSelecionar={setLojaSelecionada} />
-        </div>
+        <PipelineImplantacao lojas={lojas} />
+        <ProximasInauguracles lojas={lojas} onSelecionar={setLojaSelecionada} />
       </div>
 
       {/* Painel de pendências (exibe apenas se uma loja está selecionada) */}
       {lojaAtual && (
         <PainelPendencias
           loja={lojaAtual}
+          painelRef={painelRef}
           pendencias={pendenciasLoja}
           onCriar={(categoria) =>
             setFormularioPendencia({ modo: 'criar', lojaId: lojaAtual.id, categoria })
@@ -159,6 +198,8 @@ function Implantacoes() {
         onFiltrosChange={setFiltros}
         lojaSelecionada={lojaSelecionada}
         onSelecionar={setLojaSelecionada}
+        onEditarPendencias={abrirPendencias}
+        tituloRef={tituloListaRef}
       />
 
       {/* Formulário de pendência (modal) */}

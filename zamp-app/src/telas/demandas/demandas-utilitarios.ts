@@ -25,8 +25,11 @@ export const CORES_HEX: Record<CorEtiqueta, string> = {
   cinza: '#C9CCD6',
 };
 
-/** Cores claras: o texto da etiqueta fica escuro (COR_ESC do protótipo). */
-const CORES_CLARAS: ReadonlySet<CorEtiqueta> = new Set<CorEtiqueta>(['ciano', 'cinza']);
+/**
+ * Cores em que o texto da etiqueta fica escuro (#151720). Além das claras do protótipo (ciano, cinza),
+ * magenta (4,93:1) e coral (5,70:1) usam texto escuro, pois o branco dá só 3,63:1 e 3,14:1 (mínimo 4,5:1).
+ */
+const CORES_CLARAS: ReadonlySet<CorEtiqueta> = new Set<CorEtiqueta>(['ciano', 'cinza', 'magenta', 'coral']);
 
 /** Variáveis CSS --c (fundo) e --t (texto) usadas por `.dm-etq`. */
 export function estiloEtiqueta(etiqueta: Etiqueta): CSSProperties {

@@ -27,20 +27,50 @@
 
 .implantacoes-g2 {
   display: grid;
-  grid-template-columns: 60% 1fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: var(--espaco-6);
+  align-items: stretch; /* cartões da mesma linha com a mesma altura: sem vazio ao lado */
 }
 
-.implantacoes-col {
+.implantacoes-g2 > * {
+  min-width: 0;
+}
+
+/* Pipeline: quando o cartão fica estreito, a rosca desce para baixo das barras
+   (evita a trilha das barras colapsar a 0 px) */
+.imp-pipeline {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-6);
+}
+
+/* Quando o cartão vizinho é mais alto, as barras ganham respiro em vez de deixar vazio embaixo */
+.imp-pipeline .imp-pipe {
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.imp-pipeline .rd-bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  height: 100%;
+}
+
+@container (max-width: 460px) {
+  .imp-pipe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .imp-pipe .imp-don {
+    margin: 0 auto;
+  }
 }
 
 /* Responsividade */
 @media (max-width: 1024px) {
   .implantacoes-g2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -56,10 +86,6 @@
   }
 
   .implantacoes-g2 {
-    gap: var(--espaco-4);
-  }
-
-  .implantacoes-col {
     gap: var(--espaco-4);
   }
 }

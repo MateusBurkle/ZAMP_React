@@ -20,14 +20,6 @@
   margin: 0 0 var(--espaco-4) 0;
 }
 
-.proximas-inauguracles h2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--espaco-3);
-}
-
 .proximas-inauguracles h2 > svg,
 .proximas-inauguracles h2 > i,
 .proximas-inauguracles h2 > .icone {
@@ -35,17 +27,66 @@
   color: var(--cor-primaria);
 }
 
-/* Link "Ver todas" à direita do título */
-.proximas-inauguracles h2 > a {
-  font-size: 0.875rem;
-  color: var(--cor-primaria);
-  text-decoration: none;
-  cursor: pointer;
-  margin-left: auto;
+/* Filtros de data (Ano, Mês, Dia) + Limpar */
+.proximas-inauguracles__filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--espaco-3);
+  align-items: end;
+  margin-bottom: var(--espaco-3);
 }
 
-.proximas-inauguracles h2 > a:hover {
-  text-decoration: underline;
+.proximas-inauguracles__campo {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--cor-texto-secundario);
+}
+
+.proximas-inauguracles__campo:nth-of-type(3) {
+  grid-column: 1 / -1; /* Dia ocupa a linha inteira: o texto "Escolha o mês" não é cortado */
+}
+
+.proximas-inauguracles__campo .sel4 {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 24px 0 8px;
+  font-size: 0.8125rem;
+}
+
+.proximas-inauguracles__campo .sel4:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.proximas-inauguracles__filtros .sel4:focus-visible,
+.proximas-inauguracles__limpar:focus-visible,
+.proximas-inauguracles__item:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.proximas-inauguracles__limpar {
+  grid-column: 1 / -1;
+  height: 42px;
+}
+
+.proximas-inauguracles__contagem {
+  margin: 0 0 var(--espaco-3);
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+}
+
+.proximas-inauguracles__contagem:not(:empty) {
+  min-height: 1em;
+}
+
+.proximas-inauguracles__lista {
+  max-height: 420px;
+  overflow-y: auto;
 }
 
 .proximas-inauguracles__lista {
@@ -207,6 +248,16 @@
 @media (max-width: 640px) {
   .proximas-inauguracles {
     padding: var(--espaco-4);
+  }
+
+  .proximas-inauguracles__filtros .sel4,
+  .proximas-inauguracles__limpar {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .proximas-inauguracles__item {
+    min-height: 44px;
   }
 
   .proximas-inauguracles__item {

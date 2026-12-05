@@ -1,10 +1,10 @@
 /**
- * Componente que exibe até 3 cards para lojas com risco alto ou score de atenção alto
+ * Componente que exibe cards (todos, em faixa horizontal rolável) para lojas com risco alto ou score de atenção alto
  *
  * Funcionalidade:
  * - Calcula score de atenção para cada loja
  * - Ordena por score descendente
- * - Exibe até 3 lojas com score > 0
+ * - Exibe todas as lojas com score > 0 em faixa rolável horizontalmente
  * - Se nenhuma loja tem atenção, retorna null (não renderiza seção)
  * - Clique em um card seleciona a loja
  */
@@ -29,8 +29,7 @@ export function CardsAtencao({ lojas, pendencias, onSelecionar }: CardsAtencaoPr
       scoreInfo: calcularScoreAtencao(l, pendencias),
     }))
     .filter((x) => x.scoreInfo.score > 0)
-    .sort((a, b) => b.scoreInfo.score - a.scoreInfo.score)
-    .slice(0, 3);
+    .sort((a, b) => b.scoreInfo.score - a.scoreInfo.score);
 
   // Se não há lojas em atenção, não renderiza nada
   if (lojasComScore.length === 0) {
@@ -45,7 +44,12 @@ export function CardsAtencao({ lojas, pendencias, onSelecionar }: CardsAtencaoPr
       <h2 className="imp-h">
         <Icone name="alert" /> Exige atenção agora
       </h2>
-      <div className="imp-ats">
+      <div
+        className="imp-ats"
+        role="region"
+        aria-label="Lojas que exigem atenção, role horizontalmente para ver mais"
+        tabIndex={0}
+      >
         {lojasComScore.map(({ loja, scoreInfo }) => (
           <button
             key={loja.id}

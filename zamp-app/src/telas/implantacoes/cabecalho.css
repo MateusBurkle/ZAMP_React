@@ -11,23 +11,10 @@
   margin-bottom: var(--espaco-6);
 }
 
-.cabecalho-impl::before {
-  content: '';
-  flex: none;
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #6a3df0 0%, #2f6bff 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 12px 26px -12px rgba(79, 70, 240, 0.9);
-}
-
 .cabecalho-conteudo {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--espaco-6) var(--espaco-7);
   width: 100%;
@@ -71,7 +58,7 @@
   font-size: clamp(26px, 3vw, 34px);
   letter-spacing: -0.035em;
   line-height: 1.1;
-  margin: 6px 0 0 0;
+  margin: 0;
   color: var(--cor-texto);
 }
 
@@ -87,7 +74,7 @@
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  align-self: flex-end;
+  align-self: center;
 }
 
 .cabecalho-impl .btn3 {
@@ -109,10 +96,6 @@
   .cabecalho-impl {
     gap: var(--espaco-4);
     margin-bottom: var(--espaco-4);
-  }
-
-  .cabecalho-impl::before {
-    display: none;
   }
 
   .cabecalho-conteudo {

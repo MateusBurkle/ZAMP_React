@@ -1,164 +1,116 @@
 /**
- * Componente PipelineImplantacao: Gráfico das etapas de implantação
+ * PipelineImplantacao: pipeline de implantação do protótipo (versão antiga).
  *
- * Funcionalidade:
- * - Conta lojas por etapa
- * - Exibe barras horizontais com proporção de lojas
- * - Exibe donut chart com proporção total
- * - Cores por etapa conforme protocolo
+ * Origem: telas_zamp/10-implantacoes/com-exemplos.html e
+ * implantacoes.referencia.js (impView: `pipe`, `pip`, `impDonut`).
+ * Estilos: classes do protótipo já importadas por src/estilos/global.css
+ * (.rd-box, .rd-bars, .rd-bn, .rd-bt, .imp-pipe, .imp-don, .imp-dn, .imp-dl).
+ *
+ * Conta as lojas em aberto (com etapa e situação diferente de "concluída")
+ * por etapa e exibe barras horizontais mais a rosca com o total.
  */
 
 import { useMemo } from 'react';
 import Icone from '../../componentes/Icone.tsx';
-import type { Loja, EtapaImplantacao } from '../../tipos/loja.ts';
+import type { Loja } from '../../tipos/loja.ts';
 import { ETAPAS_IMPLANTACAO } from '../../tipos/loja.ts';
-import './pipeline-implantacao.css';
+import { IMP_COR } from './implantacoes-utilitarios.ts';
 
 interface PipelineImplantacaoProps {
   lojas: Loja[];
 }
 
-// Cores das etapas conforme o protótipo
-const CORES_ETAPAS: Record<EtapaImplantacao, string> = {
-  planejamento: '#8B7DFF',
-  aprovacao: '#5B8CFF',
-  obras: '#B15CFF',
-  equipamentos: '#2FB4FF',
-  pre_inauguracao: '#16C5C0',
-  pos_inauguracao: '#12B981',
-};
+const RAIO = 52;
+const CIRCUNFERENCIA = 2 * Math.PI * RAIO;
 
 export function PipelineImplantacao({ lojas }: PipelineImplantacaoProps) {
-  // Conta lojas por etapa
-  const contagemPorEtapa = useMemo(() => {
-    const contagem: Record<EtapaImplantacao, number> = {
-      planejamento: 0,
-      aprovacao: 0,
-      obras: 0,
-      equipamentos: 0,
-      pre_inauguracao: 0,
-      pos_inauguracao: 0,
-    };
-
-    lojas.forEach((l) => {
-      if (l.etapa) {
-        contagem[l.etapa]++;
-      }
-    });
-
-    return contagem;
-  }, [lojas]);
-
-  const totalLojas = useMemo(
-    () => Object.values(contagemPorEtapa).reduce((a, b) => a + b, 0),
-    [contagemPorEtapa],
+  const abertas = useMemo(
+    () => lojas.filter((l) => l.etapa && l.situacao_impl !== 'concluida'),
+    [lojas],
   );
 
-  // Dados para o gráfico de barras
-  const dadosBarras = useMemo(
+  const pipe = useMemo(
     () =>
-      ETAPAS_IMPLANTACAO.map(([chave, label]) => ({
+      ETAPAS_IMPLANTACAO.map(([chave, nome]) => ({
         chave,
-        label,
-        valor: contagemPorEtapa[chave],
-        percentual: totalLojas ? Math.round((contagemPorEtapa[chave] / totalLojas) * 100) : 0,
-        cor: CORES_ETAPAS[chave],
+        nome,
+        cor: IMP_COR[chave],
+        q: abertas.filter((l) => l.etapa === chave).length,
       })),
-    [contagemPorEtapa, totalLojas],
+    [abertas],
   );
 
-  // Calcula pontos para o donut chart
-  const DonutChart = () => {
-    const raio = 45;
-    const circunferencia = 2 * Math.PI * raio;
-    let cumulativo = 0;
+  const total = abertas.length;
+  const divisor = total || 1;
 
-    const segmentos = dadosBarras.filter((d) => d.valor > 0).map((d) => {
-      const percentual = totalLojas ? d.valor / totalLojas : 0;
-      const comprimento = circunferencia * percentual;
-      const offset = cumulativo;
-      cumulativo += comprimento;
-
+  const segmentos = pipe
+    .map((x, i) => ({
+      ...x,
+      // soma das etapas anteriores = ponto onde o segmento começa
+      inicio: pipe.slice(0, i).reduce((soma, y) => soma + y.q, 0),
+    }))
+    .filter((x) => x.q > 0)
+    .map((x) => {
+      const comprimento = (x.q / divisor) * CIRCUNFERENCIA;
+      const visivel = Math.max(0, comprimento - 2);
       return {
-        offset,
-        comprimento,
-        cor: d.cor,
-        percentual: Math.round(percentual * 100),
-        valor: d.valor,
+        chave: x.chave,
+        cor: x.cor,
+        tracejado: `${visivel.toFixed(2)} ${(CIRCUNFERENCIA - visivel).toFixed(2)}`,
+        deslocamento: -(x.inicio / divisor) * CIRCUNFERENCIA,
       };
     });
 
-    return (
-      <svg className="pipeline-donut" viewBox="0 0 200 200">
-        <circle
-          cx="100"
-          cy="100"
-          r={raio}
-          fill="none"
-          stroke="var(--cor-suave)"
-          strokeWidth="8"
-        />
-        {segmentos.map((seg, idx) => (
-          <circle
-            key={idx}
-            cx="100"
-            cy="100"
-            r={raio}
-            fill="none"
-            stroke={seg.cor}
-            strokeWidth="8"
-            strokeDasharray={seg.comprimento}
-            strokeDashoffset={-seg.offset}
-            strokeLinecap="round"
-            style={{ transform: 'rotate(-90deg)', transformOrigin: '100px 100px' }}
-          />
-        ))}
-        <text x="100" y="105" textAnchor="middle" className="pipeline-donut__texto">
-          {totalLojas}
-        </text>
-      </svg>
-    );
-  };
-
   return (
-    <section className="pipeline-implantacao">
+    <section className="rd-box imp-pipeline" aria-label="Pipeline de implantação">
       <h2>
-        <Icone name="project" /> Pipeline de implantação
+        <Icone name="sys" /> Pipeline de implantação
       </h2>
-
-      <div className="pipeline-container">
-        <div className="pipeline-barras">
-          <ul className="pipeline-lista">
-            {dadosBarras.map((etapa) => (
-              <li key={etapa.chave} className="pipeline-item">
-                <span className="pipeline-item__label">{etapa.label}</span>
-                <div className="pipeline-item__barra-container">
-                  <div
-                    className="pipeline-item__barra"
-                    style={{
-                      width: `${Math.max(3, etapa.percentual)}%`,
-                      backgroundColor: etapa.cor,
-                    }}
-                  />
-                </div>
-                <span className="pipeline-item__info">
-                  <strong>{etapa.valor}</strong>
-                  <span className="pipeline-item__percentual">({etapa.percentual}%)</span>
+      <div className="imp-pipe">
+        <ul className="rd-bars">
+          {pipe.map((x) => {
+            const pct = Math.round((x.q / divisor) * 100);
+            return (
+              <li key={x.chave}>
+                <span className="rd-bn">{x.nome}</span>
+                <span className="rd-bt">
+                  <i style={{ width: `${x.q ? Math.max(3, pct) : 0}%`, background: x.cor }} />
                 </span>
+                <b>
+                  {x.q} <small>({pct}%)</small>
+                </b>
               </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="pipeline-donut-container">
-          {totalLojas > 0 ? (
-            DonutChart()
-          ) : (
-            <div className="pipeline-vazio">
-              <p>Nenhuma loja em implantação</p>
-            </div>
-          )}
-        </div>
+            );
+          })}
+        </ul>
+        <svg
+          className="imp-don"
+          viewBox="0 0 140 140"
+          role="img"
+          aria-label={`${total} lojas no total`}
+        >
+          <circle cx="70" cy="70" r={RAIO} fill="none" stroke="var(--muted)" strokeWidth="16" />
+          {segmentos.map((s) => (
+            <circle
+              key={s.chave}
+              cx="70"
+              cy="70"
+              r={RAIO}
+              fill="none"
+              stroke={s.cor}
+              strokeWidth="16"
+              strokeDasharray={s.tracejado}
+              strokeDashoffset={s.deslocamento.toFixed(2)}
+              transform="rotate(-90 70 70)"
+            />
+          ))}
+          <text x="70" y="68" textAnchor="middle" className="imp-dn">
+            {total}
+          </text>
+          <text x="70" y="86" textAnchor="middle" className="imp-dl">
+            lojas
+          </text>
+        </svg>
       </div>
     </section>
   );

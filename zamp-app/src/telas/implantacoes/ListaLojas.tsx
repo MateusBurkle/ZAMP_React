@@ -9,7 +9,7 @@
  * - Exibe contagem de pendências por loja
  */
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, type Ref } from 'react';
 import Icone from '../../componentes/Icone.tsx';
 import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
 import {
@@ -32,6 +32,10 @@ interface ListaLojasProps {
   onFiltrosChange: (filtros: FiltrosImplantacoes) => void;
   lojaSelecionada?: string | null;
   onSelecionar: (lojaId: string | null) => void;
+  /** Abre o painel de pendências da loja (seleciona, rola e foca o painel). */
+  onEditarPendencias?: (lojaId: string) => void;
+  /** Ref do título, para a tela levar o foco até a lista (ex.: clique no mapa). */
+  tituloRef?: Ref<HTMLHeadingElement>;
 }
 
 export function ListaLojas({
@@ -41,6 +45,8 @@ export function ListaLojas({
   onFiltrosChange,
   lojaSelecionada,
   onSelecionar,
+  onEditarPendencias,
+  tituloRef,
 }: ListaLojasProps) {
   // Apenas lojas com etapa
   const lojasComEtapa = useMemo(() => lojas.filter((l) => l.etapa), [lojas]);
@@ -88,7 +94,7 @@ export function ListaLojas({
   if (lojasFiltradas.length === 0 && lojasComEtapa.length === 0) {
     return (
       <section className="lista-lojas">
-        <h2>
+        <h2 ref={tituloRef} tabIndex={-1}>
           <Icone name="list" /> Lista de implantações
         </h2>
         <div className="lista-lojas__vazio">
@@ -101,7 +107,7 @@ export function ListaLojas({
   return (
     <section className="lista-lojas">
       <div className="lista-lojas__header">
-        <h2>
+        <h2 ref={tituloRef} tabIndex={-1}>
           <Icone name="list" /> Lista de implantações
           <span className="lista-lojas__contagem">
             ({lojasFiltradas.length}
@@ -314,7 +320,7 @@ export function ListaLojas({
                           </td>
                           <td>
                             {loja.etapa ? (
-                              <span className="lista-lojas__selo-etapa">
+                              <span className={`lista-lojas__selo-etapa lista-lojas__selo-etapa--${loja.etapa}`}>
                                 {ETAPAS_IMPLANTACAO.find((e) => e[0] === loja.etapa)?.[1] || loja.etapa}
                               </span>
                             ) : (
@@ -357,8 +363,9 @@ export function ListaLojas({
                             <button
                               type="button"
                               className="lista-lojas__btn-editar"
-                              aria-label={`Editar ${loja.nome}`}
-                              title="Editar"
+                              onClick={() => (onEditarPendencias ?? onSelecionar)(loja.id)}
+                              aria-label={`Editar pendências de ${loja.nome}`}
+                              title="Editar pendências"
                             >
                               <Icone name="edit" />
                             </button>
@@ -401,7 +408,7 @@ export function ListaLojas({
                       </td>
                       <td>
                         {loja.etapa ? (
-                          <span className="lista-lojas__selo-etapa">
+                          <span className={`lista-lojas__selo-etapa lista-lojas__selo-etapa--${loja.etapa}`}>
                             {ETAPAS_IMPLANTACAO.find((e) => e[0] === loja.etapa)?.[1] || loja.etapa}
                           </span>
                         ) : (
@@ -444,8 +451,9 @@ export function ListaLojas({
                         <button
                           type="button"
                           className="lista-lojas__btn-editar"
-                          aria-label={`Editar ${loja.nome}`}
-                          title="Editar"
+                          onClick={() => (onEditarPendencias ?? onSelecionar)(loja.id)}
+                          aria-label={`Editar pendências de ${loja.nome}`}
+                          title="Editar pendências"
                         >
                           <Icone name="edit" />
                         </button>

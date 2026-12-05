@@ -373,3 +373,63 @@ export function proximasInaugurações(
     .sort((a, b) => (a.inauguracao || '').localeCompare(b.inauguracao || ''))
     .slice(0, limite);
 }
+
+// ========== Próximas inaugurações (lista completa com filtros) ==========
+
+/** Data de hoje (hora local) em AAAA-MM-DD. Função isolada para poder ser injetada em testes. */
+export function hojeISOLocal(): string {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+const ISO_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Todas as inaugurações futuras (data >= hoje), da mais próxima para a mais distante.
+ * Ignora lojas sem data ou com data fora do formato AAAA-MM-DD. Empate: ordem por nome.
+ */
+export function inauguracoesFuturas(lojas: Loja[], hoje: string): Loja[] {
+  return lojas
+    .filter((l) => !!l.inauguracao && ISO_DATA.test(l.inauguracao) && l.inauguracao >= hoje)
+    .sort(
+      (a, b) =>
+        (a.inauguracao as string).localeCompare(b.inauguracao as string) ||
+        a.nome.localeCompare(b.nome, 'pt-BR'),
+    );
+}
+
+export interface FiltroInauguracao {
+  ano: string;
+  mes: string;
+  dia: string;
+}
+
+export const FILTRO_INAUGURACAO_VAZIO: FiltroInauguracao = { ano: '', mes: '', dia: '' };
+
+/** Aplica ano, mês e dia (combinados). Dia só vale com mês e ano escolhidos. */
+export function filtrarInauguracoes(lojas: Loja[], f: FiltroInauguracao): Loja[] {
+  return lojas.filter((l) => {
+    const [a, m, d] = (l.inauguracao || '').split('-');
+    if (f.ano && a !== f.ano) return false;
+    if (f.mes && m !== f.mes) return false;
+    if (f.mes && f.dia && d !== f.dia) return false;
+    return true;
+  });
+}
+
+/** Valores distintos (ordenados) de ano, mês ou dia existentes nas lojas, dado o filtro acima deles. */
+export function opcoesInauguracao(
+  lojas: Loja[],
+  nivel: 'ano' | 'mes' | 'dia',
+  f: FiltroInauguracao,
+): string[] {
+  const base = filtrarInauguracoes(
+    lojas,
+    nivel === 'ano' ? FILTRO_INAUGURACAO_VAZIO : nivel === 'mes' ? { ano: f.ano, mes: '', dia: '' } : { ano: f.ano, mes: f.mes, dia: '' },
+  );
+  const idx = nivel === 'ano' ? 0 : nivel === 'mes' ? 1 : 2;
+  const set = new Set(base.map((l) => (l.inauguracao as string).split('-')[idx] as string));
+  return Array.from(set).sort();
+}

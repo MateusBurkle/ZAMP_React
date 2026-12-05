@@ -30,6 +30,29 @@
   opacity: 0.7;
 }
 
+/* Área de toque mínima de 44x44 em telas pequenas (visual do desktop inalterado) */
+@media (max-width: 640px) {
+  .imp-fechar-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .imp-pend .pd-ck {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .imp-pend .pd-i .fx-tool {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* Layout responsivo para formulário */
 @media (max-width: 900px) {
   .pd-form {
@@ -38,5 +61,24 @@
 
   .pd-f1 {
     grid-column: 1 / -1;
+  }
+}
+
+/* Telas pequenas: campos em coluna única, com 44px de altura e texto inteiro */
+@media (max-width: 640px) {
+  .pd-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pd-form .ia-in,
+  .pd-form .sel4 {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .pd-form .btn3.pri {
+    min-height: 44px;
+    width: 100%;
+    justify-content: center;
   }
 }
