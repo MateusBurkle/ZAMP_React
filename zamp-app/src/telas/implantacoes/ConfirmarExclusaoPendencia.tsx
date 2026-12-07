@@ -71,14 +71,15 @@ export function ConfirmarExclusaoPendencia({
               <Icone name="alert" />
               <div>
                 <strong>Atenção!</strong>
-                <p>Esta pendência é marcada como crítica. Excluir pode impactar o cronograma da implantação.</p>
+                <p>
+                  Esta pendência é marcada como crítica. Excluir pode impactar o cronograma da
+                  implantação.
+                </p>
               </div>
             </div>
           )}
 
-          <p className="confirmar-exclusao__aviso">
-            Esta ação não pode ser desfeita.
-          </p>
+          <p className="confirmar-exclusao__aviso">Esta ação não pode ser desfeita.</p>
         </div>
 
         <div className="confirmar-exclusao__acoes">
@@ -96,15 +97,7 @@ export function ConfirmarExclusaoPendencia({
             onClick={aoConfirmar}
             disabled={excluindo}
           >
-            {excluindo ? (
-              <>
-                ⟳ Excluindo…
-              </>
-            ) : (
-              <>
-                🗑️ Excluir
-              </>
-            )}
+            {excluindo ? <>⟳ Excluindo…</> : <>🗑️ Excluir</>}
           </button>
         </div>
       </div>

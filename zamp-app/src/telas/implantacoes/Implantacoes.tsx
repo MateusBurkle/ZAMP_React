@@ -13,10 +13,7 @@ import {
   reabrirPendencia,
 } from '../../servicos/lojas-servico.ts';
 import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
-import {
-  FILTROS_INICIAIS,
-  type FiltrosImplantacoes,
-} from './implantacoes-utilitarios.ts';
+import { FILTROS_INICIAIS, type FiltrosImplantacoes } from './implantacoes-utilitarios.ts';
 import Cabecalho from './Cabecalho.tsx';
 import { KpisStatus } from './KpisStatus.tsx';
 import { CardsAtencao } from './CardsAtencao.tsx';
@@ -128,9 +125,7 @@ function Implantacoes() {
   }
 
   const lojaAtual = lojas.find((l) => l.id === lojaSelecionada);
-  const pendenciasLoja = lojaAtual
-    ? pendencias.filter((p) => p.loja_id === lojaAtual.id)
-    : [];
+  const pendenciasLoja = lojaAtual ? pendencias.filter((p) => p.loja_id === lojaAtual.id) : [];
 
   return (
     <div className="implantacoes">
@@ -141,22 +136,13 @@ function Implantacoes() {
       />
 
       {/* Exige atenção agora */}
-      <CardsAtencao
-        lojas={lojas}
-        pendencias={pendencias}
-        onSelecionar={setLojaSelecionada}
-      />
+      <CardsAtencao lojas={lojas} pendencias={pendencias} onSelecionar={setLojaSelecionada} />
 
       {/* Indicadores de status (KPIs) */}
       <KpisStatus lojas={lojas} pendencias={pendencias} />
 
       {/* Mapa em faixa única (mapa + ranking lado a lado), sem coluna vizinha que gere vazio */}
-      <MapaSecao
-        lojas={lojas}
-        uf={filtros.uf}
-        onUfChange={aoMudarUf}
-        onIrParaLista={irParaLista}
-      />
+      <MapaSecao lojas={lojas} uf={filtros.uf} onUfChange={aoMudarUf} onIrParaLista={irParaLista} />
 
       {/* Pipeline e Próximas inaugurações lado a lado, no topo da mesma linha */}
       <div className="implantacoes-g2">
@@ -173,9 +159,7 @@ function Implantacoes() {
           onCriar={(categoria) =>
             setFormularioPendencia({ modo: 'criar', lojaId: lojaAtual.id, categoria })
           }
-          onEditar={(p) =>
-            setFormularioPendencia({ modo: 'editar', pendencia: p })
-          }
+          onEditar={(p) => setFormularioPendencia({ modo: 'editar', pendencia: p })}
           onExcluir={(p) => setExclusaoPendencia({ pendencia: p })}
           onConcluir={async (id) => {
             await concluirPendencia(id);

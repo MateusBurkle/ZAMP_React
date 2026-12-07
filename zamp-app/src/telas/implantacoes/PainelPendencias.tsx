@@ -123,9 +123,7 @@ export function PainelPendencias({
       <h2>
         <Icone name="flag" />
         Pendências · {loja.nome}
-        <span className="cap3">
-          ({contagemAberta} em aberto)
-        </span>
+        <span className="cap3">({contagemAberta} em aberto)</span>
         <button
           type="button"
           className="imp-fechar-btn"
@@ -163,9 +161,7 @@ export function PainelPendencias({
                   {p.critica && <span className="imp-tag bad">Crítica</span>}
                   {p.pos_inauguracao && <span className="imp-tag info">Pós-inauguração</span>}
                   {p.prazo ? (
-                    <span
-                      className={`imp-dt ${isPrazoVencido(p.prazo) ? 'late' : ''}`}
-                    >
+                    <span className={`imp-dt ${isPrazoVencido(p.prazo) ? 'late' : ''}`}>
                       <Icone name="calendar" />
                       {isPrazoVencido(p.prazo) ? 'Vencida · ' : ''}
                       {formatarData(p.prazo)}
@@ -216,7 +212,9 @@ export function PainelPendencias({
               id="pd-c"
               className="sel4"
               value={formData.categoria}
-              onChange={(e) => setFormData({ ...formData, categoria: e.target.value as CategoriaPendencia })}
+              onChange={(e) =>
+                setFormData({ ...formData, categoria: e.target.value as CategoriaPendencia })
+              }
             >
               {CATEGORIAS_PENDENCIA.map(([k, n]) => (
                 <option key={k} value={k}>

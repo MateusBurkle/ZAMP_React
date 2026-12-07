@@ -34,8 +34,18 @@ interface ProximasInauguraclesProps {
 }
 
 const NOMES_MES = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
 ];
 
 const CORES_RISCO = {
@@ -69,7 +79,8 @@ export function ProximasInauguracles({
 
   const titulo = (
     <h2>
-      <Icone name="calendar" /> Próximas inaugurações    </h2>
+      <Icone name="calendar" /> Próximas inaugurações{' '}
+    </h2>
   );
 
   if (futuras.length === 0) {
@@ -87,7 +98,11 @@ export function ProximasInauguracles({
     <section className="proximas-inauguracles">
       {titulo}
 
-      <div className="proximas-inauguracles__filtros" role="group" aria-label="Filtrar inaugurações por data">
+      <div
+        className="proximas-inauguracles__filtros"
+        role="group"
+        aria-label="Filtrar inaugurações por data"
+      >
         <label className="proximas-inauguracles__campo" htmlFor={`${idBase}-ano`}>
           Ano
           <select
@@ -98,7 +113,9 @@ export function ProximasInauguracles({
           >
             <option value="">Todos</option>
             {anos.map((a) => (
-              <option key={a} value={a}>{a}</option>
+              <option key={a} value={a}>
+                {a}
+              </option>
             ))}
           </select>
         </label>
@@ -113,7 +130,9 @@ export function ProximasInauguracles({
           >
             <option value="">Todos</option>
             {meses.map((m) => (
-              <option key={m} value={m}>{NOMES_MES[Number(m) - 1] ?? m}</option>
+              <option key={m} value={m}>
+                {NOMES_MES[Number(m) - 1] ?? m}
+              </option>
             ))}
           </select>
         </label>
@@ -129,7 +148,9 @@ export function ProximasInauguracles({
           >
             <option value="">{filtro.mes ? 'Todos' : 'Escolha o mês'}</option>
             {dias.map((d) => (
-              <option key={d} value={d}>{d}</option>
+              <option key={d} value={d}>
+                {d}
+              </option>
             ))}
           </select>
         </label>
@@ -158,9 +179,7 @@ export function ProximasInauguracles({
                 onClick={() => onSelecionar?.(loja.id)}
                 aria-label={`Selecionar ${loja.nome}`}
               >
-                <div className="proximas-inauguracles__marca">
-                  {ini(loja.marca || '') || '—'}
-                </div>
+                <div className="proximas-inauguracles__marca">{ini(loja.marca || '') || '—'}</div>
 
                 <div className="proximas-inauguracles__info">
                   <div className="proximas-inauguracles__nome">{loja.nome}</div>

@@ -8,7 +8,16 @@ const HOJE = '2026-12-04';
 const hoje = () => HOJE;
 
 function loja(id: string, nome: string, inauguracao?: string): Loja {
-  return { id, nome, uf: 'SP', cidade: 'Barueri', codigo: id, situacao: 'implantacao', etapa: 'obras', inauguracao } as Loja;
+  return {
+    id,
+    nome,
+    uf: 'SP',
+    cidade: 'Barueri',
+    codigo: id,
+    situacao: 'implantacao',
+    etapa: 'obras',
+    inauguracao,
+  } as Loja;
 }
 
 const LOJAS: Loja[] = [
@@ -37,7 +46,9 @@ describe('ProximasInauguracles', () => {
     ]);
     expect(screen.queryByText('Loja Passada')).not.toBeInTheDocument();
     expect(screen.getByText('04/12/2026')).toBeInTheDocument();
-    expect(screen.getAllByRole('status').some((s) => s.textContent === '5 inaugurações')).toBe(true);
+    expect(screen.getAllByRole('status').some((s) => s.textContent === '5 inaugurações')).toBe(
+      true,
+    );
   });
 
   it('não exibe o link "Ver todas" (com lista e no estado vazio)', () => {
@@ -57,15 +68,27 @@ describe('ProximasInauguracles', () => {
     const mes = screen.getByLabelText('Mês');
     const dia = screen.getByLabelText('Dia');
     expect(dia).toBeDisabled();
-    expect(within(ano).getAllByRole('option').map((o) => o.textContent)).toEqual(['Todos', '2026', '2027']);
+    expect(
+      within(ano)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Todos', '2026', '2027']);
 
     await u.selectOptions(ano, '2027');
-    expect(within(mes).getAllByRole('option').map((o) => o.textContent)).toEqual(['Todos', 'Janeiro', 'Março']);
+    expect(
+      within(mes)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Todos', 'Janeiro', 'Março']);
     expect(dia).toBeDisabled();
 
     await u.selectOptions(mes, '01');
     expect(dia).toBeEnabled();
-    expect(within(dia).getAllByRole('option').map((o) => o.textContent)).toEqual(['Todos', '20', '25']);
+    expect(
+      within(dia)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Todos', '20', '25']);
     expect(nomes()).toEqual(['Selecionar Loja Janeiro 20', 'Selecionar Loja Janeiro 25']);
 
     await u.selectOptions(dia, '25');
@@ -119,7 +142,9 @@ describe('ProximasInauguracles', () => {
   it('chama onSelecionar ao clicar em uma loja', async () => {
     const u = userEvent.setup();
     const ids: string[] = [];
-    render(<ProximasInauguracles lojas={LOJAS} obterHoje={hoje} onSelecionar={(i) => ids.push(i)} />);
+    render(
+      <ProximasInauguracles lojas={LOJAS} obterHoje={hoje} onSelecionar={(i) => ids.push(i)} />,
+    );
     await u.click(screen.getByRole('button', { name: 'Selecionar Loja Hoje' }));
     expect(ids).toEqual(['c']);
   });

@@ -23,12 +23,12 @@ export function ini(texto: string): string {
 
 /** Cores padrão das etapas de implantação */
 export const IMP_COR = {
-  planejamento: '#8B7DFF',       // roxo
-  aprovacao: '#5B8CFF',          // azul
-  obras: '#B15CFF',              // magenta
-  equipamentos: '#2FB4FF',       // ciano
-  pre_inauguracao: '#16C5C0',    // turquesa
-  pos_inauguracao: '#12B981',    // verde
+  planejamento: '#8B7DFF', // roxo
+  aprovacao: '#5B8CFF', // azul
+  obras: '#B15CFF', // magenta
+  equipamentos: '#2FB4FF', // ciano
+  pre_inauguracao: '#16C5C0', // turquesa
+  pos_inauguracao: '#12B981', // verde
 } as const;
 
 // ========== Tipos de suporte ==========
@@ -93,9 +93,7 @@ export function contarPendenciasVencidas(
   hoje?: string,
 ): number {
   const dataHoje = hoje || new Date().toISOString().split('T')[0] || '';
-  return pendencias.filter(
-    (p) => p.prazo && p.prazo < dataHoje && !p.concluida,
-  ).length;
+  return pendencias.filter((p) => p.prazo && p.prazo < dataHoje && !p.concluida).length;
 }
 
 /** Conta pendências pós-inauguração (lojas em pos_inauguracao que têm pendências não concluídas) */
@@ -108,9 +106,7 @@ export function contarPendenciasPosPosInauguracao(
       .filter((l) => l.situacao_impl === 'concluida' || l.etapa === 'pos_inauguracao')
       .map((l) => l.id),
   );
-  return pendencias.filter(
-    (p) => lojasPos.has(p.loja_id) && !p.concluida,
-  ).length;
+  return pendencias.filter((p) => lojasPos.has(p.loja_id) && !p.concluida).length;
 }
 
 /** Conta itens que precisam de atenção: pendências críticas não concluídas + lojas em risco */
@@ -150,9 +146,7 @@ export function calcularScoreAtencao(
 
   if (pendenciasAbertasOuCriticas.length > 0) {
     score += Math.min(20, pendenciasAbertasOuCriticas.length * 5);
-    mensagens.push(
-      ['bad', `${pendenciasAbertasOuCriticas.length} pendência(s) crítica(s)`],
-    );
+    mensagens.push(['bad', `${pendenciasAbertasOuCriticas.length} pendência(s) crítica(s)`]);
   }
 
   // Verificar atrasos de inauguração e prazos futuros
@@ -160,20 +154,38 @@ export function calcularScoreAtencao(
   if (dias !== null && dias < 0 && loja.etapa !== 'pos_inauguracao') {
     // Inauguração atrasada
     mensagens.push(['bad', `Inauguração atrasada há ${-dias} dia${dias === -1 ? '' : 's'}`]);
-  } else if (dias !== null && dias >= 0 && dias <= 7 && loja.etapa && ['planejamento', 'aprovacao', 'obras', 'equipamentos'].includes(loja.etapa)) {
+  } else if (
+    dias !== null &&
+    dias >= 0 &&
+    dias <= 7 &&
+    loja.etapa &&
+    ['planejamento', 'aprovacao', 'obras', 'equipamentos'].includes(loja.etapa)
+  ) {
     // Inauguração próxima (até 7 dias)
-    mensagens.push(['warn', dias === 0 ? 'Inaugura hoje' : `Inaugura em ${dias} dia${dias === 1 ? '' : 's'}`]);
+    mensagens.push([
+      'warn',
+      dias === 0 ? 'Inaugura hoje' : `Inaugura em ${dias} dia${dias === 1 ? '' : 's'}`,
+    ]);
   }
 
   // Verificar pendências de montadora vencidas
-  if (pendenciasLoja.some((p) => p.categoria === 'montadora' && !p.concluida && p.prazo && p.prazo < dataHoje)) {
+  if (
+    pendenciasLoja.some(
+      (p) => p.categoria === 'montadora' && !p.concluida && p.prazo && p.prazo < dataHoje,
+    )
+  ) {
     mensagens.push(['warn', 'Montadora atrasada']);
   }
 
   // Verificar pendências vencidas
-  const vencidas = pendenciasLoja.filter((p) => !p.concluida && p.prazo && p.prazo < dataHoje).length;
+  const vencidas = pendenciasLoja.filter(
+    (p) => !p.concluida && p.prazo && p.prazo < dataHoje,
+  ).length;
   if (vencidas > 0) {
-    mensagens.push(['warn', `${vencidas} pendência${vencidas === 1 ? '' : 's'} vencida${vencidas === 1 ? '' : 's'}`]);
+    mensagens.push([
+      'warn',
+      `${vencidas} pendência${vencidas === 1 ? '' : 's'} vencida${vencidas === 1 ? '' : 's'}`,
+    ]);
   }
 
   // Documentação pendente (info)
@@ -209,16 +221,12 @@ export function filtrarPorEstado(lojas: Loja[], uf: string): Loja[] {
 
 export function filtrarPorCliente(lojas: Loja[], cliente: string): Loja[] {
   if (!cliente) return lojas;
-  return lojas.filter((l) =>
-    l.cliente?.toLowerCase().includes(cliente.toLowerCase()),
-  );
+  return lojas.filter((l) => l.cliente?.toLowerCase().includes(cliente.toLowerCase()));
 }
 
 export function filtrarPorMarca(lojas: Loja[], marca: string): Loja[] {
   if (!marca) return lojas;
-  return lojas.filter((l) =>
-    l.marca?.toLowerCase().includes(marca.toLowerCase()),
-  );
+  return lojas.filter((l) => l.marca?.toLowerCase().includes(marca.toLowerCase()));
 }
 
 export function filtrarPorEtapa(lojas: Loja[], etapa: string): Loja[] {
@@ -233,9 +241,7 @@ export function filtrarPorRisco(lojas: Loja[], risco: string): Loja[] {
 
 export function filtrarPorMontadora(lojas: Loja[], montadora: string): Loja[] {
   if (!montadora) return lojas;
-  return lojas.filter((l) =>
-    l.montadora?.toLowerCase().includes(montadora.toLowerCase()),
-  );
+  return lojas.filter((l) => l.montadora?.toLowerCase().includes(montadora.toLowerCase()));
 }
 
 export function filtrarPorSituacao(lojas: Loja[], situacao: string): Loja[] {
@@ -362,11 +368,7 @@ export function formatarData(data: string): string {
 }
 
 /** Retorna N lojas com data de inauguração mais próxima */
-export function proximasInaugurações(
-  lojas: Loja[],
-  limite: number = 5,
-  hoje?: string,
-): Loja[] {
+export function proximasInaugurações(lojas: Loja[], limite: number = 5, hoje?: string): Loja[] {
   const h = hoje || new Date().toISOString().split('T')[0] || '';
   return lojas
     .filter((l) => l.inauguracao && l.inauguracao >= h)
@@ -427,7 +429,11 @@ export function opcoesInauguracao(
 ): string[] {
   const base = filtrarInauguracoes(
     lojas,
-    nivel === 'ano' ? FILTRO_INAUGURACAO_VAZIO : nivel === 'mes' ? { ano: f.ano, mes: '', dia: '' } : { ano: f.ano, mes: f.mes, dia: '' },
+    nivel === 'ano'
+      ? FILTRO_INAUGURACAO_VAZIO
+      : nivel === 'mes'
+        ? { ano: f.ano, mes: '', dia: '' }
+        : { ano: f.ano, mes: f.mes, dia: '' },
   );
   const idx = nivel === 'ano' ? 0 : nivel === 'mes' ? 1 : 2;
   const set = new Set(base.map((l) => (l.inauguracao as string).split('-')[idx] as string));

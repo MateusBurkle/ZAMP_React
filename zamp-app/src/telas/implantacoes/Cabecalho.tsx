@@ -32,9 +32,7 @@ function Cabecalho({ onNovaImplantacao, podeEditar = false }: CabecalhoProps) {
           </div>
           <div className="cabecalho-titulo">
             <h1>Implantações</h1>
-            <p>
-              Acompanhe lojas em implantação, riscos, prazos e distribuição geográfica.
-            </p>
+            <p>Acompanhe lojas em implantação, riscos, prazos e distribuição geográfica.</p>
           </div>
         </div>
 

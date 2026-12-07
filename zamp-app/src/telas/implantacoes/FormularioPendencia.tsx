@@ -255,15 +255,7 @@ export function FormularioPendencia({
               className="formulario-pendencia__btn formulario-pendencia__btn-salvar"
               disabled={salvando}
             >
-              {salvando ? (
-                <>
-                  ⟳ Salvando…
-                </>
-              ) : (
-                <>
-                  Salvar
-                </>
-              )}
+              {salvando ? <>⟳ Salvando…</> : <>Salvar</>}
             </button>
           </div>
         </form>

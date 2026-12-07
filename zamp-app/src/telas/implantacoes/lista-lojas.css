@@ -227,10 +227,12 @@
   border-color: var(--cor-primaria);
 }
 
-.lista-lojas__radio[aria-pressed="true"] {
+.lista-lojas__radio[aria-pressed='true'] {
   background: var(--cor-primaria);
   border-color: var(--cor-primaria);
-  box-shadow: 0 0 0 2px var(--cor-cartao), 0 0 0 4px var(--cor-primaria);
+  box-shadow:
+    0 0 0 2px var(--cor-cartao),
+    0 0 0 4px var(--cor-primaria);
 }
 
 /* Nome da loja (clicável) - Cor escura, não roxo */
@@ -255,12 +257,12 @@
   font-weight: 600;
   white-space: nowrap;
   background: rgba(244, 63, 94, 0.14);
-  color: #BE123C;
+  color: #be123c;
   border: 1px solid rgba(244, 63, 94, 0.35);
 }
 
 [data-mode='dark'] .lista-lojas__selo-escalada {
-  color: #FDA4AF;
+  color: #fda4af;
 }
 
 .lista-lojas__btn-loja {
@@ -350,22 +352,52 @@
   font-weight: 500;
   white-space: nowrap;
   background: rgba(47, 107, 255, 0.14);
-  color: #2457D6;
+  color: #2457d6;
 }
 
-.lista-lojas__selo-etapa--planejamento { background: rgba(139, 125, 255, 0.18); color: #5B4BE0; }
-.lista-lojas__selo-etapa--aprovacao { background: rgba(91, 140, 255, 0.18); color: #2457D6; }
-.lista-lojas__selo-etapa--obras { background: rgba(177, 92, 255, 0.18); color: #8A2BD6; }
-.lista-lojas__selo-etapa--equipamentos { background: rgba(47, 180, 255, 0.18); color: #0A6AA3; }
-.lista-lojas__selo-etapa--pre_inauguracao { background: rgba(22, 197, 192, 0.18); color: #0B6F6B; }
-.lista-lojas__selo-etapa--pos_inauguracao { background: rgba(18, 185, 129, 0.18); color: #047857; }
+.lista-lojas__selo-etapa--planejamento {
+  background: rgba(139, 125, 255, 0.18);
+  color: #5b4be0;
+}
+.lista-lojas__selo-etapa--aprovacao {
+  background: rgba(91, 140, 255, 0.18);
+  color: #2457d6;
+}
+.lista-lojas__selo-etapa--obras {
+  background: rgba(177, 92, 255, 0.18);
+  color: #8a2bd6;
+}
+.lista-lojas__selo-etapa--equipamentos {
+  background: rgba(47, 180, 255, 0.18);
+  color: #0a6aa3;
+}
+.lista-lojas__selo-etapa--pre_inauguracao {
+  background: rgba(22, 197, 192, 0.18);
+  color: #0b6f6b;
+}
+.lista-lojas__selo-etapa--pos_inauguracao {
+  background: rgba(18, 185, 129, 0.18);
+  color: #047857;
+}
 
-[data-mode='dark'] .lista-lojas__selo-etapa--planejamento { color: #C4BBFF; }
-[data-mode='dark'] .lista-lojas__selo-etapa--aprovacao { color: #A9C3FF; }
-[data-mode='dark'] .lista-lojas__selo-etapa--obras { color: #DDB0FF; }
-[data-mode='dark'] .lista-lojas__selo-etapa--equipamentos { color: #8DD8FF; }
-[data-mode='dark'] .lista-lojas__selo-etapa--pre_inauguracao { color: #6FE7E2; }
-[data-mode='dark'] .lista-lojas__selo-etapa--pos_inauguracao { color: #6EE7B7; }
+[data-mode='dark'] .lista-lojas__selo-etapa--planejamento {
+  color: #c4bbff;
+}
+[data-mode='dark'] .lista-lojas__selo-etapa--aprovacao {
+  color: #a9c3ff;
+}
+[data-mode='dark'] .lista-lojas__selo-etapa--obras {
+  color: #ddb0ff;
+}
+[data-mode='dark'] .lista-lojas__selo-etapa--equipamentos {
+  color: #8dd8ff;
+}
+[data-mode='dark'] .lista-lojas__selo-etapa--pre_inauguracao {
+  color: #6fe7e2;
+}
+[data-mode='dark'] .lista-lojas__selo-etapa--pos_inauguracao {
+  color: #6ee7b7;
+}
 
 /* Data com ícone calendário */
 
@@ -402,25 +434,25 @@
 
 .lista-lojas__selo-risco--medio {
   background: rgba(245, 158, 11, 0.16);
-  color: #92400E;
+  color: #92400e;
 }
 
 .lista-lojas__selo-risco--alto {
   background: rgba(244, 63, 94, 0.14);
-  color: #BE123C;
+  color: #be123c;
 }
 
 [data-mode='dark'] .lista-lojas__selo-risco--baixo,
 [data-mode='dark'] .lista-lojas__selo-situacao--ativa {
-  color: #6EE7B7;
+  color: #6ee7b7;
 }
 
 [data-mode='dark'] .lista-lojas__selo-risco--medio {
-  color: #FCD34D;
+  color: #fcd34d;
 }
 
 [data-mode='dark'] .lista-lojas__selo-risco--alto {
-  color: #FDA4AF;
+  color: #fda4af;
 }
 
 /* Selos de situação */
@@ -438,12 +470,12 @@
 
 .lista-lojas__selo-situacao--em_aberto {
   background: rgba(47, 107, 255, 0.14);
-  color: #2457D6;
+  color: #2457d6;
 }
 
 .lista-lojas__selo-situacao--em_implantacao {
   background: rgba(47, 107, 255, 0.14);
-  color: #2457D6;
+  color: #2457d6;
 }
 
 .lista-lojas__selo-situacao--ativa {

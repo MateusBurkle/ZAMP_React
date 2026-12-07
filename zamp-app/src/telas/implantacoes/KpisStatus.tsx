@@ -42,13 +42,13 @@ export function KpisStatus({ lojas, pendencias }: KpisStatusProps) {
   // Mapear cores: purple → v, gray → g, blue → b, red → r, orange → o, magenta → m
   const corParaClasse = (cor: string): string => {
     const mapa: { [key: string]: string } = {
-      'purple': 'v',
-      'gray': 'g',
-      'blue': 'b',
-      'red': 'r',
-      'orange': 'o',
-      'magenta': 'm',
-      'green': 'g',
+      purple: 'v',
+      gray: 'g',
+      blue: 'b',
+      red: 'r',
+      orange: 'o',
+      magenta: 'm',
+      green: 'g',
     };
     return mapa[cor] || 'v';
   };

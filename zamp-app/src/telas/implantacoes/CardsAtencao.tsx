@@ -37,7 +37,8 @@ export function CardsAtencao({ lojas, pendencias, onSelecionar }: CardsAtencaoPr
   }
 
   // Determina se tem mensagens críticas (bad) para definir classe do card
-  const temMensagensCriticas = (msgs: Array<[string, string]>) => msgs.some(([tipo]) => tipo === 'bad');
+  const temMensagensCriticas = (msgs: Array<[string, string]>) =>
+    msgs.some(([tipo]) => tipo === 'bad');
 
   return (
     <section aria-label="Exige atenção agora">
@@ -58,7 +59,10 @@ export function CardsAtencao({ lojas, pendencias, onSelecionar }: CardsAtencaoPr
             onClick={() => onSelecionar?.(loja.id)}
             aria-label={`Selecionar ${loja.nome}`}
           >
-            <div className={`imp-br sc${rdCor(loja.marca || '')}`} title={loja.marca || 'Sem marca'}>
+            <div
+              className={`imp-br sc${rdCor(loja.marca || '')}`}
+              title={loja.marca || 'Sem marca'}
+            >
               {ini(loja.marca || '') || '—'}
             </div>
             <div className="imp-at-t">

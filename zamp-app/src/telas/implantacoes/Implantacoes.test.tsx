@@ -84,9 +84,7 @@ describe('Implantacoes - Testes de Integração', () => {
     vi.mocked(lojasServico.listarLojas).mockReturnValue(
       new Promise(() => {}), // nunca resolve
     );
-    vi.mocked(lojasServico.listarPendencias).mockReturnValue(
-      new Promise(() => {}),
-    );
+    vi.mocked(lojasServico.listarPendencias).mockReturnValue(new Promise(() => {}));
 
     render(<Implantacoes />);
 
@@ -125,9 +123,7 @@ describe('Implantacoes - Testes de Integração', () => {
   });
 
   it('deve exibir mensagem de erro se falhar ao carregar', async () => {
-    vi.mocked(lojasServico.listarLojas).mockRejectedValue(
-      new Error('Erro ao carregar lojas'),
-    );
+    vi.mocked(lojasServico.listarLojas).mockRejectedValue(new Error('Erro ao carregar lojas'));
     vi.mocked(lojasServico.listarPendencias).mockResolvedValue([]);
 
     render(<Implantacoes />);
@@ -160,13 +156,16 @@ describe('Implantacoes - Testes de Integração', () => {
 
     // Aguardar que o painel de pendências apareça
     // O painel aparece após loja ser selecionada
-    await waitFor(() => {
-      // Procurar por texto que indique que pendências foram carregadas
-      const pendenciaTextos = screen.queryAllByText((_, element) => {
-        return element?.textContent?.includes('Enviar planta baixa') ?? false;
-      });
-      expect(pendenciaTextos.length).toBeGreaterThan(0);
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        // Procurar por texto que indique que pendências foram carregadas
+        const pendenciaTextos = screen.queryAllByText((_, element) => {
+          return element?.textContent?.includes('Enviar planta baixa') ?? false;
+        });
+        expect(pendenciaTextos.length).toBeGreaterThan(0);
+      },
+      { timeout: 3000 },
+    );
   });
 
   it.skip('[Teste 2] deve exibir botões de criação de pendência após selecionar loja', async () => {
@@ -224,14 +223,17 @@ describe('Implantacoes - Testes de Integração', () => {
     await user.click(botaoClique);
 
     // Aguardar que pendências apareçam
-    await waitFor(() => {
-      // Procurar por categorias nas pendências exibidas
-      const categoryElements = screen.queryAllByText((_, element) => {
-        const text = element?.textContent?.toUpperCase() || '';
-        return text.includes('DOCUMENTAÇÃO') || text.includes('LICENÇAS');
-      });
-      expect(categoryElements.length).toBeGreaterThan(0);
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        // Procurar por categorias nas pendências exibidas
+        const categoryElements = screen.queryAllByText((_, element) => {
+          const text = element?.textContent?.toUpperCase() || '';
+          return text.includes('DOCUMENTAÇÃO') || text.includes('LICENÇAS');
+        });
+        expect(categoryElements.length).toBeGreaterThan(0);
+      },
+      { timeout: 3000 },
+    );
   });
 
   it.skip('[Teste 4] deve ter botões de editar para pendências', async () => {
@@ -461,7 +463,9 @@ describe('Implantacoes - Testes de Integração', () => {
       expect(rolar).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
       expect(titulo()).toHaveFocus();
       expect(titulo()).toHaveAttribute('tabindex', '-1');
-      expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain('1 implantação em Rio de Janeiro.');
+      expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain(
+        '1 implantação em Rio de Janeiro.',
+      );
     });
 
     it('Enter e Espaço no estado têm o mesmo efeito do clique', async () => {
@@ -514,7 +518,9 @@ describe('Implantacoes - Testes de Integração', () => {
       const { rolar, user } = await abrir();
       await user.click(screen.getByRole('button', { name: /^Acre:/ }));
       expect(rolar).not.toHaveBeenCalled();
-      expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain('Nenhuma implantação em Acre.');
+      expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain(
+        'Nenhuma implantação em Acre.',
+      );
       expect(screen.getByText('Nenhuma implantação neste filtro.')).toBeInTheDocument();
     });
   });
