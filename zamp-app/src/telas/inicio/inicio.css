@@ -680,25 +680,4 @@ a.b3:hover {
   }
 }
 
-/* Indicadores clicáveis (Procedimentos, Gravações, Demandas): o cartão inteiro é um link.
- * Mesmo visual do .rd-kpi; só acrescenta cursor, hover e foco visível (contorno 2px primário). */
-.rd-kpi.rd-kpi-link {
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
-}
-
-.rd-kpi.rd-kpi-link:hover {
-  border-color: var(--primary);
-  box-shadow:
-    0 0 0 1px var(--primary),
-    var(--rd-sh);
-}
-
-.rd-kpi.rd-kpi-link:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
+/* Indicadores clicáveis (.rd-kpi.rd-kpi-link): regras em src/estilos/indicadores.css. */

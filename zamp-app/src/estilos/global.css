@@ -7,6 +7,9 @@
 /* Importa todas as classes do protótipo (.imp-*, .rd-ki, .sc0–sc5, etc.) - DEVE VIR PRIMEIRO */
 @import '../../../css/style.css';
 
+/* Regras comuns de indicadores (.rd-kpi.rd-kpi-link). */
+@import './indicadores.css';
+
 *,
 *::before,
 *::after {

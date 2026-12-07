@@ -2,6 +2,7 @@
  * Tela: Biblioteca de procedimentos
  * Rota: /biblioteca
  * Lista e busca de procedimentos do catálogo e do time
+ * Filtro de sistema na URL: /biblioteca?sistema=<id do sistema> (ex.: ?sistema=power-bi)
  * Referência: referencia/telas/biblioteca.js, telas_zamp/03-procedimentos/lista.html
  *
  * Todas as classes (.h4x, .rd-kpi, .pc2-*, .list-bar, .pg2...) vêm de css/style.css,
@@ -10,7 +11,7 @@
 
 import { useState, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { CartaoProcedimento } from '../../componentes/CartaoProcedimento.tsx';
 import {
   obterProcedimentosDaBiblioteca,
@@ -37,9 +38,11 @@ type FiltroKpi = '' | 'confirmados' | 'pendentes' | 'revisao';
 interface FiltrosAtivos {
   termo: string;
   categoria: string;
-  sistema: string;
   validacao: Validacao;
 }
+
+/** Nome do parâmetro de URL do filtro de sistema; o valor é o id do sistema (sistemas.json). */
+const PARAM_SISTEMA = 'sistema';
 
 const ITENS_POR_PAGINA = 12;
 
@@ -48,9 +51,10 @@ export default function Biblioteca() {
   const [filtros, setFiltros] = useState<FiltrosAtivos>({
     termo: '',
     categoria: '',
-    sistema: '',
     validacao: '',
   });
+  // O filtro de sistema vive na URL (?sistema=<id>), para a tela Sistemas abrir a lista já filtrada.
+  const [searchParams, setSearchParams] = useSearchParams();
   const [filtroKpi, setFiltroKpi] = useState<FiltroKpi>('');
   const [pagina, setPagina] = useState(1);
   const [favoritos, setFavoritos] = useState<string[]>(listarFavoritos);
@@ -61,6 +65,20 @@ export default function Biblioteca() {
   const todosProcedimentos = useMemo(() => obterProcedimentosDaBiblioteca(), []);
   const categorias = useMemo(() => obterCategorias(todosProcedimentos), [todosProcedimentos]);
   const sistemas = useMemo(() => obterSistemas(todosProcedimentos), [todosProcedimentos]);
+  const sistemaUrl = searchParams.get(PARAM_SISTEMA) ?? '';
+  // Valor desconhecido na URL é ignorado (lista sem filtro de sistema e select em "Todos").
+  const sistemaAtivo = sistemas.includes(sistemaUrl) ? sistemaUrl : '';
+  const definirSistema = (valor: string) => {
+    setSearchParams(
+      (atuais) => {
+        const proximos = new URLSearchParams(atuais);
+        if (valor) proximos.set(PARAM_SISTEMA, valor);
+        else proximos.delete(PARAM_SISTEMA);
+        return proximos;
+      },
+      { replace: true },
+    );
+  };
   const emRevisaoTime = useMemo(
     () => todosProcedimentos.filter((p) => p.time === true && p.status === 'em_revisao'),
     [todosProcedimentos],
@@ -74,7 +92,7 @@ export default function Biblioteca() {
       base: todosProcedimentos,
       termo: filtros.termo,
       categoria: filtros.categoria || undefined,
-      sistema: filtros.sistema || undefined,
+      sistema: sistemaAtivo || undefined,
       validacao: filtros.validacao || undefined,
     }).filter((p) => ids === null || ids.includes(p.id));
     if (filtroKpi === 'revisao') {
@@ -87,7 +105,16 @@ export default function Biblioteca() {
           ? temPassoPendenteKpi(p)
           : true,
     );
-  }, [filtros, vista, favoritos, recentes, filtroKpi, todosProcedimentos, emRevisaoTime]);
+  }, [
+    filtros,
+    sistemaAtivo,
+    vista,
+    favoritos,
+    recentes,
+    filtroKpi,
+    todosProcedimentos,
+    emRevisaoTime,
+  ]);
 
   // Paginação
   const totalPaginas = Math.ceil(procedimentosFiltrados.length / ITENS_POR_PAGINA);
@@ -114,7 +141,8 @@ export default function Biblioteca() {
 
   // "Limpar tudo": filtros, KPI, aba e página. O foco permanece no botão; o contador (role="status") anuncia o resultado.
   const mostrarTodos = () => {
-    setFiltros({ termo: '', categoria: '', sistema: '', validacao: '' });
+    setFiltros({ termo: '', categoria: '', validacao: '' });
+    if (sistemaUrl) definirSistema('');
     setFiltroKpi('');
     setVista('todos');
     setPagina(1);
@@ -127,7 +155,7 @@ export default function Biblioteca() {
 
   const intervalo = Math.min(fim, procedimentosFiltrados.length);
   const temFiltro = Boolean(
-    filtros.termo || filtros.categoria || filtros.sistema || filtros.validacao || filtroKpi,
+    filtros.termo || filtros.categoria || sistemaAtivo || filtros.validacao || filtroKpi,
   );
   // Textos do estado vazio, como no protótipo (referencia/telas/biblioteca.js, linha 142).
   const vazio =
@@ -333,8 +361,11 @@ export default function Biblioteca() {
             id="biblioteca-sistema"
             className="field mt-1"
             style={{ minWidth: 0 }}
-            value={filtros.sistema}
-            onChange={(e) => handleFiltroMudou({ sistema: e.target.value })}
+            value={sistemaAtivo}
+            onChange={(e) => {
+              definirSistema(e.target.value);
+              setPagina(1);
+            }}
           >
             <option value="">Todos</option>
             {sistemas.map((sistema) => (
@@ -388,7 +419,8 @@ export default function Biblioteca() {
             type="button"
             className="btn3"
             onClick={() => {
-              setFiltros({ termo: '', categoria: '', sistema: '', validacao: '' });
+              setFiltros({ termo: '', categoria: '', validacao: '' });
+              if (sistemaUrl) definirSistema('');
               setFiltroKpi('');
               setPagina(1);
             }}
