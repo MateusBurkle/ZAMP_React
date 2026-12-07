@@ -34,8 +34,20 @@
 .en-info {
   color: var(--primary);
 }
-.en-banner.ok {
+.en-banner.ok,
+.en-banner.ok > div,
+.en-banner.ok span {
+  /* Tema claro: verde mais escuro que --success para chegar a 4,5:1 sobre o gradiente do banner. */
+  color: #0f6b4a;
+}
+[data-mode='dark'] .en-banner.ok,
+[data-mode='dark'] .en-banner.ok > div,
+[data-mode='dark'] .en-banner.ok span {
   color: var(--success);
+}
+.en-banner svg,
+.en-info svg {
+  flex-shrink: 0;
 }
 .en-tabs button {
   color: var(--muted-foreground);
@@ -44,7 +56,7 @@
   color: #fff;
 }
 .en-badge {
-  color: var(--primary);
+  color: var(--foreground);
 }
 .en-tela {
   color: var(--primary);
@@ -127,7 +139,15 @@
   }
 }
 
-/* Telas estreitas: botões ocupam a largura e cada alvo tem pelo menos 44px. */
+/* Alvos de toque de pelo menos 44px em qualquer largura. */
+.en-tabs button,
+.en-go,
+.en-card .btn3,
+.en-card .btn3.sm {
+  min-height: 44px;
+}
+
+/* Telas estreitas: botões ocupam a largura. */
 @media (max-width: 700px) {
   .en-acoes {
     flex-direction: column;
@@ -139,12 +159,6 @@
   }
   .en-proc .en-stop {
     justify-self: stretch;
-  }
-  .en-tabs button,
-  .en-go,
-  .en-card .btn3,
-  .en-card .btn3.sm {
-    min-height: 44px;
   }
   .en-drop {
     min-height: 44px;

@@ -9,6 +9,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
+import { Link } from 'react-router';
 import {
   MSG_FALHA_PROCESSAR,
   analisarArquivoSimulado,
@@ -40,6 +41,28 @@ interface Props {
     opcoes?: OpcoesAnalise,
   ) => Promise<ProcedimentoAnalisado>;
   atrasoMs?: number;
+}
+
+/** Link "← Procedimentos" (bk4), mesmo padrão e destino de PontoDePartida. */
+function VoltarProcedimentos() {
+  return (
+    <Link className="bk4" to="/biblioteca">
+      <svg
+        className="i3"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M19 12H5M11 18l-6-6 6-6" />
+      </svg>
+      Procedimentos
+    </Link>
+  );
 }
 
 function EntradaMaterial({
@@ -127,6 +150,7 @@ function EntradaMaterial({
   if (resultado) {
     return (
       <section className="pg3 pg-procedimentos">
+        <VoltarProcedimentos />
         <PreviaIA
           resultado={resultado}
           fonte={arquivo?.name ?? ''}
@@ -150,6 +174,7 @@ function EntradaMaterial({
 
   return (
     <section className="pg3 pg-procedimentos">
+      <VoltarProcedimentos />
       <header className="h4x" role="region" aria-label="Cabeçalho da entrada de material">
         <div>
           <div className="lbl3">Novo procedimento</div>

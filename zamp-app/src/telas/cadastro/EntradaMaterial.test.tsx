@@ -48,9 +48,30 @@ function renderRapida(extra: Partial<React.ComponentProps<typeof EntradaMaterial
     atrasoMs: 0,
     ...extra,
   };
-  render(<EntradaMaterial {...props} />);
+  render(
+    <MemoryRouter>
+      <EntradaMaterial {...props} />
+    </MemoryRouter>,
+  );
   return props;
 }
+
+describe('Entrada de material: link Procedimentos', () => {
+  it('mostra "Procedimentos" para a Biblioteca na entrada e na prévia', async () => {
+    const user = userEvent.setup();
+    renderRapida();
+    const link = screen.getByRole('link', { name: 'Procedimentos' });
+    expect(link).toHaveAttribute('href', '/biblioteca');
+    expect(link).toHaveClass('bk4');
+    fireEvent.change(campo(), { target: { files: [arquivo()] } });
+    await user.click(screen.getByRole('button', { name: 'Processar arquivo' }));
+    await screen.findByRole('heading', { name: 'Revise o que a IA entendeu' });
+    expect(screen.getByRole('link', { name: 'Procedimentos' })).toHaveAttribute(
+      'href',
+      '/biblioteca',
+    );
+  });
+});
 
 describe('Entrada de material: abas', () => {
   it('tem tablist, tabs com aria-selected e painel associado', () => {
