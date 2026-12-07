@@ -10,7 +10,7 @@
 }
 .dp-tabela td {
   vertical-align: top;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .dp-tabela th[scope='row'] {
   text-align: left;
@@ -53,6 +53,12 @@
 }
 .dp-tabela .b3d {
   white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-align: center;
+}
+.dp-tabela:not(.dp-papeis) td:nth-child(4) {
+  min-width: 140px;
 }
 .dp-tabela .lnk4 {
   align-items: flex-start;
