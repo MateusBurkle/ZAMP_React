@@ -190,22 +190,6 @@
  * suave com o tom semântico. Só variáveis do tema (claro e escuro).
  * ------------------------------------------------------------------------------------------- */
 
-/* O CSS global fixa .icone em 18px e vence o atributo width; estas regras aplicam o tamanho pedido. */
-:is(.pg-demandas, .dm-ov, .confirmar-exclusao) .icone[width='16'] {
-  width: 16px;
-  height: 16px;
-}
-
-:is(.pg-demandas, .dm-ov, .confirmar-exclusao) .icone[width='18'] {
-  width: 18px;
-  height: 18px;
-}
-
-:is(.pg-demandas, .dm-ov, .confirmar-exclusao) .icone[width='20'] {
-  width: 20px;
-  height: 20px;
-}
-
 .pg-demandas,
 .dm-ov {
   --dm-info: #2457d6;
@@ -255,6 +239,11 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
+}
+
+/* Fundo opaco da caixa do modal: --card é translúcido no tema escuro (vidro) e deixava a página aparecer. */
+.dm-md {
+  background: var(--cor-popover);
 }
 
 /* Foco visível nos botões só de ícone. */

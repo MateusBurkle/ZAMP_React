@@ -351,6 +351,8 @@ function Icone({ name, className, tamanho }: IconeProps) {
       focusable="false"
       width={tamanho}
       height={tamanho}
+      // Inline vence o .icone{width:18px} do global.css; sem `tamanho`, o CSS do contexto manda.
+      style={tamanho ? { width: tamanho, height: tamanho } : undefined}
     >
       {paths[name]}
     </svg>
