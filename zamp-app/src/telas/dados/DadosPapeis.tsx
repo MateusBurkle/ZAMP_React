@@ -35,19 +35,23 @@ import './dados.css';
 
 type EstadoCarga = 'carregando' | 'sucesso' | 'erro';
 
+// Contorno fino sem fundo, como no protótipo (utilitários de css/style.css).
 const COR_EVIDENCIA: Record<NivelEvidencia, string> = {
-  observado: 'ok',
-  'documento-tela': 'ok',
-  declarado: 'warn',
-  'inferencia-fonte': 'warn',
-  parcial: 'bad',
-  proposto: 'mute',
-  'a-validar': 'bad',
+  observado: 'border-success/40 text-success',
+  'documento-tela': 'border-success/40 text-success',
+  declarado: 'border-warning/50 text-warning',
+  'inferencia-fonte': 'border-warning/50 text-warning',
+  parcial: 'border-danger/40 text-danger',
+  proposto: 'border-border text-muted-foreground',
+  'a-validar': 'border-danger/40 text-danger',
 };
 
 function Evidencia({ nivel }: { nivel: NivelEvidencia }) {
   return (
-    <span className={`b3d ${COR_EVIDENCIA[nivel] ?? 'mute'}`} title={descricaoEvidencia(nivel)}>
+    <span
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${COR_EVIDENCIA[nivel] ?? 'border-border text-muted-foreground'}`}
+      title={descricaoEvidencia(nivel)}
+    >
       {rotuloEvidencia(nivel)}
     </span>
   );
@@ -169,10 +173,12 @@ function DadosPapeis() {
             dado real de loja foi guardado.
           </p>
         </div>
-        <button type="button" className="btn3 sm" onClick={exportar}>
-          <Icone name="baixar" />
-          Exportar dados
-        </button>
+        <div className="h4x-r">
+          <button type="button" className="btn3 sm" onClick={exportar}>
+            <Icone name="baixar" />
+            Exportar dados
+          </button>
+        </div>
       </header>
 
       <nav className="jump4" aria-label="Seções">
@@ -184,7 +190,7 @@ function DadosPapeis() {
       </nav>
 
       <section id="dx-fluxo" className="sec4" aria-labelledby="dx-fluxo-t">
-        <h2 id="dx-fluxo-t" tabIndex={-1}>
+        <h2 id="dx-fluxo-t" className="sr-only" tabIndex={-1}>
           Fluxo de dados
         </h2>
         <div className="tb4">
@@ -308,7 +314,7 @@ function DadosPapeis() {
           foi cadastrado; aprovações e SLAs ainda dependem de um RACI por processo.
         </div>
         {papeis.length > 0 ? (
-          <ul className="rl4" style={{ marginTop: 14 }}>
+          <ul className="rl4">
             {papeis.map((p) => (
               <li key={p.role}>
                 <div className="rl-h">

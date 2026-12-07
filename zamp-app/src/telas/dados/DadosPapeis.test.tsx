@@ -112,6 +112,29 @@ describe('DadosPapeis', () => {
     expect(within(papeis).queryAllByRole('button')).toHaveLength(0);
   });
 
+  it('cabeçalho agrupa o botão em .h4x-r e o h2 do fluxo é só para leitores de tela', async () => {
+    const { container } = renderizar();
+    await aguardarTela();
+    const botao = screen.getByRole('button', { name: 'Exportar dados' });
+    expect(botao.parentElement?.classList.contains('h4x-r')).toBe(true);
+    expect(
+      screen
+        .getByRole('heading', { level: 2, name: 'Fluxo de dados' })
+        .classList.contains('sr-only'),
+    ).toBe(true);
+    expect(container.querySelector('ul.rl4')?.getAttribute('style')).toBeNull();
+  });
+
+  it('selo de evidência usa contorno fino e mantém título descritivo', async () => {
+    renderizar();
+    await aguardarTela();
+    const selo = screen.getAllByText('Observado')[0] as HTMLElement;
+    expect(selo.className).toContain('border-success/40');
+    expect(selo.className).toContain('text-success');
+    expect(selo.className).not.toContain('b3d');
+    expect(selo.getAttribute('title')).toBeTruthy();
+  });
+
   it('atalho rola até a seção e move o foco para o título', async () => {
     const user = userEvent.setup();
     const rolar = vi.fn();

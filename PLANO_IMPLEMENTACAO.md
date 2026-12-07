@@ -13,18 +13,18 @@ Histórico completo (commits por tela, resumos de sessão, critérios de aceite,
 
 ## 🎯 Visão geral
 
-| Subfase  | Status                                                                                       | Telas                                               |
-| -------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| **2.1**  | ✅ Concluída                                                                                 | Biblioteca e Detalhe                                |
-| **2.2**  | ✅ Concluída                                                                                 | Mapa de lojas e Implantações                        |
-| **2.3**  | 🟡 Parcial: Início e Sistemas validados pelo usuário em 04/12/2026; Mapa visual bloqueado    | Início, Sistemas e Mapa visual                      |
-| **2.4**  | 🟡 Implementada em 04/12/2026; validação manual pendente                                     | Demandas e Guia de uso                              |
-| **2.5**  | ✅ Concluída em 04/12/2026; validação manual pendente                                        | Implantações: ajustes estéticos e de acessibilidade |
-| **2.6**  | ✅ Concluída em 05/12/2026                                                                   | Biblioteca                                          |
-| **2.6b** | 🟡 Implementada em 05/12/2026; validação manual pendente; T6 depende de back-end             | Novo procedimento (`/cadastro`)                     |
-| **2.7**  | ❌ Pendente (escopo a definir)                                                               | Vídeos pelo OneDrive                                |
-| **2.8**  | ✅ Gravações e Dados e papéis implementadas em 07/12/2026; validação manual pendente | Dados e papéis e Gravações                          |
-| **2.9**  | ❌ Pendente (aguarda back-end/Supabase)                                                      | Login                                               |
+| Subfase  | Status                                                                                                       | Telas                                               |
+| -------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| **2.1**  | ✅ Concluída                                                                                                 | Biblioteca e Detalhe                                |
+| **2.2**  | ✅ Concluída                                                                                                 | Mapa de lojas e Implantações                        |
+| **2.3**  | 🟡 Parcial: Início e Sistemas validados pelo usuário em 04/12/2026; Mapa visual ADIADO                       | Início, Sistemas e Mapa visual                      |
+| **2.4**  | 🟡 Implementada em 04/12/2026; validação manual pendente                                                     | Demandas e Guia de uso                              |
+| **2.5**  | ✅ Concluída em 04/12/2026; validação manual pendente                                                        | Implantações: ajustes estéticos e de acessibilidade |
+| **2.6**  | ✅ Concluída em 05/12/2026                                                                                   | Biblioteca                                          |
+| **2.6b** | 🟡 Implementada em 05/12/2026; validação manual pendente; T6 depende de back-end                             | Novo procedimento (`/cadastro`)                     |
+| **2.7**  | ❌ Adiada por decisão do usuário (junto com o back-end)                                                      | Vídeos pelo OneDrive                                |
+| **2.8**  | ✅ Gravações e Dados e papéis concluídas em 07/12/2026 (Dados igual ao protótipo); validação manual pendente | Dados e papéis e Gravações                          |
+| **2.9**  | ❌ Pendente (aguarda back-end/Supabase)                                                                      | Login                                               |
 
 ---
 
@@ -37,9 +37,12 @@ Histórico completo (commits por tela, resumos de sessão, critérios de aceite,
   - **Sistemas, detalhe:** KPIs com `?dk=` (`fluxos`, `pend`, `grav`); "Gravações" só destaca a seção.
   - **Gravações:** os 4 indicadores são clicáveis (`?filtro=legenda|capitulos|procedimentos`), com `aria-pressed`, "Limpar filtro" e estado vazio; "Duração total" é informativa.
 - **Correções do validador (07/12/2026):** Gravações (`b5135de`) e Sistemas (`0f300c6`): alvos de 44px no celular, KPI ativo distinto do hover e rótulo sem corte.
-- **Dados e papéis (`/dados`), 2.8b (07/12/2026, sem commit ainda):** duas tabelas semânticas (Campos de dados, 17, com busca `?dq=` e filtro `?fluxo=`; Papéis, 7), somente leitura, via `src/servicos/dados-campos-servico.ts`; dados `papeis.json` e `niveis_evidencia*.json` copiados para `src/dados`. Fora do escopo, registrado: a comparação Projeto × Desmobilização (`dados/aspectos_solicitacao.json`), o botão "Exportar dados" e a edição de papéis do protótipo; decidir se entram. Tabelas rolam na horizontal dentro do próprio bloco abaixo de ~1100px. Validado com Playwright em 1280/1024/768/390px, claro e escuro, sem transbordo da página. Pendente: visual-validator e validação manual.
-- **Suíte (07/12/2026):** 55 arquivos, 758 passaram, 4 ignorados, 0 falhas; lint, typecheck, build e prettier ok.
-- **Pendente desse trecho:** validação visual (visual-validator e manual) de Sistemas, Gravações e Dados e papéis; decidir se "Gravações" no detalhe de Sistemas deve filtrar de verdade (exigiria `/gravacoes` aceitar filtro por sistema).
+- **Dados e papéis (`/dados`), 2.8b (07/12/2026, sem commit ainda): concluída e igual ao protótipo.** Cabeçalho com ícone de setas, h1 "Por onde a informação passa" e "Exportar dados" (CSV; ícone "baixar"), atalhos `.jump4`, lista `.fl4` com busca `?dq=` e filtro `?fluxo=` (chip "Comum aos fluxos"), comparação `.cmp4` (fonte `src/dados/aspectos_solicitacao.json`) e cartões `.rl4`. Correções do visual-validator aplicadas: ícone do cabeçalho (h1 em x=108px relativo ao conteúdo a 1280px), h2 "Fluxo de dados" só para leitores de tela, selo de evidência em contorno fino (contraste mínimo 5,3:1 no claro e 6,8:1 no escuro), botão em `.h4x-r`, gap 2px, ícone do link 14px, iniciais `.av4` em branco no escuro (10,5:1). Validado com Playwright em 1280/1024/768/390px, claro e escuro, sem transbordo.
+- **Novidades (07/12/2026):** `?sistema=<id>` em Gravações (o KPI "Gravações" do detalhe de Sistemas virou link); KPIs clicáveis unificados em `src/estilos/indicadores.css` (hover forte, ativo com fundo tingido); verde de sucesso do tema claro `#137553`.
+- **Validações visuais de Sistemas e Gravações:** resultado corrigido (alvos de 44px no celular, KPI ativo distinto do hover, rótulo sem corte).
+- **Adiado por decisão do usuário:** Mapa visual (até existir desenho ou protótipo; sem escolha de biblioteca), Vídeos pelo OneDrive e back-end.
+- **Suíte (07/12/2026):** 55 arquivos, 775 passaram, 4 ignorados, 0 falhas; lint, typecheck, build e prettier ok.
+- **Pendente:** validação manual do usuário de Sistemas, Gravações e Dados e papéis.
 
 ### Decisões vigentes
 
@@ -68,13 +71,18 @@ Histórico completo (commits por tela, resumos de sessão, critérios de aceite,
 
 ## ⏳ Subfases pendentes
 
-- **2.7 Vídeos pelo OneDrive:** escopo, telas e dados a definir com o usuário; não iniciada.
-- **2.8 Dados e papéis (`/dados`, implementada, ver Onde parei):** referência `referencia/telas/dados.js` (`tabDados4()`); dados `dados_campos.json` (em `src/dados`) e `papeis.json`; critérios: duas seções (Campos e Papéis), tabelas com as colunas corretas, responsivo.
+- **2.7 Vídeos pelo OneDrive:** adiada por decisão do usuário (junto com o back-end); escopo a definir.
+- **Mapa visual:** adiado por decisão do usuário até existir desenho ou protótipo; sem escolha de biblioteca.
 - **2.9 Login (`/entrar`, UI provisória):** referência `referencia/telas/login.js`; Supabase só na fase de back-end.
 
 ---
 
 ## 🔀 Divergências intencionais em relação ao protótipo
+
+### Dados e papéis (2.8b)
+
+- Sem nó de destino na lista: `dados_campos.json` não tem `target`, então a coluna Destino do CSV sai vazia. Mostrar o destino exige enriquecer o JSON (ou o back-end).
+- Alvos de 44px só até 700px ou em toque; rótulos `sr-only` extras ("Origem:", "Dado:", "Projeto:"); data do nome do CSV pelo relógio local.
 
 ### Implantações (2.5)
 
@@ -123,11 +131,10 @@ Nenhuma bloqueia o próximo passo.
 - **2.5, Implantações:** layout do item 7 e tema escuro; lápis do "Pend" (item 8); arrasto e alças do mapa; foco visível no título da lista e barra de rolagem de "Exige atenção agora".
 - **2.6b, `/cadastro`:** o usuário ainda vai testar; conferir o `git diff` antes de commitar (o `prettier --write` rodou em arquivos já modificados).
 - **Início:** hover e foco do botão "Abrir" dos resultados da busca (azul no hover e no `:focus-visible`) só foram conferidos por leitura de CSS e testes.
-- **Sistemas e Gravações (07/12/2026):** validação visual (visual-validator e manual) dos KPIs clicáveis.
+- **Sistemas, Gravações e Dados e papéis (07/12/2026):** validação manual do usuário.
 
 ### Sistemas
 
-- Decidir se "Gravações" no detalhe deve filtrar de verdade (exigiria `/gravacoes` aceitar filtro por sistema).
 - Fora do escopo, a decidir: fluxograma SVG, validações editáveis e botão "Novo sistema".
 - `?sistema=` na Biblioteca para o link "Ver todos os procedimentos".
 - `src/telas/sistemas/sistemas.css` continua só com um comentário; a remoção depende de autorização.
@@ -171,17 +178,18 @@ Nenhuma bloqueia o próximo passo.
 ### Dependem do back-end
 
 - Trocar a gravação no navegador pelas APIs do contrato (`/api/lojas`, pendências, Demandas, favoritos e recentes, procedimentos do time), a confirmar em `docs/contrato_frontend_backend.md`.
+- Destino dos dados em Dados e papéis (exige enriquecer o JSON ou o back-end).
 - Login e permissões (só editores gravam), papéis, "Publicar", versionamento e T6 (IA, upload e prévia do Novo procedimento).
 
 ---
 
 ## 🚨 Bloqueadores abertos
 
-| Bloqueador                                                                                                                                                                    | Subfase afetada                  | Próximo passo                                                                       |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------- |
-| Mapa visual (`/mapa-visual`): biblioteca de timeline indefinida; sem protótipo em `telas_zamp/` (a pasta `09-mapa/` é do Mapa de lojas) nem `referencia/telas/mapa-visual.js` | 2.3                              | Consultar o PO sobre a biblioteca de timeline e localizar a referência              |
-| Login e permissões: Supabase não configurado                                                                                                                                  | 2.9                              | Manter a UI provisória até a fase de back-end                                       |
-| Novo procedimento T6 e demais itens de back-end: API a confirmar no contrato                                                                                                  | 2.6b (e Acesso Rápido do Início) | Tratar na fase de back-end (proposta de API em `docs/contrato_frontend_backend.md`) |
+| Bloqueador                                                                                                                        | Subfase afetada                  | Próximo passo                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------- |
+| Mapa visual (`/mapa-visual`): ADIADO por decisão do usuário; sem protótipo em `telas_zamp/` nem `referencia/telas/mapa-visual.js` | 2.3                              | Retomar quando existir desenho ou protótipo (sem escolher biblioteca antes)         |
+| Login e permissões: Supabase não configurado                                                                                      | 2.9                              | Manter a UI provisória até a fase de back-end                                       |
+| Novo procedimento T6 e demais itens de back-end: API a confirmar no contrato                                                      | 2.6b (e Acesso Rápido do Início) | Tratar na fase de back-end (proposta de API em `docs/contrato_frontend_backend.md`) |
 
 Bloqueadores resolvidos ficam só em `docs/historico_plano.md`.
 

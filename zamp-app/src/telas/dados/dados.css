@@ -19,11 +19,26 @@
 .dp-pg .sgw {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px;
 }
 .dp-pg .fl-m .b3d {
-  white-space: normal;
   text-align: center;
+}
+/* Ícone de setas do cabeçalho (protótipo: telas_zamp/00-compartilhado/icones.css, .pg-dados).
+ * O seletor com .dp-pg vence o `.h4x::before { display: none }` de inicio.css. */
+.dp-pg .h4x::before {
+  display: block;
+  background-image:
+    url('data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%207h11l-3-3M17%2017H6l3%203%22%2F%3E%3C%2Fsvg%3E'),
+    var(--rd-g);
+}
+.dp-pg .lnk4 .icone {
+  width: 14px;
+  height: 14px;
+}
+/* Iniciais no tema escuro: branco puro sobre o fundo tingido passa de 4,5:1. */
+[data-mode='dark'] .dp-pg .av4 {
+  color: #fff;
 }
 .dp-pg .cmp-r > * {
   overflow-wrap: anywhere;
