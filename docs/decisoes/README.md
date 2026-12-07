@@ -12,3 +12,4 @@ Cada arquivo registra uma decisão técnica no formato: contexto, decisão e con
 | 0006 | [Fontes Roboto e Roboto Slab via @fontsource](0006-fontes-via-fontsource.md)                         | 2026-12-02 |
 | 0007 | [Marca e layout principal iguais ao protótipo](0007-marca-do-prototipo.md)                           | 2026-12-02 |
 | 0008 | [Tipografia igual à do protótipo (14 px e Geist Mono no kbd)](0008-tipografia-do-prototipo.md)       | 2026-12-02 |
+| 0009 | [Links reais dos vídeos das gravações no repositório privado](0009-links-reais-das-gravacoes.md)     | 2026-12-07 |

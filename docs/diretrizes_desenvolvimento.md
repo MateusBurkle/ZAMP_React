@@ -59,6 +59,7 @@ Uma tarefa só está pronta quando:
 - Não usar dados reais de clientes, colaboradores ou gravações em exemplos, testes ou commits. Usar dados fictícios.
 - Transcrições e nomes de pessoas só aparecem quando a tela exige, e nunca em logs.
 - Chaves de acesso, tokens e senhas nunca vão para o repositório. Usar variáveis de ambiente, com o arquivo `.env` fora do Git.
+- Exceção, só enquanto o repositório for privado: os links dos vídeos das gravações (SharePoint) e os metadados delas (título, data, código da fonte e descrição) podem ficar no repositório. Transcrições reais, dados pessoais de clientes e colaboradores, chaves e senhas continuam proibidos. Ver a decisão [0009](decisoes/0009-links-reais-das-gravacoes.md).
 
 ## 9. Revisão
 

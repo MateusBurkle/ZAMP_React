@@ -78,7 +78,7 @@
 
 ### 5️⃣ Tela: Gravações
 - **Serviço:** `src/servicos/gravacoes-servico.ts` (só leitura; as telas usam só as funções abaixo). Tipos em `src/tipos/gravacao.ts`.
-- **Rota (proposta para o back-end):** `GET /api/gravacoes` (lista) e `GET /api/gravacoes/{id}` (`404` se não existir). Fase atual: `src/dados/gravacoes.json` (cópia de `dados/gravacoes.json`, 3 gravações).
+- **Rota (proposta para o back-end):** `GET /api/gravacoes` (lista) e `GET /api/gravacoes/{id}` (`404` se não existir). Fase atual: `src/dados/gravacoes.json` (4 gravações: as 3 de `dados/gravacoes.json` mais a F-09, com os links de vídeo e a F-09 que o protótipo acrescenta por código em `GV_FIXOS`; decisão [0009](decisoes/0009-links-reais-das-gravacoes.md)).
 - **Formato real (`Gravacao`):**
   ```json
   [
@@ -101,7 +101,8 @@
           "procedureId": "string (opcional, id do catálogo)"
         }
       ],
-      "url": "string (opcional; ainda não existe nos dados)",
+      "url": "string (opcional; link do vídeo no SharePoint, já codificado como encodeURIComponent; presente em F-07, F-08 e F-09)",
+      "pendente": "boolean (opcional; true quando a gravação ainda não foi mapeada: duração 0, sem capítulos nem sistemas, como a F-09)",
       "transcript": "string (opcional; uma fala por linha, \"[m:ss] texto\" ou \"[h:mm:ss] texto\"; ainda não existe nos dados)"
     }
   ]
@@ -121,7 +122,8 @@
   | `linhasTranscricao(gravacao)` | `{ segundos: number \| null, texto }[]` | `gvTrLinhas`: só linhas `[tempo] texto`; sem `transcript` devolve `[]`; horário inválido entre colchetes vira `segundos: null` |
 
 - **Não usados pelo serviço (ficam em `dados/`, sem cópia em `src/dados/`):** `gravacao_segmentos.json` (linha do tempo da F-07), `gravacao_eventos.json` (marcos da F-06) e `gravacao_partes.json` (partes de 10 min da F-07). No protótipo alimentam o painel "Cobertura" (`Dt`), não a tela Gravações.
-- **A definir com o back-end:** origem do `url` do vídeo e do `transcript` (a gravação F-08 tem `hasTranscript: true`, mas o texto não está nos dados); gravações cadastradas pela equipe (no protótipo, tabela `gravacoes` com `team`, `donoId`), fora desta etapa.
+- **Exibição de gravação pendente (F-09):** o cartão mostra duração `0:00`, régua de capítulos vazia (sem faixas) e "0 capítulos · 0 procedimentos · 0 sistemas". O botão "Assistir" aparece sempre que há `url` (abre em nova aba, `rel="noopener noreferrer"`).
+- **A definir com o back-end:** origem do `url` do vídeo quando houver API (hoje vem do JSON) e do `transcript` (a gravação F-08 tem `hasTranscript: true`, mas o texto não está nos dados); gravações cadastradas pela equipe (no protótipo, tabela `gravacoes` com `team`, `donoId`), fora desta etapa.
 
 ### 6️⃣ Tela: Dados e papéis
 - **Rota:** 
