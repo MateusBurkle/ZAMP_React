@@ -211,11 +211,6 @@
   font-size: 0.6875rem;
 }
 
-/* Iniciais brancas sobre azul (--sc #0B7BFF): contraste 4,5:1 com #0A6FE6, nos dois temas. */
-.implantacoes .impl-marca.sc1 {
-  --sc: #0a6fe6;
-}
-
 /* Ponto de risco */
 .impl-ponto {
   flex: none;

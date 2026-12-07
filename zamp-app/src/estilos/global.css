@@ -10,6 +10,24 @@
 /* Regras comuns de indicadores (.rd-kpi.rd-kpi-link). */
 @import './indicadores.css';
 
+/*
+ * Selos de sistema (.sc0-.sc5): --sc só é usado como fundo com texto branco.
+ * Sobrepõe .sc1, .sc2, .sc4 e .sc5 de css/style.css para contraste >= 4,5:1
+ * com #fff (WCAG AA), nos temas claro e escuro. .sc0 e .sc3 já são conformes.
+ */
+.sc1 {
+  --sc: #0a6fe6; /* 4,74:1 */
+}
+.sc2 {
+  --sc: #0b8359; /* 4,77:1 */
+}
+.sc4 {
+  --sc: #c74c09; /* 4,70:1 */
+}
+.sc5 {
+  --sc: #067e9b; /* 4,70:1 */
+}
+
 *,
 *::before,
 *::after {
