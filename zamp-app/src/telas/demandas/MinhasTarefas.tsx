@@ -51,7 +51,7 @@ function MinhasTarefas({
         Cartões de todos os quadros atribuídos a <b>{USUARIO_ATUAL}</b>. No modo demonstração, use
         “Atribuir a mim” no cartão.
       </p>
-      {visiveis.length === 0 && (
+      {visiveis.length === 0 && !filtro.situacao && (
         <p className="empty4 dm-vazio">
           <span className="dm-icone-caixa dm-tom--neutro" aria-hidden="true">
             <Icone name="task" tamanho={20} />

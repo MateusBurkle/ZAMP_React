@@ -820,15 +820,22 @@ export function ehMeu(cartao: Demanda): boolean {
   return cartao.responsaveis.some((r) => r.trim().toLowerCase() === USUARIO_ATUAL.toLowerCase());
 }
 
-/** Aplica texto (título e descrição), etiqueta e membro. Filtro vazio devolve tudo. */
+/** Aplica texto (título e descrição), etiqueta, membro e situação. Filtro vazio devolve tudo. */
 export function filtrarCartoes(
   cartoes: readonly Demanda[],
   filtro: FiltroDemandas = {},
+  hoje: string = hojeISO(),
 ): Demanda[] {
   const texto = (filtro.texto ?? '').trim().toLowerCase();
   const membro = (filtro.membro ?? '').trim().toLowerCase();
   return cartoes.filter(
     (c) =>
+      (!filtro.situacao ||
+        (filtro.situacao === 'concluidas'
+          ? c.concluida
+          : filtro.situacao === 'abertas'
+            ? !c.concluida
+            : estaAtrasado(c, hoje))) &&
       (!texto || `${c.titulo} ${c.descricao}`.toLowerCase().includes(texto)) &&
       (!filtro.etiqueta || c.etiquetas.includes(filtro.etiqueta)) &&
       (!membro ||
@@ -884,7 +891,7 @@ export function agruparMinhasTarefas(
   hoje: string = hojeISO(),
 ): MinhasTarefas {
   const limite = somarDias(hoje, 7);
-  const meus = filtrarCartoes(cartoes.filter(ehMeu), filtro);
+  const meus = filtrarCartoes(cartoes.filter(ehMeu), filtro, hoje);
   const abertos = meus.filter((c) => !c.concluida);
   return {
     atrasados: abertos.filter((c) => c.prazo !== null && c.prazo < hoje).sort(porPrazo),

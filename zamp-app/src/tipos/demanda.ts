@@ -95,6 +95,9 @@ export type DadosDemanda = Pick<
 >;
 
 /** Filtro usado nas três visões. Campos vazios não filtram. */
+/** Situação do cartão usada pelos KPIs do topo como filtro. */
+export type SituacaoDemanda = 'concluidas' | 'abertas' | 'atrasadas';
+
 export interface FiltroDemandas {
   /** Procura no título e na descrição, sem diferenciar maiúsculas */
   texto?: string;
@@ -102,6 +105,8 @@ export interface FiltroDemandas {
   etiqueta?: string;
   /** Nome do membro, ou SEM_MEMBRO para cartões sem membro */
   membro?: string;
+  /** Concluídos, em aberto ou atrasados (prazo vencido e não concluídos); vazio = todos */
+  situacao?: SituacaoDemanda;
 }
 
 /** Grupos da visão "Minhas tarefas". */

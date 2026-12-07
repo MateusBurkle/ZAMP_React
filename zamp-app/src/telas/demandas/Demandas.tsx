@@ -40,7 +40,13 @@ import {
   reordenarLista,
   resumirCartoes,
 } from '../../servicos/demandas-servico.ts';
-import type { Demanda, FiltroDemandas, Lista, Quadro } from '../../tipos/demanda.ts';
+import type {
+  Demanda,
+  FiltroDemandas,
+  Lista,
+  Quadro,
+  SituacaoDemanda,
+} from '../../tipos/demanda.ts';
 import AbasDemandas from './AbasDemandas.tsx';
 import BarraQuadro, { type EditorQuadro } from './BarraQuadro.tsx';
 import DialogoConfirmacao from './DialogoConfirmacao.tsx';
@@ -51,6 +57,7 @@ import CalendarioDemandas from './CalendarioDemandas.tsx';
 import MinhasTarefas from './MinhasTarefas.tsx';
 import QuadroKanban from './QuadroKanban.tsx';
 import QuadroVazio from './QuadroVazio.tsx';
+import ResultadoSituacao from './ResultadoSituacao.tsx';
 import { mensagemDeErro } from './demandas-utilitarios.ts';
 import { lerVista } from './vistas.ts';
 import './demandas.css';
@@ -112,6 +119,8 @@ function Demandas() {
   const [todasListas, setTodasListas] = useState<Lista[]>([]);
 
   const [filtro, setFiltro] = useState<FiltroDemandas>({});
+  // Liga o anúncio (aria-live) depois do primeiro clique em um KPI.
+  const [anunciarFiltro, setAnunciarFiltro] = useState(false);
   const [editor, setEditor] = useState<EditorQuadro>(null);
   const [listaAdicionando, setListaAdicionando] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
@@ -185,6 +194,11 @@ function Demandas() {
   /* ---------- quadros ---------- */
 
   const limparFiltrosDoQuadro = () => setFiltro((f) => ({ texto: f.texto }));
+
+  const alterarSituacao = (situacao: SituacaoDemanda | undefined) => {
+    setAnunciarFiltro(true);
+    setFiltro((f) => ({ ...f, situacao }));
+  };
 
   const selecionarQuadro = (id: string) => {
     setEditor(null);
@@ -448,7 +462,11 @@ function Demandas() {
   return (
     <section className="pg3 pg-demandas">
       {cabecalho}
-      <KpisDemandas resumo={resumo} />
+      <KpisDemandas
+        resumo={resumo}
+        situacao={filtro.situacao}
+        onAlterarSituacao={alterarSituacao}
+      />
       <BarraQuadro
         quadros={quadros}
         quadro={quadro}
@@ -465,12 +483,27 @@ function Demandas() {
         onExcluir={() => setDialogo({ tipo: 'excluir-quadro' })}
       />
       {blocoAviso}
-      <AbasDemandas vista={vista} abertos={resumo.abertos} atrasados={resumo.atrasados} />
+      <AbasDemandas
+        vista={vista}
+        abertos={resumo.abertos}
+        atrasados={resumo.atrasados}
+        situacao={filtro.situacao}
+        onLimparSituacao={() => alterarSituacao(undefined)}
+      />
       <FiltrosDemandas
         filtro={filtro}
         etiquetas={quadro.etiquetas}
         membros={listarMembros(cartoes)}
         onChange={setFiltro}
+      />
+      <ResultadoSituacao
+        vista={vista}
+        cartoes={cartoes}
+        todosCartoes={todosCartoes}
+        filtro={filtro}
+        hoje={hoje}
+        anunciar={anunciarFiltro}
+        onLimpar={() => alterarSituacao(undefined)}
       />
       {vista === 'quadro' && (
         <QuadroKanban

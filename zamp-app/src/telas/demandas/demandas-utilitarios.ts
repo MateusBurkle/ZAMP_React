@@ -7,11 +7,20 @@
 import type { CSSProperties } from 'react';
 import {
   ErroValidacaoDemanda,
+  ehMeu,
   estaAtrasado,
+  filtrarCartoes,
   hojeISO,
   somarDias,
 } from '../../servicos/demandas-servico.ts';
-import type { CorEtiqueta, Demanda, Etiqueta } from '../../tipos/demanda.ts';
+import type {
+  CorEtiqueta,
+  Demanda,
+  Etiqueta,
+  FiltroDemandas,
+  SituacaoDemanda,
+} from '../../tipos/demanda.ts';
+import type { Vista } from './vistas.ts';
 
 /** Hexadecimais das 8 cores de etiqueta (CORES do protótipo). */
 export const CORES_HEX: Record<CorEtiqueta, string> = {
@@ -85,4 +94,23 @@ export function mensagemDeErro(falha: unknown, padrao: string): string {
   }
   const detalhe = falha instanceof Error && falha.message ? ` ${falha.message}` : '';
   return `${padrao}${detalhe}`;
+}
+
+/** Rótulo (chip e anúncio) e trecho da mensagem de vazio de cada filtro de situação. */
+export const SITUACOES: Record<SituacaoDemanda, { rotulo: string; vazio: string }> = {
+  concluidas: { rotulo: 'Concluídas', vazio: 'Nenhum cartão concluído' },
+  abertas: { rotulo: 'Em aberto', vazio: 'Nenhum cartão em aberto' },
+  atrasadas: { rotulo: 'Atrasadas', vazio: 'Nenhum cartão atrasado' },
+};
+
+/** Quantos cartões a visão mostra com os filtros (Minhas tarefas conta só os do usuário). */
+export function contarVisiveis(
+  vista: Vista,
+  doQuadro: readonly Demanda[],
+  deTodos: readonly Demanda[],
+  filtro: FiltroDemandas,
+  hoje: string,
+): number {
+  const base = vista === 'quadro' ? doQuadro : vista === 'minhas' ? deTodos.filter(ehMeu) : deTodos;
+  return filtrarCartoes(base, filtro, hoje).length;
 }

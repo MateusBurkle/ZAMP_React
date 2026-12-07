@@ -610,3 +610,101 @@ describe('Demandas: filtros', () => {
     expect(NOMES_LISTAS.flatMap(titulosDa)).toHaveLength(0);
   });
 });
+
+describe('Demandas: KPIs como filtro de situação', () => {
+  const botaoKpi = (titulo: string) => kpi(titulo).closest('button') as HTMLButtonElement;
+  const todos = () => NOMES_LISTAS.flatMap(titulosDa);
+
+  it('os KPIs são botões; Demandas não tem aria-pressed (só os 3 filtros reais)', async () => {
+    await carregada();
+    expect(botaoKpi('Demandas')).not.toHaveAttribute('aria-pressed');
+    for (const t of ['Concluídas', 'Em aberto', 'Atrasadas']) {
+      expect(botaoKpi(t)).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
+
+  it('Atrasadas mostra só os atrasados; clicar de novo desfaz; números não mudam', async () => {
+    const { usuario } = await carregada();
+    await usuario.click(botaoKpi('Atrasadas'));
+    expect(todos().sort()).toEqual(['Acompanhar o chamado de rede da loja piloto', T_ATRASADO]);
+    expect(botaoKpi('Atrasadas')).toHaveAttribute('aria-pressed', 'true');
+    expect(botaoKpi('Demandas')).not.toHaveAttribute('aria-pressed');
+    expect(within(kpi('Demandas')).getByText('10')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Situação: Atrasadas/ })).toBeInTheDocument();
+    expect(screen.getByText('Situação: Atrasadas. 2 cartões.')).toBeInTheDocument();
+
+    await usuario.click(botaoKpi('Atrasadas'));
+    expect(todos()).toHaveLength(10);
+    expect(botaoKpi('Atrasadas')).toHaveAttribute('aria-pressed', 'false');
+    expect(botaoKpi('Demandas')).not.toHaveAttribute('aria-pressed');
+    expect(screen.queryByRole('button', { name: /Situação:/ })).toBeNull();
+  });
+
+  it('Concluídas e Em aberto separam os cartões; Demandas limpa o filtro', async () => {
+    const { usuario } = await carregada();
+    await usuario.click(botaoKpi('Concluídas'));
+    expect(todos()).toHaveLength(2);
+    expect(todos()).toContain(T_CONCLUIDO);
+    await usuario.click(botaoKpi('Em aberto'));
+    expect(todos()).toHaveLength(8);
+    expect(todos()).not.toContain(T_CONCLUIDO);
+    expect(botaoKpi('Concluídas')).toHaveAttribute('aria-pressed', 'false');
+    await usuario.click(botaoKpi('Demandas'));
+    expect(todos()).toHaveLength(10);
+  });
+
+  it('combina com etiqueta e busca, e o chip remove só o filtro de situação', async () => {
+    const { usuario } = await carregada();
+    await usuario.selectOptions(
+      screen.getByRole('combobox', { name: 'Filtrar por etiqueta' }),
+      'Urgente',
+    );
+    expect(todos()).toHaveLength(2);
+    await usuario.click(botaoKpi('Atrasadas'));
+    expect(todos()).toEqual(['Acompanhar o chamado de rede da loja piloto']);
+    await usuario.type(screen.getByRole('searchbox', { name: 'Filtrar cartões' }), 'inexistente');
+    expect(todos()).toHaveLength(0);
+    expect(screen.getByText('Nenhum cartão atrasado neste filtro.')).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('button', { name: /Situação: Atrasadas/ }));
+    expect(screen.getByRole('combobox', { name: 'Filtrar por etiqueta' })).not.toHaveValue('');
+    expect(botaoKpi('Demandas')).not.toHaveAttribute('aria-pressed');
+  });
+
+  it('sem resultado mostra a mensagem vazia e "Remover situação" restaura o quadro', async () => {
+    const { usuario } = await carregada();
+    await usuario.selectOptions(
+      screen.getByRole('combobox', { name: 'Filtrar por membro' }),
+      'Sem membro',
+    );
+    await usuario.click(botaoKpi('Atrasadas'));
+    expect(screen.getByText('Nenhum cartão atrasado neste filtro.')).toBeInTheDocument();
+    await usuario.selectOptions(
+      screen.getByRole('combobox', { name: 'Filtrar por membro' }),
+      'Todos os membros',
+    );
+    expect(todos()).toHaveLength(2);
+    expect(screen.queryByText(/Nenhum cartão atrasado/)).toBeNull();
+    // Sem atrasados: conclui os dois e o vazio aparece só com a situação.
+    await usuario.click(botaoKpi('Concluídas'));
+    await usuario.selectOptions(
+      screen.getByRole('combobox', { name: 'Filtrar por etiqueta' }),
+      'Urgente',
+    );
+    expect(screen.getByText('Nenhum cartão concluído neste filtro.')).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Remover situação' }));
+    expect(screen.queryByText(/Nenhum cartão concluído/)).toBeNull();
+    expect(botaoKpi('Demandas')).not.toHaveAttribute('aria-pressed');
+  });
+
+  it('vale em Minhas tarefas e no Calendário e anuncia o resultado', async () => {
+    const { usuario } = await carregada('/demandas?vista=minhas');
+    await usuario.click(botaoKpi('Atrasadas'));
+    expect(screen.getByRole('region', { name: 'Atrasados' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Hoje' })).toBeNull();
+    expect(screen.getByText('Situação: Atrasadas. 2 cartões.')).toBeInTheDocument();
+    await usuario.click(botaoKpi('Concluídas'));
+    expect(screen.getByRole('region', { name: 'Concluídos' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Atrasados' })).toBeNull();
+  });
+});
