@@ -29,7 +29,9 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026; mais a 2.6b,
 ## ▶️ Onde parei / como continuar
 
 - **Data:** 07/12/2026
-- **Próximo passo:** tornar clicáveis os botões da tela Sistemas (`/sistemas`), conforme orientações que o usuário passará na próxima sessão. Ainda não há especificação.
+- **Ponto de interrupção:** a execução anterior foi interrompida por limite do plano no commit `05c2bc5` ("mudancas feita nos indicadores", feito pelo usuário).
+- **Sistemas com indicadores clicáveis (07/12/2026, commit pendente):** na grade, os 4 indicadores são botões (`aria-pressed`, nome "Filtrar/Limpar filtro: ..."): Total limpa tudo; Com procedimentos = `?tut=com`; Com gravações = `?fk=grav`; Validados = `?fk=val`; combinam com `?sq=`; linha de status "Mostrando N de M sistemas" e botão "Limpar filtros". No detalhe (`?sis=`), `?dk=`: Procedimentos limpa; Fluxos mapeados (`fluxos`) abre todos os fluxos; Passos a confirmar (`pend`) filtra fluxos com passo não confirmado e mostra todas as validações; Gravações (`grav`) destaca e foca a seção. Arquivos: `Sistemas.tsx`, `sistemas.css`, testes. Validação manual pendente.
+- **Próximo passo:** validação manual do usuário da tela Sistemas; depois, seguir o plano.
 - **Sessão de 07/12/2026 (resumo):** Gravações (2.8a: G1 dados, decisão 0009, G2 lista, G3 detalhe, G4 painel de transcrição), G5 (cartões clicáveis do Início), Sistemas com gravações relacionadas e ícones do protótipo, G6 (barra "Seções da Biblioteca"), correção dos testes instáveis e Prettier no zamp-app inteiro. Detalhes nas seções 2.8a, 2.3 e "Barra Seções da Biblioteca (G6)". Testes: 52 arquivos, 728 passaram, 4 ignorados; lint, typecheck, build e `prettier --check .` ok. Commits (feitos pelo orquestrador, com autorização do usuário):
   - `8df0a05` (do usuário): dados, tipos e serviço de gravações, lista inicial, régua e testes.
   - `e6dd2e4` docs: decisão 0009 e diretriz de links das gravações; contrato atualizado

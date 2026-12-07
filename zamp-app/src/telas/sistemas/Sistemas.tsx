@@ -12,7 +12,7 @@
  * importado por src/estilos/global.css.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { listarSistemasEnriquecidos, filtrarSistemas } from '../../servicos/sistemas-servico.ts';
 import type { SistemaEnriquecido } from '../../servicos/sistemas-servico.ts';
@@ -121,14 +121,25 @@ function Sistemas() {
   const tutParam = params.get('tut');
   const tut: 'com' | 'sem' | '' = tutParam === 'com' || tutParam === 'sem' ? tutParam : '';
 
-  const atualizar = (chave: 'sq' | 'tut', valor: string) => {
+  const fkParam = params.get('fk');
+  const fk: 'grav' | 'val' | '' = fkParam === 'grav' || fkParam === 'val' ? fkParam : '';
+
+  const atualizar = (chave: 'sq' | 'tut' | 'fk', valor: string) => {
     const prox = new URLSearchParams(params);
     if (valor) prox.set(chave, valor);
     else prox.delete(chave);
     setParams(prox, { replace: true });
   };
 
-  const lista = filtrarSistemas(sistemas, { termo, procedimentos: tut });
+  const limparFiltros = () => setParams(new URLSearchParams(), { replace: true });
+  /** Indicadores de filtro: clicar de novo no ativo limpa o filtro. */
+  const alternarTut = () => atualizar('tut', tut === 'com' ? '' : 'com');
+  const alternarFk = (v: 'grav' | 'val') => atualizar('fk', fk === v ? '' : v);
+
+  const lista = filtrarSistemas(sistemas, { termo, procedimentos: tut }).filter(
+    (s) => (fk !== 'grav' || s.totalGravacoes > 0) && (fk !== 'val' || statusDe(s).st === 'ok'),
+  );
+  const filtrado = Boolean(termo.trim() || tut || fk);
   const comProcedimentos = sistemas.filter((s) => s.totalProcedimentos > 0).length;
   const comGravacoes = sistemas.filter((s) => s.totalGravacoes > 0).length;
   const validados = sistemas.filter((s) => statusDe(s).st === 'ok').length;
@@ -154,6 +165,8 @@ function Sistemas() {
             n: sistemas.length,
             s: 'aparecem nas gravações',
             c: 'v',
+            aoClicar: limparFiltros,
+            acao: 'Mostrar todos',
           },
           {
             i: 'lista-marcadores',
@@ -161,9 +174,27 @@ function Sistemas() {
             n: comProcedimentos,
             s: `${sistemas.length - comProcedimentos} sem tutorial`,
             c: 'b',
+            aoClicar: alternarTut,
+            pressed: tut === 'com',
           },
-          { i: 'video', t: 'Com gravações', n: comGravacoes, s: 'como fonte', c: 'g' },
-          { i: 'check', t: 'Validados', n: validados, s: 'todos os passos confirmados', c: 'm' },
+          {
+            i: 'video',
+            t: 'Com gravações',
+            n: comGravacoes,
+            s: 'como fonte',
+            c: 'g',
+            aoClicar: () => alternarFk('grav'),
+            pressed: fk === 'grav',
+          },
+          {
+            i: 'check',
+            t: 'Validados',
+            n: validados,
+            s: 'todos os passos confirmados',
+            c: 'm',
+            aoClicar: () => alternarFk('val'),
+            pressed: fk === 'val',
+          },
         ]}
       />
 
@@ -205,6 +236,17 @@ function Sistemas() {
         </div>
       </div>
 
+      <p className="cap3" role="status">
+        {filtrado
+          ? `Mostrando ${lista.length} de ${sistemas.length} sistemas.`
+          : `${sistemas.length} sistemas.`}{' '}
+        {filtrado && (
+          <button type="button" className="btn3 sm" onClick={limparFiltros}>
+            Limpar filtros
+          </button>
+        )}
+      </p>
+
       {lista.length > 0 ? (
         <div className="sy-grid">
           {lista.map((s) => (
@@ -230,24 +272,50 @@ interface ItemKpi {
   n: number;
   s?: string;
   c: string;
+  /** Quando definido, o indicador vira botão (filtro). `pressed` omitido = sem estado alternável. */
+  aoClicar?: () => void;
+  pressed?: boolean;
+  /** Prefixo do nome acessível quando o botão não é alternável (ex.: "Mostrar todos"). */
+  acao?: string;
 }
 
-/** Equivalente de rdKpis do protótipo. */
+/** Equivalente de rdKpis do protótipo; cada indicador pode ser um botão de filtro. */
 function Kpis({ itens }: { itens: ItemKpi[] }) {
   return (
     <div className="rd-kpis">
-      {itens.map((k) => (
-        <div className="rd-kpi" key={k.t}>
-          <span className={`rd-ki ${k.c}`}>
-            <Icone name={k.i} className="i3" />
-          </span>
-          <div className="rd-kt">
-            <small>{k.t}</small>
-            <b>{k.n}</b>
-            {k.s && <em>{k.s}</em>}
-          </div>
-        </div>
-      ))}
+      {itens.map((k) => {
+        const conteudo = (
+          <>
+            <span className={`rd-ki ${k.c}`}>
+              <Icone name={k.i} className="i3" />
+            </span>
+            <div className="rd-kt">
+              <small>{k.t}</small>
+              <b>{k.n}</b>
+              {k.s && <em>{k.s}</em>}
+            </div>
+          </>
+        );
+        if (!k.aoClicar) {
+          return (
+            <div className="rd-kpi" key={k.t}>
+              {conteudo}
+            </div>
+          );
+        }
+        return (
+          <button
+            type="button"
+            className="rd-kpi rd-kpi-filtro"
+            key={k.t}
+            aria-pressed={k.pressed}
+            aria-label={`${k.acao ?? (k.pressed ? 'Limpar filtro' : 'Filtrar')}: ${k.t}, ${k.n}`}
+            onClick={k.aoClicar}
+          >
+            {conteudo}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -332,6 +400,21 @@ function BarraValidacao({ c }: { c: SistemaEnriquecido['validacao'] }) {
 
 /** Visão de detalhe de um sistema (sysDetalhe). */
 function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
+  const [params, setParams] = useSearchParams();
+  const dkParam = params.get('dk');
+  const dk: 'pend' | 'fluxos' | 'grav' | '' =
+    dkParam === 'pend' || dkParam === 'fluxos' || dkParam === 'grav' ? dkParam : '';
+  const alternarDk = (v: 'pend' | 'fluxos' | 'grav') => {
+    const prox = new URLSearchParams(params);
+    if (dk === v) prox.delete('dk');
+    else prox.set('dk', v);
+    setParams(prox, { replace: true });
+  };
+  const limparDk = () => {
+    const prox = new URLSearchParams(params);
+    prox.delete('dk');
+    setParams(prox, { replace: true });
+  };
   const { st, tx } = statusDe(sistema);
   const c = sistema.validacao;
   const totalPassos = c.CONFIRMADO + c.INFERIDO + c.PENDENTE;
@@ -339,7 +422,18 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
   const procs = sistema.procedimentos;
   const gaps = procs.flatMap((p) => (p.gaps || []).map((g) => ({ g, nome: p.name })));
   const [verTodasValidacoes, setVerTodasValidacoes] = useState(false);
-  const gapsVisiveis = verTodasValidacoes ? gaps : gaps.slice(0, 4);
+  const mostrarTodasGaps = verTodasValidacoes || dk === 'pend';
+  const gapsVisiveis = mostrarTodasGaps ? gaps : gaps.slice(0, 4);
+  /** Fluxos exibidos: com "passos a confirmar" só os procedimentos com passo não confirmado. */
+  const procsFluxo =
+    dk === 'pend' ? procs.filter((p) => p.steps.some((x) => x.validation !== 'CONFIRMADO')) : procs;
+  const secaoGravacoes = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (dk === 'grav') {
+      secaoGravacoes.current?.scrollIntoView?.({ block: 'center' });
+      secaoGravacoes.current?.focus({ preventScroll: true });
+    }
+  }, [dk]);
 
   return (
     <section className="pg3">
@@ -372,14 +466,26 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
             n: procs.length,
             s: procs.length ? `${totalPassos} passos` : 'sem tutorial',
             c: 'v',
+            aoClicar: limparDk,
+            acao: 'Mostrar todos os fluxos',
           },
-          { i: 'video', t: 'Gravações', n: sistema.totalGravacoes, s: 'onde aparece', c: 'b' },
+          {
+            i: 'video',
+            t: 'Gravações',
+            n: sistema.totalGravacoes,
+            s: 'onde aparece',
+            c: 'b',
+            aoClicar: () => alternarDk('grav'),
+            pressed: dk === 'grav',
+          },
           {
             i: 'check',
             t: 'Passos a confirmar',
             n: pendentes,
             s: `${c.CONFIRMADO} já confirmados`,
             c: pendentes ? 'o' : 'g',
+            aoClicar: () => alternarDk('pend'),
+            pressed: dk === 'pend',
           },
           {
             i: 'sys',
@@ -387,6 +493,8 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
             n: procs.length,
             s: 'processos e fluxogramas próprios',
             c: 'm',
+            aoClicar: () => alternarDk('fluxos'),
+            pressed: dk === 'fluxos',
           },
         ]}
       />
@@ -400,10 +508,21 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
             </h2>
             {procs.length === 0 ? (
               <p className="empty4">Ainda não há processo ligado nem fluxograma neste sistema.</p>
+            ) : procsFluxo.length === 0 ? (
+              <p className="empty4">Nenhum fluxo com passos a confirmar.</p>
             ) : (
               <div className="fl-lista">
-                {procs.map((p) => (
-                  <details className="fl-flow cf-flow cf-auto" key={p.id}>
+                {dk === 'pend' && (
+                  <p className="cap3" role="status">
+                    Mostrando {procsFluxo.length} de {procs.length} fluxos com passos a confirmar.
+                  </p>
+                )}
+                {procsFluxo.map((p) => (
+                  <details
+                    className="fl-flow cf-flow cf-auto"
+                    key={`${p.id}-${dk === 'fluxos'}`}
+                    open={dk === 'fluxos' || undefined}
+                  >
                     <summary>
                       <span className="sy-fh">
                         <span className="cf-tag proc">Procedimento</span>
@@ -493,7 +612,12 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
             )}
           </section>
 
-          <section className="rd-box">
+          <section
+            className={`rd-box${dk === 'grav' ? ' sy-destaque' : ''}`}
+            ref={secaoGravacoes}
+            tabIndex={-1}
+            aria-label="Gravação relacionada"
+          >
             <h2>
               <Icone name="video" className="i3" />
               Gravação relacionada<b className="sy-n">{sistema.totalGravacoes}</b>

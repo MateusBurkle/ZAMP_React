@@ -164,3 +164,114 @@ describe('Sistemas: detalhe (?sis=)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Sistemas' })).toBeTruthy();
   });
 });
+
+describe('Sistemas: indicadores clicáveis (grade)', () => {
+  const kpi = (nome: string) =>
+    Array.from(document.querySelectorAll<HTMLButtonElement>('button.rd-kpi')).find((k) =>
+      k.textContent?.includes(nome),
+    ) as HTMLButtonElement;
+
+  it('os 4 indicadores são botões com nome acessível', async () => {
+    renderizar();
+    await cartoes();
+    expect(document.querySelectorAll('button.rd-kpi')).toHaveLength(4);
+    expect(
+      screen.getByRole('button', { name: 'Mostrar todos: Total de sistemas, 10' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Filtrar: Com gravações, 8' })).toBeTruthy();
+  });
+
+  it('"Com gravações" filtra para 8 sistemas, marca aria-pressed e alterna para limpar', async () => {
+    const usuario = userEvent.setup();
+    renderizar();
+    await cartoes();
+    await usuario.click(kpi('Com gravações'));
+    expect(document.querySelectorAll('a.sy-card')).toHaveLength(8);
+    expect(kpi('Com gravações').getAttribute('aria-pressed')).toBe('true');
+    expect(kpi('Com gravações').getAttribute('aria-label')).toBe('Limpar filtro: Com gravações, 8');
+    expect(screen.getByRole('status').textContent).toContain('Mostrando 8 de 10 sistemas.');
+    await usuario.click(kpi('Com gravações'));
+    expect(document.querySelectorAll('a.sy-card')).toHaveLength(10);
+    expect(kpi('Com gravações').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('"Com procedimentos" aplica tut=com e sincroniza o seletor', async () => {
+    const usuario = userEvent.setup();
+    renderizar();
+    await cartoes();
+    await usuario.click(kpi('Com procedimentos'));
+    expect((screen.getByLabelText('Procedimentos') as HTMLSelectElement).value).toBe('com');
+    expect(kpi('Com procedimentos').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('"Validados" mostra só sistemas com status Validado', async () => {
+    const usuario = userEvent.setup();
+    renderizar();
+    await cartoes();
+    const esperado = Number(kpi('Validados').querySelector('b')?.textContent);
+    await usuario.click(kpi('Validados'));
+    const lista = Array.from(document.querySelectorAll('a.sy-card'));
+    expect(lista).toHaveLength(esperado);
+    lista.forEach((a) => expect(a.querySelector('.sy-st.ok')).toBeTruthy());
+  });
+
+  it('?fk=grav na URL já abre filtrado e "Limpar filtros" e "Total" restauram tudo', async () => {
+    const usuario = userEvent.setup();
+    renderizar('/sistemas?fk=grav&sq=soma');
+    await cartoes();
+    expect(document.querySelectorAll('a.sy-card')).toHaveLength(1);
+    await usuario.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    expect(document.querySelectorAll('a.sy-card')).toHaveLength(10);
+    expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull();
+    await usuario.click(kpi('Com gravações'));
+    await usuario.click(kpi('Total de sistemas'));
+    expect(document.querySelectorAll('a.sy-card')).toHaveLength(10);
+  });
+});
+
+describe('Sistemas: indicadores clicáveis (detalhe)', () => {
+  const kpi = (nome: string) =>
+    Array.from(document.querySelectorAll<HTMLButtonElement>('button.rd-kpi')).find((k) =>
+      k.textContent?.includes(nome),
+    ) as HTMLButtonElement;
+
+  it('"Fluxos mapeados" abre todos os fluxos e alterna de volta', async () => {
+    const usuario = userEvent.setup();
+    renderizar('/sistemas?sis=soma');
+    await screen.findByRole('heading', { level: 1, name: 'SOMA' });
+    expect(document.querySelectorAll('details[open]')).toHaveLength(0);
+    await usuario.click(kpi('Fluxos mapeados'));
+    expect(kpi('Fluxos mapeados').getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelectorAll('details[open]').length).toBe(
+      document.querySelectorAll('details.fl-flow').length,
+    );
+    await usuario.click(kpi('Fluxos mapeados'));
+    expect(document.querySelectorAll('details[open]')).toHaveLength(0);
+  });
+
+  it('"Passos a confirmar" filtra fluxos e mostra todas as validações em aberto', async () => {
+    const usuario = userEvent.setup();
+    renderizar('/sistemas?sis=soma');
+    await screen.findByRole('heading', { level: 1, name: 'SOMA' });
+    const total = document.querySelectorAll('details.fl-flow').length;
+    await usuario.click(kpi('Passos a confirmar'));
+    expect(kpi('Passos a confirmar').getAttribute('aria-pressed')).toBe('true');
+    const visiveis = document.querySelectorAll('details.fl-flow').length;
+    expect(visiveis).toBeLessThanOrEqual(total);
+    expect(screen.getByText(new RegExp(`Mostrando ${visiveis} de ${total} fluxos`))).toBeTruthy();
+    await usuario.click(kpi('Passos a confirmar'));
+    expect(document.querySelectorAll('details.fl-flow')).toHaveLength(total);
+  });
+
+  it('"Gravações" destaca a seção de gravações e "Procedimentos" limpa o filtro', async () => {
+    const usuario = userEvent.setup();
+    renderizar('/sistemas?sis=soma');
+    await screen.findByRole('heading', { level: 1, name: 'SOMA' });
+    await usuario.click(kpi('Gravações'));
+    expect(kpi('Gravações').getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('.rd-box.sy-destaque')).toBeTruthy();
+    await usuario.click(kpi('Procedimentos'));
+    expect(document.querySelector('.rd-box.sy-destaque')).toBeNull();
+    expect(kpi('Gravações').getAttribute('aria-pressed')).toBe('false');
+  });
+});
