@@ -67,9 +67,9 @@
 
 .impl-segmento {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: var(--espaco-2);
   min-height: 44px;
   padding: 0 var(--espaco-1);
   white-space: nowrap;
@@ -86,7 +86,26 @@
 }
 
 .impl-segmento b {
-  font: var(--peso-titulo) 1.125rem/1 var(--fonte-titulo);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.5rem;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-primaria) 12%, var(--cor-cartao));
+  color: var(--cor-primaria);
+  font: 700 0.8125rem/1 var(--fonte-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.impl-segmento[aria-pressed='true'] b {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+[data-mode='dark'] .impl-segmento[aria-pressed='true'] b {
+  color: #090a1d;
 }
 
 .impl-segmento:hover {
