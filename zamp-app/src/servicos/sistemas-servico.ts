@@ -2,13 +2,17 @@
  * Serviço de sistemas (leitura apenas, sem armazenamento local)
  *
  * Carrega a lista de sistemas do arquivo src/dados/sistemas.json.
- * Enriquece os dados com procedimentos, gravações e contagem de passos.
+ * Enriquece os dados com procedimentos, gravações (regra de sysDados) e contagem de passos.
  */
 
 import type { Sistema } from '../tipos/loja.ts';
 import type { Procedimento } from '../tipos/procedimento.ts';
 import sistemasData from '../dados/sistemas.json';
+import type { Gravacao } from '../tipos/gravacao.ts';
 import { obterTodosProcedimentos } from './procedimentos-servico.ts';
+import { listarGravacoes } from './gravacoes-servico.ts';
+import { listarRegistrosGravacao } from './registros-gravacao-servico.ts';
+import type { RegistroGravacao } from './registros-gravacao-servico.ts';
 
 /** Status de validação dos passos de um sistema */
 export interface ValidacaoSistema {
@@ -22,16 +26,14 @@ export interface SistemaEnriquecido extends Sistema {
   procedimentos: Procedimento[];
   validacao: ValidacaoSistema;
   totalProcedimentos: number;
+  /** Gravações em que o sistema aparece (recs de sysDados), na ordem do protótipo. */
+  gravacoes: Gravacao[];
   totalGravacoes: number;
 }
 
 /** Normaliza string removendo acentos e convertendo para minúsculas */
 function normalizar(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
 /** Calcula status de validação de um sistema baseado nos procedimentos */
@@ -60,6 +62,24 @@ export function obterNomeSistema(id: string): string {
 }
 
 /**
+ * Gravações em que o sistema aparece (recs de sysDados no protótipo): as fontes dos registros
+ * da linha do tempo (eventos e segmentos) cujo sistema é este, cada uma ligada à gravação de
+ * mesma fonte, sem repetir. Não usa `gravacao.systems` (o protótipo também não usa).
+ * Os vínculos manuais (svIds) ainda não existem no React.
+ */
+export function gravacoesDoSistema(
+  sistemaId: string,
+  registros: RegistroGravacao[],
+  gravacoes: Gravacao[],
+): Gravacao[] {
+  const fontes = [...new Set(registros.filter((r) => r.system === sistemaId).map((r) => r.source))];
+  const achadas = fontes
+    .map((f) => gravacoes.find((g) => g.source === f))
+    .filter((g): g is Gravacao => !!g);
+  return [...new Set(achadas)];
+}
+
+/**
  * Lista todos os sistemas disponíveis.
  * @returns Promise<Sistema[]> Array de sistemas
  */
@@ -75,24 +95,27 @@ export async function listarSistemasEnriquecidos(): Promise<SistemaEnriquecido[]
   const sistemas = await listarSistemas();
   // Catálogo (33), como no protótipo (G + GX, com GX vazio)
   const procedimentos = obterTodosProcedimentos();
+  const gravacoes = await listarGravacoes();
+  const registros = listarRegistrosGravacao(procedimentos);
 
   const enriquecidos = sistemas.map((sistema) => {
     const procsSistema = procedimentos.filter((p) => p.system === sistema.id);
     const validacao = calcularValidacao(procsSistema);
+    const gravsSistema = gravacoesDoSistema(sistema.id, registros, gravacoes);
 
     return {
       ...sistema,
       procedimentos: procsSistema,
       validacao,
       totalProcedimentos: procsSistema.length,
-      totalGravacoes: 0, // Será calculado quando houver serviço de gravações
+      gravacoes: gravsSistema,
+      totalGravacoes: gravsSistema.length,
     };
   });
 
   // Ordem do protótipo (sysDados): mais procedimentos primeiro, depois nome em pt-BR
   return enriquecidos.sort(
-    (a, b) =>
-      b.totalProcedimentos - a.totalProcedimentos || a.name.localeCompare(b.name, 'pt-BR')
+    (a, b) => b.totalProcedimentos - a.totalProcedimentos || a.name.localeCompare(b.name, 'pt-BR'),
   );
 }
 
@@ -138,14 +161,13 @@ export async function buscarSistemasPorNome(termo: string): Promise<Sistema[]> {
  */
 export function filtrarSistemas<T extends SistemaEnriquecido>(
   sistemas: T[],
-  opcoes: { termo?: string; procedimentos?: 'com' | 'sem' | '' }
+  opcoes: { termo?: string; procedimentos?: 'com' | 'sem' | '' },
 ): T[] {
   const termo = (opcoes.termo || '').trim();
   return sistemas.filter(
     (s) =>
       (!termo || correspondeAoTermo(s, termo)) &&
-      (!opcoes.procedimentos ||
-        (opcoes.procedimentos === 'com') === (s.totalProcedimentos > 0))
+      (!opcoes.procedimentos || (opcoes.procedimentos === 'com') === s.totalProcedimentos > 0),
   );
 }
 
@@ -155,7 +177,7 @@ export function filtrarSistemas<T extends SistemaEnriquecido>(
  * @returns Promise<SistemaEnriquecido[]> Sistemas filtrados
  */
 export async function filtrarSistemasPorProcedimentos(
-  tipo: 'com' | 'sem'
+  tipo: 'com' | 'sem',
 ): Promise<SistemaEnriquecido[]> {
   const sistemas = await listarSistemasEnriquecidos();
 

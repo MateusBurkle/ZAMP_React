@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "part": 0,
+    "globalTime": "00:01:50",
+    "localSeconds": 110,
+    "system": "soma",
+    "title": "Solicitação de usuário de loja",
+    "observed": "Formulário \"Quero SOLICITAR usuário de Loja\" com categoria e subcategoria preenchidas e campos da loja.",
+    "procedureId": "PROC-SOMA-USUARIO-LOJA",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 2,
+    "part": 0,
+    "globalTime": "00:13:45",
+    "localSeconds": 825,
+    "system": "outro",
+    "title": "Cofre de credenciais (conteúdo omitido)",
+    "observed": "Tela de gerenciamento de senhas. Sem captura, sem passos e sem link por conter dados sigilosos.",
+    "validation": "PENDENTE"
+  },
+  {
+    "id": 3,
+    "part": 1,
+    "globalTime": "00:20:44",
+    "localSeconds": 20,
+    "system": "soma",
+    "title": "Página inicial do SOMA",
+    "observed": "Menu superior, busca, tarefas pendentes, favoritos e chamados recentes.",
+    "procedureId": "PROC-SOMA-NAVEGAR-INICIO",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 4,
+    "part": 1,
+    "globalTime": "00:23:44",
+    "localSeconds": 200,
+    "system": "soma",
+    "title": "Solicitação de bandeiras e ID SITEF",
+    "observed": "Formulário com solicitante, motivo, marca (BKN, PLK ou SBUX) e endereço da loja.",
+    "procedureId": "PROC-SOMA-BANDEIRAS-SITEF",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 5,
+    "part": 1,
+    "globalTime": "00:29:54",
+    "localSeconds": 570,
+    "system": "soma",
+    "title": "Detalhes de um chamado",
+    "observed": "Trilha de status e abas Atividade, Detalhes adicionais e Anexos.",
+    "procedureId": "PROC-SOMA-ACOMPANHAR-CHAMADO",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 6,
+    "part": 1,
+    "globalTime": "00:31:14",
+    "localSeconds": 650,
+    "system": "power-bi",
+    "title": "Acompanhamento de projetos",
+    "observed": "Painel de projetos e cronograma com filtros, alternância Franqueados/Próprias e tabela de marcos.",
+    "procedureId": "PROC-PBI-ACOMPANHAMENTO-PROJETOS",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 7,
+    "part": 1,
+    "globalTime": "00:37:14",
+    "localSeconds": 1010,
+    "system": "outlook",
+    "title": "E-mail sobre criação de IP",
+    "observed": "Mensagem sobre criação de IP nas aberturas. Conteúdo omitido.",
+    "validation": "PENDENTE"
+  },
+  {
+    "id": 8,
+    "part": 2,
+    "globalTime": "00:45:22",
+    "localSeconds": 280,
+    "system": "outro",
+    "title": "Planta de fachada",
+    "observed": "Visualização de PDF técnico com zoom e navegação. Caminho de pastas não aferido.",
+    "validation": "PENDENTE"
+  },
+  {
+    "id": 9,
+    "part": 2,
+    "globalTime": "00:50:02",
+    "localSeconds": 560,
+    "system": "excel",
+    "title": "Cronograma de lojas",
+    "observed": "Planilha com faixas de status; seleção de células não determinada.",
+    "validation": "PENDENTE"
+  },
+  {
+    "id": 10,
+    "part": 3,
+    "globalTime": "01:11:46",
+    "localSeconds": 640,
+    "system": "power-bi",
+    "title": "Saldo de PEP (Capex)",
+    "observed": "Relatório de Capex por loja com pesquisa, alternância Site/Divisão e expansão do PEP.",
+    "procedureId": "PROC-PBI-SALDO-PEP",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 11,
+    "part": 3,
+    "globalTime": "01:14:26",
+    "localSeconds": 800,
+    "system": "soma",
+    "title": "Solicitação de equipamentos — dados financeiros e lista",
+    "observed": "Tipo \"Abertura de Loja\", marca, PEP, divisão, loja, ano e lista de equipamentos com quantidade.",
+    "procedureId": "PROC-SOMA-EQUIPAMENTOS",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 12,
+    "part": 4,
+    "globalTime": "01:27:49",
+    "localSeconds": 385,
+    "system": "soma",
+    "title": "Solicitação de equipamentos — início do formulário",
+    "observed": "Campos de solicitante, centro de custo, tipo, marca, PEP e ano; botão Enviar.",
+    "procedureId": "PROC-SOMA-EQUIPAMENTOS",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 13,
+    "part": 4,
+    "globalTime": "01:36:44",
+    "localSeconds": 920,
+    "system": "visi",
+    "title": "Sites virtuais — listagem",
+    "observed": "Abas Ativos e Arquivados, pesquisa, criar site virtual, grade/lista e cartões de lojas.",
+    "procedureId": "PROC-VISI-LISTAGEM",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 14,
+    "part": 5,
+    "globalTime": "01:45:38",
+    "localSeconds": 230,
+    "system": "outro",
+    "title": "Prancha de instalações da loja",
+    "observed": "Leitura de planta em PDF com painel de sumário e folhas.",
+    "validation": "PENDENTE"
+  },
+  {
+    "id": 15,
+    "part": 5,
+    "globalTime": "01:57:08",
+    "localSeconds": 920,
+    "system": "visi",
+    "title": "Tour 360 do interior da loja",
+    "observed": "Panorama com navegação entre pontos. Hotspots exigem inspeção de mais quadros.",
+    "validation": "PENDENTE"
+  },
+  {
+    "id": 16,
+    "part": 6,
+    "globalTime": "02:08:26",
+    "localSeconds": 380,
+    "system": "soma",
+    "title": "Solicitação de equipamentos — itens adicionais",
+    "observed": "Tabela dinâmica com Adicionar e Remover tudo; categorias de equipamento visíveis na lista.",
+    "procedureId": "PROC-SOMA-EQUIPAMENTOS",
+    "validation": "CONFIRMADO"
+  },
+  {
+    "id": 17,
+    "part": 6,
+    "globalTime": "02:18:56",
+    "localSeconds": 1010,
+    "system": "teams",
+    "title": "Conversa operacional",
+    "observed": "Tela de conversa com anexos. Nome da conversa e ações não validados.",
+    "validation": "PENDENTE"
+  }
+]

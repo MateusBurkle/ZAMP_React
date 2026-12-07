@@ -13,7 +13,7 @@ function renderizar(url = '/sistemas') {
   return render(
     <MemoryRouter initialEntries={[url]}>
       <Sistemas />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
@@ -27,10 +27,15 @@ describe('Sistemas: grade', () => {
     renderizar();
     expect(await screen.findByRole('heading', { name: 'Sistemas' })).toBeTruthy();
     const titulos = Array.from(document.querySelectorAll('.rd-kt small')).map((e) => e.textContent);
-    expect(titulos).toEqual(['Total de sistemas', 'Com procedimentos', 'Com gravações', 'Validados']);
+    expect(titulos).toEqual([
+      'Total de sistemas',
+      'Com procedimentos',
+      'Com gravações',
+      'Validados',
+    ]);
     expect(document.querySelectorAll('.rd-kpi')).toHaveLength(4);
     expect(document.querySelector('.sy-dica')?.textContent).toContain(
-      'validado, em validação ou a confirmar'
+      'validado, em validação ou a confirmar',
     );
   });
 
@@ -112,6 +117,46 @@ describe('Sistemas: detalhe (?sis=)', () => {
 
     await usuario.click(screen.getByText('Todos os sistemas'));
     expect(await screen.findByRole('heading', { level: 1, name: 'Sistemas' })).toBeTruthy();
+  });
+
+  it('KPI "Com gravações" da grade reflete as gravações reais (8 de 10)', async () => {
+    renderizar();
+    await cartoes();
+    const kpi = Array.from(document.querySelectorAll('.rd-kpi')).find((k) =>
+      k.textContent?.includes('Com gravações'),
+    );
+    expect(kpi?.querySelector('b')?.textContent).toBe('8');
+    const soma = document.querySelector('a.sy-card[href*="sis=soma"]');
+    expect(soma?.textContent).toContain('2 gravações');
+    const vpn = document.querySelector('a.sy-card[href*="sis=acesso-remoto"]');
+    expect(vpn?.querySelectorAll('.sy-pill')[1]?.textContent).toBe('—');
+  });
+
+  it('"Gravação relacionada" lista as gravações com link para /gravacoes/:id', async () => {
+    renderizar('/sistemas?sis=soma');
+    await screen.findByRole('heading', { level: 1, name: 'SOMA' });
+    const kpi = Array.from(document.querySelectorAll('.rd-kpi')).find((k) =>
+      k.textContent?.includes('onde aparece'),
+    );
+    expect(kpi?.querySelector('b')?.textContent).toBe('2');
+    const itens = Array.from(document.querySelectorAll('ul.sy-gv li'));
+    expect(itens).toHaveLength(2);
+    expect(itens[0]?.querySelector('small')?.textContent).toBe('F-06 · 30/10/2026');
+    expect(itens[1]?.querySelector('small')?.textContent).toBe('F-07 · 03/11/2026');
+    const links = itens.map((li) => li.querySelector('a.btn3.sm'));
+    expect(links.map((a) => a?.getAttribute('href'))).toEqual([
+      '/gravacoes/zamp-expansao-2026-10-30',
+      '/gravacoes/celula-zamp-2026-11-03',
+    ]);
+    expect(links[0]?.textContent).toBe('Abrir gravação');
+    expect(screen.queryByText('Nenhuma gravação ligada a este sistema.')).toBeNull();
+  });
+
+  it('sistema sem gravação mantém a mensagem de vazio', async () => {
+    renderizar('/sistemas?sis=storepulse');
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.getByText('Nenhuma gravação ligada a este sistema.')).toBeTruthy();
+    expect(document.querySelector('ul.sy-gv')).toBeNull();
   });
 
   it('id desconhecido volta para a grade', async () => {

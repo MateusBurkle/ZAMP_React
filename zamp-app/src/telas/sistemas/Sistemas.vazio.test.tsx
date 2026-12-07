@@ -24,6 +24,7 @@ const semProcedimentos: servico.SistemaEnriquecido = {
   procedimentos: [],
   validacao: { CONFIRMADO: 0, INFERIDO: 0, PENDENTE: 0 },
   totalProcedimentos: 0,
+  gravacoes: [],
   totalGravacoes: 0,
 };
 
@@ -31,7 +32,7 @@ function renderizar(url: string) {
   return render(
     <MemoryRouter initialEntries={[url]}>
       <Sistemas />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 

@@ -6,7 +6,7 @@
  * Grade: cabeçalho, 4 KPIs, filtros (busca e procedimentos), cartões `.sy-card`
  * ordenados por nº de procedimentos e nome, e dica de rodapé.
  * Detalhe: voltar, cabeçalho do sistema, 4 KPIs, fluxos (procedimentos),
- * resumo, validações em aberto, gravações e procedimentos relacionados.
+ * resumo, validações em aberto, gravações (links para /gravacoes/:id) e procedimentos relacionados.
  *
  * Todas as classes (.sy-*, .rd-kpi, .sx2-filt, .h4x, .sb4...) vêm de css/style.css,
  * importado por src/estilos/global.css.
@@ -14,12 +14,10 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import {
-  listarSistemasEnriquecidos,
-  filtrarSistemas,
-} from '../../servicos/sistemas-servico.ts';
+import { listarSistemasEnriquecidos, filtrarSistemas } from '../../servicos/sistemas-servico.ts';
 import type { SistemaEnriquecido } from '../../servicos/sistemas-servico.ts';
 import Icone from '../../componentes/Icone.tsx';
+import { formatarDataGravacao } from '../gravacoes/gravacoes-utilitarios.ts';
 import type { NomeIcone } from '../../componentes/Icone.tsx';
 import './sistemas.css';
 
@@ -62,7 +60,9 @@ function ini(s: string): string {
 }
 
 function textoCurto(t: string, n: number): string {
-  const limpo = String(t || '').replace(/\s+/g, ' ').trim();
+  const limpo = String(t || '')
+    .replace(/\s+/g, ' ')
+    .trim();
   return limpo.length > n ? `${limpo.slice(0, n - 1).trimEnd()}…` : limpo;
 }
 
@@ -148,15 +148,21 @@ function Sistemas() {
 
       <Kpis
         itens={[
-          { i: 'project', t: 'Total de sistemas', n: sistemas.length, s: 'aparecem nas gravações', c: 'v' },
           {
-            i: 'list',
+            i: 'sys',
+            t: 'Total de sistemas',
+            n: sistemas.length,
+            s: 'aparecem nas gravações',
+            c: 'v',
+          },
+          {
+            i: 'lista-marcadores',
             t: 'Com procedimentos',
             n: comProcedimentos,
             s: `${sistemas.length - comProcedimentos} sem tutorial`,
             c: 'b',
           },
-          { i: 'play', t: 'Com gravações', n: comGravacoes, s: 'como fonte', c: 'g' },
+          { i: 'video', t: 'Com gravações', n: comGravacoes, s: 'como fonte', c: 'g' },
           { i: 'check', t: 'Validados', n: validados, s: 'todos os passos confirmados', c: 'm' },
         ]}
       />
@@ -168,7 +174,7 @@ function Sistemas() {
           </label>
           <div className="relative mt-1">
             <Icone
-              name="search"
+              name="busca"
               className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
             />
             <input
@@ -210,7 +216,7 @@ function Sistemas() {
       )}
 
       <p className="sy-dica">
-        <Icone name="flag" className="i3" />
+        <Icone name="bandeira" className="i3" />
         Clique em um sistema para ver os fluxogramas. O status vem da validação dos passos:
         validado, em validação ou a confirmar.
       </p>
@@ -269,14 +275,14 @@ function CartaoSistema({ sistema }: { sistema: SistemaEnriquecido }) {
       <ul className="sy-r">
         <li>
           <span>
-            <Icone name="list" className="i3" />
+            <Icone name="lista-marcadores" className="i3" />
             Procedimentos
           </span>
           <b className="sy-pill">{n ? plural(n, 'procedimento', 'procedimentos') : '—'}</b>
         </li>
         <li>
           <span>
-            <Icone name="play" className="i3" />
+            <Icone name="video" className="i3" />
             Gravações
           </span>
           <b className="sy-pill">{g ? plural(g, 'gravação', 'gravações') : '—'}</b>
@@ -290,7 +296,7 @@ function CartaoSistema({ sistema }: { sistema: SistemaEnriquecido }) {
         </li>
       </ul>
       <span className="sy-go">
-        Abrir sistema <Icone name="arrow-right" className="i3" />
+        Abrir sistema <Icone name="arrow" className="i3" />
       </span>
     </Link>
   );
@@ -318,7 +324,7 @@ function BarraValidacao({ c }: { c: SistemaEnriquecido['validacao'] }) {
             style={{ flex: c[k] }}
             title={`${c[k]} ${rotulo} (${Math.round((c[k] / total) * 100)}%)`}
           />
-        ) : null
+        ) : null,
       )}
     </div>
   );
@@ -338,7 +344,7 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
   return (
     <section className="pg3">
       <Link className="bk4" to={{ search: '' }}>
-        <Icone name="arrow-right" className="i3 sy-voltar" />
+        <Icone name="back" className="i3" />
         Todos os sistemas
       </Link>
 
@@ -361,13 +367,13 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
       <Kpis
         itens={[
           {
-            i: 'list',
+            i: 'lista-marcadores',
             t: 'Procedimentos',
             n: procs.length,
             s: procs.length ? `${totalPassos} passos` : 'sem tutorial',
             c: 'v',
           },
-          { i: 'play', t: 'Gravações', n: sistema.totalGravacoes, s: 'onde aparece', c: 'b' },
+          { i: 'video', t: 'Gravações', n: sistema.totalGravacoes, s: 'onde aparece', c: 'b' },
           {
             i: 'check',
             t: 'Passos a confirmar',
@@ -376,7 +382,7 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
             c: pendentes ? 'o' : 'g',
           },
           {
-            i: 'project',
+            i: 'sys',
             t: 'Fluxos mapeados',
             n: procs.length,
             s: 'processos e fluxogramas próprios',
@@ -389,13 +395,11 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
         <div className="sy-main">
           <section className="rd-box sy-fl">
             <h2>
-              <Icone name="project" className="i3" />
+              <Icone name="sys" className="i3" />
               Fluxogramas do sistema
             </h2>
             {procs.length === 0 ? (
-              <p className="empty4">
-                Ainda não há processo ligado nem fluxograma neste sistema.
-              </p>
+              <p className="empty4">Ainda não há processo ligado nem fluxograma neste sistema.</p>
             ) : (
               <div className="fl-lista">
                 {procs.map((p) => (
@@ -458,7 +462,7 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
 
           <section className="rd-box sv-box">
             <h2>
-              <Icone name="flag" className="i3" />
+              <Icone name="bandeira" className="i3" />
               Validações em aberto<b className="sy-n">{gaps.length}</b>
             </h2>
             {gapsVisiveis.length > 0 ? (
@@ -491,15 +495,34 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
 
           <section className="rd-box">
             <h2>
-              <Icone name="play" className="i3" />
+              <Icone name="video" className="i3" />
               Gravação relacionada<b className="sy-n">{sistema.totalGravacoes}</b>
             </h2>
-            <p className="cap3">Nenhuma gravação ligada a este sistema.</p>
+            {sistema.gravacoes.length > 0 ? (
+              <ul className="sy-gv">
+                {sistema.gravacoes.map((r) => (
+                  <li key={r.id}>
+                    <span>
+                      <b>{r.title}</b>
+                      <small>
+                        {r.source} · {formatarDataGravacao(r.date)}
+                      </small>
+                    </span>
+                    <Link className="btn3 sm" to={`/gravacoes/${encodeURIComponent(r.id)}`}>
+                      <Icone name="video" className="i3" />
+                      Abrir gravação
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="cap3">Nenhuma gravação ligada a este sistema.</p>
+            )}
           </section>
 
           <section className="rd-box">
             <h2>
-              <Icone name="list" className="i3" />
+              <Icone name="lista-marcadores" className="i3" />
               Procedimentos relacionados
             </h2>
             {procs.length > 0 ? (
@@ -508,7 +531,7 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
                   {procs.slice(0, 5).map((p) => (
                     <li key={p.id}>
                       <Link to={`/biblioteca/${p.id}`}>
-                        <Icone name="file" className="i3" />
+                        <Icone name="arquivo" className="i3" />
                         <span>{p.name}</span>
                       </Link>
                     </li>
