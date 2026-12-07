@@ -111,10 +111,11 @@ describe('MapaLojas', () => {
   it('barra de números: total, estados com loja, ativas e em implantação', async () => {
     await renderizar();
     const barra = screen.getByRole('region', { name: 'Resumo das lojas' });
-    expect(barra).toHaveTextContent('4 lojas');
-    expect(barra).toHaveTextContent('3 de 27 estados');
-    expect(barra).toHaveTextContent('1 ativas');
-    expect(barra).toHaveTextContent('1 em implantação');
+    const cartao = (rotulo: string) => within(barra).getByText(rotulo).parentElement;
+    expect(cartao('Lojas')).toHaveTextContent('4em todo o Brasil');
+    expect(cartao('Estados atendidos')).toHaveTextContent('3de 27 estados');
+    expect(cartao('Ativas')).toHaveTextContent('1em operação');
+    expect(cartao('Em implantação')).toHaveTextContent('1abertura em andamento');
   });
 
   it('desenha os 27 estados com contagem e a legenda das faixas', async () => {
@@ -145,9 +146,8 @@ describe('MapaLojas', () => {
 
     await user.click(sp);
     expect(sp).toHaveAttribute('aria-pressed', 'false');
-    expect(
-      within(painel()).getByRole('heading', { level: 2, name: 'Lojas por estado' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Lojas por estado' })).toBeInTheDocument();
+    expect(within(painel()).queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
     expect(nomesDasLojasNoPainel()).toHaveLength(4);
   });
 
@@ -186,7 +186,7 @@ describe('MapaLojas', () => {
 
   it('lista de estados: mostra os 27 com nome, sigla e contagem, e também seleciona', async () => {
     const user = await renderizar();
-    const resumo = screen.getByText('Ver todos os estados em lista');
+    const resumo = screen.getByText('Ver os 27 estados →');
     expect(resumo.tagName).toBe('SUMMARY');
     await user.click(resumo);
 

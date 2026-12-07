@@ -173,7 +173,9 @@ describe('Mapa de lojas: cadastro e edição', () => {
     expect(acre).toHaveClass('mapa-brasil--faixa-1');
     expect(within(painel()).getByRole('heading', { level: 2, name: 'Acre' })).toBeInTheDocument();
     expect(within(painel()).getByText('Loja Rio Branco')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Resumo das lojas' })).toHaveTextContent('28 lojas');
+    expect(screen.getByRole('region', { name: 'Resumo das lojas' })).toHaveTextContent(
+      'Lojas28em todo o Brasil',
+    );
     expect(screen.getByRole('button', { name: 'Cadastrar loja' })).toHaveFocus();
 
     expect(await lojaSalva('Loja Rio Branco')).toMatchObject({

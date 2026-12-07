@@ -29,6 +29,23 @@ interface MapaBrasilProps {
   unidade?: readonly [singular: string, plural: string];
   /** Título da legenda (padrão: "Lojas por estado:"). */
   tituloLegenda?: string;
+  /** Não desenha a legenda embaixo; quem usa a coloca onde quiser com LegendaMapa. */
+  semLegenda?: boolean;
+}
+
+/** Legenda das 5 faixas de cor do mapa. */
+export function LegendaMapa({ titulo = 'Lojas por estado:' }: { titulo?: string }) {
+  return (
+    <div className="mapa-brasil__legenda" role="group" aria-label="Legenda do mapa">
+      {titulo && <span>{titulo}</span>}
+      {LEGENDA_FAIXAS.map(([faixa, texto]) => (
+        <span key={faixa}>
+          <i className={`mapa-brasil__amostra mapa-brasil--faixa-${faixa}`} aria-hidden="true" />
+          {texto}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 export function MapaBrasil({
@@ -37,6 +54,7 @@ export function MapaBrasil({
   onEscolherUf,
   unidade = ['loja', 'lojas'],
   tituloLegenda = 'Lojas por estado:',
+  semLegenda = false,
 }: MapaBrasilProps) {
   // O estado selecionado vai por último para o contorno de destaque ficar por cima.
   const ordemDesenho = [
@@ -109,15 +127,7 @@ export function MapaBrasil({
           })}
         </g>
       </svg>
-      <div className="mapa-brasil__legenda" role="group" aria-label="Legenda do mapa">
-        <span>{tituloLegenda}</span>
-        {LEGENDA_FAIXAS.map(([faixa, texto]) => (
-          <span key={faixa}>
-            <i className={`mapa-brasil__amostra mapa-brasil--faixa-${faixa}`} aria-hidden="true" />
-            {texto}
-          </span>
-        ))}
-      </div>
+      {!semLegenda && <LegendaMapa titulo={tituloLegenda} />}
     </div>
   );
 }

@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MapaBrasil } from '../../componentes/MapaBrasil.tsx';
+import { LegendaMapa, MapaBrasil } from '../../componentes/MapaBrasil.tsx';
 import { nomeDoEstado } from '../../componentes/mapa-brasil-contornos.ts';
 import {
   contarLojasPorUf,
@@ -240,41 +240,69 @@ function MapaLojas() {
       ) : (
         <>
           <section className="mapa-lojas__numeros" aria-label="Resumo das lojas">
-            <span>
-              <b>{resumo.total}</b> {resumo.total === 1 ? 'loja' : 'lojas'}
-            </span>
-            <span>
-              <b>{resumo.estados}</b> de 27 estados
-            </span>
-            <span>
-              <b>{resumo.ativas}</b> ativas
-            </span>
-            <span>
-              <b>{resumo.emImplantacao}</b> em implantação
-            </span>
+            <div className="mapa-lojas__kpi">
+              <span className="mapa-lojas__kpi-rotulo">Lojas</span>
+              <b className="mapa-lojas__kpi-valor">{resumo.total}</b>
+              <span className="mapa-lojas__kpi-nota">em todo o Brasil</span>
+            </div>
+            <div className="mapa-lojas__kpi">
+              <span className="mapa-lojas__kpi-rotulo">Estados atendidos</span>
+              <b className="mapa-lojas__kpi-valor">{resumo.estados}</b>
+              <span className="mapa-lojas__kpi-nota">de 27 estados</span>
+            </div>
+            <div className="mapa-lojas__kpi">
+              <span className="mapa-lojas__kpi-rotulo">
+                <i className="mapa-lojas__ponto mapa-lojas__ponto--ativa" aria-hidden="true" />
+                Ativas
+              </span>
+              <b className="mapa-lojas__kpi-valor">{resumo.ativas}</b>
+              <span className="mapa-lojas__kpi-nota">em operação</span>
+            </div>
+            <div className="mapa-lojas__kpi">
+              <span className="mapa-lojas__kpi-rotulo">
+                <i
+                  className="mapa-lojas__ponto mapa-lojas__ponto--implantacao"
+                  aria-hidden="true"
+                />
+                Em implantação
+              </span>
+              <b className="mapa-lojas__kpi-valor">{resumo.emImplantacao}</b>
+              <span className="mapa-lojas__kpi-nota">abertura em andamento</span>
+            </div>
           </section>
 
           <div className="mapa-lojas__conteudo">
-            <div className="mapa-lojas__coluna-mapa">
-              <MapaBrasil
-                contagem={contagem}
-                ufSelecionada={ufSelecionada}
-                onEscolherUf={escolherUf}
-              />
-              <ListaEstados
-                contagem={contagem}
-                ufSelecionada={ufSelecionada}
-                onEscolherUf={escolherUf}
-              />
-            </div>
+            <section className="mapa-lojas__cartao-mapa" aria-labelledby="mapa-lojas-titulo-mapa">
+              <div className="mapa-lojas__cartao-cabecalho">
+                <div>
+                  <h2 id="mapa-lojas-titulo-mapa" className="mapa-lojas__subtitulo">
+                    Lojas por estado
+                  </h2>
+                  <p className="mapa-lojas__detalhe">Clique em um estado para ver as lojas dele</p>
+                </div>
+                <LegendaMapa titulo="" />
+              </div>
+              <div className="mapa-lojas__mapa-corpo">
+                <MapaBrasil
+                  contagem={contagem}
+                  ufSelecionada={ufSelecionada}
+                  onEscolherUf={escolherUf}
+                  semLegenda
+                />
+                <ListaEstados
+                  contagem={contagem}
+                  ufSelecionada={ufSelecionada}
+                  onEscolherUf={escolherUf}
+                />
+              </div>
+            </section>
             <aside className="mapa-lojas__painel" aria-label="Lojas">
               <PainelLojas
+                lojas={lojas}
                 lojasVisiveis={lojasVisiveis}
-                contagem={contagem}
                 ufSelecionada={ufSelecionada}
                 filtro={filtro}
                 onMudarFiltro={setFiltro}
-                onEscolherUf={escolherUf}
                 onVerTodos={() => setUfSelecionada('')}
                 onEditar={abrirEdicao}
                 onExcluir={abrirExclusao}

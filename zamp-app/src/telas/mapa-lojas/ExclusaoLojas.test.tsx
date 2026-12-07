@@ -155,7 +155,7 @@ describe('Mapa de lojas: exclusão', () => {
 
     // Lista, mapa e contagem atualizados; o estado continua selecionado.
     const rj = await within(mapa()).findByRole('button', { name: 'Rio de Janeiro: 4 lojas' });
-    expect(resumo()).toHaveTextContent('26 lojas');
+    expect(resumo()).toHaveTextContent('Lojas26em todo o Brasil');
     expect(rj).toHaveAttribute('aria-pressed', 'true');
     expect(within(painel()).getByRole('heading', { name: 'Rio de Janeiro' })).toBeInTheDocument();
     expect(within(painel()).getByText('4 lojas')).toBeInTheDocument();
@@ -184,7 +184,7 @@ describe('Mapa de lojas: exclusão', () => {
     expect(await screen.findByRole('button', { name: 'Bahia: 0 lojas' })).toHaveClass(
       'mapa-brasil--faixa-0',
     );
-    expect(resumo()).toHaveTextContent('26 lojas');
+    expect(resumo()).toHaveTextContent('Lojas26em todo o Brasil');
     expect(screen.queryByText('Loja Pituba')).not.toBeInTheDocument();
   });
 

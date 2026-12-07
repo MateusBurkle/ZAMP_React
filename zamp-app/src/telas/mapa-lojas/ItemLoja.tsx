@@ -9,19 +9,26 @@ import { IconeEditar, IconeLixeira } from './IconesLoja.tsx';
 
 interface ItemLojaProps {
   loja: Loja;
+  /** Fora das primeiras lojas: no celular fica escondida até o "Ver mais". */
+  extra?: boolean;
   onEditar: (loja: Loja) => void;
   onExcluir: (loja: Loja) => void;
 }
 
-export function ItemLoja({ loja, onEditar, onExcluir }: ItemLojaProps) {
+export function ItemLoja({ loja, extra = false, onEditar, onExcluir }: ItemLojaProps) {
   const local = [loja.cidade, loja.uf].filter(Boolean).join(' · ');
   return (
-    <li className="mapa-lojas__loja">
+    <li className={`mapa-lojas__loja${extra ? ' mapa-lojas__loja--extra' : ''}`}>
       <div className="mapa-lojas__loja-texto">
         <b>{loja.nome}</b>
         <span className="mapa-lojas__detalhe">
           {local}
-          {loja.codigo ? ` · cód. ${loja.codigo}` : ''}
+          {loja.codigo && (
+            <>
+              {' · '}
+              <span className="mapa-lojas__codigo">cód. {loja.codigo}</span>
+            </>
+          )}
         </span>
         {loja.observacao && <span className="mapa-lojas__detalhe">{loja.observacao}</span>}
       </div>
