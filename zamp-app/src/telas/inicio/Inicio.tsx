@@ -16,6 +16,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { obterTodosProcedimentos, buscarProcedimentos } from '../../servicos/procedimentos-servico';
 import { listarSistemas } from '../../servicos/sistemas-servico';
+import { listarGravacoes } from '../../servicos/gravacoes-servico';
+import { listarCartoes, resumirCartoes } from '../../servicos/demandas-servico';
+import { listarProcedimentosDoTime } from '../../servicos/procedimentos-time-servico';
 import type { Procedimento } from '../../tipos/procedimento';
 import type { Sistema } from '../../tipos/loja';
 import Icone from '../../componentes/Icone';
@@ -31,6 +34,15 @@ interface SistemaMap {
   [key: string]: Sistema;
 }
 
+/** Total e cartões em aberto do indicador Demandas (resumirCartoes de demandas-servico). */
+interface ResumoDemandasKpi {
+  total: number;
+  abertos: number;
+}
+
+/** Texto do número do indicador: "…" enquanto carrega ou se o serviço falhar (como no protótipo). */
+const ESPERA = '…';
+
 export function Inicio() {
   const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
   const [sistemasComContagem, setSistemasComContagem] = useState<SistemaComContagem[]>([]);
@@ -39,6 +51,18 @@ export function Inicio() {
   const [buscaTermo, setBuscaTermo] = useState('');
   const [resultadosBusca, setResultadosBusca] = useState<Procedimento[]>([]);
   const [listaAberta, setListaAberta] = useState(true);
+  // Procedimentos do time (leitura síncrona do serviço); `null` se a leitura falhar.
+  const [totalDoTime] = useState<number | null>(() => {
+    try {
+      return listarProcedimentosDoTime().length;
+    } catch {
+      return null;
+    }
+  });
+  const [totalGravacoes, setTotalGravacoes] = useState<number | null>(null);
+  const [resumoDemandas, setResumoDemandas] = useState<ResumoDemandasKpi | null>(null);
+  const [falhaGravacoes, setFalhaGravacoes] = useState(false);
+  const [falhaDemandas, setFalhaDemandas] = useState(false);
   const campoBuscaRef = useRef<HTMLInputElement>(null);
 
   // Chips fixos de sugestão
@@ -101,6 +125,33 @@ export function Inicio() {
     carregar();
   }, []);
 
+  // Indicadores: cada serviço carrega à parte; uma falha só deixa o número em "…".
+  useEffect(() => {
+    let ativo = true;
+
+    listarGravacoes()
+      .then((lista) => {
+        if (ativo) setTotalGravacoes(lista.length);
+      })
+      .catch(() => {
+        if (ativo) setFalhaGravacoes(true);
+      });
+
+    listarCartoes()
+      .then((cartoes) => {
+        if (!ativo) return;
+        const resumo = resumirCartoes(cartoes);
+        setResumoDemandas({ total: resumo.total, abertos: resumo.abertos });
+      })
+      .catch(() => {
+        if (ativo) setFalhaDemandas(true);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
   // Calcular status dos passos
   const contarPassosPorValidacao = () => {
     const contagem = { CONFIRMADO: 0, INFERIDO: 0, PENDENTE: 0 };
@@ -151,7 +202,19 @@ export function Inicio() {
   const passosStatus = contarPassosPorValidacao();
   const totalPassos = passosStatus.CONFIRMADO + passosStatus.INFERIDO + passosStatus.PENDENTE || 1;
   const pctConfirmado = Math.round((passosStatus.CONFIRMADO / totalPassos) * 100);
-  const totalGravacoes = 4; // Conforme briefing
+  const totalCatalogo = procedimentos.length;
+  const totalProcedimentos = totalDoTime === null ? null : totalCatalogo + totalDoTime;
+  const numeroProcedimentos = totalProcedimentos === null ? ESPERA : String(totalProcedimentos);
+  const numeroGravacoes = totalGravacoes === null ? ESPERA : String(totalGravacoes);
+  const numeroDemandas = resumoDemandas === null ? ESPERA : String(resumoDemandas.total);
+  const textoDemandas = resumoDemandas
+    ? `${resumoDemandas.abertos} em aberto`
+    : falhaDemandas
+      ? 'indisponível'
+      : 'carregando';
+  // Nome acessível do número: o valor, "carregando" ou "indisponível" (quando o serviço falhou).
+  const rotuloNumero = (n: string, falhou: boolean) =>
+    n !== ESPERA ? n : falhou ? 'indisponível' : 'carregando';
 
   if (carregando) {
     return (
@@ -199,7 +262,16 @@ export function Inicio() {
           <label htmlFor="ask-q" className="sr3">
             Descreva o que você precisa fazer
           </label>
-          <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            className="i3 "
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
@@ -250,7 +322,8 @@ export function Inicio() {
                     <div className="ax-tx">
                       <b>{proc.name}</b>
                       <small>
-                        {sistemaNome} · {numPassos} {numPassos === 1 ? 'passo' : 'passos'} · {statusGeral}
+                        {sistemaNome} · {numPassos} {numPassos === 1 ? 'passo' : 'passos'} ·{' '}
+                        {statusGeral}
                       </small>
                       <span className="ax-why">Encontrado no nome</span>
                     </div>
@@ -270,9 +343,22 @@ export function Inicio() {
 
       {/* KPIs */}
       <div className="rd-kpis">
-        <div className="rd-kpi">
+        <Link
+          to="/biblioteca"
+          className="rd-kpi rd-kpi-link"
+          aria-label={`Procedimentos: ${rotuloNumero(numeroProcedimentos, totalDoTime === null)}, ver biblioteca`}
+        >
           <span className="rd-ki v">
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M8 6h13M8 12h13M8 18h13" />
               <circle cx="3.5" cy="6" r="1" />
               <circle cx="3.5" cy="12" r="1" />
@@ -281,42 +367,79 @@ export function Inicio() {
           </span>
           <div className="rd-kt">
             <small>Procedimentos</small>
-            <b>{procedimentos.length}</b>
-            <em>{procedimentos.length} do catálogo · 0 do time</em>
+            <b>{numeroProcedimentos}</b>
+            <em>
+              {totalCatalogo} do catálogo · {totalDoTime ?? ESPERA} do time
+            </em>
           </div>
-        </div>
+        </Link>
 
-        <div className="rd-kpi">
+        <Link
+          to="/gravacoes"
+          className="rd-kpi rd-kpi-link"
+          aria-label={`Gravações: ${rotuloNumero(numeroGravacoes, falhaGravacoes)}, ver gravações`}
+        >
           <span className="rd-ki b">
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <rect x="3" y="5" width="18" height="14" rx="3" />
               <path d="m10 9 5 3-5 3z" />
             </svg>
           </span>
           <div className="rd-kt">
             <small>Gravações</small>
-            <b>{totalGravacoes}</b>
+            <b>{numeroGravacoes}</b>
             <em>como fonte dos processos</em>
           </div>
-        </div>
+        </Link>
 
-        <div className="rd-kpi">
+        <Link
+          to="/demandas"
+          className="rd-kpi rd-kpi-link"
+          aria-label={`Demandas: ${rotuloNumero(numeroDemandas, falhaDemandas)}, ver demandas`}
+        >
           <span className="rd-ki m">
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <rect x="4" y="4" width="16" height="16" rx="3" />
               <path d="m9 12 2 2 4-4" />
             </svg>
           </span>
           <div className="rd-kt">
             <small>Demandas</small>
-            <b>0</b>
-            <em>0 em aberto</em>
+            <b>{numeroDemandas}</b>
+            <em>{textoDemandas}</em>
           </div>
-        </div>
+        </Link>
 
         <div className="rd-kpi">
           <span className="rd-ki g">
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M12 3v9h9A9 9 0 1 1 12 3z" />
               <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
             </svg>
@@ -334,7 +457,16 @@ export function Inicio() {
         {/* Card 1: Cobertura por sistema */}
         <section className="rd-box">
           <h2>
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <rect x="3" y="4" width="18" height="6" rx="2" />
               <rect x="3" y="14" width="18" height="6" rx="2" />
               <path d="M7 7h.01M7 17h.01" />
@@ -361,7 +493,16 @@ export function Inicio() {
         {/* Card 2: Status dos passos */}
         <section className="rd-box">
           <h2>
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M12 3v9h9A9 9 0 1 1 12 3z" />
               <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
             </svg>
@@ -383,7 +524,9 @@ export function Inicio() {
                   strokeDasharray={`${dashConfirmado} ${circunferencia}`}
                   strokeDashoffset="0"
                 >
-                  <title>{passosStatus.CONFIRMADO} confirmados ({pctConfirmado}%)</title>
+                  <title>
+                    {passosStatus.CONFIRMADO} confirmados ({pctConfirmado}%)
+                  </title>
                 </circle>
                 <circle
                   className="warn"
@@ -394,7 +537,8 @@ export function Inicio() {
                   strokeDashoffset={`-${dashConfirmado}`}
                 >
                   <title>
-                    {passosStatus.INFERIDO} inferidos ({Math.round((passosStatus.INFERIDO / totalPassos) * 100)}%)
+                    {passosStatus.INFERIDO} inferidos (
+                    {Math.round((passosStatus.INFERIDO / totalPassos) * 100)}%)
                   </title>
                 </circle>
                 <circle
@@ -406,7 +550,8 @@ export function Inicio() {
                   strokeDashoffset={`-${dashConfirmado + dashInferido}`}
                 >
                   <title>
-                    {passosStatus.PENDENTE} pendente ({Math.round((passosStatus.PENDENTE / totalPassos) * 100)}%)
+                    {passosStatus.PENDENTE} pendente (
+                    {Math.round((passosStatus.PENDENTE / totalPassos) * 100)}%)
                   </title>
                 </circle>
               </g>
@@ -437,7 +582,16 @@ export function Inicio() {
         {/* Card 3: Demandas por lista */}
         <section className="rd-box">
           <h2>
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <rect x="4" y="4" width="16" height="16" rx="3" />
               <path d="m9 12 2 2 4-4" />
             </svg>
@@ -453,19 +607,39 @@ export function Inicio() {
         {/* Card 4: Vistos recentemente */}
         <section className="rd-box">
           <h2>
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <circle cx="12" cy="12" r="8" />
               <path d="M12 8v4l3 2" />
             </svg>
             Vistos recentemente
           </h2>
-          <p className="cap3">Os procedimentos que você abrir aparecem aqui. A lista fica só neste navegador.</p>
+          <p className="cap3">
+            Os procedimentos que você abrir aparecem aqui. A lista fica só neste navegador.
+          </p>
         </section>
 
         {/* Card 5: Próximos prazos */}
         <section className="rd-box">
           <h2>
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <rect x="4" y="5" width="16" height="15" rx="2" />
               <path d="M4 10h16M8 3v4M16 3v4" />
             </svg>
@@ -479,42 +653,96 @@ export function Inicio() {
       {/* Acesso Rápido */}
       <section className="rd-box">
         <h2>
-          <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            className="i3 "
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
           Acesso rápido
         </h2>
         <div className="rd-quick">
           <Link to="/cadastro" className="quick-link">
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M14 3H6v18h12V7z" />
               <path d="M14 3v4h4" />
             </svg>
             <span>Novo procedimento</span>
           </Link>
           <Link to="/demandas" className="quick-link">
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <rect x="4" y="4" width="16" height="16" rx="3" />
               <path d="m9 12 2 2 4-4" />
             </svg>
             <span>Demandas</span>
           </Link>
           <Link to="/gravacoes" className="quick-link">
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <rect x="3" y="5" width="18" height="14" rx="3" />
               <path d="m10 9 5 3-5 3z" />
             </svg>
             <span>Gravações</span>
           </Link>
           <Link to="/mapa" className="quick-link">
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" />
               <path d="M9 4v14M15 6v14" />
             </svg>
             <span>Mapa de lojas</span>
           </Link>
           <Link to="/sistemas" className="quick-link">
-            <svg className="i3 " viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              className="i3 "
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <rect x="3" y="4" width="18" height="6" rx="2" />
               <rect x="3" y="14" width="18" height="6" rx="2" />
               <path d="M7 7h.01M7 17h.01" />

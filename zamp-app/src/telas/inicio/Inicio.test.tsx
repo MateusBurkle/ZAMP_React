@@ -17,12 +17,36 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import Inicio from './Inicio';
 import * as procedimentosServico from '../../servicos/procedimentos-servico';
 import * as sistemasServico from '../../servicos/sistemas-servico';
+import * as gravacoesServico from '../../servicos/gravacoes-servico';
+import * as demandasServico from '../../servicos/demandas-servico';
+import * as procedimentosTimeServico from '../../servicos/procedimentos-time-servico';
+import type { Gravacao } from '../../tipos/gravacao';
+import type { Demanda } from '../../tipos/demanda';
 import type { Procedimento } from '../../tipos/procedimento';
 import type { Sistema } from '../../tipos/loja';
 
 // Mock dos serviços
 vi.mock('../../servicos/procedimentos-servico');
 vi.mock('../../servicos/sistemas-servico');
+vi.mock('../../servicos/gravacoes-servico', () => ({ listarGravacoes: vi.fn() }));
+vi.mock('../../servicos/procedimentos-time-servico', () => ({
+  listarProcedimentosDoTime: vi.fn(),
+}));
+vi.mock('../../servicos/demandas-servico', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../servicos/demandas-servico')>()),
+  listarCartoes: vi.fn(),
+}));
+
+// Dados fictícios: 4 gravações, 2 procedimentos do time e 3 cartões (2 em aberto).
+const mockGravacoes = [{ id: 'g1' }, { id: 'g2' }, { id: 'g3' }, { id: 'g4' }] as Gravacao[];
+const mockTime = [{ id: 't1' }, { id: 't2' }] as ReturnType<
+  typeof procedimentosTimeServico.listarProcedimentosDoTime
+>;
+const mockCartoes = [
+  { id: 'c1', concluida: false, prazo: null },
+  { id: 'c2', concluida: false, prazo: null },
+  { id: 'c3', concluida: true, prazo: null },
+] as Demanda[];
 
 const mockProcedimentos: Procedimento[] = [
   {
@@ -38,17 +62,13 @@ const mockProcedimentos: Procedimento[] = [
     id: 'proc-2',
     name: 'Consultar saldo de PEP',
     system: 'power-bi',
-    steps: [
-      { id: 's3', title: 'Passo 3', action: 'selecionar', validation: 'INFERIDO' },
-    ],
+    steps: [{ id: 's3', title: 'Passo 3', action: 'selecionar', validation: 'INFERIDO' }],
   },
   {
     id: 'proc-3',
     name: 'Visualizar site da loja',
     system: 'visi',
-    steps: [
-      { id: 's4', title: 'Passo 4', action: 'observar', validation: 'PENDENTE' },
-    ],
+    steps: [{ id: 's4', title: 'Passo 4', action: 'observar', validation: 'PENDENTE' }],
   },
 ];
 
@@ -88,9 +108,17 @@ function renderizar() {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>
-        <Route path="*" element={<><Inicio /><LocalAtual /></>} />
+        <Route
+          path="*"
+          element={
+            <>
+              <Inicio />
+              <LocalAtual />
+            </>
+          }
+        />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
@@ -109,13 +137,98 @@ describe('Tela Início', () => {
       });
     });
     vi.mocked(sistemasServico.listarSistemas).mockResolvedValue(mockSistemas);
+    vi.mocked(gravacoesServico.listarGravacoes).mockResolvedValue(mockGravacoes);
+    vi.mocked(procedimentosTimeServico.listarProcedimentosDoTime).mockReturnValue(mockTime);
+    vi.mocked(demandasServico.listarCartoes).mockResolvedValue(mockCartoes);
+  });
+
+  describe('indicadores clicáveis', () => {
+    it('Procedimentos soma catálogo e time e leva a /biblioteca', async () => {
+      renderizar();
+      const link = await screen.findByRole('link', { name: 'Procedimentos: 5, ver biblioteca' });
+      expect(link).toHaveAttribute('href', '/biblioteca');
+      expect(link).toHaveClass('rd-kpi');
+      expect(link).toHaveTextContent('3 do catálogo · 2 do time');
+      await userEvent.click(link);
+      expect(screen.getByTestId('local-atual')).toHaveTextContent('/biblioteca');
+    });
+
+    it('Gravações mostra o total do serviço e leva a /gravacoes', async () => {
+      renderizar();
+      const link = await screen.findByRole('link', { name: 'Gravações: 4, ver gravações' });
+      expect(link).toHaveAttribute('href', '/gravacoes');
+      expect(link.querySelector('b')).toHaveTextContent('4');
+      expect(link).toHaveTextContent('como fonte dos processos');
+      await userEvent.click(link);
+      expect(screen.getByTestId('local-atual')).toHaveTextContent('/gravacoes');
+    });
+
+    it('Demandas mostra total e em aberto do serviço e leva a /demandas', async () => {
+      renderizar();
+      const link = await screen.findByRole('link', { name: 'Demandas: 3, ver demandas' });
+      expect(link).toHaveAttribute('href', '/demandas');
+      expect(link.querySelector('b')).toHaveTextContent('3');
+      expect(link).toHaveTextContent('2 em aberto');
+      await userEvent.click(link);
+      expect(screen.getByTestId('local-atual')).toHaveTextContent('/demandas');
+    });
+
+    it('Cobertura não é link e os links não são aninhados', async () => {
+      const { container } = renderizar();
+      await screen.findByRole('link', { name: /^Procedimentos:/ });
+      const kpis = container.querySelector('.rd-kpis') as HTMLElement;
+      expect(within(kpis).getAllByRole('link')).toHaveLength(3);
+      const cobertura = within(kpis).getByText('Cobertura').closest('.rd-kpi') as HTMLElement;
+      expect(cobertura.tagName).toBe('DIV');
+      expect(cobertura.closest('a')).toBeNull();
+      kpis.querySelectorAll('a').forEach((a) => expect(a.querySelector('a')).toBeNull());
+    });
+
+    it('mostra "…" enquanto gravações e demandas carregam', async () => {
+      vi.mocked(gravacoesServico.listarGravacoes).mockReturnValue(new Promise(() => {}));
+      vi.mocked(demandasServico.listarCartoes).mockReturnValue(new Promise(() => {}));
+      renderizar();
+      const grav = await screen.findByRole('link', {
+        name: 'Gravações: carregando, ver gravações',
+      });
+      expect(grav.querySelector('b')).toHaveTextContent('…');
+      const dem = screen.getByRole('link', { name: 'Demandas: carregando, ver demandas' });
+      expect(dem.querySelector('b')).toHaveTextContent('…');
+      expect(dem).toHaveTextContent('carregando');
+    });
+
+    it('mostra "…" se os serviços falharem, sem quebrar a tela', async () => {
+      vi.mocked(gravacoesServico.listarGravacoes).mockRejectedValue(new Error('falha'));
+      vi.mocked(demandasServico.listarCartoes).mockRejectedValue(new Error('falha'));
+      vi.mocked(procedimentosTimeServico.listarProcedimentosDoTime).mockImplementation(() => {
+        throw new Error('falha');
+      });
+      renderizar();
+      const dem = await screen.findByRole('link', { name: 'Demandas: indisponível, ver demandas' });
+      expect(dem).toHaveTextContent('indisponível');
+      expect(dem.querySelector('b')).toHaveTextContent('…');
+      const grav = await screen.findByRole('link', {
+        name: 'Gravações: indisponível, ver gravações',
+      });
+      expect(grav.querySelector('b')).toHaveTextContent('…');
+      const proc = screen.getByRole('link', {
+        name: 'Procedimentos: indisponível, ver biblioteca',
+      });
+      expect(proc.querySelector('b')).toHaveTextContent('…');
+      expect(proc).toHaveTextContent('3 do catálogo · … do time');
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Visão Executiva' }),
+      ).toBeInTheDocument();
+    });
   });
 
   it('deve renderizar o título e subtítulo', async () => {
     renderizar();
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1, name: 'Visão Executiva' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Visão Executiva' }),
+      ).toBeInTheDocument();
       expect(screen.getByText(/Panorama do Caderno/)).toBeInTheDocument();
     });
   });
@@ -280,7 +393,7 @@ describe('Tela Início', () => {
     // Mock que demora
     vi.mocked(procedimentosServico.obterTodosProcedimentos).mockReturnValue([]);
     vi.mocked(sistemasServico.listarSistemas).mockImplementation(
-      () => new Promise<Sistema[]>((resolve) => setTimeout(() => resolve([]), 100))
+      () => new Promise<Sistema[]>((resolve) => setTimeout(() => resolve([]), 100)),
     );
 
     renderizar();
@@ -322,7 +435,9 @@ describe('Tela Início', () => {
       { id: 'p8', name: 'Proc 8', system: 'sys-8', steps: [] },
     ];
 
-    vi.mocked(procedimentosServico.obterTodosProcedimentos).mockReturnValue(procedimentosExtendidos);
+    vi.mocked(procedimentosServico.obterTodosProcedimentos).mockReturnValue(
+      procedimentosExtendidos,
+    );
     vi.mocked(sistemasServico.listarSistemas).mockResolvedValue(sistemasExtendidos);
 
     renderizar();
