@@ -5,11 +5,19 @@
  * No desktop o ranking fica sempre visível; no celular vira um item recolhível.
  */
 
-import { useState } from 'react';
+import { useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { flushSync } from 'react-dom';
 import { nomeDoEstado, siglasPorNome } from '../../componentes/mapa-brasil-contornos.ts';
 import { rankingDeEstados } from './filtro-lojas.ts';
 
+/** Ação que a tela chama de fora (KPI "Estados atendidos"). */
+export interface ListaEstadosAcoes {
+  /** Abre o ranking (celular) e a lista dos 27 estados, rola até ela e leva o foco ao resumo. */
+  abrir: () => void;
+}
+
 interface ListaEstadosProps {
+  ref?: Ref<ListaEstadosAcoes>;
   contagem: Readonly<Record<string, number>>;
   ufSelecionada: string;
   onEscolherUf: (uf: string) => void;
@@ -17,8 +25,21 @@ interface ListaEstadosProps {
 
 const TOPO_DO_RANKING = 4;
 
-export function ListaEstados({ contagem, ufSelecionada, onEscolherUf }: ListaEstadosProps) {
+export function ListaEstados({ ref, contagem, ufSelecionada, onEscolherUf }: ListaEstadosProps) {
   const [aberto, setAberto] = useState(false);
+  const detalhes = useRef<HTMLDetailsElement>(null);
+
+  useImperativeHandle(ref, () => ({
+    abrir() {
+      flushSync(() => setAberto(true));
+      const el = detalhes.current;
+      if (!el) return;
+      el.open = true;
+      const resumo = el.querySelector('summary');
+      resumo?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      resumo?.focus({ preventScroll: true });
+    },
+  }));
   const ranking = rankingDeEstados(contagem);
   const topo = ranking.slice(0, TOPO_DO_RANKING);
   const resto = ranking.slice(TOPO_DO_RANKING);
@@ -67,7 +88,7 @@ export function ListaEstados({ contagem, ufSelecionada, onEscolherUf }: ListaEst
               : `+ ${resto.length} ${resto.length === 1 ? 'outro estado' : 'outros estados'}`}
           </p>
         )}
-        <details className="mapa-lojas__estados">
+        <details ref={detalhes} className="mapa-lojas__estados">
           <summary>Ver os 27 estados →</summary>
           <ul className="mapa-lojas__estados-lista" aria-label="Estados">
             {siglasPorNome().map((uf) => (

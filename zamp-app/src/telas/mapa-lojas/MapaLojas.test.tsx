@@ -111,11 +111,51 @@ describe('MapaLojas', () => {
   it('barra de números: total, estados com loja, ativas e em implantação', async () => {
     await renderizar();
     const barra = screen.getByRole('region', { name: 'Resumo das lojas' });
-    const cartao = (rotulo: string) => within(barra).getByText(rotulo).parentElement;
+    const cartao = (rotulo: string) => within(barra).getByText(rotulo).closest('button');
     expect(cartao('Lojas')).toHaveTextContent('4em todo o Brasil');
     expect(cartao('Estados atendidos')).toHaveTextContent('3de 27 estados');
     expect(cartao('Ativas')).toHaveTextContent('1em operação');
     expect(cartao('Em implantação')).toHaveTextContent('1abertura em andamento');
+  });
+
+  it('KPIs Ativas e Em implantação filtram, ficam pressionados e sincronizam com chips e select', async () => {
+    const user = await renderizar();
+    const barra = screen.getByRole('region', { name: 'Resumo das lojas' });
+    const ativas = within(barra).getByRole('button', { name: /lojas ativas/ });
+    const implantacao = within(barra).getByRole('button', { name: /lojas em implantação/ });
+    expect(ativas).toHaveClass('rd-kpi', 'rd-kpi-filtro');
+    expect(ativas).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(ativas);
+    expect(ativas).toHaveAttribute('aria-pressed', 'true');
+    expect(implantacao).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('combobox', { name: 'Filtrar por situação' })).toHaveValue('ativa');
+    expect(screen.getByRole('button', { name: /^Ativa/, pressed: true })).toBeInTheDocument();
+
+    await user.click(implantacao);
+    expect(ativas).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('combobox', { name: 'Filtrar por situação' })).toHaveValue(
+      'implantacao',
+    );
+
+    await user.click(implantacao);
+    expect(implantacao).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('combobox', { name: 'Filtrar por situação' })).toHaveValue('');
+  });
+
+  it('KPI Lojas limpa a situação; KPI Estados atendidos abre a lista dos 27 estados', async () => {
+    const user = await renderizar();
+    const barra = screen.getByRole('region', { name: 'Resumo das lojas' });
+    await user.click(within(barra).getByRole('button', { name: /lojas ativas/ }));
+    await user.click(within(barra).getByRole('button', { name: /Ver todas as lojas/ }));
+    expect(screen.getByRole('combobox', { name: 'Filtrar por situação' })).toHaveValue('');
+
+    const resumo = screen.getByText('Ver os 27 estados →');
+    const detalhes = resumo.closest('details');
+    expect(detalhes).not.toHaveAttribute('open');
+    await user.click(within(barra).getByRole('button', { name: /27 estados/ }));
+    expect(detalhes).toHaveAttribute('open');
+    expect(resumo).toHaveFocus();
   });
 
   it('desenha os 27 estados com contagem e a legenda das faixas', async () => {

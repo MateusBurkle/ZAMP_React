@@ -16,11 +16,11 @@ import {
   listarLojas,
   listarPendenciasDaLoja,
 } from '../../servicos/lojas-servico.ts';
-import type { Loja } from '../../tipos/loja.ts';
+import type { Loja, SituacaoLoja } from '../../tipos/loja.ts';
 import { ConfirmarExclusaoLoja } from './ConfirmarExclusaoLoja.tsx';
 import { FormularioLoja } from './FormularioLoja.tsx';
 import { IconeMais } from './IconesLoja.tsx';
-import { ListaEstados } from './ListaEstados.tsx';
+import { ListaEstados, type ListaEstadosAcoes } from './ListaEstados.tsx';
 import { PainelLojas } from './PainelLojas.tsx';
 import { filtrarLojas, resumirLojas, type FiltroLojas } from './filtro-lojas.ts';
 import './mapa-lojas.css';
@@ -54,6 +54,7 @@ function MapaLojas() {
   const [exclusao, setExclusao] = useState<ExclusaoAberta | null>(null);
   const [mensagem, setMensagem] = useState('');
   const botaoCadastrar = useRef<HTMLButtonElement>(null);
+  const listaEstados = useRef<ListaEstadosAcoes>(null);
   const destinoFoco = useRef<DestinoFoco | null>(null);
 
   // Carrega na abertura e de novo após cada gravação (versao muda).
@@ -105,6 +106,10 @@ function MapaLojas() {
 
   // Clicar de novo no estado selecionado volta ao Brasil todo.
   const escolherUf = (uf: string) => setUfSelecionada((atual) => (atual === uf ? '' : uf));
+
+  // KPI de situação: clicar de novo desfaz; '' mostra todas (o estado escolhido continua).
+  const alternarSituacao = (situacao: SituacaoLoja | '') =>
+    setFiltro((atual) => ({ ...atual, situacao: atual.situacao === situacao ? '' : situacao }));
 
   const abrirCadastro = (uf = '') => {
     setMensagem('');
@@ -240,25 +245,47 @@ function MapaLojas() {
       ) : (
         <>
           <section className="mapa-lojas__numeros" aria-label="Resumo das lojas">
-            <div className="mapa-lojas__kpi">
+            <button
+              type="button"
+              className="mapa-lojas__kpi rd-kpi rd-kpi-acao"
+              aria-label={`Ver todas as lojas: ${resumo.total}`}
+              onClick={() => alternarSituacao('')}
+            >
               <span className="mapa-lojas__kpi-rotulo">Lojas</span>
               <b className="mapa-lojas__kpi-valor">{resumo.total}</b>
               <span className="mapa-lojas__kpi-nota">em todo o Brasil</span>
-            </div>
-            <div className="mapa-lojas__kpi">
+            </button>
+            <button
+              type="button"
+              className="mapa-lojas__kpi rd-kpi rd-kpi-acao"
+              aria-label={`Ver a lista dos 27 estados: ${resumo.estados} atendidos`}
+              onClick={() => listaEstados.current?.abrir()}
+            >
               <span className="mapa-lojas__kpi-rotulo">Estados atendidos</span>
               <b className="mapa-lojas__kpi-valor">{resumo.estados}</b>
               <span className="mapa-lojas__kpi-nota">de 27 estados</span>
-            </div>
-            <div className="mapa-lojas__kpi">
+            </button>
+            <button
+              type="button"
+              className="mapa-lojas__kpi rd-kpi rd-kpi-filtro"
+              aria-pressed={filtro.situacao === 'ativa'}
+              aria-label={`${filtro.situacao === 'ativa' ? 'Limpar filtro' : 'Filtrar'}: lojas ativas, ${resumo.ativas}`}
+              onClick={() => alternarSituacao('ativa')}
+            >
               <span className="mapa-lojas__kpi-rotulo">
                 <i className="mapa-lojas__ponto mapa-lojas__ponto--ativa" aria-hidden="true" />
                 Ativas
               </span>
               <b className="mapa-lojas__kpi-valor">{resumo.ativas}</b>
               <span className="mapa-lojas__kpi-nota">em operação</span>
-            </div>
-            <div className="mapa-lojas__kpi">
+            </button>
+            <button
+              type="button"
+              className="mapa-lojas__kpi rd-kpi rd-kpi-filtro"
+              aria-pressed={filtro.situacao === 'implantacao'}
+              aria-label={`${filtro.situacao === 'implantacao' ? 'Limpar filtro' : 'Filtrar'}: lojas em implantação, ${resumo.emImplantacao}`}
+              onClick={() => alternarSituacao('implantacao')}
+            >
               <span className="mapa-lojas__kpi-rotulo">
                 <i
                   className="mapa-lojas__ponto mapa-lojas__ponto--implantacao"
@@ -268,7 +295,7 @@ function MapaLojas() {
               </span>
               <b className="mapa-lojas__kpi-valor">{resumo.emImplantacao}</b>
               <span className="mapa-lojas__kpi-nota">abertura em andamento</span>
-            </div>
+            </button>
           </section>
 
           <div className="mapa-lojas__conteudo">
@@ -290,6 +317,7 @@ function MapaLojas() {
                   semLegenda
                 />
                 <ListaEstados
+                  ref={listaEstados}
                   contagem={contagem}
                   ufSelecionada={ufSelecionada}
                   onEscolherUf={escolherUf}
