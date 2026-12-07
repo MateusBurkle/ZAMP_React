@@ -1,0 +1,21 @@
+/*
+ * Complementos da tela Gravações. As classes .h4x, .rd-kpi, .gv4 e .gv-* já vêm de
+ * css/style.css (importado por src/estilos/global.css); aqui ficam só as diferenças.
+ */
+
+/* Ícone do cabeçalho (vídeo, telas_zamp/00-compartilhado/icones.css linha 9).
+ * O seletor com .pg-gravacoes vence o `.h4x::before { display: none }` de inicio.css. */
+.pg-gravacoes .h4x::before {
+  display: block;
+  background-image:
+    url('data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22m10%209%205%203-5%203z%22%2F%3E%3C%2Fsvg%3E'),
+    var(--rd-g);
+}
+
+/* Alvo de toque mínimo de 44px no botão "Assistir" em telas pequenas. */
+@media (max-width: 640px) {
+  .gv4 a.gv-ass {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+}

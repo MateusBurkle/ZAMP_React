@@ -77,24 +77,51 @@
 - **Referência:** `dados/sistemas.json`
 
 ### 5️⃣ Tela: Gravações
-- **Rota:** `GET /api/gravacoes`
-- **Resposta esperada:**
+- **Serviço:** `src/servicos/gravacoes-servico.ts` (só leitura; as telas usam só as funções abaixo). Tipos em `src/tipos/gravacao.ts`.
+- **Rota (proposta para o back-end):** `GET /api/gravacoes` (lista) e `GET /api/gravacoes/{id}` (`404` se não existir). Fase atual: `src/dados/gravacoes.json` (cópia de `dados/gravacoes.json`, 3 gravações).
+- **Formato real (`Gravacao`):**
   ```json
   [
     {
-      "id": "string",
-      "titulo": "string",
-      "data": "string (DD/MM/AAAA)",
-      "duracao": "string (HH:MM:SS)",
-      ...
+      "id": "string (ex: zamp-expansao-2026-10-30)",
+      "source": "string (código da fonte, ex: F-06)",
+      "title": "string",
+      "date": "string (AAAA-MM-DD)",
+      "durationSeconds": "number (segundos, pode ter fração, ex: 8540.416)",
+      "description": "string",
+      "systems": ["string (id de sistemas.json)"],
+      "provenance": "string (opcional)",
+      "hasTranscript": "boolean (\"com legenda\")",
+      "chapters": [
+        {
+          "id": "string (ex: f06-01)",
+          "startSeconds": "number",
+          "title": "string",
+          "summary": "string",
+          "procedureId": "string (opcional, id do catálogo)"
+        }
+      ],
+      "url": "string (opcional; ainda não existe nos dados)",
+      "transcript": "string (opcional; uma fala por linha, \"[m:ss] texto\" ou \"[h:mm:ss] texto\"; ainda não existe nos dados)"
     }
   ]
   ```
-- **Dados relacionados:**
-  - `src/dados/gravacao_segmentos.json` (linha do tempo)
-  - `src/dados/gravacao_eventos.json` (eventos observados)
-  - `src/dados/gravacao_partes.json` (partes com início/fim)
-- **Referência:** `dados/gravacoes.json` (3 gravações), `dados/gravacao_segmentos.json`, `dados/gravacao_eventos.json`
+- **Funções:**
+
+  | Função | Retorno | Notas |
+  |---|---|---|
+  | `listarGravacoes()` | `Promise<Gravacao[]>` | Ordem do arquivo (a do protótipo) |
+  | `obterGravacao(id)` | `Promise<Gravacao \| undefined>` | `undefined` se o id não existir |
+  | `contarProcedimentosDaGravacao(id, procedimentos?, gravacoes?)` | `number` | Regra de `tabGravacoes4`: procedimentos do catálogo com `recording === id` (sem `recording` vale `zamp-expansao-2026-10-30`, `K` do protótipo) ou citados num capítulo da gravação. Id inexistente: `0` |
+  | `gravacaoDoProcedimento(procedimento)` | `string` | `K` do protótipo |
+  | `indicadoresGravacoes(gravacoes?, procedimentos?)` | `{ total, duracaoTotalSegundos, comLegenda, percentualComLegenda, capitulos, procedimentos }` | `rdKpisGrav`. `procedimentos` é o tamanho do catálogo (33), como o protótipo |
+  | `formatarTempo(segundos)` | `string` | `Z`: `m:ss` ou `h:mm:ss` (ex.: `1:02:03`); descarta a fração |
+  | `formatarDuracaoTotal(segundos)` | `string` | KPI "5h52 de conteúdo"; vazio se 0 |
+  | `converterTempo(texto)` | `number \| null` | `gvTempo`: aceita `75`, `2:03`, `1:02:03`; `null` se inválido |
+  | `linhasTranscricao(gravacao)` | `{ segundos: number \| null, texto }[]` | `gvTrLinhas`: só linhas `[tempo] texto`; sem `transcript` devolve `[]`; horário inválido entre colchetes vira `segundos: null` |
+
+- **Não usados pelo serviço (ficam em `dados/`, sem cópia em `src/dados/`):** `gravacao_segmentos.json` (linha do tempo da F-07), `gravacao_eventos.json` (marcos da F-06) e `gravacao_partes.json` (partes de 10 min da F-07). No protótipo alimentam o painel "Cobertura" (`Dt`), não a tela Gravações.
+- **A definir com o back-end:** origem do `url` do vídeo e do `transcript` (a gravação F-08 tem `hasTranscript: true`, mas o texto não está nos dados); gravações cadastradas pela equipe (no protótipo, tabela `gravacoes` com `team`, `donoId`), fora desta etapa.
 
 ### 6️⃣ Tela: Dados e papéis
 - **Rota:** 
