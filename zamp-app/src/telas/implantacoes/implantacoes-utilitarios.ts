@@ -33,6 +33,9 @@ export const IMP_COR = {
 
 // ========== Tipos de suporte ==========
 
+/** Filtros extras acionados pelos indicadores (não têm campo próprio na lista). */
+export type FiltroExtra = '' | 'prazo7' | 'prazo15' | 'prazo30' | 'risco' | 'vencidas' | 'pos';
+
 export interface FiltrosImplantacoes {
   uf: string;
   cliente: string;
@@ -43,6 +46,7 @@ export interface FiltrosImplantacoes {
   situacao: string;
   busca: string;
   agrupamento?: boolean;
+  extra: FiltroExtra;
 }
 
 export const FILTROS_INICIAIS: FiltrosImplantacoes = {
@@ -55,7 +59,35 @@ export const FILTROS_INICIAIS: FiltrosImplantacoes = {
   situacao: '',
   busca: '',
   agrupamento: false,
+  extra: '',
 };
+
+/** Opções do filtro Situação. '' é o padrão ("Não concluídas"). */
+export const OPCOES_SITUACAO: ReadonlyArray<readonly [string, string]> = [
+  ['', 'Não concluídas'],
+  ['implantacao', 'Em aberto'],
+  ['ativa', 'Ativas'],
+  ['concluida', 'Concluídas'],
+  ['todas', 'Todas'],
+];
+
+export function rotuloSituacao(situacao: string): string {
+  return OPCOES_SITUACAO.find(([v]) => v === situacao)?.[1] ?? 'Não concluídas';
+}
+
+export const ROTULOS_EXTRA: Record<Exclude<FiltroExtra, ''>, string> = {
+  prazo7: 'Inauguram em até 7 dias',
+  prazo15: 'Inauguram em até 15 dias',
+  prazo30: 'Inauguram em até 30 dias',
+  risco: 'Em risco ou escaladas',
+  vencidas: 'Com pendências vencidas',
+  pos: 'Com pendências pós-inauguração',
+};
+
+/** Singular ou plural: plural(2, 'loja', 'lojas') */
+export function pluralizar(n: number, singular: string, plural: string): string {
+  return n === 1 ? singular : plural;
+}
 
 // ========== Cálculos de KPI ==========
 
@@ -146,7 +178,11 @@ export function calcularScoreAtencao(
 
   if (pendenciasAbertasOuCriticas.length > 0) {
     score += Math.min(20, pendenciasAbertasOuCriticas.length * 5);
-    mensagens.push(['bad', `${pendenciasAbertasOuCriticas.length} pendência(s) crítica(s)`]);
+    const nCriticas = pendenciasAbertasOuCriticas.length;
+    mensagens.push([
+      'bad',
+      `${nCriticas} ${nCriticas === 1 ? 'pendência crítica' : 'pendências críticas'}`,
+    ]);
   }
 
   // Verificar atrasos de inauguração e prazos futuros
@@ -244,9 +280,57 @@ export function filtrarPorMontadora(lojas: Loja[], montadora: string): Loja[] {
   return lojas.filter((l) => l.montadora?.toLowerCase().includes(montadora.toLowerCase()));
 }
 
+/**
+ * Situação: '' = não concluídas (padrão), 'todas' = sem filtro,
+ * 'concluida' = implantação concluída; os demais valores comparam a situação da loja.
+ */
 export function filtrarPorSituacao(lojas: Loja[], situacao: string): Loja[] {
-  if (!situacao) return lojas;
+  if (situacao === 'todas') return lojas;
+  if (!situacao) return lojas.filter((l) => l.situacao_impl !== 'concluida');
+  if (situacao === 'concluida') return lojas.filter((l) => l.situacao_impl === 'concluida');
   return lojas.filter((l) => l.situacao === situacao);
+}
+
+export interface ContextoFiltros {
+  pendencias: PendenciaImplantacao[];
+  hoje?: string;
+}
+
+/** Filtro extra dos indicadores (prazo, risco, pendências vencidas ou pós-inauguração). */
+export function filtrarPorExtra(lojas: Loja[], extra: FiltroExtra, ctx: ContextoFiltros): Loja[] {
+  if (!extra) return lojas;
+  const hoje = ctx.hoje || new Date().toISOString().split('T')[0] || '';
+  if (extra === 'risco') return lojas.filter((l) => l.risco === 'alto' || l.escalada);
+  if (extra === 'vencidas') {
+    const ids = new Set(
+      ctx.pendencias.filter((p) => p.prazo && p.prazo < hoje && !p.concluida).map((p) => p.loja_id),
+    );
+    return lojas.filter((l) => ids.has(l.id));
+  }
+  if (extra === 'pos') {
+    const ids = new Set(ctx.pendencias.filter((p) => !p.concluida).map((p) => p.loja_id));
+    return lojas.filter(
+      (l) => (l.situacao_impl === 'concluida' || l.etapa === 'pos_inauguracao') && ids.has(l.id),
+    );
+  }
+  const dias = Number(extra.replace('prazo', ''));
+  return lojasNoPrazo(lojas, dias, hoje);
+}
+
+/** Lojas em implantação que inauguram de hoje até hoje + N dias. */
+export function lojasNoPrazo(lojas: Loja[], dias: number, hoje?: string): Loja[] {
+  const dataHoje = hoje || new Date().toISOString().split('T')[0] || '';
+  const limite = new Date(`${dataHoje}T00:00:00Z`);
+  limite.setUTCDate(limite.getUTCDate() + dias);
+  const limiteIso = limite.toISOString().split('T')[0] || '';
+  return lojas.filter(
+    (l) =>
+      l.situacao === 'implantacao' &&
+      !!l.etapa &&
+      !!l.inauguracao &&
+      l.inauguracao >= dataHoje &&
+      l.inauguracao <= limiteIso,
+  );
 }
 
 export function filtrarPorBusca(lojas: Loja[], termo: string): Loja[] {
@@ -260,7 +344,11 @@ export function filtrarPorBusca(lojas: Loja[], termo: string): Loja[] {
   );
 }
 
-export function aplicarTodosFiltros(lojas: Loja[], filtros: FiltrosImplantacoes): Loja[] {
+export function aplicarTodosFiltros(
+  lojas: Loja[],
+  filtros: FiltrosImplantacoes,
+  ctx: ContextoFiltros = { pendencias: [] },
+): Loja[] {
   let resultado = lojas;
   resultado = filtrarPorEstado(resultado, filtros.uf);
   resultado = filtrarPorCliente(resultado, filtros.cliente);
@@ -270,6 +358,7 @@ export function aplicarTodosFiltros(lojas: Loja[], filtros: FiltrosImplantacoes)
   resultado = filtrarPorMontadora(resultado, filtros.montadora);
   resultado = filtrarPorSituacao(resultado, filtros.situacao);
   resultado = filtrarPorBusca(resultado, filtros.busca);
+  resultado = filtrarPorExtra(resultado, filtros.extra, ctx);
   return resultado;
 }
 
@@ -438,4 +527,44 @@ export function opcoesInauguracao(
   const idx = nivel === 'ano' ? 0 : nivel === 'mes' ? 1 : 2;
   const set = new Set(base.map((l) => (l.inauguracao as string).split('-')[idx] as string));
   return Array.from(set).sort();
+}
+
+// ========== Indicadores como filtro ==========
+
+export type ChaveKpi = 'abertas' | 'ativas' | FiltroExtra;
+
+/** Situação que cada indicador impõe à lista. */
+const SITUACAO_DO_KPI: Record<Exclude<ChaveKpi, ''>, string> = {
+  abertas: 'implantacao',
+  ativas: 'ativa',
+  prazo7: 'implantacao',
+  prazo15: 'implantacao',
+  prazo30: 'implantacao',
+  risco: 'implantacao',
+  vencidas: 'todas',
+  pos: 'todas',
+};
+
+/** O indicador está ativo? Deriva dos filtros, então fica sincronizado com os selects. */
+export function kpiAtivo(f: FiltrosImplantacoes, chave: Exclude<ChaveKpi, ''>): boolean {
+  if (chave === 'abertas') return !f.extra && f.situacao === 'implantacao';
+  if (chave === 'ativas') return !f.extra && f.situacao === 'ativa';
+  return f.extra === chave;
+}
+
+/** Liga ou desliga um indicador: clicar de novo volta ao padrão (Não concluídas). */
+export function alternarKpi(
+  f: FiltrosImplantacoes,
+  chave: Exclude<ChaveKpi, ''>,
+): FiltrosImplantacoes {
+  if (kpiAtivo(f, chave)) return { ...f, extra: '', situacao: '' };
+  const extra: FiltroExtra = chave === 'abertas' || chave === 'ativas' ? '' : chave;
+  return { ...f, extra, situacao: SITUACAO_DO_KPI[chave] };
+}
+
+/** Quantos filtros (além da busca) estão ativos, para o contador do botão "Filtros". */
+export function contarFiltrosAtivos(f: FiltrosImplantacoes): number {
+  return [f.cliente, f.marca, f.etapa, f.risco, f.situacao, f.extra, f.uf, f.montadora].filter(
+    Boolean,
+  ).length;
 }

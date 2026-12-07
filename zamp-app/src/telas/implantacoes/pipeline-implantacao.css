@@ -1,0 +1,149 @@
+/*
+ * Pipeline de implantações: rosca de 150px com o total no centro e 6 linhas de etapa.
+ * Cores das etapas vêm do código (IMP_COR) e continuam as mesmas.
+ */
+
+.impl-pipeline__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.impl-rosca {
+  flex: none;
+  width: 150px;
+  height: 150px;
+}
+
+.impl-rosca__segmento {
+  cursor: pointer;
+  transition:
+    stroke-width var(--transicao-rapida),
+    opacity var(--transicao-rapida);
+}
+
+.impl-rosca[data-filtrando='true'] .impl-rosca__segmento[data-ativo='false'] {
+  opacity: 0.4;
+}
+
+.impl-rosca__segmento:hover {
+  stroke-width: 20;
+}
+
+.impl-rosca__segmento:focus {
+  outline: none;
+}
+
+.impl-rosca__segmento:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.impl-rosca__total {
+  fill: var(--cor-texto);
+  font: var(--peso-titulo) 30px var(--fonte-titulo);
+}
+
+.impl-rosca__rotulo {
+  fill: var(--cor-texto-secundario);
+  font: 12px var(--fonte-texto);
+}
+
+.impl-etapas {
+  display: grid;
+  flex: 1;
+  align-content: space-evenly;
+  gap: var(--espaco-1);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.impl-etapa {
+  display: grid;
+  grid-template-columns: 10px 112px minmax(0, 1fr) 64px 16px;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--espaco-3);
+  border: 1px solid transparent;
+  border-radius: var(--raio-medio);
+  background: none;
+  color: var(--cor-texto);
+  font: 0.875rem var(--fonte-texto);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.impl-etapa:hover {
+  border-color: var(--cor-primaria);
+  background: var(--cor-suave);
+}
+
+.impl-etapa[aria-pressed='true'] {
+  border-color: var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 8%, var(--cor-cartao));
+}
+
+.impl-etapa__ponto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.impl-etapa__nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.impl-etapa__trilha {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.impl-etapa__trilha i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.impl-etapa__qtd {
+  text-align: right;
+  font-weight: var(--peso-texto-destaque);
+  white-space: nowrap;
+}
+
+.impl-etapa__qtd small {
+  font-size: 0.75rem;
+  font-weight: var(--peso-texto);
+  color: var(--cor-texto-secundario);
+}
+
+.impl-etapa__chevron {
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 700px) {
+  .impl-rosca {
+    width: 130px;
+    height: 130px;
+  }
+
+  .impl-etapa {
+    grid-template-columns: 10px 116px minmax(0, 1fr) 52px 16px;
+    gap: var(--espaco-2);
+    min-height: 44px;
+    padding: 0 var(--espaco-2);
+  }
+}

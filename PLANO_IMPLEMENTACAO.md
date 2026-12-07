@@ -41,8 +41,9 @@ Histórico completo (commits por tela, resumos de sessão, critérios de aceite,
 - **Novidades (07/12/2026):** `?sistema=<id>` em Gravações (o KPI "Gravações" do detalhe de Sistemas virou link); KPIs clicáveis unificados em `src/estilos/indicadores.css` (hover forte, ativo com fundo tingido); verde de sucesso do tema claro `#137553`.
 - **Validações visuais de Sistemas e Gravações:** resultado corrigido (alvos de 44px no celular, KPI ativo distinto do hover, rótulo sem corte).
 - **Fase 4, redesign do Mapa de lojas (07/12/2026; branch `feature/fase-4-ajustes-mapas`, commit `a25af58` + KPIs clicáveis):** proposta aprovada no Figma (arquivo `IHnWGgJMzibzp3jb78wT7b`, página "Proposta"). Só o conteúdo da tela mudou (shell e Implantações intactos). Desktop ≥1360px em 2 colunas (mapa grande com legenda e ranking compacto sobreposto | painel de lojas com busca, situação, chips e lista rolável); abaixo disso, 1 coluna; celular com KPIs 2x2, ranking recolhível e alvos de 44px. Legenda mantém as faixas do código (Sem lojas, 1, 2 a 3, 4 a 9, 10 ou mais). KPIs clicáveis: Ativas e Em implantação filtram a situação (sincronizados com chips e select), Lojas limpa a situação, Estados atendidos abre a lista dos 27 estados. Pendentes: formulário e exclusão redesenhados (adiado), validação de estado vazio/erro/hover, validação manual do usuário.
+- **Fase 4, redesign de Implantações (07/12/2026; proposta aprovada no Figma, arquivo `BnoIlGCbrNFUyJeUQbKEf6`):** só o conteúdo da tela mudou. Cadastro de loja fica só no Mapa (link "Cadastrar loja no Mapa"; "Nova implantação" removido). 6 KPIs-filtro ("Inauguram em" com 7/15/30 dias), pipeline (linhas e rosca) e mapa/ranking filtram a lista; cartões de atenção, próximas inaugurações e linhas da lista abrem o painel de pendências (rola e foca). Tabela sem rolagem horizontal; no celular a lista vira cartões. Situação "Não concluídas" passa a filtrar de fato (lista de 10 para 9 lojas). Corrigido: checkbox de concluir pendência reabria; modais de pendência com `role=dialog`, foco e retorno. Validado pelo visual-validator (1440 a 390, claro e escuro). Pendentes: estados de carregamento e erro e fluxos de pendência no celular sem captura; validação manual do usuário.
 - **Adiado por decisão do usuário:** Mapa visual (até existir desenho ou protótipo; sem escolha de biblioteca), Vídeos pelo OneDrive e back-end.
-- **Suíte (07/12/2026):** 55 arquivos, 777 passaram, 4 ignorados, 0 falhas; lint, typecheck, build e prettier ok.
+- **Suíte (07/12/2026):** 56 arquivos, 804 passaram, 4 ignorados, 0 falhas; lint, typecheck, build e prettier ok.
 - **Pendente:** validação manual do usuário de Sistemas, Gravações e Dados e papéis.
 
 ### Decisões vigentes
@@ -88,7 +89,7 @@ Histórico completo (commits por tela, resumos de sessão, critérios de aceite,
 ### Implantações (2.5)
 
 - Mapa em faixa de largura total, com o ranking "Principais estados" ao lado; pipeline e próximas inaugurações lado a lado, empilhando até 1024px (item 7, a confirmar visualmente pelo usuário).
-- Mapa redimensionável de 50% a 100% da largura da coluna, com alças `role="separator"`, teclado e tamanho persistido (`zamp.implantacoes.mapa-largura.v1`); a seta aponta para fora da alça.
+- Mapa sem redimensionamento (alças, "Restaurar tamanho" e `mapa-tamanho-servico` removidos no redesign da fase 4; o histórico está em `docs/historico_plano.md`).
 - "Próximas inaugurações": só datas futuras, filtros ano/mês/dia, lista rolável, sem "Ver todas"; o dia fica em linha própria (evita corte a 390px).
 - "Exige atenção agora": faixa horizontal rolável, sem limite de 3 (opção A).
 - Selos de etapa claros escurecidos (#0A6AA3 e #0B6F6B) e demais textos escurecidos (V8) para chegar a 4,5:1. Alvos de 44px só até 640px (V2 recusado pelo usuário).

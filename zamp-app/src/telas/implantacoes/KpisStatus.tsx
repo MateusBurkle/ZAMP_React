@@ -1,14 +1,9 @@
 /**
- * Componente que exibe 9 cards com métricas de status das implantações
+ * Indicadores da tela Implantações: 6 cartões que também são filtros da lista.
  *
- * KPIs:
- * 1. Em aberto - lojas com situacao === 'implantacao'
- * 2. Ativas - lojas com situacao_impl === 'ativa'
- * 3-5. Inaugurações em 7/15/30 dias
- * 6. Em risco ou escaladas
- * 7. Pendências vencidas
- * 8. Pendências pós-inaug.
- * 9. Itens de atenção
+ * Em aberto, Ativas, Inauguram em (7/15/30 dias, botões segmentados), Em risco ou escaladas,
+ * Pendências vencidas e Pendências pós-inaug. Clicar de novo desfaz o filtro. O estado
+ * (aria-pressed) vem dos filtros da lista, então fica sincronizado com os selects.
  */
 
 import Icone from '../../componentes/Icone.tsx';
@@ -18,111 +13,157 @@ import {
   contarLojasAbertas,
   contarLojasAtivas,
   contarLojasPorPrazo,
-  contarPendenciasVencidas,
   contarPendenciasPosPosInauguracao,
-  contarItensAtencao,
+  contarPendenciasVencidas,
+  kpiAtivo,
+  type ChaveKpi,
+  type FiltrosImplantacoes,
 } from './implantacoes-utilitarios.ts';
 import './kpis-status.css';
+
+export type KpiChave = Exclude<ChaveKpi, ''>;
 
 interface KpisStatusProps {
   lojas: Loja[];
   pendencias: PendenciaImplantacao[];
+  filtros: FiltrosImplantacoes;
+  onAlternar: (chave: KpiChave) => void;
 }
 
-interface KpiCard {
+interface Cartao {
+  chave: KpiChave;
   icone: NomeIcone;
   titulo: string;
   valor: number;
-  cor: string;
+  tom: string;
+  classe: string;
 }
 
-export function KpisStatus({ lojas, pendencias }: KpisStatusProps) {
+export function KpisStatus({ lojas, pendencias, filtros, onAlternar }: KpisStatusProps) {
   const lojasAbertas = lojas.filter((l) => l.situacao === 'implantacao' && l.etapa);
+  const vencidas = contarPendenciasVencidas(pendencias);
 
-  // Mapear cores: purple → v, gray → g, blue → b, red → r, orange → o, magenta → m
-  const corParaClasse = (cor: string): string => {
-    const mapa: { [key: string]: string } = {
-      purple: 'v',
-      gray: 'g',
-      blue: 'b',
-      red: 'r',
-      orange: 'o',
-      magenta: 'm',
-      green: 'g',
-    };
-    return mapa[cor] || 'v';
-  };
-
-  const kpis: KpiCard[] = [
+  const cartoes: Cartao[] = [
     {
-      icone: 'tpl',
+      chave: 'abertas',
+      icone: 'layers',
       titulo: 'Em aberto',
       valor: contarLojasAbertas(lojas),
-      cor: 'purple',
+      tom: 'primaria',
+      classe: 'impl-kpi--aberto',
     },
     {
-      icone: 'play',
+      chave: 'ativas',
+      icone: 'play-circle',
       titulo: 'Ativas',
       valor: contarLojasAtivas(lojas),
-      cor: 'gray',
+      tom: 'sucesso',
+      classe: 'impl-kpi--ativas',
     },
     {
-      icone: 'calendar',
-      titulo: 'Inauguram em 7 dias',
-      valor: contarLojasPorPrazo(lojasAbertas, 7),
-      cor: 'blue',
-    },
-    {
-      icone: 'calendar',
-      titulo: 'Inauguram em 15 dias',
-      valor: contarLojasPorPrazo(lojasAbertas, 15),
-      cor: 'blue',
-    },
-    {
-      icone: 'calendar',
-      titulo: 'Inauguram em 30 dias',
-      valor: contarLojasPorPrazo(lojasAbertas, 30),
-      cor: 'blue',
-    },
-    {
-      icone: 'flag',
+      chave: 'risco',
+      icone: 'shield-alert',
       titulo: 'Em risco ou escaladas',
       valor: lojasAbertas.filter((l) => l.risco === 'alto' || l.escalada).length,
-      cor: 'red',
+      tom: 'perigo',
+      classe: 'impl-kpi--risco',
     },
     {
+      chave: 'vencidas',
       icone: 'clock',
       titulo: 'Pendências vencidas',
-      valor: contarPendenciasVencidas(pendencias),
-      cor: contarPendenciasVencidas(pendencias) > 0 ? 'red' : 'orange',
+      valor: vencidas,
+      tom: 'aviso',
+      classe: 'impl-kpi--vencidas',
     },
     {
-      icone: 'list',
+      chave: 'pos',
+      icone: 'clipboard-check',
       titulo: 'Pendências pós-inaug.',
       valor: contarPendenciasPosPosInauguracao(pendencias, lojas),
-      cor: 'magenta',
-    },
-    {
-      icone: 'flag',
-      titulo: 'Itens de atenção',
-      valor: contarItensAtencao(lojasAbertas),
-      cor: contarItensAtencao(lojasAbertas) > 0 ? 'red' : 'green',
+      tom: 'neutro',
+      classe: 'impl-kpi--pos',
     },
   ];
 
-  return (
-    <div className="imp-kp">
-      {kpis.map((kpi, idx) => (
-        <div key={idx} className="rd-kpi">
-          <span className={`rd-ki ${corParaClasse(kpi.cor)}`}>
-            <Icone name={kpi.icone} />
+  const prazos: Array<{ chave: KpiChave; dias: number }> = [
+    { chave: 'prazo7', dias: 7 },
+    { chave: 'prazo15', dias: 15 },
+    { chave: 'prazo30', dias: 30 },
+  ];
+
+  const renderCartao = (c: Cartao) => {
+    const ativo = kpiAtivo(filtros, c.chave);
+    return (
+      <button
+        key={c.chave}
+        type="button"
+        className={`impl-kpi rd-kpi rd-kpi-filtro impl-tom--${c.tom} ${c.classe}`}
+        aria-pressed={ativo}
+        aria-label={`${c.titulo}: ${c.valor}`}
+        onClick={() => onAlternar(c.chave)}
+      >
+        <span className="impl-kpi__topo">
+          <span className="impl-icone-caixa" aria-hidden="true">
+            <Icone name={c.icone} tamanho={20} />
           </span>
-          <div className="rd-kt">
-            <small>{kpi.titulo}</small>
-            <b>{kpi.valor}</b>
-          </div>
+          <Icone name="chevron-right" tamanho={18} className="impl-kpi__chevron" />
+        </span>
+        <span className="impl-kpi__rotulo" aria-hidden="true">
+          {c.titulo}
+        </span>
+        <b className="impl-kpi__valor" aria-hidden="true">
+          {c.valor}
+        </b>
+      </button>
+    );
+  };
+
+  const [aberto, ativas, risco, vencidasCartao, pos] = cartoes as [
+    Cartao,
+    Cartao,
+    Cartao,
+    Cartao,
+    Cartao,
+  ];
+
+  return (
+    <section className="impl-kpis" aria-label="Indicadores das implantações">
+      {renderCartao(aberto)}
+      {renderCartao(ativas)}
+      <div
+        className="impl-kpi impl-kpi--prazo rd-kpi impl-tom--info"
+        role="group"
+        aria-label="Inauguram em"
+      >
+        <span className="impl-kpi__topo">
+          <span className="impl-icone-caixa" aria-hidden="true">
+            <Icone name="calendar" tamanho={20} />
+          </span>
+          <span className="impl-kpi__rotulo impl-kpi__rotulo--linha">Inauguram em</span>
+        </span>
+        <div className="impl-segmentos">
+          {prazos.map(({ chave, dias }) => {
+            const valor = contarLojasPorPrazo(lojasAbertas, dias);
+            return (
+              <button
+                key={chave}
+                type="button"
+                className="impl-segmento"
+                aria-pressed={kpiAtivo(filtros, chave)}
+                aria-label={`Inauguram em ${dias} dias: ${valor}`}
+                onClick={() => onAlternar(chave)}
+              >
+                <span aria-hidden="true">{dias} dias</span>
+                <b aria-hidden="true">{valor}</b>
+              </button>
+            );
+          })}
         </div>
-      ))}
-    </div>
+      </div>
+      {renderCartao(risco)}
+      {renderCartao(vencidasCartao)}
+      {renderCartao(pos)}
+    </section>
   );
 }

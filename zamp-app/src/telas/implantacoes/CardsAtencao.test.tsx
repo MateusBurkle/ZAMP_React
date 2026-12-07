@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { CardsAtencao } from './CardsAtencao.tsx';
-import type { Loja } from '../../tipos/loja.ts';
+import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
 
 function criarLojas(qtd: number): Loja[] {
   return Array.from({ length: qtd }, (_, i) => ({
@@ -13,15 +14,72 @@ function criarLojas(qtd: number): Loja[] {
     situacao: 'implantacao',
     etapa: 'obras',
     risco: 'alto',
+    marca: 'Marca Aurora',
   })) as Loja[];
 }
 
 describe('CardsAtencao', () => {
-  it('exibe todos os cartões da mesma situação em região rolável focável', () => {
+  it('exibe todos os cartões em região rolável focável, com selo de total e contador', () => {
     render(<CardsAtencao lojas={criarLojas(7)} pendencias={[]} />);
     const regiao = screen.getByRole('region', { name: /role horizontalmente/i });
     expect(regiao).toHaveAttribute('tabindex', '0');
-    expect(screen.getAllByRole('button', { name: /Selecionar Loja Teste/ })).toHaveLength(7);
+    expect(screen.getAllByRole('button', { name: /Ver pendências de Loja Teste/ })).toHaveLength(7);
+    expect(screen.getByRole('heading', { name: 'Exige atenção agora' })).toBeInTheDocument();
+    expect(screen.getByText('7 lojas')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/^1–\d+ de 7$/);
+  });
+
+  it('selo no singular e setas anterior/próximo', () => {
+    render(<CardsAtencao lojas={criarLojas(1)} pendencias={[]} />);
+    expect(screen.getByText('1 loja')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver lojas anteriores' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Ver próximas lojas' })).toBeDisabled();
+  });
+
+  it('com várias lojas a seta "próximas" fica ativa e rola a faixa', async () => {
+    const user = userEvent.setup();
+    render(<CardsAtencao lojas={criarLojas(7)} pendencias={[]} />);
+    const proximas = screen.getByRole('button', { name: 'Ver próximas lojas' });
+    expect(proximas).toBeEnabled();
+    const regiao = screen.getByRole('region', { name: /role horizontalmente/i });
+    const rolar = vi.fn();
+    regiao.scrollBy = rolar;
+    await user.click(proximas);
+    expect(rolar).toHaveBeenCalledTimes(1);
+  });
+
+  it('mostra tags com plural correto e o link "Ver pendências"', () => {
+    const pendencias: PendenciaImplantacao[] = [1, 2].map((n) => ({
+      id: `p${n}`,
+      loja_id: 'loja-0',
+      titulo: `Pendência ${n}`,
+      categoria: 'outros',
+      critica: true,
+      concluida: false,
+    }));
+    render(<CardsAtencao lojas={criarLojas(1)} pendencias={pendencias} />);
+    expect(screen.getByText('Risco alto')).toBeInTheDocument();
+    expect(screen.getByText('2 pendências críticas')).toBeInTheDocument();
+    expect(screen.getByText('Ver pendências →')).toBeInTheDocument();
+  });
+
+  it('clicar no cartão chama onSelecionar e marca o cartão da loja selecionada', async () => {
+    const user = userEvent.setup();
+    const onSelecionar = vi.fn();
+    render(
+      <CardsAtencao
+        lojas={criarLojas(2)}
+        pendencias={[]}
+        lojaSelecionada="loja-1"
+        onSelecionar={onSelecionar}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Ver pendências de Loja Teste 0' }));
+    expect(onSelecionar).toHaveBeenCalledWith('loja-0');
+    expect(screen.getByRole('button', { name: 'Ver pendências de Loja Teste 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   it('não renderiza nada quando nenhuma loja exige atenção', () => {

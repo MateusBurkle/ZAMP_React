@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ProximasInauguracles } from './ProximasInauguracles.tsx';
@@ -147,5 +147,56 @@ describe('ProximasInauguracles', () => {
     );
     await u.click(screen.getByRole('button', { name: 'Selecionar Loja Hoje' }));
     expect(ids).toEqual(['c']);
+  });
+
+  it('mostra "em N dias", ponto de risco e o selo com a contagem', () => {
+    const lojas = [
+      { ...loja('r', 'Loja Risco', '2026-12-14'), risco: 'alto' as const },
+      loja('s', 'Loja Hoje', '2026-12-04'),
+      loja('t', 'Loja Amanhã', '2026-12-05'),
+    ];
+    const { container } = render(<ProximasInauguracles lojas={lojas} obterHoje={hoje} />);
+    expect(screen.getByText('hoje')).toBeInTheDocument();
+    expect(screen.getByText('em 1 dia')).toBeInTheDocument();
+    expect(screen.getByText('em 10 dias')).toBeInTheDocument();
+    expect(container.querySelector('.impl-ponto--alto')).not.toBeNull();
+    expect(screen.getByRole('heading', { name: 'Próximas inaugurações' })).toBeInTheDocument();
+    expect(screen.getByText('Só datas futuras · mais próxima primeiro')).toBeInTheDocument();
+    expect(screen.getByText('3 inaugurações')).toBeInTheDocument();
+  });
+
+  it('"Limpar" em texto só fica ativo com filtro e marca a loja selecionada', async () => {
+    const u = userEvent.setup();
+    render(<ProximasInauguracles lojas={LOJAS} obterHoje={hoje} lojaSelecionada="c" />);
+    expect(screen.getByRole('button', { name: 'Limpar filtros' })).toHaveTextContent('Limpar');
+    expect(screen.getByRole('button', { name: 'Limpar filtros' })).toBeDisabled();
+    await u.selectOptions(screen.getByLabelText('Ano'), '2027');
+    expect(screen.getByRole('button', { name: 'Limpar filtros' })).toBeEnabled();
+    await u.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    expect(screen.getByRole('button', { name: 'Selecionar Loja Hoje' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  describe('celular', () => {
+    const original = window.matchMedia;
+    afterEach(() => {
+      window.matchMedia = original;
+    });
+
+    it('mostra 3 itens e "Ver as N inaugurações" para expandir', async () => {
+      window.matchMedia = ((q: string) => ({
+        matches: q.includes('max-width'),
+        media: q,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      })) as unknown as typeof window.matchMedia;
+      const u = userEvent.setup();
+      render(<ProximasInauguracles lojas={LOJAS} obterHoje={hoje} />);
+      expect(nomes()).toHaveLength(3);
+      await u.click(screen.getByRole('button', { name: 'Ver as 5 inaugurações' }));
+      expect(nomes()).toHaveLength(5);
+    });
   });
 });

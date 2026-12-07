@@ -52,6 +52,16 @@ export function FormularioPendencia({
 
   useBloqueioDeFundo(dialogRef);
 
+  // Foco no primeiro campo ao abrir; ao fechar, volta ao botão que abriu o diálogo.
+  const origemRef = useRef<Element | null>(document.activeElement);
+  useEffect(() => {
+    const origem = origemRef.current;
+    dialogRef.current?.querySelector<HTMLElement>('#fp-titulo')?.focus();
+    return () => {
+      if (origem instanceof HTMLElement && origem.isConnected) origem.focus();
+    };
+  }, []);
+
   // Valida ao digitar no título
   const aoAlterarTitulo = (valor: string) => {
     setTitulo(valor);
@@ -136,10 +146,13 @@ export function FormularioPendencia({
       <div
         ref={dialogRef}
         className="formulario-pendencia-dialogo"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fp-titulo-dialogo"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="formulario-pendencia__header">
-          <h2 className="formulario-pendencia__titulo">
+          <h2 id="fp-titulo-dialogo" className="formulario-pendencia__titulo">
             {modo === 'criar' ? 'Criar pendência' : 'Editar pendência'}
           </h2>
           <button

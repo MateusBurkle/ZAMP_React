@@ -1,133 +1,640 @@
 /*
- * Estilos da tela Implantações
- * Usa tokens CSS de src/estilos/tokens.css
- * Responsivo: desktop 2-colunas, mobile empilhado
+ * Estilos base da tela Implantações: contêiner, cartões, cabeçalho dos blocos, selos, botões,
+ * campos, caixas de seleção próprias, estados de carregamento e erro.
+ * Cores só por tokens (src/estilos/tokens.css) e pelas variáveis do protótipo já usadas no
+ * projeto (--success, --warning, --danger). Alvos de 44px só até 700px e com toque (pointer: coarse).
  */
 
 .implantacoes {
+  /* Texto de aviso/perigo/sucesso: no claro escurecido para ≥4,5:1 sobre o fundo suave do selo. */
+  --impl-texto-perigo: color-mix(in srgb, var(--danger) 78%, #000);
+  --impl-texto-aviso: color-mix(in srgb, var(--warning) 62%, #000);
+  --impl-texto-sucesso: color-mix(in srgb, var(--success) 78%, #000);
+  /* O .layout__pagina já traz margem lateral e largura máxima: sem padding duplo aqui. */
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-texto);
+}
+
+/* As linhas de 2 colunas respondem à largura do conteúdo (o menu lateral ocupa parte da tela).
+   Os diálogos ficam fora deste contêiner para o position: fixed continuar relativo à janela. */
+.impl-corpo {
+  container: impl / inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-6);
-  padding: var(--espaco-lateral-conteudo);
-  max-width: var(--largura-maxima-conteudo);
-  margin: 0 auto;
-}
-
-.implantacoes h1 {
-  font-size: 1.875rem;
-  font-weight: var(--peso-titulo);
-  color: var(--cor-texto);
-  margin: 0 0 var(--espaco-4) 0;
-  font-family: var(--fonte-titulo);
-}
-
-.implantacoes section {
-  /* Estilos padrão de seções aplicados via componentes */
-}
-
-.implantacoes-g2 {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: var(--espaco-6);
-  align-items: stretch; /* cartões da mesma linha com a mesma altura: sem vazio ao lado */
-}
-
-.implantacoes-g2 > * {
+  gap: var(--espaco-5);
   min-width: 0;
 }
 
-/* Pipeline: quando o cartão fica estreito, a rosca desce para baixo das barras
-   (evita a trilha das barras colapsar a 0 px) */
-.imp-pipeline {
-  container-type: inline-size;
+/* Tom semântico: define --tom (cor) e --tom-suave (fundo tintado) para ícones, selos e tags.
+   Azul "info" reaproveita o azul da etapa Aprovação. */
+.implantacoes {
+  --impl-info: #2457d6;
+}
+
+[data-mode='dark'] .implantacoes {
+  --impl-info: var(--info);
+}
+
+.impl-tom--primaria {
+  --tom: var(--cor-primaria);
+}
+.impl-tom--sucesso {
+  --tom: var(--success);
+}
+.impl-tom--info {
+  --tom: var(--impl-info);
+}
+.impl-tom--perigo {
+  --tom: var(--danger);
+}
+.impl-tom--aviso {
+  --tom: var(--warning);
+}
+.impl-tom--neutro {
+  --tom: var(--cor-texto-secundario);
+}
+
+.impl-tom--primaria,
+.impl-tom--sucesso,
+.impl-tom--info,
+.impl-tom--perigo,
+.impl-tom--aviso,
+.impl-tom--neutro {
+  --tom-suave: color-mix(in srgb, var(--tom) 14%, transparent);
+}
+
+/* Quadrado de ícone 36px com fundo suave */
+.impl-icone-caixa {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-medio);
+  background: var(--tom-suave, color-mix(in srgb, var(--cor-primaria) 14%, transparent));
+  color: var(--tom, var(--cor-primaria));
+}
+
+.impl-h2 {
+  margin: 0;
+  scroll-margin-top: 16px;
+  font: var(--peso-titulo) 1.125rem/1.2 var(--fonte-titulo);
+  color: var(--cor-texto);
+}
+
+.impl-sub {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--cor-texto-secundario);
+}
+
+/* Cartão de bloco */
+.impl-cartao {
   display: flex;
   flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-cartao);
 }
 
-/* Quando o cartão vizinho é mais alto, as barras ganham respiro em vez de deixar vazio embaixo */
-.imp-pipeline .imp-pipe {
-  flex: 1;
-  grid-template-rows: minmax(0, 1fr) auto;
-}
-
-.imp-pipeline .rd-bars {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  height: 100%;
-}
-
-@container (max-width: 460px) {
-  .imp-pipe {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .imp-pipe .imp-don {
-    margin: 0 auto;
-  }
-}
-
-/* Responsividade */
-@media (max-width: 1024px) {
-  .implantacoes-g2 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .implantacoes {
-    gap: var(--espaco-4);
-    padding: var(--espaco-4);
-  }
-
-  .implantacoes h1 {
-    font-size: 1.5rem;
-    margin-bottom: var(--espaco-3);
-  }
-
-  .implantacoes-g2 {
-    gap: var(--espaco-4);
-  }
-}
-
-/* Modal do formulário de loja (Nova implantação) */
-.formulario-loja-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--cor-fundo-sobreposicao);
+.impl-cartao__cab {
   display: flex;
   align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.impl-cartao__titulos {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Linhas de 2 blocos: empilham abaixo de ~900px de conteúdo */
+.impl-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+  align-items: stretch;
+}
+
+@container impl (min-width: 860px) {
+  .impl-linha--mapa {
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 38%, 430px);
+  }
+
+  .impl-linha--iguais {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Selos */
+.impl-selo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--tom-suave);
+  color: var(--tom);
+  font-size: 0.75rem;
+  font-weight: var(--peso-texto-destaque);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.impl-selo--primaria {
+  --tom: var(--cor-primaria);
+  --tom-suave: color-mix(in srgb, var(--cor-primaria) 14%, transparent);
+}
+.impl-selo--info {
+  --tom: var(--impl-info);
+  --tom-suave: color-mix(in srgb, var(--impl-info) 14%, transparent);
+}
+.impl-selo--perigo {
+  --tom: var(--impl-texto-perigo);
+  --tom-suave: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+.impl-selo--neutro {
+  --tom: var(--cor-texto-secundario);
+  --tom-suave: var(--cor-suave);
+}
+
+/* Tags dos cartões de atenção */
+.impl-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: var(--peso-texto-destaque);
+  line-height: 1.4;
+}
+
+.impl-tag--bad {
+  background: color-mix(in srgb, var(--danger) 13%, transparent);
+  color: var(--impl-texto-perigo);
+}
+.impl-tag--warn {
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
+  color: var(--impl-texto-aviso);
+}
+.impl-tag--info {
+  background: var(--cor-suave);
+  color: var(--cor-texto-secundario);
+}
+
+/* Marca: círculo com iniciais (cores .sc0 a .sc5 do protótipo) */
+.impl-marca {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sc, var(--cor-primaria));
+  color: var(--cor-branco);
+  font: 700 0.75rem/1 var(--fonte-titulo);
+}
+
+.impl-marca--pequena {
+  width: 32px;
+  height: 32px;
+  font-size: 0.6875rem;
+}
+
+/* Iniciais brancas sobre azul (--sc #0B7BFF): contraste 4,5:1 com #0A6FE6, nos dois temas. */
+.implantacoes .impl-marca.sc1 {
+  --sc: #0a6fe6;
+}
+
+/* Ponto de risco */
+.impl-ponto {
+  flex: none;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-texto-secundario);
+}
+.impl-ponto--baixo {
+  background: var(--success);
+}
+.impl-ponto--medio {
+  background: var(--warning);
+}
+.impl-ponto--alto {
+  background: var(--danger);
+}
+
+/* Botões */
+.impl-botao-sec,
+.impl-botao-prim,
+.impl-botao-largo {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  z-index: 1000;
-  animation: fade-in 0.2s ease-out;
+  gap: var(--espaco-2);
+  min-height: 44px;
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-medio);
+  font: var(--peso-texto-destaque) 0.875rem var(--fonte-texto);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.impl-botao-sec,
+.impl-botao-largo {
+  border: 1px solid var(--cor-primaria);
+  background: transparent;
+  color: var(--cor-primaria);
+}
+
+.impl-botao-sec:hover,
+.impl-botao-largo:hover {
+  background: color-mix(in srgb, var(--cor-primaria) 10%, transparent);
+  color: var(--cor-primaria);
+}
+
+.impl-botao-prim {
+  border: 1px solid transparent;
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+}
+
+.impl-botao-prim:hover {
+  background: color-mix(in srgb, var(--cor-primaria) 88%, var(--cor-texto));
+}
+
+/* Escuro: branco sobre #8B7DFF dá 3,24:1; texto escuro do fundo chega a mais de 4,5:1. */
+[data-mode='dark'] .impl-botao-prim {
+  color: #090a1d;
+}
+
+.impl-botao-largo {
+  display: flex;
+  width: 100%;
+}
+
+.impl-botao-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+
+.impl-botao-icone:hover:not(:disabled) {
+  border-color: var(--cor-primaria);
+  color: var(--cor-primaria);
+}
+
+.impl-botao-icone:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.impl-botao-icone--pequeno {
+  width: 36px;
+  height: 36px;
+  border-color: transparent;
+  background: none;
+  color: var(--cor-texto-secundario);
+}
+
+.impl-link {
+  padding: var(--espaco-1) 0;
+  border: 0;
+  background: none;
+  color: var(--cor-primaria);
+  font: var(--peso-texto-destaque) 0.8125rem var(--fonte-texto);
+  cursor: pointer;
+}
+
+.impl-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.impl-link:disabled {
+  color: var(--cor-texto-secundario);
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Chip de filtro removível */
+.impl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  padding: 4px 8px 4px 12px;
+  border: 1px solid var(--cor-primaria);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-primaria) 10%, transparent);
+  color: var(--cor-primaria);
+  font: var(--peso-texto-destaque) 0.8125rem var(--fonte-texto);
+  cursor: pointer;
+}
+
+.impl-contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+[data-mode='dark'] .impl-contador {
+  color: #090a1d;
+}
+
+/* Campos */
+.impl-campo {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  font: 0.875rem var(--fonte-texto);
+}
+
+.impl-campo::placeholder {
+  color: var(--cor-campo);
+}
+
+.impl-campo:disabled {
+  opacity: 0.55;
+}
+
+/* Caixa de seleção própria: o input nativo fica invisível, mas continua focável e acessível */
+.impl-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 36px;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.impl-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.impl-check__caixa {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--cor-campo);
+  border-radius: 6px;
+  background: var(--cor-cartao);
+  color: transparent;
+}
+
+.impl-check input:checked + .impl-check__caixa {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+}
+
+[data-mode='dark'] .impl-check input:checked + .impl-check__caixa {
+  color: #090a1d;
+}
+
+.impl-check input:focus-visible + .impl-check__caixa {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.impl-check input:disabled + .impl-check__caixa {
+  opacity: 0.5;
+}
+
+.impl-check--lista {
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+}
+
+/* Alternador (agrupar por marca) */
+.impl-alternador {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-texto);
+  font: 0.8125rem var(--fonte-texto);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.impl-alternador__trilho {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--cor-campo);
+  transition: background-color var(--transicao-rapida);
+}
+
+.impl-alternador__bola {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cor-branco);
+  transition: transform var(--transicao-rapida);
+}
+
+.impl-alternador[aria-checked='true'] .impl-alternador__trilho {
+  background: var(--cor-primaria);
+}
+
+.impl-alternador[aria-checked='true'] .impl-alternador__bola {
+  transform: translateX(14px);
+}
+
+[data-mode='dark'] .impl-alternador[aria-checked='true'] .impl-alternador__bola {
+  background: #090a1d;
+}
+
+/* Vazio de bloco */
+.impl-vazio {
+  margin: 0;
+  padding: var(--espaco-5) var(--espaco-3);
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-medio);
+  text-align: center;
+  color: var(--cor-texto-secundario);
+}
+
+/* Erro de carregamento */
+.impl-erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3) var(--espaco-4);
   padding: var(--espaco-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--raio-grande);
+  background: color-mix(in srgb, var(--danger) 8%, var(--cor-cartao));
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+.impl-erro__texto {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.impl-erro__texto p {
+  margin-top: 2px;
+  color: var(--cor-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+/* Esqueleto de carregamento */
+.impl-esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.impl-esqueleto__kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.impl-esqueleto__linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-4);
+}
+
+.impl-esqueleto__bloco {
+  display: block;
+  border-radius: var(--raio-grande);
+  background: var(--cor-suave);
+  animation: impl-pulso 1.4s ease-in-out infinite;
+}
+
+.impl-esqueleto__bloco--kpi {
+  height: 104px;
+}
+.impl-esqueleto__bloco--alto {
+  height: 300px;
+}
+.impl-esqueleto__bloco--lista {
+  height: 360px;
+}
+
+@keyframes impl-pulso {
+  50% {
+    opacity: 0.55;
   }
 }
 
-.formulario-loja-modal .mapa-lojas__formulario {
-  animation: slide-up 0.3s ease-out;
-  max-height: 90vh;
-  overflow-y: auto;
+[data-mode='dark'] .implantacoes {
+  --impl-texto-perigo: var(--danger);
+  --impl-texto-aviso: var(--warning);
+  --impl-texto-sucesso: var(--success);
 }
 
-@keyframes slide-up {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
+@media (pointer: coarse) {
+  .impl-botao-icone,
+  .impl-botao-icone--pequeno {
+    width: 44px;
+    height: 44px;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+
+  .impl-check--lista {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .impl-alternador,
+  .impl-campo {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 800px) {
+  .impl-h2 {
+    scroll-margin-top: 72px;
+  }
+}
+
+@media (max-width: 700px) {
+  .impl-corpo {
+    gap: var(--espaco-4);
+  }
+
+  .impl-cartao {
+    padding: var(--espaco-3);
+  }
+
+  .impl-botao-icone,
+  .impl-botao-icone--pequeno {
+    width: 44px;
+    height: 44px;
+  }
+
+  .impl-campo,
+  .impl-alternador,
+  .impl-link {
+    min-height: 44px;
+  }
+
+  .impl-link {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .impl-chip {
+    min-height: 44px;
+  }
+
+  .impl-esqueleto__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .impl-esqueleto__linha {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

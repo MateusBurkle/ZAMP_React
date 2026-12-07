@@ -1,50 +1,27 @@
 /**
- * Componente Cabecalho da tela Implantações
- *
- * Renderiza um header com:
- * - Ícone rocket em gradiente roxo-azul
- * - Título "Implantações"
- * - Subtítulo descritivo
- * - Botão "+ Nova implantação" alinhado à direita
+ * Cabeçalho da tela Implantações: rótulo, título, subtítulo e o atalho para cadastrar
+ * loja no Mapa de lojas (o cadastro de loja fica só no Mapa).
  */
 
+import { Link } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import './cabecalho.css';
 
-interface CabecalhoProps {
-  /**
-   * Função chamada ao clicar no botão "+ Nova implantação"
-   */
-  onNovaImplantacao?: () => void;
-  /**
-   * Se o usuário pode criar implantações (controla visibilidade do botão)
-   */
-  podeEditar?: boolean;
-}
-
-function Cabecalho({ onNovaImplantacao, podeEditar = false }: CabecalhoProps) {
+function Cabecalho() {
   return (
-    <div className="cabecalho-impl">
-      <div className="cabecalho-conteudo">
-        <div className="cabecalho-esquerda">
-          <div className="cabecalho-icone">
-            <Icone name="rocket" />
-          </div>
-          <div className="cabecalho-titulo">
-            <h1>Implantações</h1>
-            <p>Acompanhe lojas em implantação, riscos, prazos e distribuição geográfica.</p>
-          </div>
-        </div>
-
-        {podeEditar && (
-          <div className="cabecalho-direita">
-            <button className="btn3 pri big" onClick={onNovaImplantacao}>
-              <Icone name="plus" />
-              Nova implantação
-            </button>
-          </div>
-        )}
+    <div className="impl-cab">
+      <div className="impl-cab__texto">
+        <div className="impl-cab__rotulo">Operação</div>
+        <h1 className="impl-cab__titulo">Implantações</h1>
+        <p className="impl-cab__descricao">
+          Acompanhe lojas em implantação, riscos, prazos e distribuição geográfica.
+        </p>
       </div>
+      <Link to="/mapa" className="impl-botao-sec">
+        <Icone name="map-pin-line" tamanho={18} />
+        Cadastrar loja no Mapa
+        <Icone name="external-link" tamanho={16} />
+      </Link>
     </div>
   );
 }

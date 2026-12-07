@@ -220,6 +220,61 @@ const paths = {
       <path d="m21 21-4.3-4.3" />
     </g>
   ),
+  // Ícones da tela Implantações (traço 1,8, mesma grade 24x24)
+  layers: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5z" />
+      <path d="m3 13 9 5 9-5" />
+      <path d="m3 17.5 9 5 9-5" />
+    </>
+  ),
+  'play-circle': (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m10 8.5 5.5 3.5-5.5 3.5z" />
+    </>
+  ),
+  'shield-alert': (
+    <>
+      <path d="M12 3 4.5 6v5.5c0 4.5 3.1 8 7.5 9.5 4.4-1.5 7.5-5 7.5-9.5V6z" />
+      <path d="M12 8.5v4M12 16h.01" />
+    </>
+  ),
+  'clipboard-check': (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4V3h6v1M9.5 13l2 2 3.5-4" />
+    </>
+  ),
+  'bar-chart': <path d="M5 20V10M12 20V4M19 20v-7" />,
+  'alert-triangle': (
+    <>
+      <path d="M12 3.5 2.5 20h19z" />
+      <path d="M12 10v4.5M12 17.5h.01" />
+    </>
+  ),
+  'external-link': (
+    <>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+    </>
+  ),
+  'chevron-left': <path d="m15 6-6 6 6 6" />,
+  'chevron-right': <path d="m9 6 6 6-6 6" />,
+  'chevron-down': <path d="m6 9 6 6 6-6" />,
+  pencil: (
+    <>
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
+      <path d="m13.5 6.5 4 4" />
+    </>
+  ),
+  filter: <path d="M4 5h16l-6 7.5V19l-4 1.5v-8z" />,
+  'map-pin-line': (
+    <>
+      <path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type NomeIcone = keyof typeof paths;
@@ -227,10 +282,12 @@ export type NomeIcone = keyof typeof paths;
 interface IconeProps {
   name: NomeIcone;
   className?: string;
+  /** Tamanho em px (padrão do projeto: 16, 18 ou 20). Sem valor, o CSS do contexto define. */
+  tamanho?: 16 | 18 | 20;
 }
 
 // Ícone decorativo: sempre acompanhado de texto visível ou rótulo acessível.
-function Icone({ name, className }: IconeProps) {
+function Icone({ name, className, tamanho }: IconeProps) {
   return (
     <svg
       className={className ? `icone ${className}` : 'icone'}
@@ -242,6 +299,8 @@ function Icone({ name, className }: IconeProps) {
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
+      width={tamanho}
+      height={tamanho}
     >
       {paths[name]}
     </svg>

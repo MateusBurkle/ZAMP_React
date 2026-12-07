@@ -13,13 +13,17 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render as renderizarBase, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import Implantacoes from './Implantacoes.tsx';
 import * as lojasServico from '../../servicos/lojas-servico.ts';
 import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
 
 vi.mock('../../servicos/lojas-servico.ts');
+
+// A tela tem um link para o Mapa de lojas: precisa de um roteador.
+const render = (ui: React.ReactElement) => renderizarBase(<MemoryRouter>{ui}</MemoryRouter>);
 
 const lojasFixture: Loja[] = [
   {
@@ -100,26 +104,48 @@ describe('Implantacoes - Testes de Integração', () => {
     expect(await screen.findByText('Implantações')).toBeInTheDocument();
   });
 
-  it('[Layout] mapa em faixa única, seguido de pipeline e próximas inaugurações lado a lado, e da lista', async () => {
+  it('[Layout] ordem: cabeçalho, indicadores, atenção, mapa + pipeline, próximas + pendências, lista', async () => {
     vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
     vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
 
     const { container } = render(<Implantacoes />);
     await screen.findByText('Implantações');
 
-    const raiz = container.querySelector('.implantacoes') as HTMLElement;
-    const filhos = Array.from(raiz.children);
-    const mapa = raiz.querySelector(':scope > .mapa-secao') as HTMLElement;
-    const grade = raiz.querySelector(':scope > .implantacoes-g2') as HTMLElement;
-    const lista = raiz.querySelector(':scope > .lista-lojas') as HTMLElement;
+    const corpo = container.querySelector('.impl-corpo') as HTMLElement;
+    const ordem = Array.from(corpo.children).map((e) => e.className.split(' ')[0]);
+    expect(ordem).toEqual([
+      'impl-cab',
+      'impl-kpis',
+      'impl-atencao',
+      'impl-linha',
+      'impl-linha',
+      'impl-cartao',
+    ]);
+    const [mapa, iguais] = Array.from(corpo.querySelectorAll(':scope > .impl-linha'));
+    expect(mapa?.children).toHaveLength(2);
+    expect(mapa?.querySelector('.impl-mapa')).not.toBeNull();
+    expect(mapa?.querySelector('.impl-pipeline')).not.toBeNull();
+    expect(iguais?.children).toHaveLength(2);
+    expect(iguais?.querySelector('.proximas-inauguracles')).not.toBeNull();
+    expect(iguais?.querySelector('.impl-pend')).not.toBeNull();
+    expect(corpo.querySelector(':scope > .lista-lojas')).not.toBeNull();
+  });
 
-    // Ordem: mapa, grade (pipeline + próximas), lista
-    expect(filhos.indexOf(mapa)).toBeLessThan(filhos.indexOf(grade));
-    expect(filhos.indexOf(grade)).toBeLessThan(filhos.indexOf(lista));
-    expect(grade.querySelector('.imp-pipeline')).not.toBeNull();
-    expect(grade.children).toHaveLength(2);
-    // Ranking fica dentro do mesmo cartão do mapa, ao lado dele
-    expect(mapa.querySelector('.mapa-secao__ranking')).not.toBeNull();
+  it('[Cabeçalho] rótulo, título, link para o Mapa e sem "Nova implantação"', async () => {
+    vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
+    vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
+
+    const { container } = render(<Implantacoes />);
+    await screen.findByText('Implantações');
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Implantações' })).toBeInTheDocument();
+    expect(screen.getByText('Operação')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cadastrar loja no Mapa' })).toHaveAttribute(
+      'href',
+      '/mapa',
+    );
+    expect(screen.queryByRole('button', { name: /Nova implantação/i })).not.toBeInTheDocument();
+    expect(container.querySelector('.formulario-loja-modal')).toBeNull();
   });
 
   it('deve exibir mensagem de erro se falhar ao carregar', async () => {
@@ -129,6 +155,24 @@ describe('Implantacoes - Testes de Integração', () => {
     render(<Implantacoes />);
 
     expect(await screen.findByText(/erro ao carregar dados/i)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument();
+  });
+
+  it('"Tentar novamente" carrega os dados de novo', async () => {
+    vi.mocked(lojasServico.listarLojas)
+      .mockRejectedValueOnce(new Error('Falhou'))
+      .mockResolvedValue(lojasFixture);
+    vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
+    const user = userEvent.setup();
+
+    render(<Implantacoes />);
+    await user.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Lista de implantações' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   // ===== Testes 1-8: Fase 5 =====
@@ -369,20 +413,17 @@ describe('Implantacoes - Testes de Integração', () => {
     }
   });
 
-  it('[Pipeline] deve renderizar o pipeline antigo do protótipo com barras e rosca', async () => {
+  it('[Pipeline] rosca com total e 6 linhas de etapa, todas botões', async () => {
     vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
     vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
 
     const { container } = render(<Implantacoes />);
-
     await screen.findByText('Implantações');
 
-    const secao = screen.getByRole('region', { name: 'Pipeline de implantação' });
-    expect(secao).toHaveClass('rd-box');
-
-    // Seis etapas, na ordem do protótipo
-    const nomes = Array.from(secao.querySelectorAll('.rd-bn')).map((e) => e.textContent);
-    expect(nomes).toEqual([
+    const secao = screen.getByRole('region', { name: 'Pipeline de implantações' });
+    expect(within(secao).getByText('Lojas por etapa · clique para filtrar a lista')).toBeVisible();
+    const linhas = Array.from(secao.querySelectorAll('.impl-etapa'));
+    expect(linhas.map((e) => e.querySelector('.impl-etapa__nome')?.textContent)).toEqual([
       'Planejamento',
       'Aprovação',
       'Obras',
@@ -390,14 +431,13 @@ describe('Implantacoes - Testes de Integração', () => {
       'Pré-inauguração',
       'Pós-inauguração',
     ]);
-
     // Só a Loja Vila Nova tem etapa (planejamento): 1 loja, 100%
-    const primeira = secao.querySelector('.rd-bars li b');
-    expect(primeira?.textContent).toBe('1 (100%)');
-
-    // Rosca acessível com o total de lojas
-    expect(screen.getByRole('img', { name: '1 lojas no total' })).toBeInTheDocument();
-    expect(container.querySelectorAll('.imp-don circle')).toHaveLength(2);
+    expect(linhas[0]?.querySelector('.impl-etapa__qtd')?.textContent).toBe('1 (100%)');
+    expect(linhas.every((e) => e.tagName === 'BUTTON')).toBe(true);
+    expect(
+      screen.getByRole('group', { name: 'Lojas por etapa: 1 loja no total' }),
+    ).toBeInTheDocument();
+    expect(container.querySelectorAll('.impl-rosca circle')).toHaveLength(2);
   });
 
   it('[Teste 8] deve renderizar KPIs com dados corretos', async () => {
@@ -492,7 +532,7 @@ describe('Implantacoes - Testes de Integração', () => {
       expect(linhasLoja()).toHaveLength(2);
 
       await user.click(screen.getByRole('button', { name: /^Rio de Janeiro:/ }));
-      await user.click(screen.getByRole('button', { name: 'Ver o Brasil todo' }));
+      await user.click(screen.getByRole('button', { name: /ver o Brasil todo/i }));
       expect(linhasLoja()).toHaveLength(2);
       expect(rolar).toHaveBeenCalledTimes(2);
     });

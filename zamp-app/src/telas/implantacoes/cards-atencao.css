@@ -1,92 +1,128 @@
 /*
- * Estilos para os cards de atenção (lojas em risco)
- * Exibe até 3 lojas com score alto
- * Nota: Usa classes CSS do protótipo (imp-at, imp-br sc*, imp-tag, etc)
- * As demais classes (imp-ats, imp-at, imp-br, imp-tag, etc) vêm do protótipo (global.css → css/style.css)
+ * "Exige atenção agora": cabeçalho com selo e setas, e faixa de cartões de ~276px
+ * (4 visíveis no desktop). No celular a faixa rola com o dedo e deixa a margem do
+ * próximo cartão visível.
  */
 
-/* Título "Exige atenção agora" - esconde ícone de alerta */
-.imp-h {
+.impl-atencao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.impl-atencao__cab {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--espaco-3);
 }
 
-.imp-h > .icone {
-  display: none;
-}
-
-/* Faixa horizontal rolável: todos os cartões, barra de rolagem embaixo */
-.imp-ats {
+.impl-atencao__nav {
   display: flex;
-  gap: 12px;
-  max-width: 100%;
-  min-width: 0;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-left: auto;
+}
+
+.impl-atencao__contador {
+  margin-right: var(--espaco-1);
+  font-size: 0.8125rem;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.impl-atencao__faixa {
+  display: flex;
+  gap: var(--espaco-3);
+  padding: 2px 2px var(--espaco-2);
   overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 12px;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
-  scrollbar-color: var(--muted-foreground) var(--muted);
 }
 
-.imp-ats::-webkit-scrollbar {
-  height: 10px;
-}
-
-.imp-ats::-webkit-scrollbar-track {
-  background: var(--muted);
-  border-radius: 999px;
-}
-
-.imp-ats::-webkit-scrollbar-thumb {
-  background: var(--muted-foreground);
-  border-radius: 999px;
-}
-
-.imp-ats:focus-visible {
-  outline: 2px solid var(--ring, currentColor);
-  outline-offset: 2px;
-}
-
-.imp-ats > .imp-at {
-  flex: 1 0 300px;
-  min-width: 300px;
-  min-height: 44px;
+.impl-at {
+  flex: 0 0 276px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  text-align: left;
+  cursor: pointer;
   scroll-snap-align: start;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
-@media (max-width: 480px) {
-  .imp-ats > .imp-at {
-    flex-basis: 280px;
-    min-width: 280px;
-  }
+.impl-at--critico {
+  border-color: var(--danger);
 }
 
-/* Sobrescrita para garantir compatibilidade com classes do protótipo */
-.imp-at > .icone {
-  width: 20px;
-  height: 20px;
-  color: var(--muted-foreground);
+.impl-at:hover {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.impl-at[aria-pressed='true'] {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 1px var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 8%, var(--cor-cartao));
+}
+
+.impl-at__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.impl-at__topo > .icone {
   flex: none;
+  color: var(--cor-texto-secundario);
 }
 
-/*
- * Contraste (WCAG AA, >= 4,5:1) — overrides escopados à tela de Implantações.
- * Mantêm o matiz do protótipo e escurecem só o necessário.
- * Tags (tema claro): bad #E11D48 -> #CC1840 (3,90 -> 4,62 sobre #FDE4E8);
- *                    warn #B45309 -> #A94C08 (4,43 -> 4,97 sobre #FDEFD8).
- * No tema escuro as cores do protótipo já passam (7,20 e 8,20) e não são alteradas.
- */
-html:not([data-mode='dark']) .implantacoes .imp-tag.bad {
-  color: #cc1840;
+.impl-at__nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--peso-titulo) 0.9375rem var(--fonte-titulo);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-html:not([data-mode='dark']) .implantacoes .imp-tag.warn {
-  color: #a94c08;
+.impl-at__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+  flex: 1;
 }
 
-/* Iniciais brancas sobre azul (--sc #0B7BFF): 3,97 -> 4,74 com #0A6FE6, nos dois temas. */
-.implantacoes .imp-br.sc1 {
-  --sc: #0a6fe6;
+.impl-at__link {
+  font-size: 0.8125rem;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-primaria);
+}
+
+@media (max-width: 700px) {
+  .impl-atencao__nav {
+    display: none;
+  }
+
+  .impl-atencao__cab .impl-selo {
+    margin-left: auto;
+  }
+
+  .impl-at {
+    flex-basis: 240px;
+  }
+
+  .impl-atencao__faixa {
+    margin-right: calc(-1 * var(--espaco-lateral-conteudo));
+    padding-right: var(--espaco-lateral-conteudo);
+  }
 }

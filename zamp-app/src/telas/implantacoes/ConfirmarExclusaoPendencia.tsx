@@ -8,7 +8,7 @@
  * - Modal com bloqueio de fundo
  */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icone from '../../componentes/Icone.tsx';
 import type { PendenciaImplantacao } from '../../tipos/loja.ts';
@@ -32,6 +32,16 @@ export function ConfirmarExclusaoPendencia({
 
   useBloqueioDeFundo(dialogRef);
 
+  // Foco em "Cancelar" (ação segura) ao abrir; ao fechar, volta ao botão de origem.
+  const origemRef = useRef<Element | null>(document.activeElement);
+  useEffect(() => {
+    const origem = origemRef.current;
+    dialogRef.current?.querySelector<HTMLElement>('.confirmar-exclusao__btn-cancelar')?.focus();
+    return () => {
+      if (origem instanceof HTMLElement && origem.isConnected) origem.focus();
+    };
+  }, []);
+
   const aoConfirmar = async () => {
     setExcluindo(true);
     try {
@@ -53,10 +63,13 @@ export function ConfirmarExclusaoPendencia({
       <div
         ref={dialogRef}
         className="confirmar-exclusao-dialogo"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirmar-exclusao-titulo"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="confirmar-exclusao__header">
-          <h2 className="confirmar-exclusao__titulo">
+          <h2 id="confirmar-exclusao-titulo" className="confirmar-exclusao__titulo">
             <Icone name="alert" /> Excluir pendência
           </h2>
         </div>

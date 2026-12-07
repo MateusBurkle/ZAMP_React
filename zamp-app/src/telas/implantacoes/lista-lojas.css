@@ -1,559 +1,438 @@
 /*
- * Estilos para a tabela de lojas com filtros
- * Layout responsivo com scroll horizontal em mobile
+ * Lista de implantações: filtros em uma linha, tabela sem rolagem horizontal (desktop)
+ * e cartões (celular). Cores das etapas: as mesmas do pipeline (IMP_COR).
  */
 
-.lista-lojas {
-  background: var(--cor-cartao);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-grande);
-  padding: var(--espaco-5);
-}
-
-.lista-lojas__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--espaco-4);
-  gap: var(--espaco-4);
-  flex-wrap: wrap;
-}
-
-.lista-lojas__header h2 {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-3);
-  font-size: var(--tamanho-subtitulo);
-  font-weight: var(--peso-titulo);
-  color: var(--cor-texto);
-  margin: 0;
-}
-
-.lista-lojas__header h2 > svg,
-.lista-lojas__header h2 > i,
-.lista-lojas__header h2 > .icone {
-  font-size: 1.5rem;
-  color: var(--cor-primaria);
-}
-
-.lista-lojas__contagem {
-  font-size: 0.875rem;
-  font-weight: var(--peso-texto);
-  color: var(--cor-texto-secundario);
-}
-
-/* Filtros - Linha 1 */
 .lista-lojas__filtros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  align-items: end;
-  margin-bottom: 14px;
-}
-
-.lista-lojas__filtro-grupo {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
 }
 
-/* Buscar ocupa duas colunas (como no protótipo) */
-.lista-lojas__filtro-grupo:has(#lista-busca) {
-  grid-column: span 2;
-  min-width: 0;
+.lista-lojas__busca {
+  position: relative;
+  flex: 0 1 190px;
+  min-width: 160px;
 }
 
-.lista-lojas__label {
-  font-size: 0.75rem;
-  font-weight: var(--peso-titulo);
+.lista-lojas__busca > .icone {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
   color: var(--cor-texto-secundario);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  pointer-events: none;
 }
 
-.lista-lojas__select,
-.lista-lojas__input {
-  padding: 6px 8px;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-pequeno);
-  background: var(--cor-suave);
-  color: var(--cor-texto);
-  font-family: inherit;
-  font-size: 0.875rem;
-  height: 42px;
-  width: 100%;
-  box-sizing: border-box;
+.lista-lojas__busca .impl-campo {
+  padding-left: 34px;
+}
+
+.lista-lojas__campo {
+  flex: 0 1 auto;
   min-width: 0;
-  transition: border-color var(--transicao-rapida);
 }
 
-.lista-lojas__select:hover,
-.lista-lojas__input:hover {
-  border-color: var(--cor-primaria);
+.lista-lojas__campo .impl-campo {
+  width: auto;
+  max-width: 100%;
+  padding-right: var(--espaco-1);
 }
 
-.lista-lojas__select:focus,
-.lista-lojas__input:focus {
-  outline: none;
-  border-color: var(--cor-primaria);
-  background: var(--cor-cartao);
-  box-shadow: 0 0 0 3px rgba(79, 70, 240, 0.1);
-}
-
-.lista-lojas__checkbox-grupo {
+.lista-lojas__chips {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--espaco-2);
-  align-self: center;
-  min-height: 42px;
 }
 
-.lista-lojas__checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-2);
-  font-size: 0.875rem;
-  font-weight: var(--peso-texto-destaque);
-  color: var(--cor-texto);
-  cursor: pointer;
-  user-select: none;
-  line-height: 1;
-  padding: 6px 8px;
-  white-space: nowrap;
-}
-
-.lista-lojas__checkbox {
-  cursor: pointer;
-}
-
-/* Tabela - Com borda arredondada */
-
+/* Tabela */
 .lista-lojas__wrapper {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  margin: 0 calc(-1 * var(--espaco-5));
-  padding: 0 var(--espaco-5);
-  margin-bottom: var(--espaco-4);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-grande);
-  overflow-y: hidden;
+  min-width: 0;
 }
 
 .lista-lojas__tabela {
   width: 100%;
-  min-width: 1200px;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  border-radius: var(--raio-grande);
-}
-
-/* Cabeçalho sem fundo cinza, sem caixa alta */
-.lista-lojas__tabela thead {
-  position: sticky;
-  top: 0;
-  background: transparent;
-  border-bottom: 1px solid var(--cor-borda);
-  z-index: 10;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  font-size: 0.8125rem;
 }
 
 .lista-lojas__tabela th {
-  padding: var(--espaco-3);
+  padding: 4px 10px;
   text-align: left;
-  font-weight: var(--peso-titulo);
+  font: var(--peso-texto-destaque) 0.6875rem var(--fonte-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--cor-texto-secundario);
-  font-size: 0.75rem;
-  text-transform: none;
-  letter-spacing: 0;
-  border-bottom: 1px solid var(--cor-borda);
+  white-space: nowrap;
 }
 
 .lista-lojas__tabela td {
-  padding: var(--espaco-3);
-  border-bottom: 1px solid var(--cor-borda);
-  color: var(--cor-texto);
+  padding: 8px 10px;
+  border-block: 1px solid var(--cor-borda);
+  background: var(--cor-cartao);
+  vertical-align: middle;
 }
 
-.lista-lojas__tabela tbody tr {
-  transition: background var(--transicao-rapida);
+.lista-lojas__tabela td:first-child {
+  border-left: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio) 0 0 var(--raio-medio);
 }
 
-.lista-lojas__tabela tbody tr:hover {
+.lista-lojas__tabela td:last-child {
+  border-right: 1px solid var(--cor-borda);
+  border-radius: 0 var(--raio-medio) var(--raio-medio) 0;
+}
+
+.lista-lojas__linha {
+  cursor: pointer;
+}
+
+.lista-lojas__linha:hover td {
   background: var(--cor-suave);
 }
 
-.lista-lojas__tabela tbody tr.ativo {
-  background: rgba(79, 70, 240, 0.08);
-  border-left: 3px solid var(--cor-primaria);
+.lista-lojas__linha.ativo td {
+  border-color: var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 8%, var(--cor-cartao));
 }
 
-/* Agrupador */
+.lista-lojas__col-cidade {
+  white-space: nowrap;
+}
 
-.lista-lojas__agrupador {
-  background: var(--cor-realce);
-  font-weight: var(--peso-titulo);
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  color: var(--cor-texto-secundario);
+.lista-lojas__col-pend,
+.lista-lojas__col-editar {
+  width: 1%;
+  white-space: nowrap;
 }
 
 .lista-lojas__agrupador td {
-  padding: var(--espaco-3) var(--espaco-4);
-  border-bottom: 1px solid var(--cor-borda);
+  padding: var(--espaco-2) var(--espaco-1) 0;
+  border: 0;
+  background: none;
 }
 
 .lista-lojas__contagem-grupo {
-  margin-left: var(--espaco-2);
-  font-weight: var(--peso-texto);
+  margin-left: var(--espaco-1);
   color: var(--cor-texto-secundario);
 }
 
-/* Radio selector */
-
-.lista-lojas__radio {
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  border: 2px solid var(--cor-borda);
-  border-radius: 50%;
-  background: var(--cor-suave);
-  cursor: pointer;
-  transition: all var(--transicao-rapida);
+/* Célula da loja: botão que ocupa toda a célula */
+.lista-lojas__loja {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: 100%;
+  min-width: 0;
   padding: 0;
-  font-size: 0;
-  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.lista-lojas__radio:hover {
-  border-color: var(--cor-primaria);
+.lista-lojas__loja-texto {
+  display: grid;
+  min-width: 0;
 }
 
-.lista-lojas__radio[aria-pressed='true'] {
-  background: var(--cor-primaria);
-  border-color: var(--cor-primaria);
-  box-shadow:
-    0 0 0 2px var(--cor-cartao),
-    0 0 0 4px var(--cor-primaria);
+.lista-lojas__loja-texto small {
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
-/* Nome da loja (clicável) - Cor escura, não roxo */
 
 .lista-lojas__nome {
-  font-weight: var(--peso-texto-destaque);
-  color: var(--cor-texto);
-}
-
-.lista-lojas__nome-container {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-start;
-}
-
-.lista-lojas__selo-escalada {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  background: rgba(244, 63, 94, 0.14);
-  color: #be123c;
-  border: 1px solid rgba(244, 63, 94, 0.35);
-}
-
-[data-mode='dark'] .lista-lojas__selo-escalada {
-  color: #fda4af;
-}
-
-.lista-lojas__btn-loja {
-  background: none;
-  border: none;
-  color: var(--cor-texto);
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: var(--peso-texto-destaque);
-  cursor: pointer;
-  padding: 0;
-  text-decoration: none;
-  transition: all var(--transicao-rapida);
-  text-align: left;
-}
-
-.lista-lojas__btn-loja:hover {
-  color: var(--cor-primaria);
-  text-decoration: underline;
-}
-
-.lista-lojas__btn-loja:focus {
-  outline: 2px solid var(--cor-primaria);
-  outline-offset: 2px;
-}
-
-/* Contagem de pendências */
-
-.lista-lojas__pendencias {
-  text-align: center;
-  font-weight: var(--peso-titulo);
-  color: var(--cor-texto);
-}
-
-/* Coluna Editar */
-
-.lista-lojas__editar {
-  text-align: center;
-  padding: var(--espaco-3) !important;
-}
-
-.lista-lojas__btn-editar {
-  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--cor-primaria);
-  padding: 0;
-  transition: all var(--transicao-rapida);
+  gap: 2px var(--espaco-2);
 }
 
-.lista-lojas__btn-editar:hover {
-  color: var(--cor-primaria);
-  opacity: 0.8;
-}
-
-.lista-lojas__btn-editar:focus-visible {
-  outline: 2px solid var(--cor-primaria);
-  outline-offset: 2px;
-}
-
-.lista-lojas__btn-editar .icone {
-  width: 20px;
-  height: 20px;
-}
-
-/* Vazio */
-
-.lista-lojas__vazio {
-  text-align: center;
-  padding: var(--espaco-6);
-  color: var(--cor-texto-secundario);
+.lista-lojas__nome b {
   font-size: 0.875rem;
 }
 
-/* Selos de etapa */
-
-.lista-lojas__selo-etapa {
-  display: inline-block;
-  padding: 3px 11px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
+.lista-lojas__data {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
-  background: rgba(47, 107, 255, 0.14);
-  color: #2457d6;
+  color: var(--cor-texto-secundario);
 }
 
-.lista-lojas__selo-etapa--planejamento {
+.lista-lojas__data--atrasada {
+  color: var(--impl-texto-perigo);
+  font-weight: var(--peso-texto-destaque);
+}
+
+/* Selos de etapa e de risco (botões que filtram) */
+.impl-selo-etapa,
+.impl-selo-risco {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: var(--peso-texto-destaque) 0.75rem var(--fonte-texto);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.impl-selo-etapa i,
+.impl-selo-risco i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.impl-selo-etapa[aria-pressed='true'],
+.impl-selo-risco[aria-pressed='true'] {
+  border-color: currentColor;
+}
+
+.impl-selo-etapa--planejamento {
   background: rgba(139, 125, 255, 0.18);
   color: #5b4be0;
 }
-.lista-lojas__selo-etapa--aprovacao {
+.impl-selo-etapa--aprovacao {
   background: rgba(91, 140, 255, 0.18);
   color: #2457d6;
 }
-.lista-lojas__selo-etapa--obras {
+.impl-selo-etapa--obras {
   background: rgba(177, 92, 255, 0.18);
   color: #8a2bd6;
 }
-.lista-lojas__selo-etapa--equipamentos {
+.impl-selo-etapa--equipamentos {
   background: rgba(47, 180, 255, 0.18);
   color: #0a6aa3;
 }
-.lista-lojas__selo-etapa--pre_inauguracao {
+.impl-selo-etapa--pre_inauguracao {
   background: rgba(22, 197, 192, 0.18);
   color: #0b6f6b;
 }
-.lista-lojas__selo-etapa--pos_inauguracao {
+.impl-selo-etapa--pos_inauguracao {
   background: rgba(18, 185, 129, 0.18);
   color: #047857;
 }
 
-[data-mode='dark'] .lista-lojas__selo-etapa--planejamento {
+[data-mode='dark'] .impl-selo-etapa--planejamento {
   color: #c4bbff;
 }
-[data-mode='dark'] .lista-lojas__selo-etapa--aprovacao {
+[data-mode='dark'] .impl-selo-etapa--aprovacao {
   color: #a9c3ff;
 }
-[data-mode='dark'] .lista-lojas__selo-etapa--obras {
+[data-mode='dark'] .impl-selo-etapa--obras {
   color: #ddb0ff;
 }
-[data-mode='dark'] .lista-lojas__selo-etapa--equipamentos {
+[data-mode='dark'] .impl-selo-etapa--equipamentos {
   color: #8dd8ff;
 }
-[data-mode='dark'] .lista-lojas__selo-etapa--pre_inauguracao {
+[data-mode='dark'] .impl-selo-etapa--pre_inauguracao {
   color: #6fe7e2;
 }
-[data-mode='dark'] .lista-lojas__selo-etapa--pos_inauguracao {
+[data-mode='dark'] .impl-selo-etapa--pos_inauguracao {
   color: #6ee7b7;
 }
 
-/* Data com ícone calendário */
-
-.lista-lojas__data-inauguracao {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  white-space: nowrap;
-  color: var(--cor-texto-secundario);
+.impl-selo-risco--baixo {
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--impl-texto-sucesso);
+}
+.impl-selo-risco--medio {
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
+  color: var(--impl-texto-aviso);
+}
+.impl-selo-risco--alto {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--impl-texto-perigo);
 }
 
-.lista-lojas__data-inauguracao .icone {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-}
-
-/* Selos de risco */
-
-.lista-lojas__selo-risco {
-  display: inline-block;
-  padding: 3px 11px;
+/* Contador de pendências */
+.lista-lojas__pend {
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 var(--espaco-2);
+  border: 1px solid var(--cor-borda);
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  font: var(--peso-texto-destaque) 0.8125rem var(--fonte-texto);
+  cursor: pointer;
 }
 
-.lista-lojas__selo-risco--baixo {
-  background: rgba(18, 185, 129, 0.14);
-  color: #047857;
+.lista-lojas__pend:hover {
+  border-color: var(--cor-primaria);
+  color: var(--cor-primaria);
 }
 
-.lista-lojas__selo-risco--medio {
-  background: rgba(245, 158, 11, 0.16);
-  color: #92400e;
+.lista-lojas__pend-sufixo {
+  display: none;
 }
 
-.lista-lojas__selo-risco--alto {
-  background: rgba(244, 63, 94, 0.14);
-  color: #be123c;
-}
-
-[data-mode='dark'] .lista-lojas__selo-risco--baixo,
-[data-mode='dark'] .lista-lojas__selo-situacao--ativa {
-  color: #6ee7b7;
-}
-
-[data-mode='dark'] .lista-lojas__selo-risco--medio {
-  color: #fcd34d;
-}
-
-[data-mode='dark'] .lista-lojas__selo-risco--alto {
-  color: #fda4af;
-}
-
-/* Selos de situação */
-
-.lista-lojas__selo-situacao {
-  display: inline-block;
-  padding: 3px 11px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  background: var(--cor-suave);
-  color: var(--cor-texto-secundario);
-}
-
-.lista-lojas__selo-situacao--em_aberto {
-  background: rgba(47, 107, 255, 0.14);
-  color: #2457d6;
-}
-
-.lista-lojas__selo-situacao--em_implantacao {
-  background: rgba(47, 107, 255, 0.14);
-  color: #2457d6;
-}
-
-.lista-lojas__selo-situacao--ativa {
-  background: rgba(18, 185, 129, 0.14);
-  color: #047857;
-}
-
-/* Rodapé com instruções */
+/* Rodapé */
 .lista-lojas__rodape {
-  font-size: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  font-size: 0.8125rem;
   color: var(--cor-texto-secundario);
+}
+
+/* Tablet estreito: some a coluna Montadora para a tabela caber sem rolagem */
+@container impl (max-width: 959px) {
+  .lista-lojas__col-montadora {
+    display: none;
+  }
+}
+
+@container impl (max-width: 859px) {
+  .lista-lojas__tabela th,
+  .lista-lojas__tabela td {
+    padding-inline: 6px;
+  }
+
+  .lista-lojas__col-cidade {
+    max-width: 110px;
+    white-space: normal;
+  }
+}
+
+/* Celular: cartões */
+.lista-lojas__cartoes {
+  display: grid;
+  gap: var(--espaco-3);
   margin: 0;
-  padding-top: var(--espaco-4);
-  border-top: 1px solid var(--cor-borda);
-  line-height: 1.4;
+  padding: 0;
+  list-style: none;
 }
 
-/* Responsividade */
+.lista-lojas__cartao {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-cartao);
+  cursor: pointer;
+}
 
-@media (max-width: 1024px) {
-  .lista-lojas {
-    padding: var(--espaco-4);
+.lista-lojas__cartao.ativo {
+  border-color: var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 8%, var(--cor-cartao));
+}
+
+.lista-lojas__cartao-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.lista-lojas__cartao-topo .lista-lojas__loja {
+  flex: 1;
+  min-height: 44px;
+}
+
+.lista-lojas__cartao-meta,
+.lista-lojas__cartao-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.lista-lojas__cartao-rodape {
+  justify-content: space-between;
+}
+
+.lista-lojas__cartao-local {
+  flex: 1 1 100%;
+  font-size: 0.8125rem;
+  color: var(--cor-texto-secundario);
+}
+
+.lista-lojas__cartao .lista-lojas__pend-sufixo {
+  display: inline;
+}
+
+.lista-lojas__cartao .lista-lojas__pend {
+  min-height: 44px;
+  padding: 0 var(--espaco-3);
+}
+
+.lista-lojas__cartao .impl-selo-etapa,
+.lista-lojas__cartao .impl-selo-risco {
+  min-height: 44px;
+}
+
+.lista-lojas__painel-filtros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-suave);
+}
+
+.lista-lojas__painel-filtros .lista-lojas__campo .impl-campo {
+  width: 100%;
+}
+
+.lista-lojas__painel-filtros .impl-alternador {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .impl-selo-etapa,
+  .impl-selo-risco {
+    min-height: 44px;
   }
 
-  .lista-lojas__wrapper {
-    margin: 0 calc(-1 * var(--espaco-4));
-    padding: 0 var(--espaco-4);
+  .lista-lojas__busca {
+    flex: 1 1 0;
   }
 
-  .lista-lojas__tabela th,
-  .lista-lojas__tabela td {
-    padding: var(--espaco-2);
-    font-size: 0.75rem;
+  .lista-lojas__rodape {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .lista-lojas__rodape .impl-link {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-medio);
   }
 }
 
-@media (max-width: 640px) {
-  .lista-lojas__btn-editar {
-    width: 44px;
-    height: 44px;
+.lista-lojas__cidade-inline {
+  display: none;
+}
+
+/* Tablet estreito (~1024 com menu): Cidade/UF passa para a linha de baixo da loja */
+@container impl (max-width: 759px) {
+  .lista-lojas__col-cidade {
+    display: none;
   }
 
-  .lista-lojas {
-    padding: var(--espaco-3);
+  .lista-lojas__cidade-inline {
+    display: inline;
   }
+}
 
-  .lista-lojas__filtros {
-    grid-template-columns: 1fr;
-    gap: var(--espaco-2);
-    margin-bottom: var(--espaco-3);
-  }
-
-  .lista-lojas__filtro-grupo:has(#lista-busca) {
-    grid-column: auto;
-  }
-
-  .lista-lojas__header h2 {
-    font-size: 1.125rem;
-  }
-
-  .lista-lojas__wrapper {
-    margin: 0 calc(-1 * var(--espaco-3));
-    padding: 0 var(--espaco-3);
-  }
-
-  .lista-lojas__tabela {
-    min-width: 500px;
-  }
-
-  .lista-lojas__tabela th,
-  .lista-lojas__tabela td {
-    padding: 6px;
-    font-size: 0.7rem;
-  }
-
-  .lista-lojas__radio {
-    width: 16px;
-    height: 16px;
-    min-width: 16px;
-  }
+.lista-lojas__cartao .lista-lojas__cidade-inline {
+  display: none;
 }

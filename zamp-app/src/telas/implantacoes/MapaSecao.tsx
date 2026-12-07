@@ -1,32 +1,24 @@
 /**
- * Componente MapaSecao: Mapa Brasil com ranking dos 8 principais estados
+ * Mapa de implantações: mapa do Brasil em tamanho cheio, legenda no cabeçalho e ranking
+ * compacto de estados sobreposto ao canto inferior esquerdo.
  *
- * Funcionalidade:
- * - Exibe mapa SVG do Brasil com cores por faixa de quantidade
- * - Legenda com 5 níveis
- * - Ranking dos 8 principais estados (top por contagem)
- * - Clique em estado alterna a seleção
- * - Clique de novo desseleciona
- * - Ao escolher um estado com implantações, avisa o pai (onIrParaLista) para levar o
- *   usuário até a lista; um aviso para leitor de tela informa o resultado
+ * - Clique em um estado alterna a seleção e filtra a lista (a tela leva até a lista).
+ * - O chip "UF · Estado ✕" limpa a seleção (equivale a "Ver o Brasil todo").
+ * - "Ver os 27 estados" abre a alternativa em lista, para quem não usa o mapa.
+ * - No celular o ranking fica recolhido em "Ver ranking e os 27 estados".
  */
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Icone from '../../componentes/Icone.tsx';
-import { MapaBrasil } from '../../componentes/MapaBrasil.tsx';
-import { CONTORNOS_ESTADOS } from '../../componentes/mapa-brasil-contornos.ts';
+import { LegendaMapa, MapaBrasil } from '../../componentes/MapaBrasil.tsx';
 import {
-  gravarLarguraMapa,
-  lerLarguraMapa,
-  limitarLarguraMapa,
-  MAPA_LARGURA_MAX,
-  MAPA_LARGURA_MIN,
-  MAPA_LARGURA_PADRAO,
-} from '../../servicos/mapa-tamanho-servico.ts';
+  CONTORNOS_ESTADOS,
+  nomeDoEstado,
+  siglasPorNome,
+} from '../../componentes/mapa-brasil-contornos.ts';
 import type { Loja } from '../../tipos/loja.ts';
+import { pluralizar } from './implantacoes-utilitarios.ts';
 import './mapa-secao.css';
-
-type Lado = 'esquerda' | 'direita';
 
 interface MapaSecaoProps {
   lojas: Loja[];
@@ -36,69 +28,35 @@ interface MapaSecaoProps {
   onIrParaLista?: (uf: string) => void;
 }
 
+const TOPO_DO_RANKING = 4;
+
 export function MapaSecao({ lojas, uf, onUfChange, onIrParaLista }: MapaSecaoProps) {
+  const [rankingAberto, setRankingAberto] = useState(false);
+
   // Conta lojas por UF (apenas as com etapa)
   const contagemPorUf = useMemo(() => {
     const contagem: Record<string, number> = {};
     lojas.forEach((l) => {
-      if (l.etapa) {
-        contagem[l.uf] = (contagem[l.uf] || 0) + 1;
-      }
+      if (l.etapa) contagem[l.uf] = (contagem[l.uf] || 0) + 1;
     });
     return contagem;
   }, [lojas]);
 
-  // Top 8 estados por contagem
-  const top8Estados = useMemo(() => {
-    return Object.entries(contagemPorUf)
-      .sort(([, a], [, b]) => b - a)
-      .slice(0, 8)
-      .map(([sigla]) => sigla);
-  }, [contagemPorUf]);
-
-  // Tamanho do mapa (% da coluna), salvo no navegador
-  const [largura, setLargura] = useState<number>(() => lerLarguraMapa());
-  const colunaRef = useRef<HTMLDivElement>(null);
-  const arrastoRef = useRef<{ lado: Lado; x: number; largura: number; base: number } | null>(null);
-
-  const alterarLargura = (valor: number) => setLargura(gravarLarguraMapa(valor));
-
-  const aoIniciarArrasto = (e: React.PointerEvent<HTMLDivElement>, lado: Lado) => {
-    // Base = largura da coluna do mapa quando ele está em 100%
-    const base = ((colunaRef.current?.clientWidth ?? 0) * 100) / largura;
-    arrastoRef.current = { lado, x: e.clientX, largura, base };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-
-  const aoArrastar = (e: React.PointerEvent<HTMLDivElement>) => {
-    const arrasto = arrastoRef.current;
-    if (!arrasto || arrasto.base <= 0) return;
-    const colunaPx = arrasto.base;
-    // O mapa é centralizado: cada lado se move metade da variação total de largura
-    const dx = e.clientX - arrasto.x;
-    const sentido = arrasto.lado === 'direita' ? 1 : -1;
-    setLargura(limitarLarguraMapa(arrasto.largura + ((sentido * dx * 2) / colunaPx) * 100));
-  };
-
-  const aoEncerrarArrasto = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!arrastoRef.current) return;
-    arrastoRef.current = null;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
-    setLargura((atual) => gravarLarguraMapa(atual));
-  };
-
-  // Alça direita: seta para a direita aumenta. Alça esquerda: seta para a esquerda aumenta.
-  const aoTeclar = (e: React.KeyboardEvent<HTMLDivElement>, lado: Lado) => {
-    const passo = e.shiftKey ? 10 : 5;
-    let novo: number | null = null;
-    if (e.key === 'ArrowRight') novo = largura + (lado === 'direita' ? passo : -passo);
-    else if (e.key === 'ArrowLeft') novo = largura + (lado === 'direita' ? -passo : passo);
-    else if (e.key === 'Home') novo = MAPA_LARGURA_MIN;
-    else if (e.key === 'End') novo = MAPA_LARGURA_MAX;
-    if (novo === null) return;
-    e.preventDefault();
-    alterarLargura(novo);
-  };
+  const ranking = useMemo(
+    () =>
+      Object.keys(contagemPorUf)
+        .filter((s) => (contagemPorUf[s] ?? 0) > 0)
+        .sort(
+          (a, b) =>
+            (contagemPorUf[b] ?? 0) - (contagemPorUf[a] ?? 0) ||
+            nomeDoEstado(a).localeCompare(nomeDoEstado(b), 'pt-BR'),
+        ),
+    [contagemPorUf],
+  );
+  const topo = ranking.slice(0, TOPO_DO_RANKING);
+  const resto = ranking.slice(TOPO_DO_RANKING);
+  const maior = Math.max(1, ...topo.map((s) => contagemPorUf[s] ?? 0));
+  const restoTodosComUma = resto.every((s) => contagemPorUf[s] === 1);
 
   const aoAlternarUf = (sigla: string) => {
     if (uf === sigla) {
@@ -115,96 +73,113 @@ export function MapaSecao({ lojas, uf, onUfChange, onIrParaLista }: MapaSecaoPro
     : '';
 
   return (
-    <section className="mapa-secao">
+    <section className="impl-cartao impl-mapa" aria-labelledby="impl-mapa-titulo">
       <p className="somente-leitor" role="status">
         {aviso}
       </p>
-      <div className="mapa-secao__header">
-        <h2>
-          <Icone name="map-pin" /> Mapa de implantações
-        </h2>
+      <div className="impl-cartao__cab">
+        <span className="impl-icone-caixa impl-tom--primaria" aria-hidden="true">
+          <Icone name="map-pin-line" tamanho={20} />
+        </span>
+        <div className="impl-cartao__titulos">
+          <h2 id="impl-mapa-titulo" className="impl-h2">
+            Mapa de implantações
+          </h2>
+          <p className="impl-sub">Clique em um estado para filtrar a lista de lojas</p>
+        </div>
+        <div className="impl-mapa__legenda">
+          <LegendaMapa titulo="" />
+        </div>
+      </div>
+
+      <div className="impl-mapa__corpo">
         {uf && (
           <button
             type="button"
-            className="mapa-secao__limpar"
+            className="impl-mapa__chip"
             onClick={() => onUfChange('')}
-            aria-label="Ver o Brasil todo"
+            aria-label={`${uf} · ${nomeDoEstado(uf)}: limpar a seleção e ver o Brasil todo`}
           >
-            Ver o Brasil todo
+            <span>
+              {uf} · {nomeDoEstado(uf)}
+            </span>
+            <Icone name="x" tamanho={16} />
           </button>
         )}
-      </div>
 
-      <div className="mapa-secao__container">
-        <div
-          className="mapa-secao__mapa"
-          ref={colunaRef}
-          style={{ '--mapa-fator': largura / 100 } as React.CSSProperties}
-        >
-          <div className="mapa-secao__redimensionavel">
-            <MapaBrasil
-              contagem={contagemPorUf}
-              ufSelecionada={uf}
-              onEscolherUf={aoAlternarUf}
-              unidade={['loja', 'lojas']}
-              tituloLegenda="Lojas por estado:"
-            />
-            {(['esquerda', 'direita'] as const).map((lado) => (
-              <div
-                key={lado}
-                role="separator"
-                tabIndex={0}
-                aria-orientation="vertical"
-                aria-valuemin={MAPA_LARGURA_MIN}
-                aria-valuemax={MAPA_LARGURA_MAX}
-                aria-valuenow={largura}
-                aria-valuetext={`${largura}% da largura`}
-                aria-label={`Ajustar largura do mapa (alça ${lado})`}
-                className={`mapa-secao__alca mapa-secao__alca--${lado}`}
-                onPointerDown={(e) => aoIniciarArrasto(e, lado)}
-                onPointerMove={aoArrastar}
-                onPointerUp={aoEncerrarArrasto}
-                onPointerCancel={aoEncerrarArrasto}
-                onKeyDown={(e) => aoTeclar(e, lado)}
-              >
-                <span className="mapa-secao__alca-marca" aria-hidden="true" />
-              </div>
-            ))}
-          </div>
+        <MapaBrasil
+          contagem={contagemPorUf}
+          ufSelecionada={uf}
+          onEscolherUf={aoAlternarUf}
+          unidade={['loja', 'lojas']}
+          semLegenda
+        />
+
+        <div className="impl-rank" data-aberto={rankingAberto ? 'true' : 'false'}>
           <button
             type="button"
-            className="mapa-secao__restaurar"
-            onClick={() => alterarLargura(MAPA_LARGURA_PADRAO)}
-            disabled={largura === MAPA_LARGURA_PADRAO}
+            className="impl-rank__alternar"
+            aria-expanded={rankingAberto}
+            aria-controls="impl-rank-corpo"
+            onClick={() => setRankingAberto((v) => !v)}
           >
-            Restaurar tamanho
+            Ver ranking e os 27 estados
+            <Icone name="chevron-down" tamanho={16} />
           </button>
+          <div id="impl-rank-corpo" className="impl-rank__corpo">
+            <h3 className="impl-rank__titulo">Principais estados</h3>
+            {topo.length > 0 ? (
+              <ul className="impl-rank__lista">
+                {topo.map((sigla) => (
+                  <li key={sigla}>
+                    <button
+                      type="button"
+                      className="impl-rank__item"
+                      aria-pressed={uf === sigla}
+                      aria-label={`${sigla}: ${contagemPorUf[sigla]} ${pluralizar(contagemPorUf[sigla] ?? 0, 'loja', 'lojas')} (ranking, ${nomeDoEstado(sigla)})`}
+                      onClick={() => aoAlternarUf(sigla)}
+                    >
+                      <span className="impl-rank__sigla">{sigla}</span>
+                      <span className="impl-rank__barra" aria-hidden="true">
+                        <i style={{ width: `${((contagemPorUf[sigla] ?? 0) / maior) * 100}%` }} />
+                      </span>
+                      <b className="impl-rank__num">{contagemPorUf[sigla]}</b>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="impl-sub">Nenhuma loja com etapa de implantação.</p>
+            )}
+            {resto.length > 0 && (
+              <p className="impl-sub">
+                {restoTodosComUma
+                  ? `+ ${resto.length} ${pluralizar(resto.length, 'estado', 'estados')} com 1 loja`
+                  : `+ ${resto.length} ${pluralizar(resto.length, 'outro estado', 'outros estados')}`}
+              </p>
+            )}
+            <details className="impl-rank__todos">
+              <summary>Ver os 27 estados →</summary>
+              <ul className="impl-rank__estados" aria-label="Estados">
+                {siglasPorNome().map((sigla) => (
+                  <li key={sigla}>
+                    <button
+                      type="button"
+                      className="impl-rank__estado"
+                      aria-pressed={uf === sigla}
+                      onClick={() => aoAlternarUf(sigla)}
+                    >
+                      <span>
+                        {nomeDoEstado(sigla)} <small>{sigla}</small>
+                      </span>
+                      <b>{contagemPorUf[sigla] ?? 0}</b>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
         </div>
-
-        <aside className="mapa-secao__ranking">
-          <h3>Principais estados</h3>
-          {top8Estados.length > 0 ? (
-            <ul className="mapa-secao__lista">
-              {top8Estados.map((sigla) => (
-                <li key={sigla}>
-                  <button
-                    type="button"
-                    className={`mapa-secao__btn-estado ${uf === sigla ? 'mapa-secao__btn-estado--ativo' : ''}`}
-                    onClick={() => aoAlternarUf(sigla)}
-                    aria-pressed={uf === sigla}
-                  >
-                    <span className="mapa-secao__uf">{sigla}</span>
-                    <span className="mapa-secao__contagem">
-                      {contagemPorUf[sigla] || 0} loja{contagemPorUf[sigla] !== 1 ? 's' : ''}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mapa-secao__vazio">Nenhuma loja com etapa de implantação.</p>
-          )}
-        </aside>
       </div>
     </section>
   );

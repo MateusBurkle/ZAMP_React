@@ -1,168 +1,177 @@
 /*
- * Estilos para os 9 cards de KPI
- * Grid responsivo: 3-4 colunas no desktop, 2 no tablet, 1 no mobile
- * Nota: Usa classes CSS do protótipo (rd-kpi, rd-ki, rd-kt)
+ * Indicadores da tela Implantações: 6 cartões-filtro em uma linha.
+ * Hover forte, foco e estado ativo vêm de .rd-kpi-filtro (src/estilos/indicadores.css);
+ * aqui só o layout, o quadrado de ícone e a grade responsiva.
  */
 
-/* Garantir que ícones dentro de .rd-ki sejam renderizados corretamente */
-.rd-ki .icone {
-  width: 24px;
-  height: 24px;
-  color: inherit;
-  flex: none;
-}
-
-/* Grid 9 KPIs - Responsivo
- * Desktop (>1250px): 9 colunas (1 linha)
- * Tablet (1024-1250px): 3 colunas
- * Mobile (<1024px): 2 colunas
- * Cards compactos com ícone, título e valor
- */
-.imp-kp {
+.impl-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--espaco-3);
 }
 
-@media (min-width: 1250px) {
-  .imp-kp {
-    grid-template-columns: repeat(9, 1fr);
-  }
-}
-
-@media (max-width: 1024px) {
-  .imp-kp {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .imp-kp {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-}
-
-.kpi-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--espaco-4);
-  margin-bottom: var(--espaco-6);
-}
-
-.kpi-card {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-4);
-  padding: var(--espaco-4);
-  border-radius: var(--raio-grande);
-  background: var(--cor-cartao);
-  border: 1px solid var(--cor-borda);
-  transition: all var(--transicao-rapida);
-}
-
-.kpi-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
-}
-
-.kpi-card__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--raio-medio);
-  flex-shrink: 0;
-  font-size: 24px;
-}
-
-.kpi-card__content {
+.implantacoes .impl-kpi.rd-kpi {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-1);
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
   min-width: 0;
+  padding: 14px;
+  border-radius: var(--raio-grande);
 }
 
-.kpi-card__label {
-  font-size: 0.75rem;
-  font-weight: var(--peso-texto);
+.impl-kpi__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.impl-kpi__chevron {
   color: var(--cor-texto-secundario);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  line-height: 1;
 }
 
-.kpi-card__value {
-  font-size: 1.75rem;
-  font-weight: 700;
+.impl-kpi__rotulo {
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  color: var(--cor-texto-secundario);
+  /* duas linhas reservadas: valores alinhados entre os cartões */
+  min-height: 2.5em;
+}
+
+.impl-kpi__rotulo--linha {
+  min-height: 0;
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: var(--peso-texto-destaque);
   color: var(--cor-texto);
-  line-height: 1;
 }
 
-/* Variações de cor por tipo de KPI */
-
-.kpi-card--purple .kpi-card__icon {
-  background: rgba(168, 85, 247, 0.1);
-  color: #a855f7;
+.impl-kpi__valor {
+  font: var(--peso-titulo) 1.75rem/1 var(--fonte-titulo);
+  color: var(--cor-texto);
 }
 
-.kpi-card--gray .kpi-card__icon {
-  background: rgba(107, 114, 128, 0.1);
-  color: #6b7280;
+/* Cartão largo: Inauguram em 7 / 15 / 30 dias */
+.impl-kpi--prazo {
+  grid-column: span 2;
 }
 
-.kpi-card--blue .kpi-card__icon {
-  background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
+.impl-segmentos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin-top: auto;
 }
 
-.kpi-card--red .kpi-card__icon {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+.impl-segmento {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 var(--espaco-1);
+  white-space: nowrap;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  font: 0.8125rem var(--fonte-texto);
+  align-items: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
 }
 
-.kpi-card--orange .kpi-card__icon {
-  background: rgba(249, 115, 22, 0.1);
-  color: #f97316;
+.impl-segmento b {
+  font: var(--peso-titulo) 1.125rem/1 var(--fonte-titulo);
 }
 
-.kpi-card--magenta .kpi-card__icon {
-  background: rgba(236, 72, 153, 0.1);
-  color: #ec4899;
+.impl-segmento:hover {
+  border-color: var(--cor-primaria);
 }
 
-.kpi-card--green .kpi-card__icon {
-  background: rgba(34, 197, 94, 0.1);
-  color: #22c55e;
+.impl-segmento[aria-pressed='true'] {
+  border-color: var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 12%, var(--cor-cartao));
+  box-shadow: 0 0 0 1px var(--cor-primaria);
 }
 
-/* Responsividade */
+/* Desktop: Em aberto, Ativas, [Inauguram em], Risco, Vencidas, Pós em uma única linha */
+@container impl (min-width: 860px) {
+  .impl-kpis {
+    grid-template-columns: 1fr 1fr 2.2fr 1fr 1fr 1fr;
+  }
 
-@media (max-width: 1024px) {
-  .kpi-cards {
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  .impl-kpi--prazo {
+    grid-column: auto;
   }
 }
 
-@media (max-width: 640px) {
-  .kpi-cards {
-    grid-template-columns: repeat(2, 1fr);
+/* Tablet: 3 colunas, Inauguram em ocupa a linha do meio */
+@container impl (max-width: 859px) {
+  .impl-kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .impl-kpi--aberto,
+  .impl-kpi--ativas,
+  .impl-kpi--risco {
+    grid-column: span 2;
+  }
+
+  .impl-kpi--prazo {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  .impl-kpi--vencidas,
+  .impl-kpi--pos {
+    grid-column: span 3;
+    order: 2;
+  }
+
+  .impl-kpi__rotulo {
+    min-height: 0;
+  }
+}
+
+/* Celular: 2 colunas (Em aberto, Ativas, Em risco, Vencidas); Inauguram em e Pós em linhas próprias */
+@media (max-width: 700px) {
+  .impl-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--espaco-3);
   }
 
-  .kpi-card {
-    padding: var(--espaco-3);
+  .impl-kpi--aberto,
+  .impl-kpi--ativas,
+  .impl-kpi--risco,
+  .impl-kpi--vencidas {
+    grid-column: auto;
+    order: 0;
   }
 
-  .kpi-card__icon {
-    width: 40px;
-    height: 40px;
-    font-size: 20px;
+  .impl-kpi--prazo {
+    grid-column: 1 / -1;
+    order: 5;
   }
 
-  .kpi-card__value {
-    font-size: 1.5rem;
+  .impl-kpi--pos {
+    grid-column: 1 / -1;
+    order: 6;
+  }
+
+  .impl-kpi__rotulo {
+    min-height: 2.5em;
+  }
+
+  .impl-kpi--pos .impl-kpi__rotulo {
+    min-height: 0;
+  }
+
+  .impl-segmento {
+    min-height: 44px;
   }
 }

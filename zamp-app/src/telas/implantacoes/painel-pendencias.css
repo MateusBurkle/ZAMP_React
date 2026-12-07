@@ -1,84 +1,149 @@
-/**
- * Estilos do PainelPendencias
- * Exibe pendências em uma lista simples
+/*
+ * Painel de pendências da loja selecionada (ao lado das próximas inaugurações).
+ * Borda primária quando aberto; sem loja, mostra o estado vazio.
  */
 
-.imp-pend h2 {
+.impl-pend {
+  scroll-margin-top: 16px;
+}
+
+.impl-pend--aberto {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 1px var(--cor-primaria);
+}
+
+.impl-pend:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.impl-pend--vazio {
+  justify-content: center;
+}
+
+.impl-pend__vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-2);
+  max-width: 340px;
+  margin: 0 auto;
+  padding: var(--espaco-5) 0;
+  text-align: center;
+}
+
+.impl-pend__form {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.impl-pend__linha {
   display: flex;
+  gap: var(--espaco-2);
+}
+
+.impl-pend__titulo {
+  flex: 1;
+}
+
+.impl-pend__opcoes {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  position: relative;
+  gap: var(--espaco-2) var(--espaco-4);
 }
 
-.imp-pend h2 .cap3 {
-  margin-left: 4px;
+.impl-pend__opcoes .impl-campo {
+  width: auto;
+  flex: 1 1 160px;
 }
 
-.imp-fechar-btn {
-  margin-left: auto;
+.impl-pend__lista {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--espaco-1);
+  max-height: 340px;
+  margin: 0;
   padding: 0;
-  border: none;
-  background: none;
-  color: var(--primary);
-  cursor: pointer;
-  font-size: 0.9rem;
-  text-decoration: none;
-  transition: opacity 0.2s;
+  overflow-y: auto;
+  list-style: none;
 }
 
-.imp-fechar-btn:hover {
-  opacity: 0.7;
+.impl-pend__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-1);
+  border-bottom: 1px solid var(--cor-borda);
 }
 
-/* Área de toque mínima de 44x44 em telas pequenas (visual do desktop inalterado) */
-@media (max-width: 640px) {
-  .imp-fechar-btn {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 8px;
-  }
+.impl-pend__texto {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
 
-  .imp-pend .pd-ck {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    cursor: pointer;
-  }
+.impl-pend__nome {
+  overflow-wrap: anywhere;
+  font-weight: var(--peso-texto-destaque);
+}
 
-  .imp-pend .pd-i .fx-tool {
-    min-width: 44px;
-    min-height: 44px;
+.impl-pend__item--ok .impl-pend__nome {
+  color: var(--cor-texto-secundario);
+  text-decoration: line-through;
+}
+
+.impl-pend__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-2);
+}
+
+.impl-pend__prazo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+}
+
+.impl-pend__prazo--vencido {
+  color: var(--impl-texto-perigo);
+  font-weight: var(--peso-texto-destaque);
+}
+
+.impl-pend__acoes {
+  display: inline-flex;
+  gap: 2px;
+}
+
+@media (max-width: 800px) {
+  .impl-pend {
+    scroll-margin-top: 72px;
   }
 }
 
-/* Layout responsivo para formulário */
-@media (max-width: 900px) {
-  .pd-form {
-    grid-template-columns: 1fr 1fr;
+@media (max-width: 700px) {
+  .impl-pend__linha {
+    flex-wrap: wrap;
   }
 
-  .pd-f1 {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Telas pequenas: campos em coluna única, com 44px de altura e texto inteiro */
-@media (max-width: 640px) {
-  .pd-form {
-    grid-template-columns: minmax(0, 1fr);
+  .impl-pend__titulo {
+    flex: 1 1 100%;
   }
 
-  .pd-form .ia-in,
-  .pd-form .sel4 {
+  .impl-pend__linha .impl-botao-prim {
+    flex: 1 1 100%;
+  }
+
+  .impl-pend__lista {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .impl-check {
     min-height: 44px;
-    height: 44px;
-  }
-
-  .pd-form .btn3.pri {
-    min-height: 44px;
-    width: 100%;
-    justify-content: center;
   }
 }

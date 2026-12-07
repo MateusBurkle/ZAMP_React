@@ -1,346 +1,254 @@
 /*
- * Estilos para a seção do Mapa com ranking dos estados
- * Layout: mapa à esquerda, ranking à direita
+ * Mapa de implantações: mapa em tamanho cheio, legenda no cabeçalho, ranking compacto
+ * sobreposto ao canto inferior esquerdo e chip do estado no canto superior direito.
+ * O MapaBrasil é compartilhado com o Mapa de lojas: aqui só ajustes escopados em .impl-mapa.
  */
 
-.mapa-secao {
-  background: var(--cor-cartao);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-grande);
-  padding: var(--espaco-5);
-}
-
-.mapa-secao__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--espaco-4);
-  margin-bottom: var(--espaco-4);
-  flex-wrap: wrap;
-}
-
-.mapa-secao__header h2 {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-3);
-  font-size: var(--tamanho-subtitulo);
-  font-weight: var(--peso-titulo);
-  color: var(--cor-texto);
-  margin: 0;
-}
-
-.mapa-secao__header h2 > svg,
-.mapa-secao__header h2 > i,
-.mapa-secao__header h2 > .icone {
-  font-size: 1.5rem;
-  color: var(--cor-primaria);
-}
-
-/* Mapa sem fundo cinza */
-.mapa-secao__mapa {
-  background: none;
-}
-
-.mp-map {
-  background: none !important;
-  box-shadow: none !important;
-}
-
-.mapa-secao__limpar {
-  padding: 6px 12px;
-  border: none;
-  border-radius: var(--raio-pequeno);
-  background: var(--cor-suave);
-  color: var(--cor-primaria);
-  font-size: 0.875rem;
-  font-weight: var(--peso-texto-destaque);
-  cursor: pointer;
-  transition: all var(--transicao-rapida);
-}
-
-.mapa-secao__limpar:hover {
-  background: var(--cor-realce);
-}
-
-.mapa-secao__container {
-  display: flex;
-  gap: var(--espaco-5);
-  align-items: stretch; /* o ranking acompanha a altura do mapa, sem vazio embaixo */
-}
-
-.mapa-secao__mapa {
-  /* 100% = o que sobra da linha depois do ranking; o fator vem de MapaSecao (0,5 a 1) */
-  flex: 0 0 calc((100% - 160px - var(--espaco-5)) * var(--mapa-fator, 1));
-  min-width: 0;
-}
-
-/* Redimensionamento: mapa centralizado, com alças nas laterais */
-.mapa-secao__redimensionavel {
-  position: relative;
-  width: 100%;
-}
-
-/* Alvo de toque de 44x44px, só no meio da lateral: não cobre os estados do mapa */
-.mapa-secao__alca {
-  position: absolute;
-  top: 50%;
-  width: 44px;
-  height: 44px;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: ew-resize;
-  touch-action: pan-y; /* a rolagem vertical continua; o gesto horizontal é da alça */
-  border-radius: var(--raio-pequeno);
-  z-index: 2;
-}
-
-.mapa-secao__alca--esquerda {
-  left: 4px;
-}
-
-.mapa-secao__alca--direita {
-  right: 4px;
-}
-
-.mapa-secao__alca-marca {
-  width: 6px;
-  height: 32px;
-  border-radius: 3px;
-  background: var(--cor-borda);
-  border: 1px solid var(--cor-texto-secundario);
-  transition: background var(--transicao-rapida);
-}
-
-.mapa-secao__alca:hover .mapa-secao__alca-marca,
-.mapa-secao__alca:focus-visible .mapa-secao__alca-marca {
-  background: var(--cor-primaria);
-}
-
-.mapa-secao__alca:focus-visible {
-  outline: 2px solid var(--cor-primaria);
-  outline-offset: 2px;
-}
-
-.mapa-secao__restaurar {
-  display: block;
-  margin: var(--espaco-2) auto 0;
-  min-height: 44px;
-  padding: 6px 12px;
-  border: none;
-  border-radius: var(--raio-pequeno);
-  background: var(--cor-suave);
-  color: var(--cor-primaria);
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: var(--peso-texto-destaque);
-  cursor: pointer;
-}
-
-.mapa-secao__restaurar:hover:not(:disabled) {
-  background: var(--cor-realce);
-}
-
-.mapa-secao__restaurar:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.mapa-secao__restaurar:focus-visible {
-  outline: 2px solid var(--cor-primaria);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mapa-secao__alca-marca {
-    transition: none;
-  }
-}
-
-.mapa-secao__ranking {
-  /* Cresce para ocupar o espaço que o mapa libera ao encolher */
-  flex: 1 1 160px;
-  min-width: 160px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-3);
-}
-
-.mapa-secao__ranking h3 {
-  font-size: 0.875rem;
-  font-weight: var(--peso-titulo);
-  color: var(--cor-texto);
-  margin: 0 0 var(--espaco-2) 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.mapa-secao__lista {
-  list-style: none;
-  margin: 0;
+.impl-mapa {
+  gap: 0;
   padding: 0;
+}
+
+.impl-mapa .impl-cartao__cab {
+  flex-wrap: wrap;
+  padding: var(--espaco-4) var(--espaco-4) 0;
+}
+
+.impl-mapa__legenda .mapa-brasil__legenda {
+  margin: 0;
+  gap: var(--espaco-1) var(--espaco-3);
+}
+
+.impl-mapa__corpo {
+  position: relative;
+  padding: var(--espaco-2) var(--espaco-4) var(--espaco-4);
+}
+
+/* O mapa perde o cartão cinza próprio: o cartão da tela já o envolve. */
+.impl-mapa .mapa-brasil {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+.impl-mapa .mapa-brasil__svg {
+  width: 100%;
+  max-width: 580px;
+  max-height: none;
+}
+
+.impl-mapa .mapa-brasil__uf--selecionado path {
+  stroke-width: 3.2;
+}
+
+/* Chip do estado escolhido (limpa a seleção) */
+.impl-mapa__chip {
+  position: absolute;
+  top: var(--espaco-3);
+  right: var(--espaco-4);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 32px;
+  padding: 0 var(--espaco-2) 0 var(--espaco-3);
+  border: 0;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: var(--cor-branco);
+  font: var(--peso-texto-destaque) 0.8125rem var(--fonte-titulo);
+  cursor: pointer;
+}
+
+/* Escuro: branco sobre #8B7DFF dá 3,24:1; texto escuro do fundo chega a mais de 4,5:1. */
+[data-mode='dark'] .impl-mapa__chip {
+  color: #090a1d;
+}
+
+/* Ranking compacto */
+.impl-rank {
+  position: absolute;
+  left: var(--espaco-4);
+  bottom: var(--espaco-4);
+  z-index: 2;
+  width: 210px;
+  max-width: calc(100% - var(--espaco-6));
+  max-height: calc(100% - var(--espaco-6));
+  overflow-y: auto;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-popover);
+}
+
+.impl-rank__alternar {
+  display: none;
+}
+
+.impl-rank__corpo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: minmax(0, 1fr);
-  flex: 1;
   gap: var(--espaco-2);
 }
 
-.mapa-secao__lista li {
+.impl-rank__titulo {
+  margin: 0;
+  font: var(--peso-titulo) 0.8125rem var(--fonte-titulo);
+}
+
+.impl-rank__lista,
+.impl-rank__estados {
+  display: grid;
+  gap: var(--espaco-1);
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.mapa-secao__btn-estado {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: space-between;
+.impl-rank__item {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 20px;
   align-items: center;
-  padding: var(--espaco-2) var(--espaco-3);
+  gap: var(--espaco-2);
+  width: 100%;
+  padding: 4px var(--espaco-2);
+  border: 1px solid transparent;
+  border-radius: var(--raio-minimo);
+  background: none;
+  color: var(--cor-texto);
+  font: var(--peso-texto-destaque) 0.8125rem var(--fonte-titulo);
+  text-align: left;
+  cursor: pointer;
+}
+
+.impl-rank__item:hover {
+  background: var(--cor-suave);
+}
+
+.impl-rank__item[aria-pressed='true'] {
+  border-color: var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 10%, transparent);
+}
+
+.impl-rank__barra {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--cor-suave);
+}
+
+.impl-rank__barra i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+}
+
+.impl-rank__num {
+  text-align: right;
+  font-family: var(--fonte-mono);
+}
+
+.impl-rank__todos summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-primaria);
+}
+
+.impl-rank__todos summary:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.impl-rank__estados {
+  margin-top: var(--espaco-2);
+}
+
+.impl-rank__estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  width: 100%;
+  padding: 6px 10px;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-pequeno);
-  background: var(--cor-suave);
+  background: var(--cor-cartao);
   color: var(--cor-texto);
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: var(--peso-texto-destaque);
-  cursor: pointer;
-  transition: all var(--transicao-rapida);
+  font: var(--peso-texto-destaque) 0.8125rem var(--fonte-titulo);
   text-align: left;
+  cursor: pointer;
 }
 
-.mapa-secao__btn-estado:hover {
-  background: var(--cor-realce);
-  border-color: var(--cor-primaria);
-}
-
-.mapa-secao__btn-estado--ativo {
-  background: var(--cor-primaria);
-  color: var(--cor-branco);
-  border-color: var(--cor-primaria);
-}
-
-.mapa-secao__btn-estado--ativo:hover {
-  background: var(--cor-primaria);
-  opacity: 0.9;
-}
-
-.mapa-secao__uf {
-  display: inline-block;
-  min-width: 20px;
-  font-weight: 700;
-}
-
-.mapa-secao__contagem {
-  display: inline-block;
-  font-size: 0.65rem;
+.impl-rank__estado small {
   color: var(--cor-texto-secundario);
 }
 
-.mapa-secao__btn-estado--ativo .mapa-secao__contagem {
-  color: rgba(255, 255, 255, 0.8);
+.impl-rank__estado[aria-pressed='true'] {
+  border-color: var(--cor-primaria);
 }
 
-.mapa-secao__vazio {
-  font-size: 0.75rem;
-  color: var(--cor-texto-secundario);
-  margin: 0;
-  padding: var(--espaco-3);
-  text-align: center;
-  background: var(--cor-suave);
-  border-radius: var(--raio-pequeno);
-}
-
-/* Responsividade */
-
-@media (max-width: 1024px) {
-  .mapa-secao__container {
-    flex-direction: column;
-    gap: var(--espaco-4);
+/* Celular: legenda embaixo do título; ranking sai da sobreposição e vira item recolhível */
+@media (max-width: 700px) {
+  .impl-mapa .impl-cartao__cab {
+    padding: var(--espaco-3) var(--espaco-3) 0;
   }
 
-  /* Ranking abaixo do mapa: o mapa passa a medir a largura (em %) da faixa inteira */
-  .mapa-secao__mapa {
-    flex: none;
-    width: calc(100% * var(--mapa-fator, 1));
-    align-self: center;
+  .impl-mapa__legenda {
+    order: 3;
+    flex: 1 1 100%;
   }
 
-  .mapa-secao__ranking {
-    flex: 0 1 auto;
+  .impl-mapa__corpo {
+    padding: var(--espaco-2) var(--espaco-3) var(--espaco-3);
+  }
+
+  .impl-rank {
+    position: static;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    margin-top: var(--espaco-3);
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-top: 1px solid var(--cor-borda);
+    border-radius: 0;
+    background: none;
+  }
+
+  .impl-rank__alternar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     width: 100%;
-    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cor-primaria);
+    font: var(--peso-texto-destaque) 0.8125rem var(--fonte-texto);
+    text-align: left;
+    cursor: pointer;
   }
 
-  .mapa-secao__lista {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    grid-auto-rows: auto;
-    flex: none;
-  }
-
-  .mapa-secao__btn-estado {
-    height: auto;
-    flex-direction: column;
-    gap: var(--espaco-1);
-    text-align: center;
-  }
-
-  .mapa-secao__uf,
-  .mapa-secao__contagem {
-    display: block;
-  }
-
-  .mapa-secao__contagem {
-    font-size: 0.65rem;
-  }
-}
-
-@media (max-width: 640px) {
-  /* Telas pequenas: sem redimensionar, o mapa fica sempre em 100% */
-  .mapa-secao__mapa {
-    width: 100%;
-  }
-
-  .mapa-secao__alca,
-  .mapa-secao__restaurar {
+  .impl-rank[data-aberto='false'] .impl-rank__corpo {
     display: none;
   }
 
-  .mapa-secao {
-    padding: var(--espaco-4);
+  .impl-rank__item,
+  .impl-rank__estado,
+  .impl-rank__todos summary {
+    min-height: 44px;
   }
 
-  .mapa-secao__header {
-    flex-direction: column;
-    align-items: flex-start;
+  .impl-rank__todos summary {
+    display: flex;
+    align-items: center;
   }
 
-  .mapa-secao__limpar {
-    align-self: flex-end;
+  .impl-mapa__chip {
+    min-height: 44px;
   }
-
-  .mapa-secao__lista {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mapa-secao__btn-estado {
-    flex-direction: row;
-    justify-content: space-between;
-  }
-
-  .mapa-secao__uf,
-  .mapa-secao__contagem {
-    display: inline;
-  }
-}
-
-/*
- * Contraste da legenda do mapa no tema claro: #5A5E7C -> #555975
- * (4,31 -> 4,67 sobre o fundo composto #D5D5D9). No escuro permanece 8,36.
- * Escopado a Implantações; /mapa continua com o token padrão.
- */
-html:not([data-mode='dark']) .mapa-secao {
-  --mapa-legenda-cor: #555975;
 }

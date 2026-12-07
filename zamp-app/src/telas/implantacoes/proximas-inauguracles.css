@@ -1,286 +1,138 @@
 /*
- * Estilos para a seção de Próximas Inaugurações
- * Lista com até 5 lojas ordenadas por data
+ * Próximas inaugurações: filtros Ano/Mês/Dia em uma linha, lista de itens de 56px.
  */
 
-.proximas-inauguracles {
-  background: var(--cor-cartao);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-grande);
-  padding: var(--espaco-5);
-}
-
-.proximas-inauguracles h2 {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-3);
-  font-size: var(--tamanho-subtitulo);
-  font-weight: var(--peso-titulo);
-  color: var(--cor-texto);
-  margin: 0 0 var(--espaco-4) 0;
-}
-
-.proximas-inauguracles h2 > svg,
-.proximas-inauguracles h2 > i,
-.proximas-inauguracles h2 > .icone {
-  font-size: 1.5rem;
-  color: var(--cor-primaria);
-}
-
-/* Filtros de data (Ano, Mês, Dia) + Limpar */
 .proximas-inauguracles__filtros {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: var(--espaco-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   align-items: end;
-  margin-bottom: var(--espaco-3);
+  gap: var(--espaco-2);
 }
 
 .proximas-inauguracles__campo {
   display: grid;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
   font-size: 0.75rem;
-  font-weight: 500;
   color: var(--cor-texto-secundario);
-}
-
-.proximas-inauguracles__campo:nth-of-type(3) {
-  grid-column: 1 / -1; /* Dia ocupa a linha inteira: o texto "Escolha o mês" não é cortado */
-}
-
-.proximas-inauguracles__campo .sel4 {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 0 24px 0 8px;
-  font-size: 0.8125rem;
-}
-
-.proximas-inauguracles__campo .sel4:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.proximas-inauguracles__filtros .sel4:focus-visible,
-.proximas-inauguracles__limpar:focus-visible,
-.proximas-inauguracles__item:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-.proximas-inauguracles__limpar {
-  grid-column: 1 / -1;
-  height: 42px;
-}
-
-.proximas-inauguracles__contagem {
-  margin: 0 0 var(--espaco-3);
-  font-size: 0.75rem;
-  color: var(--cor-texto-secundario);
-}
-
-.proximas-inauguracles__contagem:not(:empty) {
-  min-height: 1em;
 }
 
 .proximas-inauguracles__lista {
-  max-height: 420px;
+  display: grid;
+  gap: var(--espaco-2);
+  max-height: 392px;
+  margin: 0;
+  padding: 0 2px 2px 0;
   overflow-y: auto;
-}
-
-.proximas-inauguracles__lista {
+  /* Sombra de rolagem no rodapé: some quando a lista chega ao fim (cobertura "local"). */
+  background:
+    linear-gradient(var(--cor-cartao), var(--cor-cartao)) local bottom / 100% 24px no-repeat,
+    linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cor-texto) 16%, transparent))
+      scroll bottom / 100% 24px no-repeat;
   list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-3);
 }
 
-.proximas-inauguracles__lista li {
-  margin: 0;
-  padding: 0;
-}
-
-/* Item da lista: Sem fundo individual, apenas borda */
 .proximas-inauguracles__item {
-  width: 100%;
-  display: flex;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 18px;
   align-items: center;
   gap: var(--espaco-3);
-  padding: var(--espaco-3) 0;
-  border: none;
-  border-bottom: 1px solid var(--cor-borda);
-  border-radius: 0;
-  background: transparent;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-cartao);
   color: var(--cor-texto);
-  font-family: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: all var(--transicao-rapida);
   text-align: left;
-}
-
-.proximas-inauguracles__item:last-child {
-  border-bottom: none;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
 }
 
 .proximas-inauguracles__item:hover {
-  background: rgba(79, 70, 240, 0.05);
-  box-shadow: none;
-  transform: none;
+  border-color: var(--cor-primaria);
 }
 
-/* Avatar redondo da marca */
-.proximas-inauguracles__marca {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--cor-cartao);
-  font-weight: var(--peso-titulo);
-  font-size: 0.75rem;
-  color: var(--cor-texto);
-  flex-shrink: 0;
+.proximas-inauguracles__item[aria-pressed='true'] {
+  border-color: var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 8%, var(--cor-cartao));
 }
 
 .proximas-inauguracles__info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
   min-width: 0;
-  flex: 1;
 }
 
 .proximas-inauguracles__nome {
-  font-weight: var(--peso-texto-destaque);
-  color: var(--cor-texto);
   overflow: hidden;
+  font-size: 0.875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .proximas-inauguracles__localizacao {
+  overflow: hidden;
   font-size: 0.75rem;
   color: var(--cor-texto-secundario);
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Data com ícone calendário pequeno */
+.proximas-inauguracles__quando {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  white-space: nowrap;
+}
+
 .proximas-inauguracles__data {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--espaco-2);
-  flex-shrink: 0;
-  font-size: 0.875rem;
+  gap: 6px;
+  font-size: 0.8125rem;
   font-weight: var(--peso-texto-destaque);
-  color: var(--cor-texto);
-  white-space: nowrap;
 }
 
-.proximas-inauguracles__data > svg,
-.proximas-inauguracles__data > i,
-.proximas-inauguracles__data > .icone {
-  font-size: 0.875rem;
-  color: var(--cor-primaria);
-  width: 16px;
-  height: 16px;
-}
-
-/* Risco: Selo com bandeira + texto */
-.proximas-inauguracles__risco {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 99px;
-  flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.proximas-inauguracles__risco > svg,
-.proximas-inauguracles__risco > i,
-.proximas-inauguracles__risco > .icone {
-  font-size: 12px;
-  width: 13px;
-  height: 13px;
-}
-
-.proximas-inauguracles__vazio {
-  font-size: 0.875rem;
+.proximas-inauguracles__data .icone {
   color: var(--cor-texto-secundario);
-  margin: 0;
-  padding: var(--espaco-4);
-  text-align: center;
-  background: var(--cor-suave);
-  border-radius: var(--raio-pequeno);
 }
 
-/* Responsividade */
+.proximas-inauguracles__prazo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+}
 
-@media (max-width: 1024px) {
-  .proximas-inauguracles {
-    padding: var(--espaco-4);
+.proximas-inauguracles .impl-chevron {
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 700px) {
+  .proximas-inauguracles__limpar {
+    min-width: 44px;
+  }
+
+  .proximas-inauguracles__filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .proximas-inauguracles__limpar {
+    grid-column: 1 / -1;
+    justify-self: end;
   }
 
   .proximas-inauguracles__lista {
+    max-height: none;
+    overflow: visible;
+    background: none;
+  }
+
+  .proximas-inauguracles__item {
+    min-height: 56px;
     gap: var(--espaco-2);
-  }
-
-  .proximas-inauguracles__item {
-    padding: var(--espaco-2);
-    font-size: 0.8rem;
-  }
-
-  .proximas-inauguracles__marca {
-    width: 36px;
-    height: 36px;
-  }
-}
-
-@media (max-width: 640px) {
-  .proximas-inauguracles {
-    padding: var(--espaco-4);
-  }
-
-  .proximas-inauguracles__filtros .sel4,
-  .proximas-inauguracles__limpar {
-    height: 44px;
-    min-height: 44px;
-  }
-
-  .proximas-inauguracles__item {
-    min-height: 44px;
-  }
-
-  .proximas-inauguracles__item {
-    padding: var(--espaco-2);
-    gap: var(--espaco-2);
-  }
-
-  .proximas-inauguracles__marca {
-    width: 32px;
-    height: 32px;
-    font-size: 0.65rem;
-  }
-
-  .proximas-inauguracles__data {
-    font-size: 0.75rem;
-  }
-
-  .proximas-inauguracles__risco {
-    font-size: 1rem;
-  }
-
-  .proximas-inauguracles__risco > svg,
-  .proximas-inauguracles__risco > i {
-    font-size: 1rem;
   }
 }
