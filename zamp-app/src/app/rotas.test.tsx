@@ -32,7 +32,7 @@ const cases: [path: string, title: string, activeItem: string | null, crumb: str
   // Fora do menu, mas no grupo da Biblioteca do protótipo.
   ['/sistemas', 'Sistemas', 'Biblioteca', '/ Biblioteca / Sistemas'],
   ['/gravacoes', 'Gravações', 'Biblioteca', '/ Biblioteca / Gravações'],
-  ['/dados', 'Dados e papéis', 'Biblioteca', '/ Biblioteca / Dados e papéis'],
+  ['/dados', 'Por onde a informação passa', 'Biblioteca', '/ Biblioteca / Dados e papéis'],
   ['/cadastro', 'Como você quer começar?', 'Biblioteca', '/ Biblioteca / Procedimentos'],
   // Ajuda fica no rodapé do menu, sem destaque de item ativo.
   ['/ajuda', 'Como usar a ferramenta', null, '/ Guia de uso'],

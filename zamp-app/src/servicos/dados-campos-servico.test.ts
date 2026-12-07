@@ -5,8 +5,11 @@ import {
   contarDadosCampos,
   descricaoEvidencia,
   filtrarDadosCampos,
+  iniciais,
+  listarAspectos,
   listarDadosCampos,
   listarPapeis,
+  montarCsv,
   rotuloEvidencia,
   rotuloFluxo,
 } from './dados-campos-servico.ts';
@@ -55,5 +58,38 @@ describe('dados-campos-servico', () => {
     expect(filtrarDadosCampos(lista, { fluxo: 'desmobilizacao' })[0]?.data).toBe('Placa');
     expect(filtrarDadosCampos(lista, { fluxo: 'invalido' })).toHaveLength(2);
     expect(filtrarDadosCampos(lista, { termo: 'inexistente' })).toHaveLength(0);
+  });
+
+  it('lista os 7 aspectos de comparação', async () => {
+    const lista = await listarAspectos();
+    expect(lista).toHaveLength(7);
+    expect(lista[0]?.aspect).toBe('Tipo de Solicitação');
+  });
+
+  it('chama o fluxo transversal de "Comum aos fluxos"', () => {
+    expect(rotuloFluxo('transversal')).toBe('Comum aos fluxos');
+  });
+
+  it('calcula iniciais: sem símbolos, duas primeiras palavras, maiúsculas', () => {
+    expect(iniciais('Analista de Compras')).toBe('AD');
+    expect(iniciais('gestor (loja)')).toBe('GL');
+    expect(iniciais('Solicitante')).toBe('S');
+    expect(iniciais('')).toBe('');
+  });
+
+  it('monta o CSV com BOM, ";" e \\r\\n, escapando aspas e quebras', async () => {
+    const csv = montarCsv([
+      campo({ data: 'A;B', note: 'diz "oi"\nlinha', purpose: 'simples' }),
+      campo({ data: 'C' }),
+    ]);
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
+    const linhas = csv.slice(1).split('\r\n');
+    expect(linhas[0]).toBe(
+      'Dado;Origem;Destino;Finalidade;Evidência;Fluxo;Observação;Procedimento',
+    );
+    expect(linhas[1]).toBe('"A;B";Origem fictícia;;simples;Observado;Projeto;"diz ""oi""\nlinha";');
+    expect(linhas[2]).toBe('C;Origem fictícia;;Finalidade fictícia;Observado;Projeto;;');
+    const todos = montarCsv(await listarDadosCampos());
+    expect(todos.split('\r\n')).toHaveLength(18);
   });
 });

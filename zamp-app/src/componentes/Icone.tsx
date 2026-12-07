@@ -192,6 +192,8 @@ const paths = {
   // Voltar e seguir (I3.back e I3.arrow do protótipo), com haste; diferentes de left, right e arrow-right.
   back: <path d="M19 12H5M11 18l-6-6 6-6" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  // Baixar arquivo (IC2.down do protótipo).
+  baixar: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />,
   // Dados e papéis (I3.data do protótipo), usado na barra "Seções da Biblioteca".
   data: <path d="M7 7h11l-3-3M17 17H6l3 3" />,
   'lista-marcadores': (

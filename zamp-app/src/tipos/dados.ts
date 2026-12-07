@@ -42,3 +42,12 @@ export interface CampoDadoExibicao extends CampoDado {
   /** Nome do procedimento ligado, quando existe no catálogo. */
   procedimentoNome?: string;
 }
+
+/** Aspecto comparado entre Projeto e Desmobilização de Loja (dados/aspectos_solicitacao.json). */
+export interface AspectoSolicitacao {
+  aspect: string;
+  projeto: string;
+  desmobilizacao: string;
+  evidence: NivelEvidencia;
+  procedureIds: string[];
+}

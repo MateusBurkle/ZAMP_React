@@ -1,48 +1,42 @@
 /*
  * Tela Dados e papéis: o visual vem de css/style.css (via estilos/global.css).
- * Aqui só o necessário para as tabelas (.imp-tw/.imp-t reaproveitadas) e os alvos de toque.
+ * Aqui só foco visível, alvos de toque e ajustes finos de largura.
  */
-.dp-tabela.imp-t {
-  min-width: 760px;
-}
-.dp-tabela.dp-papeis {
-  min-width: 640px;
-}
-.dp-tabela td {
-  vertical-align: top;
-  overflow-wrap: break-word;
-}
-.dp-tabela th[scope='row'] {
-  text-align: left;
-  font-weight: 600;
-  font-size: 13.5px;
-  color: var(--foreground);
-  white-space: normal;
-}
-.dp-rolagem:focus-visible,
 .dp-pg .sg4:focus-visible,
-.dp-pg .lnk4:focus-visible {
+.dp-pg .lnk4:focus-visible,
+.dp-pg .jump4 button:focus-visible,
+.dp-pg .btn3:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-.dp-tabela caption {
-  text-align: left;
-  padding: 0;
+.dp-pg .sec4 > h2:focus {
+  outline: none;
 }
-.dp-nota {
-  display: block;
-  margin-top: 4px;
+.dp-pg .sec4 > h2:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
 }
 .dp-pg .sgw {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
+.dp-pg .fl-m .b3d {
+  white-space: normal;
+  text-align: center;
+}
+.dp-pg .cmp-r > * {
+  overflow-wrap: anywhere;
+}
 @media (max-width: 700px), (pointer: coarse) {
   .dp-pg .sg4,
   .dp-pg .lnk4,
-  .dp-pg .btn3 {
+  .dp-pg .jump4 button,
+  .dp-pg .h4x .btn3.sm {
     min-height: 44px;
+  }
+  .dp-pg .h4x .btn3.sm {
+    height: auto;
   }
   .dp-pg .se4 {
     min-height: 44px;
@@ -50,25 +44,4 @@
   .dp-pg .lnk4 {
     padding: 0 4px;
   }
-}
-.dp-tabela .b3d {
-  white-space: normal;
-  overflow-wrap: normal;
-  word-break: normal;
-  text-align: center;
-}
-.dp-tabela:not(.dp-papeis) td:nth-child(4) {
-  min-width: 140px;
-}
-.dp-tabela .lnk4 {
-  align-items: flex-start;
-}
-.dp-tabela:not(.dp-papeis) th[scope='row'] {
-  min-width: 150px;
-}
-.dp-tabela td {
-  white-space: normal;
-}
-.dp-tabela td:nth-child(2) {
-  min-width: 0;
 }
