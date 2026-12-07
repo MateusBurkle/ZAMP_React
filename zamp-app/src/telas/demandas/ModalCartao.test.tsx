@@ -315,7 +315,9 @@ describe('ModalCartao: etiquetas', () => {
     ).toEqual([...CORES_ETIQUETA]);
 
     for (const cor of CORES_ETIQUETA) {
-      await usuario.type(form.getByRole('textbox', { name: 'Nome da etiqueta' }), `Cor ${cor}`);
+      // Colar em vez de digitar: 8 nomes tecla a tecla passavam de 5 s com a suíte carregada.
+      await usuario.click(form.getByRole('textbox', { name: 'Nome da etiqueta' }));
+      await usuario.paste(`Cor ${cor}`);
       await usuario.selectOptions(seletor, cor);
       await usuario.click(form.getByRole('button', { name: 'Criar' }));
       await waitFor(() =>

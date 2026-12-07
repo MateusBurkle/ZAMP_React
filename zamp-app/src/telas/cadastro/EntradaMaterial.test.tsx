@@ -204,9 +204,14 @@ describe('Entrada de material: processamento, prévia e aprovação', () => {
     renderTela();
     fireEvent.change(campo(), { target: { files: [arquivo()] } });
     await user.click(screen.getByRole('button', { name: 'Processar arquivo' }));
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Revise o que a IA entendeu' }, ESPERA),
-    ).toHaveFocus();
+    const titulo = await screen.findByRole(
+      'heading',
+      { level: 1, name: 'Revise o que a IA entendeu' },
+      ESPERA,
+    );
+    // O resultado chega por um timer real, fora do act: o DOM aparece antes de o React
+    // rodar o useEffect da prévia que aplica o foco. Por isso o foco é esperado, não lido.
+    await waitFor(() => expect(titulo).toHaveFocus());
     expect(screen.getByText(/Análise concluída · treino-ficticio\.vtt/)).toBeInTheDocument();
     for (const t of [
       'Nome do procedimento',
