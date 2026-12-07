@@ -27,6 +27,8 @@ Consulte antes de delegar:
 - `docs/identidade_visual/NOME-DO-ARQUIVO.pdf`: manual de identidade visual. Inclua-o nas tarefas visuais, sem resumir.
 - `docs/mapa_telas_referencia.md`: mapa das telas e de suas referências.
 - Mapa de rotas (telas) confirmado pelo usuário.
+- `PLANO_IMPLEMENTACAO.md`: estado atual, decisões vigentes, pendências e próximo passo. Leia primeiro, antes de planejar qualquer etapa.
+- `docs/historico_fase4.md`: detalhe completo do que já foi feito na fase 4 e nas sessões de 07/12/2026 (decisões aprovadas, medições do validador, commits, pendências por tela). Leia só quando precisar de uma informação completa sobre algo já realizado, por exemplo o motivo de uma decisão, valores medidos ou o que foi corrigido em uma tela. Para o que veio antes, `docs/historico_plano.md`.
 
 Se um pedido contrariar essas fontes, não delegue. Pergunte ao usuário qual vale.
 
