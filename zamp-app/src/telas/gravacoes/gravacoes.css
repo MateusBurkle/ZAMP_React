@@ -57,3 +57,16 @@
     min-height: 44px;
   }
 }
+
+/* Alvo de toque de 44px no "Limpar filtro" no celular. */
+@media (max-width: 640px) {
+  .pg-gravacoes .list-bar .btn3 {
+    min-height: 44px;
+  }
+}
+
+/* Rótulo do indicador sem reticências (quebra em duas linhas), como em .imp-kp. */
+.pg-gravacoes .rd-kt small {
+  white-space: normal;
+  line-height: 1.2;
+}
