@@ -379,9 +379,9 @@ function Demandas() {
 
   // div em vez de header (como o protótipo): o rotas.test.tsx exige um único landmark "banner".
   const cabecalho = (
-    <div className="h4x">
+    <div className="h4x dm-cab">
       <div>
-        <div className="lbl3">Gestão do time</div>
+        <div className="lbl3 dm-cab__rotulo">Gestão do time</div>
         <h1>Demandas</h1>
         <p>
           Quadros com listas e cartões, no estilo Kanban: arraste, etiquete, comente e acompanhe
