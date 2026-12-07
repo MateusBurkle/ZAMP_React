@@ -63,7 +63,7 @@ function CartaoGravacao({ gravacao, procedimentos }: CartaoGravacaoProps) {
           rel="noopener noreferrer"
           aria-label={`Assistir no SharePoint: ${gravacao.title}`}
         >
-          <Icone name="play" className="i3" />
+          <Icone name="video" className="i3" />
           <span>Assistir</span>
         </a>
       )}

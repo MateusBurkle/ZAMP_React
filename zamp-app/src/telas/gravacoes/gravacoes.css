@@ -12,10 +12,17 @@
     var(--rd-g);
 }
 
-/* Alvo de toque mínimo de 44px no botão "Assistir" em telas pequenas. */
-@media (max-width: 640px) {
+/* Alvo de toque mínimo de 44px no botão "Assistir" em telas de toque (celular e tablet). */
+@media (max-width: 1024px) {
   .gv4 a.gv-ass {
     min-height: 44px;
     padding: 10px 14px;
   }
+}
+
+/* Detalhe da gravação (/gravacoes/:id).
+ * O sobretítulo de .h4x (fonte · data · duração) segue oculto pelo style.css, como no protótipo.
+ * Termos em negrito da transcrição com peso 700 só nesta tela. */
+.pg-gravacao .gv-tx b {
+  font-weight: 700;
 }

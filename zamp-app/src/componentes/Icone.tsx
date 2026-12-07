@@ -189,6 +189,11 @@ const paths = {
       <path d="m10 9 5 3-5 3z" />
     </>
   ),
+  // Voltar e seguir (I3.back e I3.arrow do protótipo), com haste; diferentes de left, right e arrow-right.
+  back: <path d="M19 12H5M11 18l-6-6 6-6" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  // Dados e papéis (I3.data do protótipo), usado na barra "Seções da Biblioteca".
+  data: <path d="M7 7h11l-3-3M17 17H6l3 3" />,
   'lista-marcadores': (
     <>
       <path d="M8 6h13M8 12h13M8 18h13" />
@@ -196,6 +201,22 @@ const paths = {
       <circle cx="3.5" cy="12" r="1" />
       <circle cx="3.5" cy="18" r="1" />
     </>
+  ),
+  // Sistemas: desenhos exatos do protótipo, diferentes de flag, file e search.
+  // bandeira = I3.flag; arquivo = I3.file.
+  bandeira: <path d="M5 21V4h11l-2 4 2 4H5" />,
+  arquivo: (
+    <>
+      <path d="M14 3H6v18h12V7z" />
+      <path d="M14 3v4h4" />
+    </>
+  ),
+  // busca = lupa do helper search() do protótipo: traço 2 e pontas padrão (sobrepõem o svg).
+  busca: (
+    <g strokeWidth="2" strokeLinecap="butt" strokeLinejoin="miter">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </g>
   ),
 } satisfies Record<string, ReactNode>;
 
