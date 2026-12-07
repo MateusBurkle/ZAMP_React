@@ -4,13 +4,14 @@
 
 import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import Gravacoes from './Gravacoes.tsx';
 import { formatarDataGravacao } from './gravacoes-utilitarios.ts';
 
-function renderizar() {
+function renderizar(url = '/gravacoes') {
   return render(
-    <MemoryRouter initialEntries={['/gravacoes']}>
+    <MemoryRouter initialEntries={[url]}>
       <Gravacoes />
     </MemoryRouter>,
   );
@@ -129,6 +130,113 @@ describe('Gravações: lista', () => {
     expect(
       within(f09).getByRole('link', { name: 'Treinamento BK é Fogo' }),
     ).toHaveAccessibleDescription(/duração 0:00\. 0 capítulos, 0 procedimentos, 0 sistemas\./);
+  });
+});
+
+describe('Gravações: indicadores como filtro', () => {
+  const fontes = () =>
+    screen
+      .getAllByRole('listitem')
+      .map((li) => li.querySelector('.gv-th b')?.textContent)
+      .filter(Boolean);
+
+  async function abrir(url?: string) {
+    renderizar(url);
+    await screen.findByRole('list', { name: 'Lista de gravações' }).catch(() => null);
+    await screen.findByRole('button', { name: /^Filtrar: Com legenda/ });
+  }
+
+  it('os 4 indicadores são botões; só o primeiro não usa aria-pressed', async () => {
+    await abrir();
+    expect(screen.getByRole('button', { name: /^Mostrar todas as gravações, 4/ })).toBeVisible();
+    for (const nome of ['Com legenda', 'Capítulos mapeados', 'Procedimentos']) {
+      expect(screen.getByRole('button', { name: new RegExp(`^Filtrar: ${nome}`) })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+    }
+    expect(screen.queryByRole('button', { name: 'Limpar filtro' })).not.toBeInTheDocument();
+  });
+
+  it('Com legenda filtra só as gravações com legenda e alterna ao clicar de novo', async () => {
+    const u = userEvent.setup();
+    await abrir();
+    const botao = screen.getByRole('button', { name: 'Filtrar: Com legenda, 1, 1 gravações' });
+    await u.click(botao);
+    expect(botao).toHaveAttribute('aria-pressed', 'true');
+    expect(fontes()).toEqual(['F-08']);
+    expect(screen.getByRole('status')).toHaveTextContent('1 de 4 gravações com legenda');
+    await u.click(botao);
+    expect(botao).toHaveAttribute('aria-pressed', 'false');
+    expect(fontes()).toHaveLength(4);
+  });
+
+  it('Capítulos mapeados filtra as gravações com capítulos (exclui a pendente F-09)', async () => {
+    const u = userEvent.setup();
+    await abrir();
+    const botao = screen.getByRole('button', {
+      name: /^Filtrar: Capítulos mapeados, 66, 3 gravações/,
+    });
+    await u.click(botao);
+    expect(botao).toHaveAttribute('aria-pressed', 'true');
+    expect(fontes()).toEqual(['F-06', 'F-07', 'F-08']);
+    expect(screen.getByRole('status')).toHaveTextContent('3 de 4 gravações com capítulos mapeados');
+  });
+
+  it('Procedimentos filtra as gravações com procedimentos ligados', async () => {
+    const u = userEvent.setup();
+    await abrir();
+    const botao = screen.getByRole('button', {
+      name: /^Filtrar: Procedimentos, 33, \d+ gravações/,
+    });
+    await u.click(botao);
+    expect(botao).toHaveAttribute('aria-pressed', 'true');
+    const f = fontes();
+    expect(f.length).toBeGreaterThan(0);
+    expect(f).not.toContain('F-09');
+    for (const li of screen.getAllByRole('listitem')) {
+      expect(li.querySelector('.gv-s > span:nth-child(2)')?.textContent).not.toBe(
+        '0 procedimentos',
+      );
+    }
+  });
+
+  it('só um filtro ativo por vez; trocar de indicador desmarca o anterior', async () => {
+    const u = userEvent.setup();
+    await abrir();
+    const legenda = screen.getByRole('button', { name: /^Filtrar: Com legenda/ });
+    const caps = screen.getByRole('button', { name: /^Filtrar: Capítulos mapeados/ });
+    await u.click(legenda);
+    await u.click(caps);
+    expect(legenda).toHaveAttribute('aria-pressed', 'false');
+    expect(caps).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('"Limpar filtro" e o indicador Gravações removem o filtro', async () => {
+    const u = userEvent.setup();
+    await abrir();
+    await u.click(screen.getByRole('button', { name: /^Filtrar: Com legenda/ }));
+    await u.click(screen.getByRole('button', { name: 'Limpar filtro' }));
+    expect(fontes()).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: 'Limpar filtro' })).not.toBeInTheDocument();
+
+    await u.click(screen.getByRole('button', { name: /^Filtrar: Com legenda/ }));
+    await u.click(screen.getByRole('button', { name: /^Mostrar todas as gravações/ }));
+    expect(fontes()).toHaveLength(4);
+  });
+
+  it('o filtro vem da URL (?filtro=legenda) e valor inválido é ignorado', async () => {
+    await abrir('/gravacoes?filtro=legenda');
+    expect(fontes()).toEqual(['F-08']);
+    expect(screen.getByRole('button', { name: /^Filtrar: Com legenda/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('valor inválido em ?filtro= mostra todas', async () => {
+    await abrir('/gravacoes?filtro=xyz');
+    expect(fontes()).toHaveLength(4);
   });
 });
 

@@ -83,4 +83,18 @@ describe('Gravações: estados', () => {
     expect(item.querySelector('.ru4 .has')).not.toBeNull();
     expect(item.querySelector('.gv-th i')?.textContent).toBe('2:05');
   });
+
+  it('filtro sem resultado mostra mensagem de vazio e permite limpar', async () => {
+    vi.mocked(servico.listarGravacoes).mockResolvedValue([{ ...ficticia, hasTranscript: false }]);
+    render(
+      <MemoryRouter initialEntries={['/gravacoes?filtro=legenda']}>
+        <Gravacoes />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Nenhuma gravação com legenda.')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Lista de gravações' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('0 de 1 gravações com legenda');
+    screen.getByRole('button', { name: 'Limpar filtro' }).click();
+    expect(await screen.findByRole('list', { name: 'Lista de gravações' })).toBeInTheDocument();
+  });
 });

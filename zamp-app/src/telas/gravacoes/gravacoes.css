@@ -26,3 +26,34 @@
 .pg-gravacao .gv-tx b {
   font-weight: 700;
 }
+
+/* Indicadores que funcionam como filtro: botão com a aparência do .rd-kpi (igual à Biblioteca). */
+.rd-kpi.rd-kpi-filtro,
+.rd-kpi.rd-kpi-acao {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rd-kpi.rd-kpi-filtro:hover,
+.rd-kpi.rd-kpi-acao:hover {
+  border-color: var(--primary);
+}
+.rd-kpi.rd-kpi-filtro:focus-visible,
+.rd-kpi.rd-kpi-acao:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.rd-kpi.rd-kpi-filtro[aria-pressed='true'] {
+  border-color: var(--primary);
+  box-shadow:
+    0 0 0 1px var(--primary),
+    var(--rd-sh);
+}
+@media (max-width: 640px) {
+  .rd-kpi.rd-kpi-filtro,
+  .rd-kpi.rd-kpi-acao {
+    min-height: 44px;
+  }
+}

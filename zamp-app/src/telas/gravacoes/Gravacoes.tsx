@@ -10,7 +10,8 @@
  * com cores por variáveis, o que já cobre o tema escuro e a grade responsiva.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import type { Gravacao } from '../../tipos/gravacao.ts';
 import {
   contarProcedimentosDaGravacao,
@@ -19,7 +20,19 @@ import {
 } from '../../servicos/gravacoes-servico.ts';
 import CartaoGravacao from './CartaoGravacao.tsx';
 import KpisGravacoes from './KpisGravacoes.tsx';
+import {
+  PARAM_FILTRO_GRAVACOES,
+  gravacaoCombinaComFiltro,
+  lerFiltroGravacoes,
+} from './gravacoes-utilitarios.ts';
+import type { FiltroGravacoes } from './gravacoes-utilitarios.ts';
 import './gravacoes.css';
+
+const NOMES_FILTRO: Record<Exclude<FiltroGravacoes, ''>, string> = {
+  legenda: 'com legenda',
+  capitulos: 'com capítulos mapeados',
+  procedimentos: 'que geram procedimentos',
+};
 
 type EstadoCarga = 'carregando' | 'sucesso' | 'erro';
 
@@ -27,6 +40,39 @@ function Gravacoes() {
   const [estado, setEstado] = useState<EstadoCarga>('carregando');
   const [erro, setErro] = useState('');
   const [gravacoes, setGravacoes] = useState<Gravacao[]>([]);
+
+  // O filtro vive na URL (?filtro=legenda|capitulos|procedimentos); valor desconhecido é ignorado.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filtro = lerFiltroGravacoes(searchParams.get(PARAM_FILTRO_GRAVACOES));
+  const definirFiltro = (valor: FiltroGravacoes) => {
+    setSearchParams(
+      (atuais) => {
+        const proximos = new URLSearchParams(atuais);
+        if (valor) proximos.set(PARAM_FILTRO_GRAVACOES, valor);
+        else proximos.delete(PARAM_FILTRO_GRAVACOES);
+        return proximos;
+      },
+      { replace: true },
+    );
+  };
+
+  const itens = useMemo(
+    () =>
+      gravacoes.map((g) => ({
+        g,
+        procedimentos: contarProcedimentosDaGravacao(g.id, undefined, gravacoes),
+      })),
+    [gravacoes],
+  );
+  const visiveis = itens.filter((i) => gravacaoCombinaComFiltro(i.g, i.procedimentos, filtro));
+  const gravacoesPorFiltro = {
+    legenda: itens.filter((i) => gravacaoCombinaComFiltro(i.g, i.procedimentos, 'legenda')).length,
+    capitulos: itens.filter((i) => gravacaoCombinaComFiltro(i.g, i.procedimentos, 'capitulos'))
+      .length,
+    procedimentos: itens.filter((i) =>
+      gravacaoCombinaComFiltro(i.g, i.procedimentos, 'procedimentos'),
+    ).length,
+  };
 
   useEffect(() => {
     let ativo = true;
@@ -73,19 +119,35 @@ function Gravacoes() {
 
       {estado === 'sucesso' && (
         <>
-          <KpisGravacoes indicadores={indicadoresGravacoes(gravacoes)} />
-          {gravacoes.length > 0 ? (
+          <KpisGravacoes
+            indicadores={indicadoresGravacoes(gravacoes)}
+            filtro={filtro}
+            gravacoesPorFiltro={gravacoesPorFiltro}
+            aoAlternar={(f) => definirFiltro(filtro === f ? '' : f)}
+            aoLimpar={() => definirFiltro('')}
+          />
+          {filtro && (
+            <div className="list-bar">
+              <p role="status">
+                {visiveis.length} de {gravacoes.length} gravações {NOMES_FILTRO[filtro]}
+              </p>
+              <button type="button" className="btn3" onClick={() => definirFiltro('')}>
+                Limpar filtro
+              </button>
+            </div>
+          )}
+          {gravacoes.length === 0 ? (
+            <p className="empty4">Nenhuma gravação cadastrada ainda.</p>
+          ) : visiveis.length > 0 ? (
             <ul className="gv4" aria-label="Lista de gravações">
-              {gravacoes.map((g) => (
-                <CartaoGravacao
-                  key={g.id}
-                  gravacao={g}
-                  procedimentos={contarProcedimentosDaGravacao(g.id, undefined, gravacoes)}
-                />
+              {visiveis.map(({ g, procedimentos }) => (
+                <CartaoGravacao key={g.id} gravacao={g} procedimentos={procedimentos} />
               ))}
             </ul>
           ) : (
-            <p className="empty4">Nenhuma gravação cadastrada ainda.</p>
+            <p className="empty4">
+              Nenhuma gravação {NOMES_FILTRO[filtro as Exclude<FiltroGravacoes, ''>]}.
+            </p>
           )}
         </>
       )}
