@@ -2,7 +2,7 @@
 
 **Branch:** `feature/fase-3-inicio`  
 **Data de criação:** 02/12/2026  
-**Última atualização:** 05/12/2026  
+**Última atualização:** 07/12/2026  
 **Status geral:** ⏳ Em andamento
 
 ---
@@ -21,14 +21,26 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026; mais a 2.6b,
 | **2.6** | ✅ Concluída (05/12/2026) | Biblioteca: ajustar seguindo o layout e reutilizando o código do protótipo | Média |
 | **2.6b** | ✅ Implementada e validada pelo visual-validator em 05/12/2026; validação manual do usuário PENDENTE | Novo procedimento (`/cadastro`), desdobramento da 2.6 | Média |
 | **2.7** | ❌ Pendente (nova) | Vídeos: ajustar a estrutura dos vídeos pelo OneDrive | Média |
-| **2.8** | ❌ Pendente (antiga 2.5) | Dados e papéis + Gravações (local a definir pelo usuário) | Média |
+| **2.8** | 🟡 Gravações concluída (07/12/2026); Dados e papéis pendente (`/dados` segue provisória) | Dados e papéis + Gravações | Média |
 | **2.9** | ❌ Pendente (antiga 2.6) | Login | Média-Alta |
 
 ---
 
 ## ▶️ Onde parei / como continuar
 
-- **Data:** 05/12/2026
+- **Data:** 07/12/2026
+- **Próximo passo:** tornar clicáveis os botões da tela Sistemas (`/sistemas`), conforme orientações que o usuário passará na próxima sessão. Ainda não há especificação.
+- **Sessão de 07/12/2026 (resumo):** Gravações (2.8a: G1 dados, decisão 0009, G2 lista, G3 detalhe, G4 painel de transcrição), G5 (cartões clicáveis do Início), Sistemas com gravações relacionadas e ícones do protótipo, G6 (barra "Seções da Biblioteca"), correção dos testes instáveis e Prettier no zamp-app inteiro. Detalhes nas seções 2.8a, 2.3 e "Barra Seções da Biblioteca (G6)". Testes: 52 arquivos, 728 passaram, 4 ignorados; lint, typecheck, build e `prettier --check .` ok. Commits (feitos pelo orquestrador, com autorização do usuário):
+  - `8df0a05` (do usuário): dados, tipos e serviço de gravações, lista inicial, régua e testes.
+  - `e6dd2e4` docs: decisão 0009 e diretriz de links das gravações; contrato atualizado
+  - `d6f850f` feat(gravacoes): lista, detalhe com capítulos e painel de transcrição
+  - `88ba146` feat(sistemas): gravações relacionadas e ícones iguais ao protótipo
+  - `ae92282` feat(inicio): cartões de indicadores clicáveis com números dos serviços
+  - `78269af` feat(layout): barra Seções da Biblioteca e menu com subcaminhos
+  - `2268ef0` test: corrige testes instáveis de EntradaMaterial e ModalCartao
+  - `da460c3` style: aplica Prettier
+  - este arquivo: docs: atualiza PLANO_IMPLEMENTACAO.md
+- **Pendências novas de 07/12/2026 (não bloqueiam):** nenhuma gravação tem transcript (o painel de transcrição não aparece); contraste no tema escuro do `.ch4 li.on` e do botão Assistir (mantido como no protótipo); alvos de toque menores que 44px na régua de capítulos, no "Abrir gravação" e nos itens da barra "Seções da Biblioteca" (iguais ao protótipo); a tela `/dados` segue provisória; conferência da rolagem da barra "Seções da Biblioteca" no celular em andamento (resultado a anotar).
 - **Branch:** `feature/fase-3-inicio` (nota: a Fase 2 foi desenvolvida em `feature/fase-2-telas-agrupadas`, mantida como histórico)
 - **Última tela concluída (05/12/2026, Subfase 2.6b):** Novo procedimento (`/cadastro`): ponto de partida, editor, rascunho automático, salvar e edição (T1 a T5b), integrado à Biblioteca e ao Detalhe. Aprovado pelo visual-validator após correções; **validação manual do usuário PENDENTE**. T6 (IA, upload e prévia) não iniciada, depende de back-end. Commit pendente do usuário. Detalhes na seção 2.6b.
 - **Tela concluída antes (05/12/2026, Subfase 2.6):** Biblioteca (`/biblioteca`, título "Procedimentos"), refeita com o markup do protótipo, aprovada pelo visual-validator e validada manualmente pelo usuário (informado em 05/12/2026, sem detalhar temas e tamanhos). Commit pendente do usuário. Detalhes na seção 2.6.
@@ -45,18 +57,18 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026; mais a 2.6b,
   - **Passada do validador em Demandas (04/12/2026): reprovado.** Pendentes de decisão do usuário: padding duplicado entre `.layout__pagina` (`LayoutPrincipal.css:253-257`) e `.pg3` (`css/style.css:184`), deixando o conteúdo mais estreito que o protótipo (alta); células do Calendário sobrepostas a 390px em `.dm-cel` (alta); alvos de toque menores que 44px (média); contraste de etiquetas, prazo, avatar e selo (média); título do mês e primeira lista cortados a 390px (baixas, efeito do primeiro item).
   - **Passada do validador no Guia de uso e Passeio rápido: parcial.** Pendentes: balão do passeio translúcido no tema escuro (alta, `.tut-card`) e contraste de `.gd-n` no escuro (média); alvos de toque e placeholder da busca (baixas).
   - Observação O1 (anel roxo no ícone do calendário): não reproduzida. Avisos de React sobre `stroke-dasharray`/`stroke-dashoffset` no gráfico de rosca do Início: pendentes.
-  - **A definir pelo usuário:** onde ficam Dados e papéis, Gravações, Mapa visual e Login (antes na 2.5/2.6 antiga; hoje 2.8/2.9 só renumeradas), e o `dados/gravacoes.json` ausente.
-- **Próximo passo:** 1) o usuário valida o Novo procedimento (`/cadastro`, Subfase 2.6b) e decide as pendências listadas na seção 2.6b; 2) a 2.7 (Vídeos pelo OneDrive), a 2.8 e a 2.9 seguem pendentes; 3) o usuário faz os commits por grupos (a 2.6 e a 2.6b estão com commit pendente do usuário); 4) a validação visual manual da 2.5 (principalmente o layout do item 7 e o tema escuro) e de Demandas e Guia de uso (Chrome e Firefox, temas claro e escuro, 390px) segue pendente, conforme registrado antes. Dados e papéis, Gravações, Mapa visual e Login continuam "a definir pelo usuário". Antes de Gravações (2.8), checar o `dados/gravacoes.json`, que não existe. `/gravacoes` e `/dados` seguem provisórias.
+  - **A definir pelo usuário:** onde ficam Dados e papéis, Gravações, Mapa visual e Login (antes na 2.5/2.6 antiga; hoje 2.8/2.9 só renumeradas), e o `dados/gravacoes.json` ausente. (Atualização de 07/12/2026: Gravações foi implementada na 2.8a e o arquivo agora existe em `zamp-app/src/dados/gravacoes.json`.)
+- **Próximo passo anterior (05/12/2026; substituído pelo do topo):** 1) o usuário valida o Novo procedimento (`/cadastro`, Subfase 2.6b) e decide as pendências listadas na seção 2.6b; 2) a 2.7 (Vídeos pelo OneDrive), a 2.8 e a 2.9 seguem pendentes; 3) o usuário faz os commits por grupos (a 2.6 e a 2.6b estão com commit pendente do usuário); 4) a validação visual manual da 2.5 (principalmente o layout do item 7 e o tema escuro) e de Demandas e Guia de uso (Chrome e Firefox, temas claro e escuro, 390px) segue pendente, conforme registrado antes. Dados e papéis, Gravações, Mapa visual e Login continuam "a definir pelo usuário". ~~Antes de Gravações (2.8), checar o `dados/gravacoes.json`, que não existe. `/gravacoes` e `/dados` seguem provisórias.~~ Resolvido em 07/12/2026: Gravações implementada (2.8a); só `/dados` segue provisória.
 - **Subfase 2.5 CONCLUÍDA (04/12/2026):** 9 de 9 itens implementados e validados pelo visual-validator (passada final e revalidação curta; código, lint, build e testes ok: 26 arquivos, 405 passaram, 4 ignorados). **Validação visual manual do usuário PENDENTE** (principalmente o layout do item 7 e o tema escuro). `pipeline-implantacao.css` removido em 04/12/2026 (autorização do usuário). Divergências intencionais em relação ao protótipo, V2 recusado e V8 aplicado: ver seção 2.5.
 - **Pendências (não bloqueiam o próximo passo):**
   - Demandas e Guia de uso: arrastar e soltar não funciona em toque (os botões de mover servem); listas sem reordenação por teclado (tarefa pequena opcional: botões "mover lista"; o protótipo também não tem); abertura automática do passeio rápido no primeiro acesso não migrada (depende de modo demonstração e login).
-  - `dados/gravacoes.json` ausente: precisa ser checado para Gravações (2.8) e para o Mapa visual.
-  - Sistemas: serviço de gravações (`dados/gravacoes.json`; hoje cartão, KPI e seção mostram 0 ou "—"); fluxograma SVG, validações editáveis e botão "Novo sistema" (fora do escopo, a decidir); `?sistema=` na Biblioteca para o link "Ver todos os procedimentos"; remoção do arquivo `sistemas.css` (a regra de espelhar a seta de "voltar" foi movida para o `global.css` por decisão do usuário em 04/12/2026; o arquivo foi mantido vazio e sua remoção ainda não foi autorizada).
+  - ~~`dados/gravacoes.json` ausente~~: ✅ resolvido em 07/12/2026 (agora existe em `zamp-app/src/dados/gravacoes.json`).
+  - Sistemas: fluxograma SVG, validações editáveis e botão "Novo sistema" (fora do escopo, a decidir); `?sistema=` na Biblioteca para o link "Ver todos os procedimentos". Resolvidos em 07/12/2026: ~~serviço de gravações (gravações em 0 ou "—")~~ (gravações relacionadas pela regra do protótipo); ~~regra `.sy-voltar` no `global.css`~~ (removida com autorização; o ícone `back` substituiu a seta espelhada). `sistemas.css` continua existindo só com um comentário.
   - Tela de Cadastro / Novo procedimento (`/cadastro`): implementada na 2.6b (05/12/2026); validação manual do usuário pendente. IA, upload e prévia (T6), login, papéis e "Publicar" dependem de back-end. O Acesso Rápido já aponta para ela. Demais pendências na seção 2.6b.
-  - `/gravacoes` e `/dados` também são telas provisórias.
-  - Teste possivelmente instável (flaky): ver "Ajustes pequenos adiados".
+  - `/dados` é tela provisória (`/gravacoes` deixou de ser em 07/12/2026).
+  - ~~Teste possivelmente instável (flaky)~~: ✅ resolvido em 07/12/2026 (`EntradaMaterial.test.tsx` com waitFor no foco; `ModalCartao.test.tsx` com paste em vez de type).
 - **Bloqueio (separado das pendências):** Mapa visual (`/mapa-visual`, Subfase 2.3) segue bloqueado: aguarda decisão sobre a biblioteca de timeline e não há protótipo dele em `telas_zamp/` (a pasta `09-mapa/` é o protótipo do Mapa de lojas); `referencia/telas/mapa-visual.js` não existe; `dados/gravacoes.json` também não existe.
-- **Testes:** 43 arquivos, 596 passaram, 4 ignorados (skipped) e 0 falhas; lint e build ok (após o Novo procedimento, 2.6b, 05/12/2026). Antes: 28 arquivos, 452 passaram (fechamento da 2.6, 05/12/2026); 26 arquivos, 405 passaram (fechamento da 2.5, 04/12/2026). Os "4 falhos" registrados antes eram, provavelmente, esses 4 ignorados (não confirmado).
+- **Testes:** 52 arquivos, 728 passaram, 4 ignorados, 0 falhas; lint, typecheck, build e `prettier --check .` ok (07/12/2026). Antes: 43 arquivos, 596 passaram, 4 ignorados (skipped) e 0 falhas; lint e build ok (após o Novo procedimento, 2.6b, 05/12/2026). Antes: 28 arquivos, 452 passaram (fechamento da 2.6, 05/12/2026); 26 arquivos, 405 passaram (fechamento da 2.5, 04/12/2026). Os "4 falhos" registrados antes eram, provavelmente, esses 4 ignorados (não confirmado).
 - **Decisões vigentes:**
   - Dados de lojas e pendências são JSON fictício (`src/dados/lojas.json`, `src/dados/implantacao_pendencias.json`) usado como carga inicial e gravado no navegador.
   - Lojas são cadastradas, editadas e excluídas pelo Mapa de lojas; a exclusão de uma loja apaga as pendências dela em cascata.
@@ -66,7 +78,7 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026; mais a 2.6b,
   - Integração real com o back-end, login e permissões ficam para a fase de back-end.
   - Decisão do usuário (04/12/2026): o Acesso Rápido "Novo procedimento" aponta direto para `/cadastro`. A abordagem `/biblioteca?novo=1` foi descartada (ver seção Início).
   - Ajustes pequenos adiados: token de cor de erro em `tokens.css`, linha da loja apertada em celular, altura do select cerca de 4px maior que a da busca, teste de cabeçalho possivelmente instável, remoção de `sistemas.css` (ver "Ajustes pequenos adiados" na seção 2.3).
-- **Commits:** o usuário faz os próprios commits. O orquestrador só entrega a lista de arquivos alterados e as mensagens de commit sugeridas.
+- **Commits:** o usuário faz os próprios commits. O orquestrador só entrega a lista de arquivos alterados e as mensagens de commit sugeridas. **Exceção (07/12/2026):** o usuário autorizou o orquestrador a commitar o trabalho desta sessão (commits listados no topo desta seção; sem push nem PR).
 
 ---
 
@@ -232,10 +244,12 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026; mais a 2.6b,
   - [~] Sem erros no console: não há `console.log` e os testes rodam sem avisos; o usuário não detalhou a conferência do console
   - [x] Validação visual no navegador: feita pelo usuário em 04/12/2026 ("validada e funcionando"); tema escuro confirmado antes, sem detalhar outros temas ou tamanhos
 - **Pendências:**
-  - Serviço de gravações (`dados/gravacoes.json`): cartão, KPI e seção mostram 0 ou "—" até existir
+  - ~~Serviço de gravações (`dados/gravacoes.json`): cartão, KPI e seção mostram 0 ou "—" até existir~~ ✅ resolvido em 07/12/2026 (ver abaixo)
   - Fluxograma SVG, validações editáveis e botão "Novo sistema": fora do escopo, a decidir
-  - `sistemas.css` mantido vazio (regra da seta de "voltar" movida para o `global.css` em 04/12/2026): remoção do arquivo ainda sem autorização
+  - ~~`sistemas.css` mantido vazio e regra `.sy-voltar` no `global.css`~~: a regra `.sy-voltar` foi removida com autorização em 07/12/2026; `sistemas.css` continua existindo só com um comentário
   - `?sistema=` na Biblioteca para o link "Ver todos os procedimentos"
+  - **Próximo passo (07/12/2026):** tornar clicáveis os botões da tela, conforme orientações que o usuário passará na próxima sessão (ainda sem especificação).
+- **Sistemas: gravações relacionadas (07/12/2026; commit `88ba146`):** gravações relacionadas pela regra do protótipo (`sysDados`, que cruza eventos F-06 e segmentos F-07). Decisão do usuário: manter a regra do protótipo, por isso a F-08 não aparece em nenhum sistema. Novo `src/servicos/registros-gravacao-servico.ts`; `src/dados/gravacao_segmentos.json` e `src/dados/gravacao_eventos.json` copiados; seção "Gravação relacionada" com link para `/gravacoes/:id`; todos os ícones iguais ao protótipo (novos `bandeira`, `arquivo` e `busca`); regra `.sy-voltar` removida do `global.css` (autorizado). Aprovado pelo visual-validator. O antigo item pendente "serviço de gravações" está resolvido.
   - Nota (05/12/2026): os totais de procedimentos por sistema mudaram na Subfase 2.6 (a Biblioteca passou a listar só os 33 do catálogo; valores na seção 2.6). Os números desta seção refletem a data de 04/12/2026.
 
 ---
@@ -261,6 +275,7 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026; mais a 2.6b,
   - Esc fecha a lista e devolve o foco ao campo; o texto digitado é mantido.
   - Arquivos: `src/telas/inicio/Inicio.tsx`, `src/telas/inicio/inicio.css`, `src/telas/inicio/Inicio.test.tsx`.
   - Observação: hover e foco não foram conferidos no navegador (apenas leitura do CSS e testes).
+- **G5, cartões de indicadores clicáveis (07/12/2026; commit `ae92282`):** cartões Procedimentos, Gravações e Demandas clicáveis (`/biblioteca`, `/gravacoes`, `/demandas`), com números vindos dos serviços; "indisponível" em caso de erro (decisão do usuário); ajustes finos de CSS (hover, `.rd-ki` com 46px e raio de 12px). Aprovado pelo visual-validator.
 - **Testes:** 12 arquivos, 180 passando, 4 ignorados (skipped) e 0 falhas; lint e build ok (após o ajuste da busca). Os "4 falhos" registrados antes eram, provavelmente, esses 4 ignorados (não confirmado). Um teste de cabeçalho (`getByRole('banner')`, provavelmente `src/app/rotas.test.tsx`) falhou uma vez e passou em 2 reexecuções: possível teste instável, a investigar.
 - **Referência:** `referencia/telas/inicio.js` (linha 331)
 - **Funções:** `homeView()`
@@ -308,8 +323,8 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026; mais a 2.6b,
 7. ⏳ **Mapa visual** aguarda aprovação de library (bloqueado)
 
 ### Ajustes pequenos adiados (2.3):
-- Teste de cabeçalho (`getByRole('banner')`, provavelmente `src/app/rotas.test.tsx`) falhou uma vez e passou em 2 reexecuções: possível teste instável, a investigar.
-- Remoção de `src/telas/sistemas/sistemas.css`: a única regra (espelhar a seta de "voltar") foi movida para o `global.css` em 04/12/2026 e o arquivo foi mantido vazio; a remoção ainda depende de autorização.
+- Teste de cabeçalho (`getByRole('banner')`, provavelmente `src/app/rotas.test.tsx`) falhou uma vez e passou em 2 reexecuções: possível teste instável, a investigar. (07/12/2026: testes instáveis corrigidos em `EntradaMaterial.test.tsx` e `ModalCartao.test.tsx`, commit `2268ef0`.)
+- ~~Remoção de `src/telas/sistemas/sistemas.css`~~ (07/12/2026: a regra `.sy-voltar` foi removida do `global.css` com autorização; o arquivo continua só com um comentário). Texto original: a única regra (espelhar a seta de "voltar") foi movida para o `global.css` em 04/12/2026 e o arquivo foi mantido vazio; a remoção ainda depende de autorização.
 
 ---
 
@@ -586,6 +601,37 @@ Todas aceitas como recomendadas; D5 seguindo o protótipo.
 - **Adiados:** sub-navegação `.rd-sub`, "Mais filtros", "Exportar lista", "Gravação de dd/mm" e vídeo.
 - **Dependem da fase de back-end:** T6 (IA e upload), login, papéis, "Publicar", versionamento e a API real (proposta de API a confirmar no contrato).
 
+## Barra "Seções da Biblioteca" (G6, 07/12/2026)
+
+- **Status:** ✅ Implementada e aprovada pelo visual-validator (commit `78269af`). Resolve a sub-navegação `.rd-sub` adiada na 2.6.
+- **Arquivos:** `zamp-app/src/app/SecoesBiblioteca.tsx` (e teste), `zamp-app/src/app/secoes-biblioteca.ts`, `zamp-app/src/servicos/secoes-biblioteca-servico.ts`, `zamp-app/src/servicos/dados-campos-servico.ts` e `zamp-app/src/dados/dados_campos.json`; montada no `LayoutPrincipal`. Também alterados `itens-menu.ts` e `rotas.test.tsx` (menu com subcaminhos).
+- **Onde aparece:** `/biblioteca`, `/sistemas`, `/gravacoes` e `/dados`, inclusive nos detalhes.
+- **Contadores:** Procedimentos 33, Sistemas 10, Gravações 4, Dados 17. O rótulo "Dados" é mantido (decisão do usuário).
+- **Comportamento:** rola até o item ativo em telas estreitas; `/biblioteca/` (subcaminhos) destaca o menu.
+- **Decisões do usuário:** "Mapa visual" fica fora da barra; o menu lateral continua destacando Biblioteca.
+- **Pendências:** conferência da rolagem no celular em andamento (resultado a anotar); alvos de toque dos itens menores que 44px (iguais ao protótipo).
+
+---
+
+## 2.8a ✅ **Gravações** (07/12/2026)
+
+- **Status:** ✅ Lista, detalhe e painel de transcrição implementados; lista e detalhe aprovados pelo visual-validator. Commits: `8df0a05` (do usuário: dados, tipos, serviço, lista inicial, régua e testes), `e6dd2e4` (docs) e `d6f850f` (lista, detalhe e transcrição).
+- **G1 (dados):** `zamp-app/src/tipos/gravacao.ts`, `zamp-app/src/dados/gravacoes.json` e `zamp-app/src/servicos/gravacoes-servico.ts` (e teste); contrato (`docs/contrato_frontend_backend.md`) seção 5 atualizado.
+- **Decisão 0009 (`docs/decisoes/0009-links-reais-das-gravacoes.md`):** links reais do SharePoint e metadados das gravações ficam no repositório enquanto ele for privado; diretriz seção 8 alterada; F-09 adicionada (pendente); 4 gravações.
+- **G2 (lista `/gravacoes`):** `Gravacoes.tsx`, `KpisGravacoes.tsx`, `CartaoGravacao.tsx`, `ReguaCapitulos.tsx`, `gravacoes.css` e `gravacoes-utilitarios.ts`. Aprovada pelo visual-validator.
+- **G3 (detalhe `/gravacoes/:id?t=`):** `DetalheGravacao.tsx`, `BlocoAssistir.tsx` e `ReguaCapitulosClicavel.tsx`; a lista de capítulos rola até o capítulo atual; breadcrumb e menu aceitam subcaminhos; ícones `back` e `arrow`. Aprovado pelo visual-validator.
+- **G4 (transcrição):** `PainelTranscricao.tsx`, testado só com transcrição fictícia. Nenhuma gravação tem transcript hoje, então o painel não aparece.
+- **Ícone `video`:** igual ao I3.play do protótipo, usado em gravações no lugar de `play`.
+- **Decisões do usuário:**
+  - sem selo de "pendente" na lista;
+  - sobretítulo do detalhe oculto, como no protótipo;
+  - contraste do tema escuro mantido como no protótipo;
+  - `.gv-ass` com 44px até 1024px;
+  - testes podem usar os títulos reais das gravações.
+- **Pendências (não bloqueiam):** nenhuma gravação tem transcript; contraste no escuro do `.ch4 li.on` e do botão Assistir (mantido como no protótipo); alvos de toque menores que 44px na régua e no "Abrir gravação" (iguais ao protótipo).
+
+---
+
 ## 2.7 ❌ **Vídeos: ajustar a estrutura dos vídeos pelo OneDrive** (NOVA, PENDENTE)
 
 - **Status:** ❌ Pendente (detalhamento a definir; ainda não iniciado)
@@ -609,7 +655,8 @@ Todas aceitas como recomendadas; D5 seguindo o protótipo.
   - [ ] Responsivo
 
 #### 2️⃣ **Gravações** (`/gravacoes`)
-- **Status:** 🟡 Provisória (apenas TelaProvisoria)
+- **Status:** ✅ Implementada em 07/12/2026 (ver seção 2.8a). Texto original abaixo, mantido como histórico.
+- **Status anterior:** 🟡 Provisória (apenas TelaProvisoria)
 - **Referência:** `referencia/telas/gravacoes.js` (linha 1245)
 - **Funções:** `gravView()`
 - **Dados:** `dados/gravacoes.json` (**não existe; checar antes de começar**), `dados/gravacao_segmentos.json`, `dados/gravacao_eventos.json` (também existem `gravacao_partes` e `gravacao_meta_*`)
@@ -698,7 +745,7 @@ src/telas/<nome-da-tela>/
 | Dados `implantacoes` não mapeados | 2.2 | ✅ Resolvido (JSON fictício, `7d6d1fd`) | Integração real depende do back-end |
 | Dados `demandas` não mapeados | 2.4 | ✅ Resolvido (`demandas.json` fictício + serviço, 04/12/2026) | Integração real depende do back-end (contrato, seção 9) |
 | Dados `guia_uso` não definidos | 2.4 | ✅ Resolvido (`guia_uso.json`, conteúdo estático, 04/12/2026) | Nenhum |
-| `dados/gravacoes.json` ausente (existem só `gravacao_eventos`, `gravacao_partes`, `gravacao_segmentos` e `gravacao_meta_*`) | 2.8 (Gravações) e 2.3 (Mapa visual) | ⏳ A checar | Checar com o PO/dados antes de iniciar Gravações; Mapa visual segue bloqueado (sem protótipo em `telas_zamp/` e sem `referencia/telas/mapa-visual.js`) |
+| `dados/gravacoes.json` ausente (existem só `gravacao_eventos`, `gravacao_partes`, `gravacao_segmentos` e `gravacao_meta_*`) | 2.8 (Gravações) e 2.3 (Mapa visual) | ✅ Resolvido em 07/12/2026 (`zamp-app/src/dados/gravacoes.json`, decisão 0009) | Checar com o PO/dados antes de iniciar Gravações; Mapa visual segue bloqueado (sem protótipo em `telas_zamp/` e sem `referencia/telas/mapa-visual.js`) |
 | Supabase não configurado | 2.9 | ⏳ Esperado na Fase 5 | Manter UI por enquanto |
 | Tela Cadastro / Novo procedimento (`/cadastro`): fluxo de criação e edição implementado na 2.6b (05/12/2026); IA, upload e prévia (T6), login, papéis, "Publicar" e API real dependem de back-end | 2.6b (e 2.3, Acesso Rápido do Início) | 🟡 Parcialmente resolvido | T6 e demais itens na fase de back-end (proposta de API a confirmar no contrato) |
 
@@ -706,7 +753,7 @@ src/telas/<nome-da-tela>/
 
 ## 📊 Status atualizado
 
-**Última verificação:** 05/12/2026 (inclui a 2.6b, Novo procedimento)
+**Última verificação:** 07/12/2026 (inclui a 2.8a, Gravações)
 
 | Subfase | Telas prontas | Total | % Completo | Notas |
 |---------|---------------|-------|-----------|-------|
@@ -718,7 +765,7 @@ src/telas/<nome-da-tela>/
 | 2.6 | 1 | 1 | 100% ✅ | Biblioteca: concluída em 05/12/2026 (28 arquivos, 452 testes passaram, 4 ignorados, 0 falhas; lint e build ok); aprovada pelo visual-validator e validada manualmente pelo usuário; pendências e divergências na seção 2.6 |
 | 2.6b | 1 | 1 | 100% ✅ (validação manual do usuário PENDENTE) | Novo procedimento (`/cadastro`): implementado e validado pelo visual-validator em 05/12/2026 (43 arquivos, 596 testes passaram, 4 ignorados, 0 falhas; lint e build ok); T6 (IA, upload e prévia) depende de back-end; pendências e divergências na seção 2.6b |
 | 2.7 | 0 | 1 | 0% | Vídeos: estrutura pelo OneDrive (pendente) |
-| 2.8 | 0 | 2 | 0% | Análise e Consulta (Dados e papéis + Gravações); local a definir pelo usuário; checar `gravacoes.json` ausente |
+| 2.8 | 1 | 2 | 50% | Gravações concluída em 07/12/2026 (2.8a; 52 arquivos, 728 testes passaram, 4 ignorados); Dados e papéis pendente (`/dados` provisória) |
 | 2.9 | 0 | 1 | 0% | Autenticação (Login); aguardando definição |
 | **Total Fase 2** | a recalcular | a recalcular | a recalcular | A nova numeração (04/12/2026) mistura telas já migradas com ajustes de telas existentes; o total anterior (8 de 12, 67%) não vale mais. Recalcular após o usuário decidir onde ficam Dados e papéis, Gravações, Mapa visual e Login |
 
