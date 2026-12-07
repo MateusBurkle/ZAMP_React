@@ -92,7 +92,7 @@ function Sistemas() {
 
   if (estado === 'carregando') {
     return (
-      <section className="pg3">
+      <section className="pg3 sy-pg">
         <p className="cap3" role="status">
           Carregando sistemas…
         </p>
@@ -102,7 +102,7 @@ function Sistemas() {
 
   if (estado === 'erro') {
     return (
-      <section className="pg3">
+      <section className="pg3 sy-pg">
         <p className="empty4" role="alert">
           Não foi possível carregar os sistemas. {erro}
         </p>
@@ -145,7 +145,7 @@ function Sistemas() {
   const validados = sistemas.filter((s) => statusDe(s).st === 'ok').length;
 
   return (
-    <section className="pg3">
+    <section className="pg3 sy-pg">
       <header className="h4x" role="region" aria-label="Cabeçalho de Sistemas">
         <div>
           <div className="lbl3">Ecossistema</div>
@@ -332,7 +332,7 @@ function CartaoSistema({ sistema }: { sistema: SistemaEnriquecido }) {
       <span className="sy-h">
         <span className={`av4 sc${rdCor(sistema.id)}`}>{ini(sistema.name)}</span>
         <span className="sy-t">
-          <b>{sistema.name}</b>
+          <b title={sistema.name}>{sistema.name}</b>
           <small>{textoCurto(sistema.purpose, 74)}</small>
         </span>
         <span className={`sy-st ${st}`}>
@@ -436,7 +436,7 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
   }, [dk]);
 
   return (
-    <section className="pg3">
+    <section className="pg3 sy-pg">
       <Link className="bk4" to={{ search: '' }}>
         <Icone name="back" className="i3" />
         Todos os sistemas

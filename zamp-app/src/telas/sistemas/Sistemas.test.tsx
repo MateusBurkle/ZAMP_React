@@ -63,6 +63,7 @@ describe('Sistemas: grade', () => {
     const soma = (await cartoes()).find((a) => a.href.includes('sis=soma')) as HTMLAnchorElement;
     expect(soma.querySelector('.av4')?.textContent).toBe('S');
     expect(soma.querySelector('.sy-t b')?.textContent).toBe('SOMA');
+    expect(soma.querySelector('.sy-t b')?.getAttribute('title')).toBe('SOMA');
     expect(soma.querySelector('.sy-t small')?.textContent?.length).toBeGreaterThan(10);
     expect(soma.querySelector('.sy-st')).toBeTruthy();
     expect(soma.querySelectorAll('.sy-r li')).toHaveLength(3);

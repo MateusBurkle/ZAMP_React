@@ -21,6 +21,11 @@
   box-shadow:
     0 0 0 1px var(--primary),
     var(--rd-sh);
+  background: color-mix(in srgb, var(--primary) 8%, var(--rd-glass));
+}
+.rd-kpi-filtro .rd-kt small {
+  white-space: normal;
+  line-height: 1.2;
 }
 .rd-box.sy-destaque {
   border-color: var(--primary);
@@ -32,5 +37,12 @@
 @media (max-width: 640px) {
   .rd-kpi.rd-kpi-filtro {
     min-height: 44px;
+  }
+  .sy-pg .btn3.sm,
+  .sy-pg .bk4,
+  .sy-pg .lnk4 {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 }
