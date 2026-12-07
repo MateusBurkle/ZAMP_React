@@ -1,63 +1,158 @@
 /* Regras exclusivas da tela 02-inicio. Carregar depois de ../00-compartilhado/compartilhado.css */
 
-/* Cabeçalho com ícone */
-.h4x-content {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+/* Cabeçalho no padrão de Implantações e Demandas: sem quadrado de ícone, rótulo em caixa alta
+ * acima do h1. Os seletores com .rd-home vencem `.h4x .lbl3 { display: none }`. */
+.rd-home .ini-cab {
+  align-items: flex-end;
+  gap: var(--espaco-3) var(--espaco-5);
 }
 
-.h4x-icon {
+.rd-home .ini-cab .ini-cab__rotulo {
+  display: block;
+  margin-bottom: var(--espaco-2);
+  line-height: inherit;
+  font-family: var(--fonte-mono);
+  font-size: 0.6875rem;
+  font-weight: var(--peso-texto-destaque);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--cor-primaria);
+}
+
+.rd-home .ini-cab h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.rd-home .ini-cab p {
+  margin: var(--espaco-2) 0 0;
+  color: var(--cor-texto-secundario);
+  line-height: var(--altura-linha-texto);
+}
+
+/* Caixa de ícone 36px com fundo suave semântico (mesmo padrão de Demandas). */
+.ini-icone-caixa {
   flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: var(--cor-primaria);
-  color: var(--cor-branco);
-  overflow: visible;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-medio);
+  background: color-mix(in srgb, var(--tom, var(--primary)) 14%, transparent);
+  color: var(--tom, var(--primary));
 }
 
-.h4x-icon svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 2;
+.rd-home {
+  --ini-info: #2457d6;
 }
 
-@media (max-width: 768px) {
-  .h4x-content {
-    gap: 0.75rem;
-  }
+[data-mode='dark'] .rd-home {
+  --ini-info: var(--info);
+}
 
-  .h4x-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-  }
+.ini-tom--primaria {
+  --tom: var(--primary);
+}
 
-  .h4x-icon svg {
-    width: 20px;
-    height: 20px;
+.ini-tom--sucesso {
+  --tom: var(--success);
+}
+
+.ini-tom--info {
+  --tom: var(--ini-info);
+}
+
+.ini-tom--aviso {
+  --tom: var(--warning);
+}
+
+.ini-tom--neutro {
+  --tom: var(--muted-foreground);
+}
+
+/* Lupa do buscador e ícones dos acessos rápidos. */
+.rd-home .ask3 .ask3-icone {
+  flex: none;
+  color: var(--cor-texto-secundario);
+}
+
+.rd-home .rd-quick .icone {
+  color: var(--primary);
+}
+
+/* KPIs em cartão de coluna (ícone, rótulo, valor, apoio), como em Demandas e Implantações. */
+.rd-home .rd-kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.rd-home .rd-kpis > .rd-kpi {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 14px;
+  border-radius: var(--raio-grande);
+}
+
+.rd-home .rd-kpi .rd-kt small {
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  color: var(--cor-texto-secundario);
+  white-space: normal;
+}
+
+.rd-home .rd-kpi .rd-kt b {
+  margin-top: 6px;
+  font: var(--peso-titulo) 1.75rem/1 var(--fonte-titulo);
+  letter-spacing: normal;
+  color: var(--cor-texto);
+}
+
+.rd-home .rd-kpi .rd-kt em {
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 700px) {
+  .rd-home .rd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 480px) {
-  .h4x-content {
-    gap: 0.5rem;
+/* Alvo de 44px só em tela estreita ou toque. */
+@media (max-width: 700px), (pointer: coarse) {
+  .rd-home .rd-kpi.rd-kpi-link,
+  .rd-home .rd-quick a,
+  .rd-home .chip3,
+  .rd-home .ax .btn3 {
+    min-height: 44px;
   }
 
-  .h4x-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
+  .rd-home .rd-box h2 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
   }
+}
 
-  .h4x-icon svg {
-    width: 18px;
-    height: 18px;
-  }
+.rd-home .rd-box h2 a {
+  white-space: nowrap;
+}
+
+/* Espaço de 24px após o cabeçalho, igual a Implantações e Demandas. */
+.rd-home > .ini-cab + * {
+  margin-top: calc(var(--espaco-5) - 16px); /* gap de 16px do .rd-home + 8px = 24px */
+}
+
+/* Cabeçalhos de cartão: caixa de ícone ao lado do título. */
+.rd-home .rd-box h2 {
+  gap: 10px;
 }
 
 .home {
@@ -645,39 +740,6 @@ a.b3:hover {
   font-size: 10px;
   letter-spacing: 0.06em;
   color: var(--muted-foreground);
-}
-
-/* KPI Icons - Responsive sizing */
-.rd-ki {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  flex: none;
-  color: #fff;
-  font-weight: 600;
-  font-size: 20px;
-}
-
-.rd-ki svg,
-.rd-ki .i3 {
-  width: 23px !important;
-  height: 23px !important;
-}
-
-@media (max-width: 600px) {
-  .rd-ki {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-  }
-
-  .rd-ki svg,
-  .rd-ki .i3 {
-    width: 19px !important;
-    height: 19px !important;
-  }
 }
 
 /* Indicadores clicáveis (.rd-kpi.rd-kpi-link): regras em src/estilos/indicadores.css. */

@@ -10,13 +10,141 @@
   }
 }
 
-/* Ícone de lista do cabeçalho (protótipo: telas_zamp/00-compartilhado/icones.css).
- * O seletor com .pg-procedimentos vence o `.h4x::before { display: none }` de inicio.css. */
-.pg-procedimentos .h4x::before {
+/* Cabeçalho no padrão de Implantações e Demandas: sem o quadrado de ícone com degradê, rótulo
+ * em caixa alta acima do h1. Os seletores com .pg-procedimentos vencem `.h4x .lbl3 { display: none }`
+ * e `.h4x::before`. */
+.pg-procedimentos .h4x.bib-cab::before {
+  display: none;
+}
+
+.pg-procedimentos .bib-cab {
+  align-items: flex-end;
+  gap: var(--espaco-3) var(--espaco-5);
+}
+
+.pg-procedimentos .bib-cab .bib-cab__rotulo {
   display: block;
-  background-image:
-    url('data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%206h13M8%2012h13M8%2018h13%22%2F%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%226%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%2212%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%2218%22%20r%3D%221%22%2F%3E%3C%2Fsvg%3E'),
-    var(--rd-g);
+  margin-bottom: var(--espaco-2);
+  line-height: inherit;
+  font-family: var(--fonte-mono);
+  font-size: 0.6875rem;
+  font-weight: var(--peso-texto-destaque);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--cor-primaria);
+}
+
+.pg-procedimentos .bib-cab h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.pg-procedimentos .bib-cab p {
+  margin: var(--espaco-2) 0 0;
+  color: var(--cor-texto-secundario);
+  line-height: var(--altura-linha-texto);
+}
+
+/* Caixa de ícone 36px com fundo suave semântico (mesmo padrão de Demandas). */
+.bib-icone-caixa {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-medio);
+  background: color-mix(in srgb, var(--tom, var(--primary)) 14%, transparent);
+  color: var(--tom, var(--primary));
+}
+
+.bib-tom--primaria {
+  --tom: var(--primary);
+}
+
+.bib-tom--sucesso {
+  --tom: var(--success);
+}
+
+.bib-tom--aviso {
+  --tom: var(--warning);
+}
+
+.pg-procedimentos {
+  --bib-info: #2457d6;
+}
+
+[data-mode='dark'] .pg-procedimentos {
+  --bib-info: var(--info);
+}
+
+.bib-tom--info {
+  --tom: var(--bib-info);
+}
+
+/* KPIs em cartão de coluna (ícone, rótulo, valor, apoio), como em Demandas e Implantações. */
+.pg-procedimentos .rd-kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.pg-procedimentos .rd-kpis > .rd-kpi {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 14px;
+  border-radius: var(--raio-grande);
+  text-align: left;
+}
+
+.pg-procedimentos .rd-kpi .rd-kt small {
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  color: var(--cor-texto-secundario);
+  white-space: normal;
+}
+
+.pg-procedimentos .rd-kpi .rd-kt b {
+  margin-top: 6px;
+  font: var(--peso-titulo) 1.75rem/1 var(--fonte-titulo);
+  letter-spacing: normal;
+  color: var(--cor-texto);
+}
+
+.pg-procedimentos .rd-kpi .rd-kt em {
+  font-size: 0.75rem;
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 700px) {
+  .pg-procedimentos .rd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Alvo de 44px só em tela estreita ou toque. */
+@media (max-width: 700px), (pointer: coarse) {
+  .pg-procedimentos .rd-kpi.rd-kpi-filtro,
+  .pg-procedimentos .rd-kpi.rd-kpi-acao {
+    min-height: 44px;
+  }
+}
+
+/* Favorito marcado: estrela preenchida (o estado não depende só da cor: aria-pressed). */
+.pc2 .star-btn .star-on {
+  fill: currentColor;
+}
+
+/* Paginação: ícone de seta ao lado do texto. */
+.pg2-b.ant,
+.pg2-b.prox {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* Anel de foco do cartão: .pc2 tem overflow:hidden e cortaria o contorno externo. */
@@ -31,4 +159,9 @@
     min-width: 44px;
     height: 44px;
   }
+}
+
+/* Espaço de 24px após o cabeçalho, igual a Implantações e Demandas. */
+.pg-procedimentos > .bib-cab + * {
+  margin-top: var(--espaco-5);
 }

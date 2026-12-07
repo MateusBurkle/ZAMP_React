@@ -325,6 +325,14 @@ const paths = {
   'chevron-up': <path d="m6 15 6-6 6 6" />,
   'arrow-up': <path d="M12 19V5M6 11l6-6 6 6" />,
   'arrow-down': <path d="M12 5v14M6 13l6 6 6-6" />,
+  // Biblioteca e Início (traço 1,8, mesma grade 24x24)
+  estrela: <path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.7l6.2-.9z" />,
+  'pie-chart': (
+    <>
+      <path d="M12 3v9h9A9 9 0 1 1 12 3z" />
+      <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type NomeIcone = keyof typeof paths;

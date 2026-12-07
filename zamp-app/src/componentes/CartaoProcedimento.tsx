@@ -5,6 +5,7 @@
  * .pc2-t, .pc2-sys, .pc2-st, .pc2-n, .pc2-o, .pc2-f, .pc2-go. Estilos vêm de css/style.css.
  */
 
+import Icone from './Icone.tsx';
 import { STATUS_TIME } from './status-time.ts';
 import { Link } from 'react-router';
 import type { Procedimento } from '../tipos/procedimento.ts';
@@ -65,14 +66,6 @@ export function ChipStatusTime({ status }: { status?: string }) {
   return <span className={`b3d ${s.cor}`}>{s.texto}</span>;
 }
 
-const traco = {
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.8,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const;
-
 export function CartaoProcedimento({
   procedimento,
   favorito = false,
@@ -106,33 +99,17 @@ export function CartaoProcedimento({
         <span className="pc2-o">{procedimento.objective}</span>
         <span className="pc2-f">
           <span>
-            <svg className="i3" viewBox="0 0 24 24" {...traco} aria-hidden="true" focusable="false">
-              <path d="M8 6h13M8 12h13M8 18h13" />
-              <circle cx="3.5" cy="6" r="1" />
-              <circle cx="3.5" cy="12" r="1" />
-              <circle cx="3.5" cy="18" r="1" />
-            </svg>
+            <Icone name="align-left" tamanho={16} />
             {total} {total === 1 ? 'passo' : 'passos'}
           </span>
           {ehTime && (
             <span>
-              <svg
-                className="i3"
-                viewBox="0 0 24 24"
-                {...traco}
-                aria-hidden="true"
-                focusable="false"
-              >
-                <rect x="3" y="5" width="18" height="14" rx="3" />
-                <path d="m10 9 5 3-5 3z" />
-              </svg>
+              <Icone name="video" tamanho={16} />
               {procedimento.codigo || 'do time'}
             </span>
           )}
           <span className="pc2-go" aria-hidden="true">
-            <svg className="i3" viewBox="0 0 24 24" {...traco} aria-hidden="true" focusable="false">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+            <Icone name="arrow" tamanho={16} />
           </span>
         </span>
       </Link>
@@ -145,7 +122,7 @@ export function CartaoProcedimento({
           title={favorito ? 'Remover dos favoritos' : 'Favoritar'}
           onClick={() => aoAlternarFavorito(procedimento.id)}
         >
-          <span aria-hidden="true">{favorito ? '★' : '☆'}</span>
+          <Icone name="estrela" tamanho={20} className={favorito ? 'star-on' : undefined} />
         </button>
       )}
     </li>

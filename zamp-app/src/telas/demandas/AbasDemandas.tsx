@@ -52,7 +52,7 @@ function AbasDemandas({
           <button type="button" className="dm-chip-filtro" onClick={onLimparSituacao}>
             Situação: {SITUACOES[situacao].rotulo}
             <Icone name="x" tamanho={16} />
-            <span className="sr-only">. Remover filtro de situação</span>
+            <span className="sr-only">Remover situação: {SITUACOES[situacao].rotulo}</span>
           </button>
         )}
       </div>

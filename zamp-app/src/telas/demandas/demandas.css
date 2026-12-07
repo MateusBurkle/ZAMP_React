@@ -499,3 +499,23 @@
 .dm-vazio-linha .icone {
   color: var(--muted-foreground);
 }
+
+/* Alvo de toque de 44px também entre 641px e 700px (o bloco de 640px cobre só o celular). A área
+ * extra vem de ::after e não muda o visual. */
+@media (max-width: 700px) {
+  .pg-demandas .dm-ck,
+  .pg-demandas .dm-addc {
+    position: relative;
+  }
+
+  .pg-demandas .dm-ck::after,
+  .pg-demandas .dm-addc::after {
+    content: '';
+    position: absolute;
+    inset: -12px 0;
+  }
+
+  .pg-demandas .dm-ck::after {
+    inset: -12px;
+  }
+}

@@ -48,7 +48,7 @@ describe('Tela: Biblioteca', () => {
     expect(cartao).toHaveClass('rd-kpi', 'rd-kpi-filtro');
     expect(cartao.querySelector('b')).toHaveTextContent('0');
     expect(within(cartao).getByText('criados pelo time')).toBeInTheDocument();
-    expect(cartao.querySelector('.rd-ki.b path')).toHaveAttribute('d', 'M4 20h4L19 9l-4-4L4 16z');
+    expect(cartao.querySelector('.bib-icone-caixa svg')).toBeInTheDocument();
     expect(container.querySelectorAll('.rd-kpis > button.rd-kpi-filtro')).toHaveLength(3);
   });
 
@@ -100,7 +100,7 @@ describe('Tela: Biblioteca', () => {
   it('pagina com .pg2 e avança para a página 2', () => {
     const { container } = renderBiblioteca();
     const nav = container.querySelector('nav.pg2') as HTMLElement;
-    expect(within(nav).getByText('← Anterior')).toHaveClass('dis');
+    expect(within(nav).getByText('Anterior')).toHaveClass('dis');
     fireEvent.click(within(nav).getByRole('button', { name: '2' }));
     expect(screen.getByText(/mostrando 13 a 24/)).toBeInTheDocument();
   });

@@ -234,16 +234,11 @@ export function Inicio() {
   return (
     <section className="rd-home">
       {/* Cabeçalho */}
-      <header className="h4x" role="region" aria-label="Visão Executiva">
-        <div className="h4x-content">
-          <div className="h4x-icon">
-            <Icone name="home" />
-          </div>
-          <div>
-            <div className="lbl3">Panorama</div>
-            <h1>Visão Executiva</h1>
-            <p>Panorama do Caderno: processos, gravações, demandas e atividades do time.</p>
-          </div>
+      <header className="h4x ini-cab" role="region" aria-label="Visão Executiva">
+        <div>
+          <div className="lbl3 ini-cab__rotulo">Panorama</div>
+          <h1>Visão Executiva</h1>
+          <p>Panorama do Caderno: processos, gravações, demandas e atividades do time.</p>
         </div>
       </header>
 
@@ -262,19 +257,7 @@ export function Inicio() {
           <label htmlFor="ask-q" className="sr3">
             Descreva o que você precisa fazer
           </label>
-          <svg
-            className="i3 "
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
+          <Icone name="search" tamanho={20} className="ask3-icone" />
           <input
             id="ask-q"
             ref={campoBuscaRef}
@@ -348,22 +331,8 @@ export function Inicio() {
           className="rd-kpi rd-kpi-link"
           aria-label={`Procedimentos: ${rotuloNumero(numeroProcedimentos, totalDoTime === null)}, ver biblioteca`}
         >
-          <span className="rd-ki v">
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M8 6h13M8 12h13M8 18h13" />
-              <circle cx="3.5" cy="6" r="1" />
-              <circle cx="3.5" cy="12" r="1" />
-              <circle cx="3.5" cy="18" r="1" />
-            </svg>
+          <span className="ini-icone-caixa ini-tom--primaria" aria-hidden="true">
+            <Icone name="lista-marcadores" tamanho={20} />
           </span>
           <div className="rd-kt">
             <small>Procedimentos</small>
@@ -379,20 +348,8 @@ export function Inicio() {
           className="rd-kpi rd-kpi-link"
           aria-label={`Gravações: ${rotuloNumero(numeroGravacoes, falhaGravacoes)}, ver gravações`}
         >
-          <span className="rd-ki b">
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="5" width="18" height="14" rx="3" />
-              <path d="m10 9 5 3-5 3z" />
-            </svg>
+          <span className="ini-icone-caixa ini-tom--info" aria-hidden="true">
+            <Icone name="video" tamanho={20} />
           </span>
           <div className="rd-kt">
             <small>Gravações</small>
@@ -406,20 +363,8 @@ export function Inicio() {
           className="rd-kpi rd-kpi-link"
           aria-label={`Demandas: ${rotuloNumero(numeroDemandas, falhaDemandas)}, ver demandas`}
         >
-          <span className="rd-ki m">
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="4" y="4" width="16" height="16" rx="3" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+          <span className="ini-icone-caixa ini-tom--aviso" aria-hidden="true">
+            <Icone name="kanban" tamanho={20} />
           </span>
           <div className="rd-kt">
             <small>Demandas</small>
@@ -429,20 +374,8 @@ export function Inicio() {
         </Link>
 
         <div className="rd-kpi">
-          <span className="rd-ki g">
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 3v9h9A9 9 0 1 1 12 3z" />
-              <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
-            </svg>
+          <span className="ini-icone-caixa ini-tom--sucesso" aria-hidden="true">
+            <Icone name="pie-chart" tamanho={20} />
           </span>
           <div className="rd-kt">
             <small>Cobertura</small>
@@ -457,20 +390,9 @@ export function Inicio() {
         {/* Card 1: Cobertura por sistema */}
         <section className="rd-box">
           <h2>
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="4" width="18" height="6" rx="2" />
-              <rect x="3" y="14" width="18" height="6" rx="2" />
-              <path d="M7 7h.01M7 17h.01" />
-            </svg>
+            <span className="ini-icone-caixa ini-tom--primaria" aria-hidden="true">
+              <Icone name="sys" tamanho={20} />
+            </span>
             Cobertura por sistema
             <Link to="/sistemas">Ver sistemas</Link>
           </h2>
@@ -493,19 +415,9 @@ export function Inicio() {
         {/* Card 2: Status dos passos */}
         <section className="rd-box">
           <h2>
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 3v9h9A9 9 0 1 1 12 3z" />
-              <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
-            </svg>
+            <span className="ini-icone-caixa ini-tom--sucesso" aria-hidden="true">
+              <Icone name="clipboard-check" tamanho={20} />
+            </span>
             Status dos passos
           </h2>
           <div className="rd-don">
@@ -582,19 +494,9 @@ export function Inicio() {
         {/* Card 3: Demandas por lista */}
         <section className="rd-box">
           <h2>
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="4" y="4" width="16" height="16" rx="3" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+            <span className="ini-icone-caixa ini-tom--aviso" aria-hidden="true">
+              <Icone name="kanban" tamanho={20} />
+            </span>
             Demandas por lista
             <Link to="/demandas">Abrir quadro</Link>
           </h2>
@@ -607,19 +509,9 @@ export function Inicio() {
         {/* Card 4: Vistos recentemente */}
         <section className="rd-box">
           <h2>
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="8" />
-              <path d="M12 8v4l3 2" />
-            </svg>
+            <span className="ini-icone-caixa ini-tom--neutro" aria-hidden="true">
+              <Icone name="clock" tamanho={20} />
+            </span>
             Vistos recentemente
           </h2>
           <p className="cap3">
@@ -630,19 +522,9 @@ export function Inicio() {
         {/* Card 5: Próximos prazos */}
         <section className="rd-box">
           <h2>
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="4" y="5" width="16" height="15" rx="2" />
-              <path d="M4 10h16M8 3v4M16 3v4" />
-            </svg>
+            <span className="ini-icone-caixa ini-tom--info" aria-hidden="true">
+              <Icone name="calendar-days" tamanho={20} />
+            </span>
             Próximos prazos
             <Link to="/demandas">Calendário</Link>
           </h2>
@@ -653,100 +535,30 @@ export function Inicio() {
       {/* Acesso Rápido */}
       <section className="rd-box">
         <h2>
-          <svg
-            className="i3 "
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+          <span className="ini-icone-caixa ini-tom--primaria" aria-hidden="true">
+            <Icone name="arrow" tamanho={20} />
+          </span>
           Acesso rápido
         </h2>
         <div className="rd-quick">
           <Link to="/cadastro" className="quick-link">
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M14 3H6v18h12V7z" />
-              <path d="M14 3v4h4" />
-            </svg>
+            <Icone name="arquivo" tamanho={20} />
             <span>Novo procedimento</span>
           </Link>
           <Link to="/demandas" className="quick-link">
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="4" y="4" width="16" height="16" rx="3" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+            <Icone name="kanban" tamanho={20} />
             <span>Demandas</span>
           </Link>
           <Link to="/gravacoes" className="quick-link">
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="5" width="18" height="14" rx="3" />
-              <path d="m10 9 5 3-5 3z" />
-            </svg>
+            <Icone name="video" tamanho={20} />
             <span>Gravações</span>
           </Link>
           <Link to="/mapa" className="quick-link">
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" />
-              <path d="M9 4v14M15 6v14" />
-            </svg>
+            <Icone name="map" tamanho={20} />
             <span>Mapa de lojas</span>
           </Link>
           <Link to="/sistemas" className="quick-link">
-            <svg
-              className="i3 "
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="4" width="18" height="6" rx="2" />
-              <rect x="3" y="14" width="18" height="6" rx="2" />
-              <path d="M7 7h.01M7 17h.01" />
-            </svg>
+            <Icone name="sys" tamanho={20} />
             <span>Sistemas</span>
           </Link>
         </div>

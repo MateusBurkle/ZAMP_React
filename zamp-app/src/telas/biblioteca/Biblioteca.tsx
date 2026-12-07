@@ -10,8 +10,8 @@
  */
 
 import { useState, useMemo } from 'react';
-import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import Icone from '../../componentes/Icone.tsx';
 import { CartaoProcedimento } from '../../componentes/CartaoProcedimento.tsx';
 import {
   obterProcedimentosDaBiblioteca,
@@ -180,9 +180,9 @@ export default function Biblioteca() {
 
   return (
     <section className="pg3 pg-procedimentos">
-      <header className="h4x" role="region" aria-label="Cabeçalho de Procedimentos">
+      <header className="h4x bib-cab" role="region" aria-label="Cabeçalho de Procedimentos">
         <div>
-          <div className="lbl3">Catálogo</div>
+          <div className="lbl3 bib-cab__rotulo">Catálogo</div>
           <h1>Procedimentos</h1>
           <p>Os criados pelo time e o catálogo vindo das gravações.</p>
         </div>
@@ -195,13 +195,8 @@ export default function Biblioteca() {
           aria-label={`Mostrar todos os procedimentos, ${todosProcedimentos.length}`}
           onClick={mostrarTodos}
         >
-          <span className="rd-ki v">
-            <Tracos>
-              <path d="M8 6h13M8 12h13M8 18h13" />
-              <circle cx="3.5" cy="6" r="1" />
-              <circle cx="3.5" cy="12" r="1" />
-              <circle cx="3.5" cy="18" r="1" />
-            </Tracos>
+          <span className="bib-icone-caixa bib-tom--primaria" aria-hidden="true">
+            <Icone name="lista-marcadores" tamanho={20} />
           </span>
           <div className="rd-kt">
             <small>Procedimentos</small>
@@ -218,10 +213,8 @@ export default function Biblioteca() {
           aria-label={`Filtrar: Confirmados, ${confirmados}`}
           onClick={() => alternarKpi('confirmados')}
         >
-          <span className="rd-ki g">
-            <Tracos>
-              <path d="m5 12 5 5 9-10" />
-            </Tracos>
+          <span className="bib-icone-caixa bib-tom--sucesso" aria-hidden="true">
+            <Icone name="check-circle" tamanho={20} />
           </span>
           <div className="rd-kt">
             <small>Confirmados</small>
@@ -236,10 +229,8 @@ export default function Biblioteca() {
           aria-label={`Filtrar: Com passos a confirmar, ${comPendencia}`}
           onClick={() => alternarKpi('pendentes')}
         >
-          <span className="rd-ki o">
-            <Tracos>
-              <path d="M5 21V4h11l-2 4 2 4H5" />
-            </Tracos>
+          <span className="bib-icone-caixa bib-tom--aviso" aria-hidden="true">
+            <Icone name="bandeira" tamanho={20} />
           </span>
           <div className="rd-kt">
             <small>Com passos a confirmar</small>
@@ -254,10 +245,8 @@ export default function Biblioteca() {
           aria-label={`Filtrar: Em revisão, ${emRevisao}`}
           onClick={() => alternarKpi('revisao')}
         >
-          <span className="rd-ki b">
-            <Tracos>
-              <path d="M4 20h4L19 9l-4-4L4 16z" />
-            </Tracos>
+          <span className="bib-icone-caixa bib-tom--info" aria-hidden="true">
+            <Icone name="pencil" tamanho={20} />
           </span>
           <div className="rd-kt">
             <small>Em revisão</small>
@@ -276,12 +265,7 @@ export default function Biblioteca() {
             className={`pc2-tab${vista === 'todos' ? ' on' : ''}`}
             onClick={() => trocarVista('todos')}
           >
-            <Tracos>
-              <path d="M8 6h13M8 12h13M8 18h13" />
-              <circle cx="3.5" cy="6" r="1" />
-              <circle cx="3.5" cy="12" r="1" />
-              <circle cx="3.5" cy="18" r="1" />
-            </Tracos>
+            <Icone name="layers" tamanho={18} />
             Todos <b>{todosProcedimentos.length}</b>
           </button>
           <button
@@ -291,9 +275,7 @@ export default function Biblioteca() {
             className={`pc2-tab${vista === 'favoritos' ? ' on' : ''}`}
             onClick={() => trocarVista('favoritos')}
           >
-            <Tracos>
-              <path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z" />
-            </Tracos>
+            <Icone name="estrela" tamanho={18} />
             Favoritos <b>{totalFavoritos}</b>
           </button>
           <button
@@ -303,17 +285,12 @@ export default function Biblioteca() {
             className={`pc2-tab${vista === 'recentes' ? ' on' : ''}`}
             onClick={() => trocarVista('recentes')}
           >
-            <Tracos>
-              <circle cx="12" cy="12" r="8" />
-              <path d="M12 8v4l3 2" />
-            </Tracos>
+            <Icone name="clock" tamanho={18} />
             Recentes <b>{totalRecentes}</b>
           </button>
         </div>
         <Link className="btn3 pri big" to="/cadastro">
-          <Tracos>
-            <path d="M12 5v14M5 12h14" />
-          </Tracos>
+          <Icone name="plus" tamanho={18} />
           Novo procedimento
         </Link>
       </div>
@@ -329,18 +306,11 @@ export default function Biblioteca() {
             Pesquisar
           </label>
           <div className="relative mt-1">
-            <svg
-              className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
+            <Icone
+              name="search"
+              tamanho={16}
+              className="pointer-events-none absolute top-2.5 left-3 text-muted-foreground"
+            />
             <input
               id="biblioteca-busca"
               type="search"
@@ -459,10 +429,14 @@ export default function Biblioteca() {
       {totalPaginas > 1 && (
         <nav className="pg2" aria-label="Páginas">
           {paginaAtual === 1 ? (
-            <span className="pg2-b dis ant">← Anterior</span>
+            <span className="pg2-b dis ant">
+              <Icone name="chevron-left" tamanho={16} />
+              Anterior
+            </span>
           ) : (
             <button type="button" className="pg2-b ant" onClick={() => setPagina(paginaAtual - 1)}>
-              ← Anterior
+              <Icone name="chevron-left" tamanho={16} />
+              Anterior
             </button>
           )}
           {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((n) => (
@@ -477,33 +451,18 @@ export default function Biblioteca() {
             </button>
           ))}
           {paginaAtual === totalPaginas ? (
-            <span className="pg2-b dis prox">Próxima →</span>
+            <span className="pg2-b dis prox">
+              Próxima
+              <Icone name="chevron-right" tamanho={16} />
+            </span>
           ) : (
             <button type="button" className="pg2-b prox" onClick={() => setPagina(paginaAtual + 1)}>
-              Próxima →
+              Próxima
+              <Icone name="chevron-right" tamanho={16} />
             </button>
           )}
         </nav>
       )}
     </section>
-  );
-}
-
-/** Ícone de traço do protótipo (classe i3, tamanho vem do CSS do contêiner). */
-function Tracos({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      className="i3"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {children}
-    </svg>
   );
 }
