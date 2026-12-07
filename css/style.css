@@ -140,7 +140,7 @@ main ul>li>button.rounded-md.border:hover{border-color:var(--input);box-shadow:0
 }
 
 /* ===================== v3 · pergunta + bento + modo foco ===================== */
-[data-mode=light]{--background:#f5f5f2;--card:#fff;--popover:#fff;--muted:#f0f0ec;--secondary:#ecece7;--accent:#ecece6;--border:#e5e5df;--input:#c9c9c1;--foreground:#15171c;--card-foreground:#15171c;--muted-foreground:#6c707a;--primary:#2448d8;--primary-foreground:#fff;--ring:#2448d8;--success:#15805b;--success-subtle:#e6f5ee;--warning:#9a5d00;--warning-subtle:#fcf1df;--danger:#c0354a;--danger-subtle:#fcebee;--info-subtle:#eef2ff}
+[data-mode=light]{--background:#f5f5f2;--card:#fff;--popover:#fff;--muted:#f0f0ec;--secondary:#ecece7;--accent:#ecece6;--border:#e5e5df;--input:#c9c9c1;--foreground:#15171c;--card-foreground:#15171c;--muted-foreground:#6c707a;--primary:#2448d8;--primary-foreground:#fff;--ring:#2448d8;--success:#137553;--success-subtle:#e6f5ee;--warning:#9a5d00;--warning-subtle:#fcf1df;--danger:#c0354a;--danger-subtle:#fcebee;--info-subtle:#eef2ff}
 :root{--f3:"Geist",ui-sans-serif,system-ui,sans-serif;--m3:"Geist Mono",ui-monospace,monospace;--sh1:0 1px 2px oklch(0% 0 0/.04),0 10px 30px -18px oklch(0% 0 0/.22);--sh2:0 30px 60px -36px oklch(0% 0 0/.35)}
 body,html{font-family:var(--f3)}
 .font-mono,code,kbd,.mono3{font-family:var(--m3)}
