@@ -23,7 +23,7 @@ Histórico completo (commits por tela, resumos de sessão, critérios de aceite,
 | **2.6**  | ✅ Concluída em 05/12/2026                                                                   | Biblioteca                                          |
 | **2.6b** | 🟡 Implementada em 05/12/2026; validação manual pendente; T6 depende de back-end             | Novo procedimento (`/cadastro`)                     |
 | **2.7**  | ❌ Pendente (escopo a definir)                                                               | Vídeos pelo OneDrive                                |
-| **2.8**  | 🟡 Parcial: Gravações concluída em 07/12/2026; Dados e papéis pendente (`/dados` provisória) | Dados e papéis e Gravações                          |
+| **2.8**  | ✅ Gravações e Dados e papéis implementadas em 07/12/2026; validação manual pendente | Dados e papéis e Gravações                          |
 | **2.9**  | ❌ Pendente (aguarda back-end/Supabase)                                                      | Login                                               |
 
 ---
@@ -36,8 +36,10 @@ Histórico completo (commits por tela, resumos de sessão, critérios de aceite,
   - **Sistemas, grade:** os 4 KPIs são clicáveis (`?tut=com`, `?fk=grav`, `?fk=val`), com `aria-pressed`, linha "Mostrando N de M" e botão "Limpar filtros".
   - **Sistemas, detalhe:** KPIs com `?dk=` (`fluxos`, `pend`, `grav`); "Gravações" só destaca a seção.
   - **Gravações:** os 4 indicadores são clicáveis (`?filtro=legenda|capitulos|procedimentos`), com `aria-pressed`, "Limpar filtro" e estado vazio; "Duração total" é informativa.
-- **Suíte (07/12/2026):** 53 arquivos, 750 passaram, 4 ignorados, 0 falhas; lint, typecheck, build e prettier ok.
-- **Pendente desse trecho:** validação visual (visual-validator e manual) de Sistemas e Gravações; decidir se "Gravações" no detalhe de Sistemas deve filtrar de verdade (exigiria `/gravacoes` aceitar filtro por sistema).
+- **Correções do validador (07/12/2026):** Gravações (`b5135de`) e Sistemas (`0f300c6`): alvos de 44px no celular, KPI ativo distinto do hover e rótulo sem corte.
+- **Dados e papéis (`/dados`), 2.8b (07/12/2026, sem commit ainda):** duas tabelas semânticas (Campos de dados, 17, com busca `?dq=` e filtro `?fluxo=`; Papéis, 7), somente leitura, via `src/servicos/dados-campos-servico.ts`; dados `papeis.json` e `niveis_evidencia*.json` copiados para `src/dados`. Fora do escopo, registrado: a comparação Projeto × Desmobilização (`dados/aspectos_solicitacao.json`), o botão "Exportar dados" e a edição de papéis do protótipo; decidir se entram. Tabelas rolam na horizontal dentro do próprio bloco abaixo de ~1100px. Validado com Playwright em 1280/1024/768/390px, claro e escuro, sem transbordo da página. Pendente: visual-validator e validação manual.
+- **Suíte (07/12/2026):** 55 arquivos, 758 passaram, 4 ignorados, 0 falhas; lint, typecheck, build e prettier ok.
+- **Pendente desse trecho:** validação visual (visual-validator e manual) de Sistemas, Gravações e Dados e papéis; decidir se "Gravações" no detalhe de Sistemas deve filtrar de verdade (exigiria `/gravacoes` aceitar filtro por sistema).
 
 ### Decisões vigentes
 
@@ -67,7 +69,7 @@ Histórico completo (commits por tela, resumos de sessão, critérios de aceite,
 ## ⏳ Subfases pendentes
 
 - **2.7 Vídeos pelo OneDrive:** escopo, telas e dados a definir com o usuário; não iniciada.
-- **2.8 Dados e papéis (`/dados`, provisória):** referência `referencia/telas/dados.js` (`tabDados4()`); dados `dados_campos.json` (em `src/dados`) e `papeis.json`; critérios: duas seções (Campos e Papéis), tabelas com as colunas corretas, responsivo.
+- **2.8 Dados e papéis (`/dados`, implementada, ver Onde parei):** referência `referencia/telas/dados.js` (`tabDados4()`); dados `dados_campos.json` (em `src/dados`) e `papeis.json`; critérios: duas seções (Campos e Papéis), tabelas com as colunas corretas, responsivo.
 - **2.9 Login (`/entrar`, UI provisória):** referência `referencia/telas/login.js`; Supabase só na fase de back-end.
 
 ---

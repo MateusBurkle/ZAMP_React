@@ -1,0 +1,9 @@
+{
+  "observado": "A ação ou o texto foi visto na tela da gravação. Não significa homologado.",
+  "documento-tela": "Texto legível em documento aberto na gravação (e-mail, planilha, PDF).",
+  "declarado": "Dito pelo instrutor na gravação (áudio/legenda), sem confirmação em sistema. Não é regra homologada.",
+  "inferencia-fonte": "A origem provável foi deduzida; a gravação não a demonstra.",
+  "parcial": "A tela mostra só parte da operação; a conclusão não foi comprovada.",
+  "proposto": "Requisito de produto ou tratamento recomendado; ninguém da operação validou.",
+  "a-validar": "Depende de confirmação com o responsável."
+}

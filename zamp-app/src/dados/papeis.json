@@ -1,0 +1,51 @@
+[
+  {
+    "role": "Solicitante no SOMA",
+    "what": "preenche o pedido e confere campos obrigatórios",
+    "clue": "formulário mostra campos Nome, E-mail, contato",
+    "certainty": "papel identificado; pessoa responsável não confirmada",
+    "evidence": "inferencia-fonte"
+  },
+  {
+    "role": "Operador demonstrador",
+    "what": "navega planilhas, SOMA, NF e Outlook",
+    "clue": "compartilhamento de tela",
+    "certainty": "ações visíveis; atribuição formal da função não demonstrada",
+    "evidence": "observado"
+  },
+  {
+    "role": "Coordenação técnica / Faiston",
+    "what": "pode acompanhar implantação, planejamento e campo",
+    "clue": "colunas Montadora/Tech Lead e identificação da equipe",
+    "certainty": "hipótese operacional a confirmar",
+    "evidence": "a-validar"
+  },
+  {
+    "role": "Gestão de Ativos Zamp",
+    "what": "processa ou acompanha pedidos de equipamento",
+    "clue": "nome do catálogo, procedimento de NF e destinatários",
+    "certainty": "área identificada; aprovações e SLA não confirmados",
+    "evidence": "inferencia-fonte"
+  },
+  {
+    "role": "Equipe de logística / transporte",
+    "what": "fornece data, horário, placa, motorista e ajudantes",
+    "clue": "instruções Outlook para agendamento",
+    "certainty": "atividade documentada na mensagem; titularidade a validar",
+    "evidence": "documento-tela"
+  },
+  {
+    "role": "Time Service / equipe de devolução",
+    "what": "aparece no assunto e destinatários da instrução de devolução",
+    "clue": "título de e-mail",
+    "certainty": "envolvimento citado; responsabilidade contratual não confirmada",
+    "evidence": "documento-tela"
+  },
+  {
+    "role": "Fiscal / emissor de NF",
+    "what": "gera documentação fiscal necessária à devolução",
+    "clue": "NF PDF e instrução de envio após emissão",
+    "certainty": "papel funcional presumido; emissor específico não identificado",
+    "evidence": "inferencia-fonte"
+  }
+]
