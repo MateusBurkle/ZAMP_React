@@ -40,7 +40,7 @@ A Fase 2 é dividida em **9 subfases** (reorganizada em 04/12/2026; mais a 2.6b,
   - `2268ef0` test: corrige testes instáveis de EntradaMaterial e ModalCartao
   - `da460c3` style: aplica Prettier
   - este arquivo: docs: atualiza PLANO_IMPLEMENTACAO.md
-- **Pendências novas de 07/12/2026 (não bloqueiam):** nenhuma gravação tem transcript (o painel de transcrição não aparece); contraste no tema escuro do `.ch4 li.on` e do botão Assistir (mantido como no protótipo); alvos de toque menores que 44px na régua de capítulos, no "Abrir gravação" e nos itens da barra "Seções da Biblioteca" (iguais ao protótipo); a tela `/dados` segue provisória; conferência da rolagem da barra "Seções da Biblioteca" no celular em andamento (resultado a anotar).
+- **Pendências novas de 07/12/2026 (não bloqueiam):** nenhuma gravação tem transcript (o painel de transcrição não aparece); contraste no tema escuro do `.ch4 li.on` e do botão Assistir (mantido como no protótipo); alvos de toque menores que 44px na régua de capítulos, no "Abrir gravação" e nos itens da barra "Seções da Biblioteca" (iguais ao protótipo); a tela `/dados` segue provisória. Conferência da rolagem da barra "Seções da Biblioteca" no celular: aprovada pelo visual-validator em 07/12/2026, sem divergências (detalhes na seção da barra). Pendências novas da conferência (não bloqueiam): 1) a 320px, `/biblioteca` rola 12px na horizontal por causa dos cartões `li.pc2`/`a.pc2-m`, que ficam com 300px de largura (regra responsável não localizada); 2) a 320px, o menu fixo de baixo (`.menu__nav`/`.menu__rodape`) passa da largura da tela: "Implantações" aparece cortado e "Buscar" fica fora; não aumenta a largura da página; não se sabe se é intencional.
 - **Branch:** `feature/fase-3-inicio` (nota: a Fase 2 foi desenvolvida em `feature/fase-2-telas-agrupadas`, mantida como histórico)
 - **Última tela concluída (05/12/2026, Subfase 2.6b):** Novo procedimento (`/cadastro`): ponto de partida, editor, rascunho automático, salvar e edição (T1 a T5b), integrado à Biblioteca e ao Detalhe. Aprovado pelo visual-validator após correções; **validação manual do usuário PENDENTE**. T6 (IA, upload e prévia) não iniciada, depende de back-end. Commit pendente do usuário. Detalhes na seção 2.6b.
 - **Tela concluída antes (05/12/2026, Subfase 2.6):** Biblioteca (`/biblioteca`, título "Procedimentos"), refeita com o markup do protótipo, aprovada pelo visual-validator e validada manualmente pelo usuário (informado em 05/12/2026, sem detalhar temas e tamanhos). Commit pendente do usuário. Detalhes na seção 2.6.
@@ -609,7 +609,11 @@ Todas aceitas como recomendadas; D5 seguindo o protótipo.
 - **Contadores:** Procedimentos 33, Sistemas 10, Gravações 4, Dados 17. O rótulo "Dados" é mantido (decisão do usuário).
 - **Comportamento:** rola até o item ativo em telas estreitas; `/biblioteca/` (subcaminhos) destaca o menu.
 - **Decisões do usuário:** "Mapa visual" fica fora da barra; o menu lateral continua destacando Biblioteca.
-- **Pendências:** conferência da rolagem no celular em andamento (resultado a anotar); alvos de toque dos itens menores que 44px (iguais ao protótipo).
+- **Conferência da rolagem no celular (07/12/2026):** ✅ aprovada pelo visual-validator, sem divergências. Em 390 e 320px, nos temas claro e escuro, o item ativo fica inteiro na barra ao abrir `/sistemas`, `/gravacoes`, `/dados` e `/gravacoes/:id` e depois de cada toque; a janela não rola por causa da barra; acima de 600px nada mudou; `/biblioteca/` destaca "Biblioteca" no menu.
+- **Pendências:** alvos de toque dos itens menores que 44px (iguais ao protótipo).
+- **Pendências novas encontradas na conferência (fora do escopo; não bloqueiam):**
+  - A 320px, `/biblioteca` rola 12px na horizontal por causa dos cartões `li.pc2`/`a.pc2-m`, que ficam com 300px de largura. A regra responsável não foi localizada.
+  - A 320px, o menu fixo de baixo (`.menu__nav`/`.menu__rodape`) passa da largura da tela: "Implantações" aparece cortado e "Buscar" fica fora. Não aumenta a largura da página. Não se sabe se é intencional.
 
 ---
 
