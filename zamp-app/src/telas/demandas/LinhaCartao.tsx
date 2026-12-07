@@ -35,7 +35,7 @@ function LinhaCartao({ cartao, quadros, listas, hoje, onAlternar, onAbrir }: Lin
         aria-label={`${cartao.concluida ? 'Reabrir' : 'Concluir'}: ${cartao.titulo}`}
         onClick={() => onAlternar(cartao)}
       >
-        {cartao.concluida && <Icone name="check" className="i3" />}
+        {cartao.concluida && <Icone name="check" tamanho={16} />}
       </button>
       <div className="dm-row-b">
         <button
@@ -49,7 +49,7 @@ function LinhaCartao({ cartao, quadros, listas, hoje, onAlternar, onAbrir }: Lin
         <div className="dm-bd">
           {cartao.prazo && (
             <span className={`dm-prazo ${classePrazo(cartao, hoje)}`}>
-              <Icone name="clock" className="i3" />
+              <Icone name="calendar" tamanho={16} />
               {estaAtrasado(cartao, hoje) ? 'Atrasado · ' : ''}
               {formatarData(cartao.prazo)}
             </span>

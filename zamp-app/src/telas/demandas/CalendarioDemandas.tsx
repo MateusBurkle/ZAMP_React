@@ -165,18 +165,20 @@ function CalendarioDemandas({
           type="button"
           className="fx-tool"
           aria-label="Mês anterior"
+          title="Mês anterior"
           onClick={() => irParaMes(-1)}
         >
-          <Icone name="left" className="i3" />
+          <Icone name="chevron-left" tamanho={18} />
         </button>
         <h2 aria-live="polite">{titulo}</h2>
         <button
           type="button"
           className="fx-tool"
           aria-label="Próximo mês"
+          title="Próximo mês"
           onClick={() => irParaMes(1)}
         >
-          <Icone name="right" className="i3" />
+          <Icone name="chevron-right" tamanho={18} />
         </button>
         <button type="button" className="btn3 sm" onClick={irParaHoje}>
           Hoje
@@ -209,7 +211,10 @@ function CalendarioDemandas({
             ))}
           </ul>
         ) : (
-          <p className="cap3">Nenhum prazo neste dia.</p>
+          <p className="cap3 dm-vazio-linha">
+            <Icone name="calendar-days" tamanho={18} />
+            Nenhum prazo neste dia.
+          </p>
         )}
         {semPrazo > 0 && (
           <p className="cap3">

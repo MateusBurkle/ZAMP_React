@@ -25,7 +25,7 @@ function AbasDemandas({ vista, abertos, atrasados }: AbasDemandasProps) {
             className={`sg4 ${vista === v.chave ? 'on' : ''}`}
             to={{ search: `?vista=${v.chave}` }}
           >
-            <Icone name={v.icone} className="i3" />
+            <Icone name={v.icone} tamanho={16} />
             {v.rotulo}
           </Link>
         ))}

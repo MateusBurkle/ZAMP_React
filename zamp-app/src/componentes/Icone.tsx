@@ -275,6 +275,56 @@ const paths = {
       <circle cx="12" cy="10" r="2.5" />
     </>
   ),
+  // Ícones da tela Demandas (traço 1,8, mesma grade 24x24)
+  kanban: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+      <path d="M8.5 8v8M15.5 8v5" />
+    </>
+  ),
+  'calendar-days': (
+    <>
+      <rect x="3" y="4" width="18" height="17" rx="2" />
+      <path d="M3 10h18M8 2.5v3M16 2.5v3M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" />
+    </>
+  ),
+  message: (
+    <path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-5 4v-4h-.5A1.5 1.5 0 0 1 4 14.5v-9A1.5 1.5 0 0 1 5.5 4z" />
+  ),
+  'align-left': <path d="M4 6h16M4 10h10M4 14h16M4 18h10" />,
+  tag: (
+    <>
+      <path d="M3.5 12.2V5A1.5 1.5 0 0 1 5 3.5h7.2a1.5 1.5 0 0 1 1.06.44l7.3 7.3a1.5 1.5 0 0 1 0 2.12l-7.2 7.2a1.5 1.5 0 0 1-2.12 0l-7.3-7.3a1.5 1.5 0 0 1-.44-1.06z" />
+      <path d="M8 8h.01" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+    </>
+  ),
+  'check-circle': (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8.5 12.2 2.4 2.4 4.6-5.1" />
+    </>
+  ),
+  'circle-dot': (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.5" />
+    </>
+  ),
+  inbox: (
+    <>
+      <path d="m3.5 13.5 2.4-8a1.5 1.5 0 0 1 1.44-1h9.32a1.5 1.5 0 0 1 1.44 1l2.4 8" />
+      <path d="M3.5 13.5V18A1.5 1.5 0 0 0 5 19.5h14a1.5 1.5 0 0 0 1.5-1.5v-4.5h-5l-1 2h-5l-1-2z" />
+    </>
+  ),
+  'chevron-up': <path d="m6 15 6-6 6 6" />,
+  'arrow-up': <path d="M12 19V5M6 11l6-6 6 6" />,
+  'arrow-down': <path d="M12 5v14M6 13l6 6 6-6" />,
 } satisfies Record<string, ReactNode>;
 
 export type NomeIcone = keyof typeof paths;

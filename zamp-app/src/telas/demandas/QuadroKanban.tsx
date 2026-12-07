@@ -249,7 +249,7 @@ function QuadroKanban({
         />
       ) : (
         <button type="button" className="dm-list dm-addl" onClick={() => setCriandoLista(true)}>
-          <Icone name="plus" className="i3" />
+          <Icone name="plus" tamanho={16} />
           Adicionar outra lista
         </button>
       )}

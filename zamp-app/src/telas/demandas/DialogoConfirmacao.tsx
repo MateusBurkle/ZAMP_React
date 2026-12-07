@@ -100,7 +100,7 @@ function DialogoConfirmacao({
       >
         <div className="confirmar-exclusao__topo">
           <span className="confirmar-exclusao__selo" aria-hidden="true">
-            <Icone name={icone} />
+            <Icone name={icone} tamanho={20} />
           </span>
           <h2 id={idTitulo} className="confirmar-exclusao__titulo">
             {titulo}
@@ -121,7 +121,7 @@ function DialogoConfirmacao({
             aria-disabled={processando || undefined}
             onClick={confirmar}
           >
-            <Icone name={icone} />
+            <Icone name={icone} tamanho={18} />
             {processando ? 'Aguarde…' : rotuloConfirmar}
           </button>
           <button

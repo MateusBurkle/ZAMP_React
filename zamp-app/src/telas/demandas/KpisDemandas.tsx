@@ -15,33 +15,39 @@ interface ItemKpi {
   titulo: string;
   valor: number;
   detalhe: string;
-  cor: string;
+  tom: 'primaria' | 'sucesso' | 'info' | 'perigo' | 'neutro';
 }
 
 function KpisDemandas({ resumo }: KpisDemandasProps) {
   const concluidas = resumo.total - resumo.abertos;
   const itens: ItemKpi[] = [
-    { icone: 'task', titulo: 'Demandas', valor: resumo.total, detalhe: 'neste quadro', cor: 'v' },
     {
-      icone: 'check',
+      icone: 'layers',
+      titulo: 'Demandas',
+      valor: resumo.total,
+      detalhe: 'neste quadro',
+      tom: 'primaria',
+    },
+    {
+      icone: 'check-circle',
       titulo: 'Concluídas',
       valor: concluidas,
       detalhe: resumo.total ? `${Math.round((concluidas / resumo.total) * 100)}% do total` : '',
-      cor: 'g',
+      tom: 'sucesso',
     },
     {
-      icone: 'clock',
+      icone: 'circle-dot',
       titulo: 'Em aberto',
       valor: resumo.abertos,
       detalhe: 'ainda sem conclusão',
-      cor: 'b',
+      tom: 'info',
     },
     {
-      icone: 'flag',
+      icone: 'clock',
       titulo: 'Atrasadas',
       valor: resumo.atrasados,
       detalhe: 'prazo vencido',
-      cor: resumo.atrasados ? 'r' : 'o',
+      tom: resumo.atrasados ? 'perigo' : 'neutro',
     },
   ];
 
@@ -49,8 +55,8 @@ function KpisDemandas({ resumo }: KpisDemandasProps) {
     <div className="rd-kpis">
       {itens.map((k) => (
         <div className="rd-kpi" key={k.titulo}>
-          <span className={`rd-ki ${k.cor}`}>
-            <Icone name={k.icone} className="i3" />
+          <span className={`dm-icone-caixa dm-tom--${k.tom}`} aria-hidden="true">
+            <Icone name={k.icone} tamanho={20} />
           </span>
           <div className="rd-kt">
             <small>{k.titulo}</small>

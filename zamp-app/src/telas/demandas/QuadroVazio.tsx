@@ -1,5 +1,6 @@
 /** Estado "Nenhum quadro ainda" (quadro-vazio.html): explica e oferece criar o primeiro quadro. */
 
+import Icone from '../../componentes/Icone.tsx';
 import { useState, type FormEvent } from 'react';
 
 interface QuadroVazioProps {
@@ -17,7 +18,12 @@ function QuadroVazio({ onCriar }: QuadroVazioProps) {
 
   return (
     <div className="dm-first">
-      <b>Nenhum quadro ainda</b>
+      <div className="dm-vazio">
+        <span className="dm-icone-caixa dm-tom--primaria" aria-hidden="true">
+          <Icone name="kanban" tamanho={20} />
+        </span>
+        <b>Nenhum quadro ainda</b>
+      </div>
       <span className="cap3">
         Um quadro agrupa as demandas em listas (A fazer, Em andamento, Em revisão e Concluído). Você
         pode renomear, criar e reordenar as listas depois. No modo demonstração, tudo fica só neste

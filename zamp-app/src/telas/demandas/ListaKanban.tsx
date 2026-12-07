@@ -132,7 +132,7 @@ function ListaKanban({
             onDragStart={(ev) => dnd.aoIniciarLista(ev, lista.id, secao.current)}
             onDragEnd={dnd.aoTerminar}
           >
-            <Icone name="grip" className="i3" />
+            <Icone name="grip" tamanho={18} />
           </span>
         )}
         <input
@@ -153,7 +153,7 @@ function ListaKanban({
           aria-label={`Arquivar lista ${lista.nome}`}
           onClick={() => onArquivar(lista)}
         >
-          <Icone name="arch" className="i3" />
+          <Icone name="arch" tamanho={18} />
         </button>
       </div>
       <div className="dm-cards">
@@ -189,7 +189,7 @@ function ListaKanban({
         />
       ) : (
         <button type="button" className="dm-addc" onClick={() => onAbrirAdicionar(lista.id)}>
-          <Icone name="plus" className="i3" />
+          <Icone name="plus" tamanho={16} />
           Adicionar cartão
         </button>
       )}

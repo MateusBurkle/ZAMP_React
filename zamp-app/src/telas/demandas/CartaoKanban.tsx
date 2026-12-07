@@ -116,7 +116,7 @@ function CartaoKanban({
           aria-label={`${cartao.concluida ? 'Reabrir' : 'Concluir'}: ${cartao.titulo}`}
           onClick={() => onAlternar(cartao)}
         >
-          {cartao.concluida && <Icone name="check" className="i3" />}
+          {cartao.concluida && <Icone name="check" tamanho={16} />}
         </button>
         <button
           type="button"
@@ -130,7 +130,7 @@ function CartaoKanban({
       <div className="dm-bd">
         {cartao.prazo && (
           <span className={`dm-prazo ${classe}`}>
-            <Icone name="clock" className="i3" />
+            <Icone name="calendar" tamanho={16} />
             {estaAtrasado(cartao) ? 'Atrasado · ' : ''}
             {formatarData(cartao.prazo)}
           </span>
@@ -139,25 +139,37 @@ function CartaoKanban({
           <span
             className={`dm-b ${feitos === cartao.checklist.length ? 'ok' : ''}`}
             title="Itens da checklist concluídos"
+            role="img"
+            aria-label={`Checklist: ${feitos} de ${cartao.checklist.length} itens concluídos`}
           >
-            <Icone name="check" className="i3" />
+            <Icone name="task" tamanho={16} />
             {feitos}/{cartao.checklist.length}
           </span>
         )}
         {cartao.comentarios.length > 0 && (
-          <span className="dm-b" title="Comentários">
-            <Icone name="chat" className="i3" />
+          <span
+            className="dm-b"
+            title="Comentários"
+            role="img"
+            aria-label={`Comentários: ${cartao.comentarios.length}`}
+          >
+            <Icone name="message" tamanho={16} />
             {cartao.comentarios.length}
           </span>
         )}
         {cartao.descricao && (
-          <span className="dm-b" title="Tem descrição">
-            <Icone name="edit" className="i3" />
+          <span className="dm-b" title="Tem descrição" role="img" aria-label="Tem descrição">
+            <Icone name="align-left" tamanho={16} />
           </span>
         )}
         {procedimento && (
-          <span className="dm-b" title={procedimento.name}>
-            <Icone name="list" className="i3" />
+          <span
+            className="dm-b"
+            title={procedimento.name}
+            role="img"
+            aria-label={`Procedimento: ${procedimento.name}`}
+          >
+            <Icone name="book" tamanho={16} />
           </span>
         )}
         <span className="grow" />
@@ -175,37 +187,41 @@ function CartaoKanban({
           type="button"
           className="fx-tool"
           disabled={!anterior}
+          title="Mover para a lista anterior"
           aria-label="Mover para a lista anterior"
           onClick={() => anterior && onMoverParaLista(cartao, anterior.id)}
         >
-          <Icone name="left" className="i3" />
+          <Icone name="back" tamanho={18} />
         </button>
         <button
           type="button"
           className="fx-tool"
           disabled={!proxima}
+          title="Mover para a próxima lista"
           aria-label="Mover para a próxima lista"
           onClick={() => proxima && onMoverParaLista(cartao, proxima.id)}
         >
-          <Icone name="right" className="i3" />
+          <Icone name="arrow" tamanho={18} />
         </button>
         <button
           type="button"
           className="fx-tool"
           disabled={indiceNaLista <= 0}
+          title="Mover para cima"
           aria-label="Mover para cima"
           onClick={() => onMoverNaLista(cartao, -1)}
         >
-          <Icone name="up" className="i3" />
+          <Icone name="arrow-up" tamanho={18} />
         </button>
         <button
           type="button"
           className="fx-tool"
           disabled={indiceNaLista >= totalNaLista - 1}
+          title="Mover para baixo"
           aria-label="Mover para baixo"
           onClick={() => onMoverNaLista(cartao, 1)}
         >
-          <Icone name="down" className="i3" />
+          <Icone name="arrow-down" tamanho={18} />
         </button>
         <select
           className="sel4 sm dm-mvsel"
@@ -226,7 +242,7 @@ function CartaoKanban({
           aria-label={`Arquivar cartão: ${cartao.titulo}`}
           onClick={() => onArquivar(cartao)}
         >
-          <Icone name="arch" className="i3" />
+          <Icone name="arch" tamanho={18} />
         </button>
         <button
           type="button"
@@ -240,7 +256,7 @@ function CartaoKanban({
           onClick={aoExcluir}
           onBlur={() => setConfirmandoExclusao(false)}
         >
-          <Icone name="trash" className="i3" />
+          <Icone name="trash" tamanho={18} />
           {confirmandoExclusao && <span>Confirmar</span>}
         </button>
       </div>

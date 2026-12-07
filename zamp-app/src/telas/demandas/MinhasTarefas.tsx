@@ -5,6 +5,7 @@
  * cabeçalho valem aqui. Dá para concluir/reabrir e abrir o cartão no modal.
  */
 
+import Icone, { type NomeIcone } from '../../componentes/Icone.tsx';
 import { USUARIO_ATUAL, agruparMinhasTarefas } from '../../servicos/demandas-servico.ts';
 import type { Demanda, FiltroDemandas, Lista, Quadro } from '../../tipos/demanda.ts';
 import LinhaCartao from './LinhaCartao.tsx';
@@ -33,13 +34,13 @@ function MinhasTarefas({
 }: MinhasTarefasProps) {
   const alternar = useFocoAposAlternar(cartoes, onAlternar);
   const g = agruparMinhasTarefas(cartoes, filtro, hoje);
-  const grupos: Array<[string, Demanda[], boolean]> = [
-    ['Atrasados', g.atrasados, true],
-    ['Hoje', g.hoje, false],
-    ['Próximos 7 dias', g.proximos7Dias, false],
-    ['Depois', g.depois, false],
-    ['Sem prazo', g.semPrazo, false],
-    ['Concluídos', g.concluidos, false],
+  const grupos: Array<[string, Demanda[], boolean, NomeIcone, string]> = [
+    ['Atrasados', g.atrasados, true, 'clock', 'perigo'],
+    ['Hoje', g.hoje, false, 'circle-dot', 'primaria'],
+    ['Próximos 7 dias', g.proximos7Dias, false, 'calendar-days', 'info'],
+    ['Depois', g.depois, false, 'calendar', 'neutro'],
+    ['Sem prazo', g.semPrazo, false, 'inbox', 'neutro'],
+    ['Concluídos', g.concluidos, false, 'check-circle', 'sucesso'],
   ];
   const visiveis = grupos.filter(([, itens]) => itens.length > 0);
   const filtrando = !!(filtro.texto?.trim() || filtro.etiqueta);
@@ -51,11 +52,19 @@ function MinhasTarefas({
         “Atribuir a mim” no cartão.
       </p>
       {visiveis.length === 0 && (
-        <p className="empty4">Nada atribuído a você{filtrando ? ' neste filtro' : ''}.</p>
+        <p className="empty4 dm-vazio">
+          <span className="dm-icone-caixa dm-tom--neutro" aria-hidden="true">
+            <Icone name="task" tamanho={20} />
+          </span>
+          Nada atribuído a você{filtrando ? ' neste filtro' : ''}.
+        </p>
       )}
-      {visiveis.map(([titulo, itens, atrasado]) => (
+      {visiveis.map(([titulo, itens, atrasado, icone, tom]) => (
         <section key={titulo} className={`dm-grp ${atrasado ? 'late' : ''}`} aria-label={titulo}>
-          <h2>
+          <h2 className="dm-grp-h">
+            <span className={`dm-icone-caixa dm-icone-caixa--sm dm-tom--${tom}`} aria-hidden="true">
+              <Icone name={icone} tamanho={18} />
+            </span>
             {titulo} <b className="mono3">{itens.length}</b>
           </h2>
           <ul>

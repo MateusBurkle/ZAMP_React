@@ -5,9 +5,9 @@ import type { NomeIcone } from '../../componentes/Icone.tsx';
 export type Vista = 'quadro' | 'minhas' | 'calendario';
 
 export const VISTAS: ReadonlyArray<{ chave: Vista; rotulo: string; icone: NomeIcone }> = [
-  { chave: 'quadro', rotulo: 'Quadro', icone: 'task' },
+  { chave: 'quadro', rotulo: 'Quadro', icone: 'kanban' },
   { chave: 'minhas', rotulo: 'Minhas tarefas', icone: 'user' },
-  { chave: 'calendario', rotulo: 'Calendário', icone: 'cal' },
+  { chave: 'calendario', rotulo: 'Calendário', icone: 'calendar-days' },
 ];
 
 /** Lê ?vista=; qualquer valor desconhecido cai no Quadro. */

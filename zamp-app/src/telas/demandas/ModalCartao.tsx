@@ -435,9 +435,10 @@ function ModalCartao({
                 type="button"
                 className="fx-tool"
                 aria-label="Fechar"
+                title="Fechar"
                 onClick={() => void fechar()}
               >
-                <Icone name="x" className="i3" />
+                <Icone name="x" tamanho={20} />
               </button>
             </header>
             <div className="dm-body">
@@ -475,6 +476,7 @@ function ModalCartao({
                                 type="button"
                                 className="dm-x"
                                 aria-label={`Remover ${r}`}
+                                title={`Remover ${r}`}
                                 onClick={() =>
                                   void gravar(
                                     () => removerResponsavel(cartao.id, r),
@@ -482,7 +484,7 @@ function ModalCartao({
                                   )
                                 }
                               >
-                                ×
+                                <Icone name="x" tamanho={16} />
                               </button>
                             </span>
                           ))}
@@ -494,7 +496,7 @@ function ModalCartao({
                         <span className="lbl3">Prazo</span>
                         <div>
                           <span className={`dm-prazo ${classePrazo(cartao)}`}>
-                            <Icone name="clock" className="i3" />
+                            <Icone name="calendar" tamanho={16} />
                             {estaAtrasado(cartao) ? 'Atrasado · ' : ''}
                             {formatarData(cartao.prazo)}
                           </span>
@@ -519,6 +521,12 @@ function ModalCartao({
                 <div className="ia-lst">
                   <div className="sx-sh">
                     <h3>
+                      <span
+                        className="dm-icone-caixa dm-icone-caixa--sm dm-tom--info"
+                        aria-hidden="true"
+                      >
+                        <Icone name="task" tamanho={18} />
+                      </span>
                       Checklist{' '}
                       {total > 0 && (
                         <span className="cap3">
@@ -563,9 +571,10 @@ function ModalCartao({
                         type="button"
                         className="fx-tool"
                         aria-label={`Remover item: ${item.texto}`}
+                        title="Remover item"
                         onClick={() => removerItem(i)}
                       >
-                        <Icone name="x" className="i3" />
+                        <Icone name="x" tamanho={18} />
                       </button>
                     </div>
                   ))}
@@ -583,7 +592,7 @@ function ModalCartao({
                       onChange={(e) => setNovoItem(e.target.value)}
                     />
                     <button type="submit" className="btn3 sm">
-                      <Icone name="plus" className="i3" />
+                      <Icone name="plus" tamanho={16} />
                       Adicionar
                     </button>
                   </form>
@@ -591,6 +600,12 @@ function ModalCartao({
                 <div className="ia-lst">
                   <div className="sx-sh">
                     <h3>
+                      <span
+                        className="dm-icone-caixa dm-icone-caixa--sm dm-tom--primaria"
+                        aria-hidden="true"
+                      >
+                        <Icone name="message" tamanho={18} />
+                      </span>
                       Comentários <span className="cap3">{comentarios.length || ''}</span>
                     </h3>
                   </div>
@@ -630,7 +645,10 @@ function ModalCartao({
               </div>
               <aside className="dm-side" aria-label="Ações do cartão">
                 <div className="dm-sb">
-                  <span className="lbl3">Etiquetas</span>
+                  <span className="lbl3 dm-lbl">
+                    <Icone name="tag" tamanho={16} />
+                    Etiquetas
+                  </span>
                   <div className="dm-etqs dm-tog">
                     {quadro.etiquetas.length === 0 && <span className="cap3">Sem etiquetas.</span>}
                     {quadro.etiquetas.map((e) => {
@@ -644,7 +662,7 @@ function ModalCartao({
                           aria-pressed={ligada}
                           onClick={() => alternarEtiqueta(e.id)}
                         >
-                          {ligada && <span aria-hidden="true">✓ </span>}
+                          {ligada && <Icone name="check" tamanho={16} />}
                           {e.nome}
                         </button>
                       );
@@ -683,7 +701,10 @@ function ModalCartao({
                   </details>
                 </div>
                 <div className="dm-sb">
-                  <span className="lbl3">Membros</span>
+                  <span className="lbl3 dm-lbl">
+                    <Icone name="users" tamanho={16} />
+                    Membros
+                  </span>
                   <form className="dm-inl" aria-label="Adicionar membro" onSubmit={adicionarMembro}>
                     <input
                       className="ia-in"
@@ -699,6 +720,7 @@ function ModalCartao({
                       ))}
                     </datalist>
                     <button type="submit" className="btn3 sm">
+                      <Icone name="plus" tamanho={16} />
                       Adicionar
                     </button>
                   </form>
@@ -712,12 +734,15 @@ function ModalCartao({
                       )
                     }
                   >
-                    <Icone name="user" className="i3" />
+                    <Icone name="user" tamanho={16} />
                     Atribuir a mim
                   </button>
                 </div>
                 <div className="dm-sb">
-                  <span className="lbl3">Prazo</span>
+                  <span className="lbl3 dm-lbl">
+                    <Icone name="calendar" tamanho={16} />
+                    Prazo
+                  </span>
                   <input
                     className="ia-in"
                     type="date"
@@ -781,7 +806,7 @@ function ModalCartao({
                     className="btn3 sm"
                     onClick={() => setConfirmacao('arquivar')}
                   >
-                    <Icone name="arch" className="i3" />
+                    <Icone name="arch" tamanho={16} />
                     Arquivar cartão
                   </button>
                   <button
@@ -789,7 +814,7 @@ function ModalCartao({
                     className="btn3 sm"
                     onClick={() => setConfirmacao('excluir')}
                   >
-                    <Icone name="trash" className="i3" />
+                    <Icone name="trash" tamanho={16} />
                     Excluir cartão
                   </button>
                 </div>

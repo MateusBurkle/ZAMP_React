@@ -56,23 +56,23 @@ function BarraQuadro({
         </label>
         <div className="dm-qact">
           <button type="button" className="btn3 pri sm" onClick={onNovoCartao}>
-            <Icone name="plus" className="i3" />
+            <Icone name="plus" tamanho={16} />
             Novo cartão
           </button>
           <button type="button" className="btn3 sm" onClick={() => onAbrirEditor('novo')}>
-            <Icone name="plus" className="i3" />
+            <Icone name="plus" tamanho={16} />
             Novo quadro
           </button>
           <button type="button" className="btn3 sm" onClick={() => onAbrirEditor('renomear')}>
-            <Icone name="edit" className="i3" />
+            <Icone name="pencil" tamanho={16} />
             Renomear
           </button>
           <button type="button" className="btn3 sm" onClick={onArquivar}>
-            <Icone name="arch" className="i3" />
+            <Icone name="arch" tamanho={16} />
             Arquivar
           </button>
           <button type="button" className="btn3 sm" onClick={onExcluir}>
-            <Icone name="trash" className="i3" />
+            <Icone name="trash" tamanho={16} />
             Excluir
           </button>
         </div>
