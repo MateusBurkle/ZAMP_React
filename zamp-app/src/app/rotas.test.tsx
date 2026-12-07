@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it } from 'vitest';
+import { listarGravacoes } from '../servicos/gravacoes-servico.ts';
 import { obterTodosProcedimentos } from '../servicos/procedimentos-servico.ts';
 import { routes } from './rotas.tsx';
 
@@ -90,6 +91,26 @@ describe('/biblioteca/:id', () => {
     expect(screen.queryByText('Fidax · Caderno Técnico Operacional')).not.toBeInTheDocument();
     expect(getMenu()).toBeInTheDocument();
     expect(getActiveLinks()).toHaveLength(0);
+  });
+});
+
+describe('/gravacoes/:id', () => {
+  it('fica no grupo da Biblioteca: breadcrumb "/ Biblioteca / Gravações" e Biblioteca ativa', async () => {
+    const [gravacao] = await listarGravacoes();
+    if (!gravacao) throw new Error('Nenhuma gravação disponível nos dados.');
+    renderAt(`/gravacoes/${gravacao.id}`);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: gravacao.title }),
+    ).toBeInTheDocument();
+
+    const activeLinks = getActiveLinks();
+    expect(activeLinks).toHaveLength(1);
+    expect(activeLinks[0]).toHaveAccessibleName('Biblioteca');
+    expect(activeLinks[0]).toHaveAttribute('aria-current', 'page');
+
+    const header = screen.getByRole('banner');
+    expect(within(header).getByText('/ Biblioteca / Gravações')).toBeInTheDocument();
   });
 });
 

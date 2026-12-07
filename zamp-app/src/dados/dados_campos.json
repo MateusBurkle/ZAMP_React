@@ -1,0 +1,155 @@
+[
+  {
+    "data": "Identificador da loja (BKN)",
+    "source": "Pedido / cronograma",
+    "purpose": "Identificar unidade correta",
+    "evidence": "observado",
+    "note": "Observado; verificar unicidade",
+    "flow": "transversal",
+    "procedureId": "PROC-CZ-LOCALIZAR-LOJA"
+  },
+  {
+    "data": "Restaurante / nome da loja",
+    "source": "DimensaoOficialBKN / cronograma",
+    "purpose": "Vincular pedido à unidade",
+    "evidence": "observado",
+    "note": "Observado",
+    "flow": "projeto",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "data": "Setor, regional, diretoria, tipo",
+    "source": "DimensaoOficialBKN",
+    "purpose": "Contexto de loja",
+    "evidence": "parcial",
+    "note": "Observado na tabela; uso exato no SOMA não demonstrado",
+    "flow": "transversal",
+    "procedureId": "PROC-CZ-LOCALIZAR-LOJA"
+  },
+  {
+    "data": "Centro de custo",
+    "source": "Cadastro financeiro da loja (origem não demonstrada)",
+    "purpose": "Obrigatório no pedido de Projeto",
+    "evidence": "inferencia-fonte",
+    "note": "Campo observado; origem a validar",
+    "flow": "projeto",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "data": "Contato do solicitante",
+    "source": "Pessoa solicitante / cadastro corporativo",
+    "purpose": "Contato operacional",
+    "evidence": "parcial",
+    "note": "Campos observados",
+    "flow": "projeto",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "data": "Marca",
+    "source": "Seleção do projeto / bandeira",
+    "purpose": "Classificação da requisição",
+    "evidence": "observado",
+    "note": "Observado",
+    "flow": "projeto",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "data": "PEP / Ordem Interna",
+    "source": "Cronograma de equipamentos",
+    "purpose": "Referência de projeto",
+    "evidence": "observado",
+    "note": "Observado com referência mascarada",
+    "flow": "projeto",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "data": "Ano Elemento PEP",
+    "source": "Plano financeiro",
+    "purpose": "Ano associado ao PEP",
+    "evidence": "observado",
+    "note": "Observado com exemplo 26",
+    "flow": "projeto",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "data": "Tipo de projeto",
+    "source": "Lista SOMA",
+    "purpose": "Selecionar BK É FOGO",
+    "evidence": "observado",
+    "note": "Observado",
+    "flow": "projeto",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "data": "Categoria e modelo de equipamento",
+    "source": "Colunas do cronograma",
+    "purpose": "Incluir item na requisição",
+    "evidence": "observado",
+    "note": "Observado",
+    "flow": "projeto",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "data": "Quantidade por equipamento",
+    "source": "Cronograma de equipamentos",
+    "purpose": "Dimensionar pedido",
+    "evidence": "observado",
+    "note": "Observado",
+    "flow": "projeto",
+    "procedureId": "PROC-CZ-SOMA-PROJETO"
+  },
+  {
+    "data": "RITM / Status / Aprovação",
+    "source": "SOMA Requested Item",
+    "purpose": "Rastrear solicitação",
+    "evidence": "proposto",
+    "note": "Consulta observada; integração não implementada",
+    "flow": "transversal",
+    "procedureId": "PROC-CZ-ACOMPANHAR-RITM"
+  },
+  {
+    "data": "DIV, Loja",
+    "source": "Cadastro/planilha da loja",
+    "purpose": "Identificar divisão e unidade",
+    "evidence": "inferencia-fonte",
+    "note": "Campo observado; origem exata da DIV a validar",
+    "flow": "desmobilizacao",
+    "procedureId": "PROC-CZ-SOMA-DESMOBILIZACAO"
+  },
+  {
+    "data": "Descrição, Marca, Código SAP, QTD, Valor unitário, BKN, Divisão",
+    "source": "Modelo Excel de desmobilização",
+    "purpose": "Detalhar itens a devolver",
+    "evidence": "observado",
+    "note": "Estrutura observada",
+    "flow": "desmobilizacao",
+    "procedureId": "PROC-CZ-SOMA-DESMOBILIZACAO"
+  },
+  {
+    "data": "NF e itens fiscais",
+    "source": "Documento fiscal .pdf",
+    "purpose": "Conferência e devolução",
+    "evidence": "observado",
+    "note": "Consulta observada",
+    "flow": "desmobilizacao",
+    "procedureId": "PROC-CZ-NOTA-FISCAL"
+  },
+  {
+    "data": "Data, horário, placa, motorista, ajudantes",
+    "source": "Equipe responsável pelo transporte",
+    "purpose": "Organizar entrega",
+    "evidence": "documento-tela",
+    "note": "Explicitado na mensagem consultada",
+    "flow": "desmobilizacao",
+    "procedureId": "PROC-CZ-EMAIL-DEVOLUCAO"
+  },
+  {
+    "data": "Destino de entrega",
+    "source": "Procedimento do e-mail (vigência a confirmar)",
+    "purpose": "Recebimento dos itens",
+    "evidence": "documento-tela",
+    "note": "Observado no comunicado; dado restringido",
+    "flow": "desmobilizacao",
+    "procedureId": "PROC-CZ-EMAIL-DEVOLUCAO"
+  }
+]

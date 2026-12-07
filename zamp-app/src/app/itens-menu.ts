@@ -40,15 +40,31 @@ const sectionTitles: Record<string, string> = {
   '/ajuda': 'Guia de uso',
 };
 
-export function getSectionTitle(pathname: string): string | null {
-  return sectionTitles[pathname] ?? null;
+// Remove a barra final ("/biblioteca/" vira "/biblioteca"), como getSecaoBibliotecaAtual.
+function semBarraFinal(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, '') || '/' : pathname;
+}
+
+// Rotas com subcaminho herdam o título da seção (ex.: /gravacoes/:id usa o de /gravacoes).
+// /biblioteca/:id não passa por aqui: é rota de modo foco, sem cabeçalho.
+export function getSectionTitle(rota: string): string | null {
+  const pathname = semBarraFinal(rota);
+  const exato = sectionTitles[pathname];
+  if (exato) return exato;
+  const secao = '/' + (pathname.split('/')[1] ?? '');
+  return pathname.startsWith(secao + '/') ? (sectionTitles[secao] ?? null) : null;
+}
+
+function casaCaminho(pathname: string, caminho: string): boolean {
+  return pathname === caminho || pathname.startsWith(caminho + '/');
 }
 
 // Indica se o item do menu fica ativo na rota atual (rdAtivo em js/app.js).
-export function isMenuItemActive(item: ItemMenu, pathname: string): boolean {
+export function isMenuItemActive(item: ItemMenu, rota: string): boolean {
+  const pathname = semBarraFinal(rota);
   if (item.path === '/') return pathname === '/';
   if (pathname === item.path) return true;
-  return item.relatedPaths?.includes(pathname) ?? false;
+  return item.relatedPaths?.some((p) => casaCaminho(pathname, p)) ?? false;
 }
 
 // /biblioteca/:id abre o procedimento em "modo foco": menu estreito e sem cabeçalho.

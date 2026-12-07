@@ -407,3 +407,23 @@
     display: none;
   }
 }
+
+/* ---- barra "Seções da Biblioteca" (rdSub; .rd-sub e .rd-sub-i vêm de css/style.css) ----
+   No protótipo a barra é o primeiro filho de .pg3. Aqui ela fica acima da tela, então o
+   invólucro reproduz a largura e o padding de .pg3, e a tela abaixo usa o espaço de
+   ".pg3 > * + *" (1.1rem) no lugar do padding superior. */
+.layout__secoes {
+  max-width: var(--largura-maxima-conteudo);
+  margin: 0 auto;
+  padding: 20px var(--espaco-lateral-conteudo) 0;
+}
+
+.layout__secoes + .pg3 {
+  padding-top: 1.1rem;
+}
+
+/* Telas sem .pg3 (ex.: /dados provisória): .layout__pagina já tem o padding. */
+.layout__pagina:not(:has(> .pg3)) > .layout__secoes {
+  padding: 0;
+  margin-bottom: 1.1rem;
+}

@@ -16,6 +16,8 @@ import {
   menuItems,
 } from './itens-menu.ts';
 import { PasseioContext } from './passeio-contexto.ts';
+import SecoesBiblioteca from './SecoesBiblioteca.tsx';
+import { getSecaoBibliotecaAtual } from './secoes-biblioteca.ts';
 import './LayoutPrincipal.css';
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -56,6 +58,8 @@ function LayoutPrincipal() {
 
   const isFocus = isFocusRoute(pathname);
   const sectionTitle = getSectionTitle(pathname);
+  // Barra "Seções da Biblioteca" (rdSub): só nas quatro telas do grupo e fora do modo foco.
+  const secaoBiblioteca = isFocus ? null : getSecaoBibliotecaAtual(pathname);
   const isDark = theme === 'dark';
 
   useEffect(() => {
@@ -227,6 +231,11 @@ function LayoutPrincipal() {
                 </div>
               </header>
               <div className="layout__pagina">
+                {secaoBiblioteca && (
+                  <div className="layout__secoes">
+                    <SecoesBiblioteca atual={secaoBiblioteca} pathname={pathname} />
+                  </div>
+                )}
                 <Outlet />
               </div>
             </>
