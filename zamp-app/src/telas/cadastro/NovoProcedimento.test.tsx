@@ -86,6 +86,11 @@ describe('Tela: Novo procedimento', () => {
     expect(screen.getByRole('button', { name: 'Começar novo' })).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(
+      screen.getByRole('heading', { level: 1, name: 'Entrada de material' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Manual' }));
+    await user.click(screen.getByRole('button', { name: 'Começar em branco' }));
+    expect(
       screen.getByRole('heading', { level: 1, name: 'Novo procedimento' }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Descartar' }));

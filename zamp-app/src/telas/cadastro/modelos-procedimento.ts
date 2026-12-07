@@ -28,7 +28,9 @@ export interface ModeloProcedimento {
 export type EscolhaInicio =
   | { tipo: 'branco' }
   | { tipo: 'modelo'; modelo: ModeloProcedimento }
-  | { tipo: 'copia'; procedimentoId: string };
+  | { tipo: 'copia'; procedimentoId: string }
+  /** "Começar novo": abre a Entrada de material (Upload inteligente | Manual). */
+  | { tipo: 'entrada' };
 
 const P = (titulo: string, descricao: string, acao: AcaoModelo): PassoModelo => ({
   titulo,

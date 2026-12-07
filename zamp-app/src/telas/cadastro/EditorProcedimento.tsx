@@ -104,6 +104,12 @@ function textosBanner(r: Rascunho): { titulo: string; sub: string } {
       sub: 'Troque tudo o que estiver entre [colchetes] pelo que vale na prática.',
     };
   }
+  if (o.tipo === 'ia') {
+    return {
+      titulo: 'Rascunho montado pela IA',
+      sub: `A IA montou este rascunho a partir de “${o.nome}”. Os passos entram como “Inferido” ou “Pendente”, nunca como “Confirmado”. Confira cada passo com quem executa, corrija o que for preciso e só então envie para revisão.`,
+    };
+  }
   if (o.tipo === 'copia') {
     return {
       titulo: 'Cópia de um procedimento',

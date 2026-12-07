@@ -30,6 +30,8 @@ async function abrirEmBranco() {
   const user = userEvent.setup();
   renderTela();
   await user.click(screen.getByRole('button', { name: 'Começar novo' }));
+  await user.click(screen.getByRole('tab', { name: 'Manual' }));
+  await user.click(screen.getByRole('button', { name: 'Começar em branco' }));
   return user;
 }
 
@@ -383,6 +385,8 @@ describe('Editor: lateral, rodapé e descartar (T2b)', () => {
     await user.click(screen.getByRole('button', { name: 'Descartar rascunho' }));
     expect(screen.getByTestId('local')).toHaveTextContent(/^\/cadastro$/);
     await user.click(screen.getByRole('button', { name: 'Começar novo' }));
+    await user.click(screen.getByRole('tab', { name: 'Manual' }));
+    await user.click(screen.getByRole('button', { name: 'Começar em branco' }));
     expect(screen.getByLabelText('Nome do procedimento')).toHaveValue('');
   });
 });

@@ -25,6 +25,8 @@ export type OrigemRascunho =
   | { tipo: 'branco' }
   | { tipo: 'modelo'; nome: string }
   | { tipo: 'copia'; nome: string }
+  /** Preenchido pelo Upload inteligente depois de aprovado na prévia; `nome` é o arquivo. */
+  | { tipo: 'ia'; nome: string }
   /** Edição de um procedimento do time já salvo (T5b); nunca é gravada como rascunho automático. */
   | { tipo: 'edicao'; nome: string };
 

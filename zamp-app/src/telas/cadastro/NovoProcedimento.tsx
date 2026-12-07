@@ -2,7 +2,8 @@
  * Tela: Novo procedimento
  * Rota única: /cadastro. Os passos seguintes usam `?passo=` e `?aba=` (decisão D1).
  *
- * Sem parâmetro: "ponto de partida" (T1). Com `?passo=editor`: editor do rascunho (T2a).
+ * Sem parâmetro: "ponto de partida" (T1). Com `?passo=entrada`: Entrada de material, com as abas
+ * Upload inteligente e Manual (serviço simulado). Com `?passo=editor`: editor do rascunho (T2a).
  * O rascunho vive em estado do React e é gravado no navegador 300 ms depois de cada alteração
  * (T3, usar-rascunho-automatico). Abrir `?passo=editor` sem ter escolhido (recarga ou link
  * direto) volta para /cadastro, onde a faixa "Você tem um rascunho..." oferece retomar.
@@ -32,6 +33,7 @@ import {
 import { useRascunhoAutomatico } from './usar-rascunho-automatico.ts';
 import EditorProcedimento from './EditorProcedimento.tsx';
 import { LateralEditor } from './LateralEditor.tsx';
+import EntradaMaterial from './EntradaMaterial.tsx';
 import PontoDePartida from './PontoDePartida.tsx';
 import type { EscolhaInicio } from './modelos-procedimento.ts';
 import type { Rascunho } from './rascunho-tipos.ts';
@@ -114,6 +116,12 @@ function NovoProcedimentoFluxo() {
   };
 
   const aoEscolher = (escolha: EscolhaInicio) => {
+    if (escolha.tipo === 'entrada') {
+      const prox = new URLSearchParams(params);
+      prox.set('passo', 'entrada');
+      setParams(prox);
+      return;
+    }
     const inicial = rascunhoInicial(escolha);
     if (inicial) abrirEditor(inicial);
   };
@@ -135,6 +143,16 @@ function NovoProcedimentoFluxo() {
           setInvalidos([]);
           navegar('/cadastro', { replace: true });
         }}
+      />
+    );
+  }
+
+  if (params.get('passo') === 'entrada') {
+    return (
+      <EntradaMaterial
+        aoComecarEmBranco={() => abrirEditor(novoRascunhoVazio())}
+        aoAprovar={abrirEditor}
+        aoVoltar={() => navegar('/cadastro')}
       />
     );
   }

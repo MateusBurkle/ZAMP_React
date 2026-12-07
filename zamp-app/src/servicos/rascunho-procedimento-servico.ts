@@ -48,6 +48,7 @@ function lerOrigem(v: unknown): OrigemRascunho {
   if (ehObjeto(v)) {
     if (v.tipo === 'modelo' && typeof v.nome === 'string') return { tipo: 'modelo', nome: v.nome };
     if (v.tipo === 'copia' && typeof v.nome === 'string') return { tipo: 'copia', nome: v.nome };
+    if (v.tipo === 'ia' && typeof v.nome === 'string') return { tipo: 'ia', nome: v.nome };
   }
   return { tipo: 'branco' };
 }

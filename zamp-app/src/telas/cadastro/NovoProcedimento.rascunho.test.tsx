@@ -121,6 +121,8 @@ describe('Gravação automática no editor', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { unmount } = renderTela();
     await user.click(screen.getByRole('button', { name: 'Começar novo' }));
+    await user.click(screen.getByRole('tab', { name: 'Manual' }));
+    await user.click(screen.getByRole('button', { name: 'Começar em branco' }));
     await user.type(screen.getByLabelText('Nome do procedimento'), 'Abc');
     expect(lerRascunhoGuardado()).toBeNull();
     act(() => vi.advanceTimersByTime(300));
@@ -137,6 +139,8 @@ describe('Gravação automática no editor', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderTela();
     await user.click(screen.getByRole('button', { name: 'Começar novo' }));
+    await user.click(screen.getByRole('tab', { name: 'Manual' }));
+    await user.click(screen.getByRole('button', { name: 'Começar em branco' }));
     act(() => vi.advanceTimersByTime(1000));
     expect(window.localStorage.getItem(CHAVE_RASCUNHO)).toBeNull();
   });
@@ -147,6 +151,8 @@ describe('Gravação automática no editor', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderTela();
     await user.click(await screen.findByRole('button', { name: 'Começar novo' }));
+    await user.click(screen.getByRole('tab', { name: 'Manual' }));
+    await user.click(screen.getByRole('button', { name: 'Começar em branco' }));
     act(() => vi.advanceTimersByTime(1000));
     expect(lerRascunhoGuardado()?.rascunho.nome).toBe('Rascunho fictício');
   });
@@ -156,6 +162,8 @@ describe('Gravação automática no editor', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderTela();
     await user.click(screen.getByRole('button', { name: 'Começar novo' }));
+    await user.click(screen.getByRole('tab', { name: 'Manual' }));
+    await user.click(screen.getByRole('button', { name: 'Começar em branco' }));
     await user.type(screen.getByLabelText('Nome do procedimento'), 'Xyz');
     act(() => vi.advanceTimersByTime(300));
     await user.type(screen.getByLabelText('Nome do procedimento'), 'w');
@@ -176,6 +184,8 @@ describe('Gravação automática no editor', () => {
     const user = userEvent.setup();
     renderTela();
     await user.click(screen.getByRole('button', { name: 'Começar novo' }));
+    await user.click(screen.getByRole('tab', { name: 'Manual' }));
+    await user.click(screen.getByRole('button', { name: 'Começar em branco' }));
     await user.type(screen.getByLabelText('Nome do procedimento'), 'Abc');
     expect(screen.getByLabelText('Nome do procedimento')).toHaveValue('Abc');
     vi.restoreAllMocks();

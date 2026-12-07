@@ -1,0 +1,164 @@
+/*
+ * Entrada de material (abas Upload inteligente | Manual) e prévia da IA.
+ * As classes .en-* vêm de css/style.css (bloco "v48"). Aqui ficam só as correções sobre o protótipo:
+ *  - o protótipo usa var(--text) e var(--text-2), que não existem; o texto herdava o #960A9C fixo
+ *    do aviso e ficava ilegível no tema escuro. Aqui o texto usa os tokens do tema.
+ *  - estados de erro e desativado da área de soltar, foco visível, quebra de botões e alvos de 44px.
+ */
+
+.pg-procedimentos .en-tabs {
+  margin-top: 18px;
+}
+
+/* Texto com token do tema (contraste mínimo de 4,5:1 nos dois temas). */
+.en-banner > div,
+.en-info > div {
+  min-width: 0;
+  color: var(--foreground);
+}
+.en-banner span,
+.en-info span,
+.en-drop small,
+.en-prev dt,
+.en-passos small,
+.en-fmt,
+.en-hint {
+  color: var(--muted-foreground);
+}
+.en-banner b,
+.en-info b,
+.en-drop small,
+.en-passos li > div {
+  overflow-wrap: anywhere;
+}
+.en-info {
+  color: var(--primary);
+}
+.en-banner.ok {
+  color: var(--success);
+}
+.en-tabs button {
+  color: var(--muted-foreground);
+}
+.en-tabs button.on {
+  color: #fff;
+}
+.en-badge {
+  color: var(--primary);
+}
+.en-tela {
+  color: var(--primary);
+}
+
+.en-card {
+  min-width: 0;
+}
+.en-drop-wrap {
+  display: grid;
+  gap: 8px;
+}
+.en-drop {
+  color: var(--foreground);
+}
+.en-drop b {
+  overflow-wrap: anywhere;
+}
+.en-drop.erro {
+  border-color: var(--danger);
+  background: var(--danger-subtle);
+}
+.en-drop:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+.en-drop:has(input:disabled) .gv-fin {
+  cursor: not-allowed;
+}
+.en-err {
+  margin: 0;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.en-proc {
+  display: grid;
+  gap: 10px;
+  justify-items: stretch;
+}
+.en-proc .en-stop {
+  justify-self: start;
+}
+.en-hint {
+  margin-top: -6px;
+}
+
+.en-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.en-acoes .en-go {
+  width: auto;
+}
+
+.en-go:focus-visible,
+.en-tabs button:focus-visible,
+.en-card .btn3:focus-visible,
+.pg-procedimentos .en-prev h1:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.pg-procedimentos .h4x h1:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .en-drop {
+    transition: none;
+  }
+  .en-drop:hover,
+  .en-drop.arrasta {
+    transform: none;
+  }
+}
+
+/* Telas estreitas: botões ocupam a largura e cada alvo tem pelo menos 44px. */
+@media (max-width: 700px) {
+  .en-acoes {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .en-acoes .en-go,
+  .en-acoes .btn3 {
+    width: 100%;
+  }
+  .en-proc .en-stop {
+    justify-self: stretch;
+  }
+  .en-tabs button,
+  .en-go,
+  .en-card .btn3,
+  .en-card .btn3.sm {
+    min-height: 44px;
+  }
+  .en-drop {
+    min-height: 44px;
+  }
+  .en-tabs button {
+    min-width: 0;
+  }
+}
+
+/* O reset global tira os marcadores das listas; na prévia eles ajudam a ler. */
+.en-prev ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.en-prev ul li {
+  overflow-wrap: anywhere;
+}

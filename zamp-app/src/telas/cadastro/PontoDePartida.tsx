@@ -161,7 +161,11 @@ function PontoDePartida({ aoEscolher, aoRetomar }: Props) {
           <p>
             Envie uma transcrição para a IA montar o rascunho, ou escreva do zero, passo a passo.
           </p>
-          <button type="button" className="btn3 pri" onClick={() => aoEscolher({ tipo: 'branco' })}>
+          <button
+            type="button"
+            className="btn3 pri"
+            onClick={() => aoEscolher({ tipo: 'entrada' })}
+          >
             <Tracos>
               <path d="M12 5v14M5 12h14" />
             </Tracos>

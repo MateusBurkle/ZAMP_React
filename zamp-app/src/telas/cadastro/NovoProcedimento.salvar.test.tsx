@@ -38,6 +38,8 @@ const renderTela = () =>
 async function abrirEditor(user: ReturnType<typeof userEvent.setup>) {
   renderTela();
   await user.click(screen.getByRole('button', { name: /Começar novo/ }));
+  await user.click(screen.getByRole('tab', { name: 'Manual' }));
+  await user.click(screen.getByRole('button', { name: 'Começar em branco' }));
   await screen.findByLabelText('Nome do procedimento');
 }
 

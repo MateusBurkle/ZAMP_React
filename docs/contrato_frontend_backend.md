@@ -338,6 +338,20 @@
 - **Proposta para o back-end (a confirmar):** `GET /api/procedimentos/rascunho` (rascunho do usuário autenticado; `204` se não houver), `PUT /api/procedimentos/rascunho` (corpo = `rascunho`; o servidor registra `em`; `204`), `DELETE /api/procedimentos/rascunho` (`204`, idempotente). Com login, o rascunho passa a ser por usuário; decidir se haverá mais de um rascunho.
 
 
+### Upload inteligente (serviço simulado) (`src/servicos/upload-inteligente-servico.ts`)
+
+- **Regra do protótipo** (`js/app.js`, `gvExtrair` linhas 1288-1292 e fluxo 2087-2186): aceita `.docx`, `.pdf`, `.vtt`, `.srt` e `.txt` até 10 MB (10 milhões de bytes). Mensagens: "Formato não aceito. Envie Word (.docx), PDF, .vtt, .srt ou .txt." e "Arquivo grande demais (máximo 10 MB).". Depois de "Processar arquivo", a prévia "Revise o que a IA entendeu" oferece Aprovar e preencher o formulário, Refazer e Descartar. Os passos entram como Inferido ou Pendente, nunca Confirmado.
+- **Fase atual: SIMULADO.** O front-end não lê o arquivo nem chama o back-end. Fora do escopo desta fase (ficam no back-end): Configuração do Groq, escolha de gravação e capítulo, prompt, limite de caracteres, contagem de falas e limites de plano.
+- **Funções:**
+
+  | Função | Retorno | Notas |
+  |---|---|---|
+  | `validarArquivoUpload({ name, size })` | `{ ok: true } | { ok: false, mensagem }` | Pura. Extensão sem diferenciar maiúsculas; formato é conferido antes do tamanho |
+  | `analisarArquivoSimulado(arquivo, { signal?, atrasoMs? })` | `Promise<ProcedimentoAnalisado>` | Atraso padrão de 1,5 s e SEMPRE o mesmo exemplo fictício. Rejeita com `DOMException` `AbortError` se `signal` abortar (botão "Parar"); rejeita `Error` se o arquivo for inválido |
+
+- **Formato do retorno (`ProcedimentoAnalisado`):** `{ nome, objetivo, sistema (id de sistemas.json ou 'outro'), categoria, pre_requisitos: string[], lacunas: string[], passos: [{ titulo, descricao, acao: 'abrir' | 'clicar' | 'selecionar' | 'preencher' | 'observar', valor: string | null, observacao: string | null, validacao: 'INFERIDO' | 'PENDENTE' }] }`. Ao aprovar, vira o rascunho do editor com `origem: { tipo: 'ia', nome: <arquivo> }` (passa a ser lida também do rascunho guardado).
+- **Proposta para o back-end (a confirmar):** `POST /api/procedimentos/analise-arquivo` (`multipart/form-data`, campo `arquivo`; opcionalmente um campo com o trecho). `200` com o JSON acima; `400` formato não aceito ou arquivo vazio; `413` acima de 10 MB; `422` se a IA não encontrar um procedimento no texto; `429` limite de plano; `504` tempo esgotado. O cancelamento do "Parar" seria o fechamento da requisição pelo cliente. Decidir: processamento síncrono ou por tarefa (`202` e consulta), e retenção do arquivo (LGPD: não guardar o conteúdo depois da análise). Anonimização e provedor de IA são decisões do back-end e não aparecem na interface.
+
 ### Procedimentos do time (`src/servicos/procedimentos-time-servico.ts`)
 
 - **Regra do protótipo** (`procedimentos.referencia.js`, `salvar` linhas 137-148, `salvarDemo`, `carregarDemo`, `linhaParaProc`): "Salvar rascunho" e "Enviar para revisão" aplicam as MESMAS 4 validações, nesta ordem: 1) nome vazio: "Dê um nome ao procedimento"; 2) sistema vazio: "Escolha o sistema"; 3) passos sem título: "Há passos sem título"; 4) nenhum passo: "Inclua pelo menos um passo". Sucesso: "Rascunho salvo" ou "Enviado para revisão", e a tela vai ao Detalhe (`/biblioteca/<id>`). Ao salvar, o rascunho guardado é apagado.

@@ -7,6 +7,8 @@
 import type { Procedimento } from '../../tipos/procedimento.ts';
 import type { LinhaProcedimentoTime } from '../../servicos/procedimentos-time-servico.ts';
 import type { ModeloProcedimento } from './modelos-procedimento.ts';
+import { obterNomeSistema } from '../../servicos/sistemas-servico.ts';
+import type { ProcedimentoAnalisado } from '../../servicos/upload-inteligente-servico.ts';
 import type {
   AcaoPasso,
   ChaveLista,
@@ -224,4 +226,23 @@ export function formatarDataBr(iso: string): string {
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   return `${dd}/${mm}/${d.getFullYear()}`;
+}
+
+/**
+ * Rascunho a partir da análise aprovada no Upload inteligente. Sistema desconhecido vira 'outro'
+ * (como o protótipo). Os passos entram como Inferido ou Pendente, nunca Confirmado.
+ */
+export function rascunhoDeAnalise(a: ProcedimentoAnalisado, arquivo: string): Rascunho {
+  const sistemaConhecido = a.sistema === 'outro' || obterNomeSistema(a.sistema) !== a.sistema;
+  return {
+    nome: a.nome,
+    objetivo: a.objetivo,
+    sistema: sistemaConhecido ? a.sistema : 'outro',
+    categoria: a.categoria,
+    pre_requisitos: [...a.pre_requisitos],
+    lacunas: [...a.lacunas],
+    palavras_chave: [],
+    passos: a.passos.map((p) => ({ ...p, id: novoIdPasso(), acao: acaoValida(p.acao) })),
+    origem: { tipo: 'ia', nome: arquivo },
+  };
 }
