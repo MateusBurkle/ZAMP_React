@@ -12,7 +12,7 @@
  * importado por src/estilos/global.css.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { listarSistemasEnriquecidos, filtrarSistemas } from '../../servicos/sistemas-servico.ts';
 import type { SistemaEnriquecido } from '../../servicos/sistemas-servico.ts';
@@ -272,6 +272,8 @@ interface ItemKpi {
   n: number;
   s?: string;
   c: string;
+  /** Quando definido, o indicador vira link para outra tela (ex.: Gravações filtradas). */
+  para?: string;
   /** Quando definido, o indicador vira botão (filtro). `pressed` omitido = sem estado alternável. */
   aoClicar?: () => void;
   pressed?: boolean;
@@ -296,6 +298,18 @@ function Kpis({ itens }: { itens: ItemKpi[] }) {
             </div>
           </>
         );
+        if (k.para) {
+          return (
+            <Link
+              className="rd-kpi rd-kpi-filtro"
+              key={k.t}
+              to={k.para}
+              aria-label={`Ver gravações deste sistema: ${k.t}, ${k.n}`}
+            >
+              {conteudo}
+            </Link>
+          );
+        }
         if (!k.aoClicar) {
           return (
             <div className="rd-kpi" key={k.t}>
@@ -402,9 +416,8 @@ function BarraValidacao({ c }: { c: SistemaEnriquecido['validacao'] }) {
 function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
   const [params, setParams] = useSearchParams();
   const dkParam = params.get('dk');
-  const dk: 'pend' | 'fluxos' | 'grav' | '' =
-    dkParam === 'pend' || dkParam === 'fluxos' || dkParam === 'grav' ? dkParam : '';
-  const alternarDk = (v: 'pend' | 'fluxos' | 'grav') => {
+  const dk: 'pend' | 'fluxos' | '' = dkParam === 'pend' || dkParam === 'fluxos' ? dkParam : '';
+  const alternarDk = (v: 'pend' | 'fluxos') => {
     const prox = new URLSearchParams(params);
     if (dk === v) prox.delete('dk');
     else prox.set('dk', v);
@@ -427,13 +440,6 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
   /** Fluxos exibidos: com "passos a confirmar" só os procedimentos com passo não confirmado. */
   const procsFluxo =
     dk === 'pend' ? procs.filter((p) => p.steps.some((x) => x.validation !== 'CONFIRMADO')) : procs;
-  const secaoGravacoes = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (dk === 'grav') {
-      secaoGravacoes.current?.scrollIntoView?.({ block: 'center' });
-      secaoGravacoes.current?.focus({ preventScroll: true });
-    }
-  }, [dk]);
 
   return (
     <section className="pg3 sy-pg">
@@ -475,8 +481,7 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
             n: sistema.totalGravacoes,
             s: 'onde aparece',
             c: 'b',
-            aoClicar: () => alternarDk('grav'),
-            pressed: dk === 'grav',
+            para: `/gravacoes?sistema=${encodeURIComponent(sistema.id)}`,
           },
           {
             i: 'check',
@@ -612,12 +617,7 @@ function DetalheSistema({ sistema }: { sistema: SistemaEnriquecido }) {
             )}
           </section>
 
-          <section
-            className={`rd-box${dk === 'grav' ? ' sy-destaque' : ''}`}
-            ref={secaoGravacoes}
-            tabIndex={-1}
-            aria-label="Gravação relacionada"
-          >
+          <section className="rd-box" aria-label="Gravação relacionada">
             <h2>
               <Icone name="video" className="i3" />
               Gravação relacionada<b className="sy-n">{sistema.totalGravacoes}</b>

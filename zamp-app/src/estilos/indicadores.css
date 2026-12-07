@@ -32,3 +32,55 @@
     min-height: 44px;
   }
 }
+
+/* Indicador que funciona como filtro ou ação (botão ou link, Gravações, Biblioteca e Sistemas).
+ * Hover igual ao de .rd-kpi-link. O ativo (aria-pressed) soma o fundo tingido para se
+ * distinguir do hover sem depender só da cor do anel. */
+.rd-kpi.rd-kpi-filtro,
+.rd-kpi.rd-kpi-acao {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+
+.rd-kpi.rd-kpi-filtro:hover,
+.rd-kpi.rd-kpi-acao:hover {
+  border-color: var(--primary);
+  box-shadow:
+    0 0 0 1px var(--primary),
+    var(--rd-sh);
+}
+
+.rd-kpi.rd-kpi-filtro:focus-visible,
+.rd-kpi.rd-kpi-acao:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.rd-kpi.rd-kpi-filtro[aria-pressed='true'] {
+  border-color: var(--primary);
+  box-shadow:
+    0 0 0 1px var(--primary),
+    var(--rd-sh);
+  background: color-mix(in srgb, var(--primary) 8%, var(--rd-glass));
+}
+
+.rd-kpi-filtro .rd-kt small,
+.rd-kpi-acao .rd-kt small {
+  white-space: normal;
+  line-height: 1.2;
+}
+
+@media (max-width: 640px) {
+  .rd-kpi.rd-kpi-filtro,
+  .rd-kpi.rd-kpi-acao {
+    min-height: 44px;
+  }
+}

@@ -5,7 +5,11 @@
 
 import { describe, it, expect } from 'vitest';
 import type { Gravacao } from '../tipos/gravacao.ts';
-import { gravacoesDoSistema, listarSistemasEnriquecidos } from './sistemas-servico.ts';
+import {
+  gravacoesDoSistema,
+  obterGravacoesDoSistema,
+  listarSistemasEnriquecidos,
+} from './sistemas-servico.ts';
 import { listarRegistrosGravacao } from './registros-gravacao-servico.ts';
 
 function gravacao(id: string, source: string, systems: string[] = []): Gravacao {
@@ -68,5 +72,18 @@ describe('listarSistemasEnriquecidos: totalGravacoes', () => {
       'acesso-remoto': [],
     });
     sistemas.forEach((s) => expect(s.totalGravacoes).toBe(s.gravacoes.length));
+  });
+});
+
+describe('obterGravacoesDoSistema', () => {
+  it('devolve o nome e as gravações do sistema, iguais às de "Gravação relacionada"', async () => {
+    const r = await obterGravacoesDoSistema('whatsapp');
+    expect(r?.nome).toBe('WhatsApp Web');
+    expect(r?.gravacoes.map((g) => g.id)).toEqual(['celula-zamp-2026-11-03']);
+  });
+
+  it('sistema sem gravação vem vazio e id desconhecido vem undefined', async () => {
+    expect((await obterGravacoesDoSistema('storepulse'))?.gravacoes).toEqual([]);
+    expect(await obterGravacoesDoSistema('nao-existe')).toBeUndefined();
   });
 });

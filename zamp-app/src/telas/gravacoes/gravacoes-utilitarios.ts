@@ -51,3 +51,6 @@ export function gravacaoCombinaComFiltro(
   if (filtro === 'procedimentos') return procedimentos > 0;
   return true;
 }
+
+/** Parâmetro de URL do filtro por sistema (?sistema=<id>), vindo do detalhe de Sistemas. */
+export const PARAM_SISTEMA_GRAVACOES = 'sistema';

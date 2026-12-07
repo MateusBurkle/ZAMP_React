@@ -264,15 +264,20 @@ describe('Sistemas: indicadores clicáveis (detalhe)', () => {
     expect(document.querySelectorAll('details.fl-flow')).toHaveLength(total);
   });
 
-  it('"Gravações" destaca a seção de gravações e "Procedimentos" limpa o filtro', async () => {
-    const usuario = userEvent.setup();
+  it('"Gravações" é um link que leva a /gravacoes filtrado pelo sistema', async () => {
     renderizar('/sistemas?sis=soma');
     await screen.findByRole('heading', { level: 1, name: 'SOMA' });
-    await usuario.click(kpi('Gravações'));
-    expect(kpi('Gravações').getAttribute('aria-pressed')).toBe('true');
-    expect(document.querySelector('.rd-box.sy-destaque')).toBeTruthy();
+    const link = screen.getByRole('link', { name: /Ver gravações deste sistema: Gravações, 2/ });
+    expect(link.getAttribute('href')).toBe('/gravacoes?sistema=soma');
+    expect(link.classList.contains('rd-kpi-filtro')).toBe(true);
+  });
+
+  it('"Procedimentos" limpa o filtro de fluxos', async () => {
+    const usuario = userEvent.setup();
+    renderizar('/sistemas?sis=soma&dk=pend');
+    await screen.findByRole('heading', { level: 1, name: 'SOMA' });
+    expect(kpi('Passos a confirmar').getAttribute('aria-pressed')).toBe('true');
     await usuario.click(kpi('Procedimentos'));
-    expect(document.querySelector('.rd-box.sy-destaque')).toBeNull();
-    expect(kpi('Gravações').getAttribute('aria-pressed')).toBe('false');
+    expect(kpi('Passos a confirmar').getAttribute('aria-pressed')).toBe('false');
   });
 });

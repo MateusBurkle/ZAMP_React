@@ -80,6 +80,24 @@ export function gravacoesDoSistema(
 }
 
 /**
+ * Gravações de um sistema pelo id (mesma relação de "Gravação relacionada").
+ * Id desconhecido devolve undefined (a tela ignora o filtro).
+ */
+export async function obterGravacoesDoSistema(
+  id: string,
+): Promise<{ id: string; nome: string; gravacoes: Gravacao[] } | undefined> {
+  const sistema = (sistemasData as Sistema[]).find((s) => s.id === id);
+  if (!sistema) return undefined;
+  const gravacoes = await listarGravacoes();
+  const registros = listarRegistrosGravacao(obterTodosProcedimentos());
+  return {
+    id: sistema.id,
+    nome: sistema.name,
+    gravacoes: gravacoesDoSistema(id, registros, gravacoes),
+  };
+}
+
+/**
  * Lista todos os sistemas disponíveis.
  * @returns Promise<Sistema[]> Array de sistemas
  */

@@ -1,43 +1,8 @@
 /*
  * Tela Sistemas: o visual vem de css/style.css (via estilos/global.css).
- * Só o necessário para indicadores que funcionam como filtro (botões).
+ * Os indicadores clicáveis (.rd-kpi-filtro) ficam em estilos/indicadores.css.
  */
-.rd-kpi.rd-kpi-filtro {
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.rd-kpi.rd-kpi-filtro:hover {
-  border-color: var(--primary);
-}
-.rd-kpi.rd-kpi-filtro:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-.rd-kpi.rd-kpi-filtro[aria-pressed='true'] {
-  border-color: var(--primary);
-  box-shadow:
-    0 0 0 1px var(--primary),
-    var(--rd-sh);
-  background: color-mix(in srgb, var(--primary) 8%, var(--rd-glass));
-}
-.rd-kpi-filtro .rd-kt small {
-  white-space: normal;
-  line-height: 1.2;
-}
-.rd-box.sy-destaque {
-  border-color: var(--primary);
-}
-.rd-box:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
 @media (max-width: 640px) {
-  .rd-kpi.rd-kpi-filtro {
-    min-height: 44px;
-  }
   .sy-pg .btn3.sm,
   .sy-pg .bk4,
   .sy-pg .lnk4 {

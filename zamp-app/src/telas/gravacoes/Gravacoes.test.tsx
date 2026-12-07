@@ -245,3 +245,49 @@ describe('formatarDataGravacao', () => {
     expect(formatarDataGravacao('2026-01-02')).toBe('02/01/2026');
   });
 });
+
+describe('Gravações: filtro por sistema (?sistema=)', () => {
+  it('lista só as gravações do sistema, com a barra e "Limpar filtro"', async () => {
+    const usuario = userEvent.setup();
+    renderizar('/gravacoes?sistema=soma');
+    const itens = within(await lista()).getAllByRole('listitem');
+    expect(itens).toHaveLength(2);
+    expect(screen.getByRole('status').textContent).toBe('2 de 2 gravações do sistema SOMA');
+    await usuario.click(screen.getByRole('button', { name: 'Limpar filtro' }));
+    expect(within(await lista()).getAllByRole('listitem')).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: 'Limpar filtro' })).toBeNull();
+  });
+
+  it('combina com ?filtro= (aria-pressed, estado vazio) e limpa os dois de uma vez', async () => {
+    const usuario = userEvent.setup();
+    renderizar('/gravacoes?sistema=soma&filtro=legenda');
+    expect(
+      await screen.findByText('Nenhuma gravação do sistema SOMA com legenda.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status').textContent).toBe(
+      '0 de 2 gravações do sistema SOMA com legenda',
+    );
+    const kpi = screen.getByRole('button', { name: /Com legenda/ });
+    expect(kpi.getAttribute('aria-pressed')).toBe('true');
+    await usuario.click(screen.getByRole('button', { name: 'Limpar filtro' }));
+    expect(within(await lista()).getAllByRole('listitem')).toHaveLength(4);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('mostra o estado vazio quando o sistema não tem gravações', async () => {
+    renderizar('/gravacoes?sistema=storepulse');
+    expect(
+      await screen.findByText('Nenhuma gravação do sistema StorePulse3S (3S Checkout).'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status').textContent).toBe(
+      '0 de 0 gravações do sistema StorePulse3S (3S Checkout)',
+    );
+    expect(screen.queryByRole('list', { name: 'Lista de gravações' })).toBeNull();
+  });
+
+  it('ignora um sistema inválido', async () => {
+    renderizar('/gravacoes?sistema=nao-existe');
+    expect(within(await lista()).getAllByRole('listitem')).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: 'Limpar filtro' })).toBeNull();
+  });
+});

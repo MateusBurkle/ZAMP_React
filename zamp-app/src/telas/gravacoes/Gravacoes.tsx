@@ -18,10 +18,12 @@ import {
   indicadoresGravacoes,
   listarGravacoes,
 } from '../../servicos/gravacoes-servico.ts';
+import { obterGravacoesDoSistema } from '../../servicos/sistemas-servico.ts';
 import CartaoGravacao from './CartaoGravacao.tsx';
 import KpisGravacoes from './KpisGravacoes.tsx';
 import {
   PARAM_FILTRO_GRAVACOES,
+  PARAM_SISTEMA_GRAVACOES,
   gravacaoCombinaComFiltro,
   lerFiltroGravacoes,
 } from './gravacoes-utilitarios.ts';
@@ -56,13 +58,48 @@ function Gravacoes() {
     );
   };
 
+  // ?sistema=<id>: só as gravações do sistema. Id desconhecido é ignorado.
+  const sistemaParam = searchParams.get(PARAM_SISTEMA_GRAVACOES) ?? '';
+  const [resolvido, setResolvido] = useState<{
+    param: string;
+    sistema: { nome: string; ids: string[] } | null;
+  } | null>(null);
+  useEffect(() => {
+    let ativo = true;
+    if (!sistemaParam) return;
+    const concluir = (sistema: { nome: string; ids: string[] } | null) => {
+      if (ativo) setResolvido({ param: sistemaParam, sistema });
+    };
+    obterGravacoesDoSistema(sistemaParam)
+      .then((r) => concluir(r ? { nome: r.nome, ids: r.gravacoes.map((g) => g.id) } : null))
+      .catch(() => concluir(null));
+    return () => {
+      ativo = false;
+    };
+  }, [sistemaParam]);
+  const sistemaPronto = !sistemaParam || resolvido?.param === sistemaParam;
+  const sistema = sistemaParam && sistemaPronto ? (resolvido?.sistema ?? null) : null;
+  const limparTudo = () => {
+    setSearchParams(
+      (atuais) => {
+        const proximos = new URLSearchParams(atuais);
+        proximos.delete(PARAM_SISTEMA_GRAVACOES);
+        proximos.delete(PARAM_FILTRO_GRAVACOES);
+        return proximos;
+      },
+      { replace: true },
+    );
+  };
+
   const itens = useMemo(
     () =>
-      gravacoes.map((g) => ({
-        g,
-        procedimentos: contarProcedimentosDaGravacao(g.id, undefined, gravacoes),
-      })),
-    [gravacoes],
+      gravacoes
+        .filter((g) => !sistema || sistema.ids.includes(g.id))
+        .map((g) => ({
+          g,
+          procedimentos: contarProcedimentosDaGravacao(g.id, undefined, gravacoes),
+        })),
+    [gravacoes, sistema],
   );
   const visiveis = itens.filter((i) => gravacaoCombinaComFiltro(i.g, i.procedimentos, filtro));
   const gravacoesPorFiltro = {
@@ -105,7 +142,7 @@ function Gravacoes() {
         </div>
       </header>
 
-      {estado === 'carregando' && (
+      {(estado === 'carregando' || (estado === 'sucesso' && !sistemaPronto)) && (
         <p className="cap3" role="status">
           Carregando gravações…
         </p>
@@ -117,7 +154,7 @@ function Gravacoes() {
         </p>
       )}
 
-      {estado === 'sucesso' && (
+      {estado === 'sucesso' && sistemaPronto && (
         <>
           <KpisGravacoes
             indicadores={indicadoresGravacoes(gravacoes)}
@@ -126,12 +163,14 @@ function Gravacoes() {
             aoAlternar={(f) => definirFiltro(filtro === f ? '' : f)}
             aoLimpar={() => definirFiltro('')}
           />
-          {filtro && (
+          {(filtro || sistema) && (
             <div className="list-bar">
               <p role="status">
-                {visiveis.length} de {gravacoes.length} gravações {NOMES_FILTRO[filtro]}
+                {visiveis.length} de {itens.length} gravações
+                {sistema ? ` do sistema ${sistema.nome}` : ''}
+                {filtro ? ` ${NOMES_FILTRO[filtro]}` : ''}
               </p>
-              <button type="button" className="btn3" onClick={() => definirFiltro('')}>
+              <button type="button" className="btn3" onClick={limparTudo}>
                 Limpar filtro
               </button>
             </div>
@@ -146,7 +185,9 @@ function Gravacoes() {
             </ul>
           ) : (
             <p className="empty4">
-              Nenhuma gravação {NOMES_FILTRO[filtro as Exclude<FiltroGravacoes, ''>]}.
+              Nenhuma gravação
+              {sistema ? ` do sistema ${sistema.nome}` : ''}
+              {filtro ? ` ${NOMES_FILTRO[filtro]}` : ''}.
             </p>
           )}
         </>
