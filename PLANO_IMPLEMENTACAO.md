@@ -7,25 +7,25 @@
 
 Nota: o nome do branch diz "fase-3", mas as subfases são 2.x; a "Fase 3" do plano geral (dados e serviços) já foi feita junto com as telas.
 
-Histórico: `docs/historico_fase4.md` (detalhe completo da fase 4 e das sessões de 07/12/2026) e `docs/historico_plano.md` (commits por tela, resumos de sessão, critérios de aceite e contagens antigas). O orquestrador lê só este plano e abre os históricos quando precisar do detalhe de algo já feito.
+Histórico: `docs/historico_fase4.md` (detalhe completo da fase 4, das sessões de 07/12/2026 e da limpeza deste plano em 08/12/2026) e `docs/historico_plano.md` (commits por tela, resumos de sessão, critérios de aceite e contagens antigas). O orquestrador lê só este plano e abre os históricos quando precisar do detalhe de algo já feito.
 
 ---
 
 ## 🎯 Visão geral
 
-| Subfase  | Status                                                                                                       | Telas                                               |
-| -------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| **2.1**  | ✅ Concluída                                                                                                 | Biblioteca e Detalhe                                |
-| **2.2**  | ✅ Concluída                                                                                                 | Mapa de lojas e Implantações                        |
-| **2.3**  | 🟡 Parcial: Início e Sistemas validados pelo usuário em 04/12/2026; Mapa visual ADIADO                       | Início, Sistemas e Mapa visual                      |
-| **2.4**  | 🟡 Implementada em 04/12/2026; validação manual pendente                                                     | Demandas e Guia de uso                              |
-| **2.5**  | ✅ Concluída em 04/12/2026; validação manual pendente                                                        | Implantações: ajustes estéticos e de acessibilidade |
-| **2.6**  | ✅ Concluída em 05/12/2026                                                                                   | Biblioteca                                          |
-| **2.6b** | 🟡 Implementada em 05/12/2026; validação manual pendente; T6 depende de back-end                             | Novo procedimento (`/cadastro`)                     |
-| **2.7**  | ❌ Adiada por decisão do usuário (junto com o back-end)                                                      | Vídeos pelo OneDrive                                |
-| **2.8**  | ✅ Gravações e Dados e papéis concluídas em 07/12/2026 (Dados igual ao protótipo); validação manual pendente | Dados e papéis e Gravações                          |
-| **2.9**  | ❌ Pendente (aguarda back-end/Supabase)                                                                      | Login                                               |
-| **5**    | ❌ Pendente (registrada em 08/12/2026; ver "Fase 5")                                                         | Novas funcionalidades operacionais (5.1 a 5.9)      |
+| Subfase       | Tela                                           | Status                                                                            |
+| ------------- | ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| **2.1 e 2.6** | Biblioteca e Detalhe                           | ✅ Concluída (2.1; refeita na 2.6 em 05/12/2026)                                  |
+| **2.2 e 2.5** | Mapa de lojas e Implantações                   | ✅ Concluída (ajustes da 2.5 em 04/12/2026); validação manual pendente            |
+| **2.3**       | Início, Sistemas e Mapa visual                 | 🟡 Início e Sistemas validados em 04/12/2026; Mapa visual ADIADO                  |
+| **2.4**       | Demandas e Guia de uso                         | 🟡 Implementada em 04/12/2026; validação manual pendente                          |
+| **2.6b**      | Novo procedimento (`/cadastro`)                | 🟡 Implementada em 05/12/2026; validação manual pendente; T6 depende de back-end  |
+| **2.7**       | Vídeos pelo OneDrive                           | ❌ Adiada (junto com o back-end)                                                  |
+| **2.8**       | Dados e papéis e Gravações                     | ✅ Concluídas em 07/12/2026 (Dados igual ao protótipo); validação manual pendente |
+| **2.9**       | Login                                          | ❌ Pendente (aguarda back-end/Supabase)                                           |
+| **5**         | Novas funcionalidades operacionais (5.1 a 5.9) | ❌ Pendente (registrada em 08/12/2026; ver "Fase 5")                              |
+
+Versão anterior da tabela em `docs/historico_fase4.md`.
 
 ---
 
@@ -35,9 +35,7 @@ Histórico: `docs/historico_fase4.md` (detalhe completo da fase 4 e das sessões
 - **Fase 4 (redesign e padronização de ícones, só no conteúdo das páginas; nunca no menu lateral, na barra superior, no nome do sistema nem no layout):** concluída para Mapa de lojas, Implantações, Demandas, Biblioteca e Início, e contraste das insígnias de sistema, tudo validado pelo visual-validator (1440 a 390, claro e escuro). O que mudou em cada tela, as decisões aprovadas e as medições estão em `docs/historico_fase4.md`.
 - **Padrão visual aprovado:** ícones de traço 1,8px (`componentes/Icone.tsx`, tamanhos 16/18/20 via prop `tamanho`), um ícone por conceito, caixa de ícone de 36px com fundo suave e ícone de 20px, cabeçalho com eyebrow sem quadrado de ícone, KPIs clicáveis como filtro (`src/estilos/indicadores.css`), alvos de 44px só ≤700px ou em toque, cores de insígnia em `src/estilos/global.css` (o `css/style.css` não é movido nem alterado, decisão do usuário).
 - **Fluxo de trabalho (decisão do usuário):** o visual-validator mede e aponta primeiro, o frontend corrige só o que foi apontado, o validador confere, e só então o commit. Próximo passo combinado: protocolo HORSE, que o usuário vai explicar.
-- **Quando consultar o histórico:** se precisar saber como ou por que algo foi feito, valores medidos, commits ou pendências detalhadas por tela, leia `docs/historico_fase4.md` (fase 4 e sessões de 07/12/2026) e, para o que veio antes, `docs/historico_plano.md`.
-- **Pendências principais:** validação manual do usuário (Sistemas, Gravações, Dados e papéis, Mapa, Implantações, Demandas, Biblioteca, Início); texto branco sobre o roxo do tema escuro (#8B7DFF, 3,24:1) em botões primários do detalhe do procedimento e em `.gv-ass`; formulário de cadastro e exclusão de loja do Mapa (redesenho adiado); estados de carregamento e erro de Implantações; CSS de caixa de ícone repetido entre telas (extrair).
-- **Adiado por decisão do usuário:** Mapa visual (até existir desenho ou protótipo), Vídeos pelo OneDrive e back-end.
+- **Pendências principais:** ver "Pendências e decisões em aberto" (validação manual, roxo #8B7DFF 3,24:1 em botões primários do detalhe e em `.gv-ass`, formulário e exclusão de loja do Mapa, estados de carregamento e erro de Implantações, CSS de caixa de ícone repetido).
 
 ### Decisões vigentes
 
@@ -54,51 +52,46 @@ Histórico: `docs/historico_fase4.md` (detalhe completo da fase 4 e das sessões
 
 ## ✅ Subfases concluídas
 
-- **Biblioteca (`/biblioteca`) e Detalhe (`/biblioteca/:id`), 2.1:** entregues com `14460c6` e `9b559ca`; refeitas na 2.6 (05/12/2026) com Favoritos e Recentes; validadas pelo usuário.
-- **Mapa de lojas (`/mapa`) e Implantações (`/implantacoes`), 2.2 (03 e 04/12/2026):** commits `c8b1b43`, `e46376a` (cadastro, edição e exclusão de lojas) e `d722886` a `ab02069` (Implantações). Os ajustes da 2.5 (04/12/2026, 9 de 9 itens) foram validados pelo visual-validator; validação manual pendente.
-- **Sistemas (`/sistemas`) e Início (`/`), 2.3:** validados pelo usuário em 04/12/2026 (`54c6abf` e `03b12bd`). Em 07/12/2026 ganharam gravações relacionadas (`88ba146`), cartões clicáveis no Início (`ae92282`) e KPIs clicáveis em Sistemas.
-- **Demandas (`/demandas`) e Guia de uso (`/ajuda`), 2.4 (04/12/2026):** implementadas; validação manual pendente.
-- **Novo procedimento (`/cadastro`), 2.6b (05/12/2026):** ponto de partida, editor, rascunho automático, salvar e edição (T1 a T5b), integrado à Biblioteca e ao Detalhe; validação manual pendente.
-- **Gravações (`/gravacoes`, `/gravacoes/:id`), 2.8a (07/12/2026):** lista, detalhe com capítulos e painel de transcrição (`d6f850f`, `e6dd2e4`, `8df0a05`), com indicadores clicáveis.
-- **Barra "Seções da Biblioteca" (G6, 07/12/2026, `78269af`):** aparece em `/biblioteca`, `/sistemas`, `/gravacoes` e `/dados`, inclusive nos detalhes; contadores 33, 10, 4 e 17; "Mapa visual" fica fora; aprovada pelo visual-validator, inclusive a rolagem a 390 e 320px.
+Commits por tela: `docs/historico_fase4.md`.
+
+- **Biblioteca e Detalhe (2.1, 2.6):** refeitas em 05/12/2026 com Favoritos e Recentes; validadas pelo usuário.
+- **Mapa e Implantações (2.2, 2.5):** 03 e 04/12/2026; ajustes da 2.5 (9 de 9) validados pelo visual-validator; validação manual pendente.
+- **Sistemas e Início (2.3):** validados pelo usuário em 04/12/2026; em 07/12/2026, gravações relacionadas, cartões e KPIs clicáveis.
+- **Demandas e Guia de uso (2.4):** 04/12/2026; validação manual pendente.
+- **Novo procedimento (2.6b, `/cadastro`):** 05/12/2026; T1 a T5b integrados à Biblioteca e ao Detalhe; validação manual pendente.
+- **Gravações (2.8a):** 07/12/2026; lista, detalhe com capítulos e transcrição, indicadores clicáveis.
+- **Barra "Seções da Biblioteca" (G6, 07/12/2026):** em `/biblioteca`, `/sistemas`, `/gravacoes` e `/dados` (inclusive detalhes); contadores 33, 10, 4 e 17; "Mapa visual" fora; aprovada, inclusive a rolagem a 390 e 320px.
 
 ---
 
 ## ⏳ Subfases pendentes
 
 - **2.7 Vídeos pelo OneDrive:** adiada por decisão do usuário (junto com o back-end); escopo a definir.
-- **Mapa visual:** adiado por decisão do usuário até existir desenho ou protótipo; sem escolha de biblioteca.
-- **2.9 Login (`/entrar`, UI provisória):** referência `referencia/telas/login.js`; Supabase só na fase de back-end.
+- **Mapa visual (`/mapa-visual`):** adiado até existir desenho ou protótipo (não há em `telas_zamp/` nem `referencia/telas/mapa-visual.js`); sem escolha de biblioteca antes.
+- **2.9 Login (`/entrar`, UI provisória):** referência `referencia/telas/login.js`; manter a UI provisória até a fase de back-end (Supabase não configurado).
 
 ---
 
 ## 🆕 Fase 5: Novas funcionalidades operacionais
 
-**Origem:** reunião de 03/12/2026 e planilha da operação. **Registrada em:** 08/12/2026. Nada foi implementado; todos os itens estão pendentes.
+**Origem:** reunião de 03/12/2026 e planilha da operação. **Registrada em:** 08/12/2026. Nada foi implementado; todos os itens estão pendentes (⏳). Dependências de 5.5 a 5.9 aprovadas pelo usuário em 08/12/2026 (marca ✔ abaixo).
 
 ### Prioridade alta
 
-| Id  | Item                                                      | Dependência | Status      |
-| --- | --------------------------------------------------------- | ----------- | ----------- |
-| 5.1 | **Ficha da loja** (tela nova, rota sugerida `/lojas/:id`) | nenhuma     | ⏳ Pendente |
-| 5.2 | **Checklist de abertura**                                 | 5.1         | ⏳ Pendente |
-| 5.3 | **Painel HORSE** (tela nova)                              | 5.2         | ⏳ Pendente |
-| 5.4 | **Agenda de fornecedores** (tela nova)                    | 5.1         | ⏳ Pendente |
-
-- **5.1 Ficha da loja:**
+- **5.1 Ficha da loja** (tela nova, rota sugerida `/lojas/:id`). Dependência: nenhuma. Status: ⏳ Pendente.
   - Dados: marca, número da loja, cidade, UF, tipo de projeto (abertura, reimagem, reforma, realocação, desmobilização), data de inauguração e montadora.
   - Vários chamados por loja, cada um ligado a um item, com número e data.
   - Checklist, fornecedores e procedimentos relacionados.
-- **5.2 Checklist de abertura:**
+- **5.2 Checklist de abertura.** Dependência: 5.1. Status: ⏳ Pendente.
   - Modelo por marca, gerado no cadastro da loja.
   - Situações: pendente, solicitado, concluído, não necessário.
   - Itens: e-mail da loja, documento do ambiente, IP, ID SiTef, links, separação de equipamentos, celular, notebook e impressora (Simpress).
   - Prazos e dependências (ex.: HORSE aguardando ID SiTef).
-- **5.3 Painel HORSE:**
+- **5.3 Painel HORSE** (tela nova). Dependência: 5.2. Status: ⏳ Pendente.
   - Lojas por situação: aguardando dados, pronta para envio, enviada.
   - Mostra o que falta em cada loja e o prazo de envio.
   - Considera o documento de cada marca, conforme os procedimentos.
-- **5.4 Agenda de fornecedores:**
+- **5.4 Agenda de fornecedores** (tela nova). Dependência: 5.1. Status: ⏳ Pendente.
   - Visão diária e semanal por fornecedor e montadora.
   - Situações: a agendar, agendado, concluído.
   - Datas informadas manualmente até a 5.6.
@@ -107,18 +100,16 @@ Histórico: `docs/historico_fase4.md` (detalhe completo da fase 4 e das sessões
 
 | Id  | Item                                                                                                                               | Dependência | Status      |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------- |
-| 5.5 | **"Hoje e amanhã" no Início:** inaugurações, agendamentos e prazos vencendo                                                        | 5.1 e 5.4   | ⏳ Pendente |
-| 5.6 | **Regras de prazo por fornecedor,** calculadas pela data de inauguração e editáveis                                                | 5.1 e 5.4   | ⏳ Pendente |
-| 5.7 | **Alertas no Mapa:** pendências por estado, clicáveis, com loja e chamado                                                          | 5.1         | ⏳ Pendente |
-| 5.8 | **Importação de planilha:** só colunas necessárias; ignora abas ocultas, credenciais e valores financeiros; prévia antes de gravar | 5.1         | ⏳ Pendente |
+| 5.5 | **"Hoje e amanhã" no Início:** inaugurações, agendamentos e prazos vencendo                                                        | 5.1 e 5.4 ✔ | ⏳ Pendente |
+| 5.6 | **Regras de prazo por fornecedor,** calculadas pela data de inauguração e editáveis                                                | 5.1 e 5.4 ✔ | ⏳ Pendente |
+| 5.7 | **Alertas no Mapa:** pendências por estado, clicáveis, com loja e chamado                                                          | 5.1 ✔       | ⏳ Pendente |
+| 5.8 | **Importação de planilha:** só colunas necessárias; ignora abas ocultas, credenciais e valores financeiros; prévia antes de gravar | 5.1 ✔       | ⏳ Pendente |
 
 ### Prioridade baixa
 
 | Id  | Item                                                                                                                              | Dependência | Status      |
 | --- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------- |
-| 5.9 | **Entrega da loja:** links das evidências, checklist dos parceiros e quem validou (exemplos com papel ou função, sem nomes reais) | 5.1 e 5.2   | ⏳ Pendente |
-
-As dependências de 5.5 a 5.9 foram aprovadas pelo usuário em 08/12/2026.
+| 5.9 | **Entrega da loja:** links das evidências, checklist dos parceiros e quem validou (exemplos com papel ou função, sem nomes reais) | 5.1 e 5.2 ✔ | ⏳ Pendente |
 
 ### Fluxo obrigatório de cada funcionalidade
 
@@ -164,11 +155,11 @@ Somente anotados; não executar sem ordem do usuário.
 - **Busca (Ctrl K):** encontrar loja por número ou chamado.
 - **Menu e rotas:** incluir as telas novas, após decisão (ver decisões em aberto).
 - **Guia de uso:** documentar as novas funcionalidades.
-- **Sugerido, exclusão de loja:** hoje apaga só as pendências (decisão vigente); passar a tratar também chamados, checklist e agenda da loja, com aviso antes de excluir.
-- **Sugerido, Início:** os KPIs e "Próximas inaugurações" devem usar a data de inauguração da ficha, evitando duas fontes da mesma data (relaciona-se a 5.5).
-- **Sugerido, Biblioteca e Detalhe:** mostrar, nos procedimentos, as lojas relacionadas e permitir abrir o procedimento a partir da ficha e do painel HORSE.
-- **Sugerido, Dados e papéis:** incluir os novos campos (chamado, tipo de projeto, situações do checklist) no inventário de dados, com a LGPD em vista.
-- **Sugerido, back-end:** listar os novos dados da Fase 5 em `docs/contrato_frontend_backend.md`; até lá, gravação no navegador por `src/servicos/`.
+- **Sugerido, exclusão de loja:** hoje apaga só as pendências (decisão vigente); passar a tratar também chamados, checklist e agenda, com aviso antes de excluir.
+- **Sugerido, Início:** KPIs e "Próximas inaugurações" usarem a data de inauguração da ficha (uma só fonte; relaciona-se a 5.5).
+- **Sugerido, Biblioteca e Detalhe:** mostrar as lojas relacionadas ao procedimento e abri-lo a partir da ficha e do painel HORSE.
+- **Sugerido, Dados e papéis:** incluir os novos campos (chamado, tipo de projeto, situações do checklist) no inventário, com a LGPD em vista.
+- **Sugerido, back-end:** listar os novos dados em `docs/contrato_frontend_backend.md`; até lá, gravação no navegador por `src/servicos/`.
 
 ---
 
@@ -176,23 +167,21 @@ Somente anotados; não executar sem ordem do usuário.
 
 ### Dados e papéis (2.8b)
 
-- Sem nó de destino na lista: `dados_campos.json` não tem `target`, então a coluna Destino do CSV sai vazia. Mostrar o destino exige enriquecer o JSON (ou o back-end).
+- Sem nó de destino na lista: `dados_campos.json` não tem `target`, então a coluna Destino do CSV sai vazia (exige enriquecer o JSON ou o back-end).
 - Alvos de 44px só até 700px ou em toque; rótulos `sr-only` extras ("Origem:", "Dado:", "Projeto:"); data do nome do CSV pelo relógio local.
 
 ### Implantações (2.5)
 
-- Mapa em faixa de largura total, com o ranking "Principais estados" ao lado; pipeline e próximas inaugurações lado a lado, empilhando até 1024px (item 7, a confirmar visualmente pelo usuário).
-- Mapa sem redimensionamento (alças, "Restaurar tamanho" e `mapa-tamanho-servico` removidos no redesign da fase 4; o histórico está em `docs/historico_plano.md`).
+- Layout redesenhado na fase 4 (mapa em tamanho cheio com ranking compacto, sem redimensionamento; alvos de 44px até 700px; selos de etapa sem override próprio); detalhe em `docs/historico_fase4.md`.
 - "Próximas inaugurações": só datas futuras, filtros ano/mês/dia, lista rolável, sem "Ver todas"; o dia fica em linha própria (evita corte a 390px).
 - "Exige atenção agora": faixa horizontal rolável, sem limite de 3 (opção A).
-- Selos de etapa claros escurecidos (#0A6AA3 e #0B6F6B) e demais textos escurecidos (V8) para chegar a 4,5:1. Alvos de 44px só até 640px (V2 recusado pelo usuário).
 - O total da rosca do pipeline segue o protótipo; o KPI "Em aberto" pode divergir.
 
 ### Biblioteca (2.6)
 
-- KPIs "Procedimentos", "Confirmados", "Com passos a confirmar" e "Em revisão" clicáveis (no protótipo são informativos); "Procedimentos" limpa também a aba, enquanto "Limpar filtros" mantém a aba (aprovado pelo usuário).
+- KPIs "Procedimentos", "Confirmados", "Com passos a confirmar" e "Em revisão" clicáveis (no protótipo são informativos); "Procedimentos" limpa também a aba, "Limpar filtros" mantém a aba (aprovado pelo usuário).
 - Favoritos e recentes por navegador, sem login (`zamp.procedimentos.favoritos.v1` e `zamp.procedimentos.recentes.v1`; limite de 12 recentes).
-- A Biblioteca lista os 33 procedimentos do catálogo (e os do time, da 2.6b).
+- Lista os 33 procedimentos do catálogo (e os do time, da 2.6b).
 
 ### Novo procedimento (2.6b)
 
@@ -200,7 +189,7 @@ Somente anotados; não executar sem ordem do usuário.
 - Alvos de 44px e fonte de 16px só até 640px; cabeçalho do passo em 3 linhas a 390px; rodapé "Status atual" oculto até 640px (regra do protótipo).
 - No editor, `.lbl3` e h1 "Novo procedimento" ("Editar procedimento" em edição), pois o protótipo não tem `header.h4x` ali.
 - "Descartar" em edição não apaga o rascunho guardado (o protótipo apaga). Data local em vez de UTC. Código `DEMO-NNN` = maior número usado + 1.
-- O botão primário do rodapé fica sozinho na segunda linha entre 801 e 909px com 4 botões; o item "N trecho(s) em [colchetes]" quebra em 2 linhas (métrica do webfont).
+- Quebras finas de rodapé e de "N trecho(s) em [colchetes]" (801 a 909px) por métrica do webfont: `docs/historico_fase4.md`.
 - KPIs "Confirmados" e "Com passos a confirmar" contam catálogo e time; sem vista nem aba "do time".
 - Mudança GLOBAL de comportamento: rolagem ao topo e foco em `#conteudo` a cada troca de rota, no `LayoutPrincipal`.
 
@@ -208,11 +197,7 @@ Somente anotados; não executar sem ordem do usuário.
 
 ## 🧭 Decisões D1 a D9 do Novo procedimento
 
-Todas aceitas como recomendadas; D5 segue o protótipo.
-
-- D1: rota única `/cadastro` com `?passo=` e `?aba=`. D2: "Começar novo" sem aba Upload/IA. D3: IA e upload adiados para o back-end (sem chave no navegador; risco de LGPD).
-- D4: sem vídeo de origem e sem minuto por passo. D5: salvar rascunho exige nome, sistema e título em todos os passos. D6: sem papéis, "Confirmado" e "Publicar"; id do time `time-<id>` e código `DEMO-NNN` crescente.
-- D7: diálogos acessíveis no lugar do toque duplo. D8: chaves versionadas `zamp.procedimentos.rascunho.v1` e `zamp.procedimentos.time.v1`, sem migrar as do protótipo. D9: sem `.rd-sub` e sem `.proto-badge`.
+Todas aceitas como recomendadas (D5 segue o protótipo): rota única `/cadastro` com `?passo=` e `?aba=`; sem aba Upload/IA, vídeo de origem, papéis, "Confirmado" e "Publicar"; IA e upload adiados para o back-end; diálogos acessíveis; chaves versionadas `.v1` de rascunho e time. Texto integral (D1 a D9) em `docs/historico_fase4.md`.
 
 ---
 
@@ -220,13 +205,9 @@ Todas aceitas como recomendadas; D5 segue o protótipo.
 
 Nenhuma bloqueia o próximo passo.
 
-### Validação manual do usuário (2.4, 2.5 e 2.6b)
+### Validação manual do usuário
 
-- **2.4, Demandas e Guia de uso:** Chrome e Firefox, temas claro e escuro, 390px; arrastar, select dentro do cartão no Firefox, Esc durante o arrasto, rolagem horizontal ao arrastar lista; o passeio rápido.
-- **2.5, Implantações:** layout do item 7 e tema escuro; lápis do "Pend" (item 8); arrasto e alças do mapa; foco visível no título da lista e barra de rolagem de "Exige atenção agora".
-- **2.6b, `/cadastro`:** o usuário ainda vai testar; conferir o `git diff` antes de commitar (o `prettier --write` rodou em arquivos já modificados).
-- **Início:** hover e foco do botão "Abrir" dos resultados da busca (azul no hover e no `:focus-visible`) só foram conferidos por leitura de CSS e testes.
-- **Sistemas, Gravações e Dados e papéis (07/12/2026):** validação manual do usuário.
+Telas: Sistemas, Gravações, Dados e papéis, Mapa, Implantações, Demandas, Biblioteca, Início, `/cadastro` e Guia de uso. Itens específicos: Chrome e Firefox, temas claro e escuro, 390px; arrastar em Demandas (select dentro do cartão no Firefox, Esc durante o arrasto, rolagem horizontal) e passeio rápido; Implantações (layout do item 7, lápis do "Pend", foco visível no título da lista); hover e foco do botão "Abrir" da busca do Início (só lidos em CSS e testes); em `/cadastro`, conferir o `git diff` antes de commitar (o `prettier --write` rodou em arquivos já modificados). Lista original por subfase em `docs/historico_fase4.md`.
 
 ### Sistemas
 
@@ -238,37 +219,26 @@ Nenhuma bloqueia o próximo passo.
 
 - Arrastar e soltar não funciona em toque (os botões de mover servem); sem reordenação de listas por teclado (opcional: botões "mover lista"; o protótipo também não tem).
 - Cartões de lista ou quadro arquivado ficam fora das consultas; não há função para listar ou restaurar arquivados.
-- Abertura automática do passeio rápido no primeiro acesso não migrada (depende de modo demonstração e login). Fundo inerte com Tab preso no passeio (divergência de acessibilidade).
+- Abertura automática do passeio no primeiro acesso não migrada (depende de modo demonstração e login). Fundo inerte com Tab preso no passeio (divergência de acessibilidade).
 - Textos do guia e do passeio citam coisas que não existem (botão "Ajuda" do menu, barra de abas e rascunho, Pendências e Cobertura, perfil de editor, Perfis e permissões); mantidos como no protótipo por decisão do usuário.
-- Passada do visual-validator em 04/12/2026 (Demandas reprovada, Guia e passeio parcial), com pendências de decisão do usuário: padding duplicado entre `.layout__pagina` (`LayoutPrincipal.css:253-257`) e `.pg3` (`css/style.css:184`), que deixa o conteúdo mais estreito que o protótipo (alta); células do Calendário sobrepostas a 390px em `.dm-cel` (alta); balão do passeio translúcido no tema escuro (`.tut-card`, alta); contraste de etiquetas, prazo, avatar, selo e `.gd-n` no escuro (média); alvos de toque menores que 44px, placeholder da busca, título do mês e primeira lista cortados a 390px (baixas). V1 e V4 foram corrigidos e revalidados (aprovado).
+- Da passada do visual-validator de 04/12/2026, seguem pendentes (ou a reconferir): contraste de etiquetas, prazo, avatar, selo e `.gd-n` no escuro (média; `.dm-prazo`, `.dm-av` e `.dm-ct` tratados), alvos de 44px no modal do cartão a 390px, fundo translúcido do modal no tema escuro, placeholder da busca, título do mês e primeira lista cortados a 390px (baixas). Resolvidos na fase 4 (padding duplicado, `.dm-cel` a 390px, `.tut-card` no escuro): `docs/historico_fase4.md`.
 - Avisos de React sobre `stroke-dasharray` e `stroke-dashoffset` no gráfico de rosca do Início. Observação O1 (anel roxo no ícone do calendário): não reproduzida.
 
 ### Gravações e barra "Seções da Biblioteca"
 
 - Nenhuma gravação tem transcript; o painel de transcrição (testado só com dados fictícios) não aparece.
-- Contraste no tema escuro de `.ch4 li.on` e do botão Assistir (mantido como no protótipo).
-- Alvos de toque menores que 44px na régua de capítulos, no "Abrir gravação" e nos itens da barra "Seções da Biblioteca" (iguais ao protótipo).
+- Contraste no tema escuro de `.ch4 li.on` e do botão Assistir (mantido como no protótipo; pendência real, junto com o roxo #8B7DFF).
+- Alvos de toque menores que 44px na régua de capítulos, no "Abrir gravação" e nos itens da barra "Seções da Biblioteca" (iguais ao protótipo; o celular foi corrigido em 07/12/2026, reconferir).
 - F-09 da decisão 0009 adicionada e pendente.
 
 ### Layout e acessibilidade mantidos como o protótipo
 
-- **Biblioteca (2.6, decisão de 05/12/2026):** V3 (anel de foco dos campos e da estrela, ~2,3:1 no claro); V4 (contraste das etiquetas de sistema, do selo "Confirmado" e da estrela favorita no claro); V6 (abas `role="tab"` sem setas); V7 (estado ativo do KPI distinto do hover só por anel de 1px); ícone `.rd-ki` de 42px contra 46px entre 768 e 1024px, pela regra global `zamp-app/src/telas/inicio/inicio.css:192-197` (restringir ao Início fica para depois).
-- **Novo procedimento (2.6b):** V4 (checklist com estado só por ícone ✓/!, sem texto alternativo); V5 (placeholder 3,42:1 no claro); ícone de play ao lado do código `DEMO-NNN` no cartão do time (parece vídeo).
-- **Implantações (2.5), observações sem decisão:** placeholder do campo "Nova pendência" truncado no celular; checkbox com input 18x18 (a área clicável de 44px é o rótulo); foco nos estados do SVG do mapa usa `path` (`componentes/MapaBrasil.css:74`), lido só no CSS; `letter-spacing` do h1 do cabeçalho (-0.035em contra -0.02em) e `margin` do subtítulo (8px contra 6px).
-- **Adiados (2.6):** "Mais filtros", "Exportar lista", "Gravação de dd/mm" e vídeo. Não verificados pelo validador: aba Recentes com itens reais e paginação de várias páginas dentro de um KPI.
-- **Adiados (2.2):** token de cor de erro em `tokens.css`; linha da loja apertada em celular; altura do select cerca de 4px maior que a da busca.
+Nenhum item foi dado como superado pela fase 4; todos seguem valendo (texto integral em `docs/historico_fase4.md`).
 
-### A 320px
-
-- `/biblioteca` rola 12px na horizontal por causa dos cartões `li.pc2`/`a.pc2-m`, que ficam com 300px de largura (regra responsável não localizada).
-- O menu fixo de baixo (`.menu__nav`/`.menu__rodape`) passa da largura da tela: "Implantações" aparece cortado e "Buscar" fica fora; não aumenta a largura da página; não se sabe se é intencional.
-
-### Observações
-
-- `main#conteudo` focado a cada troca de rota pode ser anunciado como região por leitor de tela (checar manualmente).
-- Alvos de 34 a 42px no menu lateral e na barra superior a 390px (layout compartilhado); chip "Demonstração / Dados só neste navegador" atrás de "Buscar em tudo" a 860px (layout compartilhado).
-- Não verificados: Firefox, WebKit, leitor de tela real e `prefers-reduced-motion`. Valores do toast (96, 112, 120, 136 e 200px) fixos no CSS.
-- "Em revisão" no time: regra futura `status==='em_revisao'` (`referencia/telas/biblioteca.js:120`).
+- **Biblioteca (2.6):** V3 (anel de foco ~2,3:1 no claro); V4 (contraste de etiquetas de sistema, selo "Confirmado" e estrela no claro); V6 (abas sem setas); V7 (KPI ativo distinto do hover só por anel de 1px); `.rd-ki` de 42px contra 46px entre 768 e 1024px (regra global `inicio.css:192-197`).
+- **Novo procedimento (2.6b):** V4 (checklist só por ícone ✓/!); V5 (placeholder 3,42:1 no claro); ícone de play ao lado de `DEMO-NNN` (parece vídeo).
+- **Implantações (2.5):** placeholder de "Nova pendência" truncado no celular; checkbox 18x18 (área de 44px é o rótulo); foco do SVG do mapa em `path` (`MapaBrasil.css:74`, só lido no CSS); `letter-spacing` do h1 e `margin` do subtítulo diferentes do protótipo.
+- **Adiados:** 2.6: "Mais filtros", "Exportar lista", "Gravação de dd/mm", vídeo (não verificados: aba Recentes com itens reais, paginação dentro de um KPI); 2.2: token de cor de erro, linha da loja apertada em celular, select ~4px maior que a busca.
 
 ### Dependem do back-end
 
@@ -276,15 +246,26 @@ Nenhuma bloqueia o próximo passo.
 - Destino dos dados em Dados e papéis (exige enriquecer o JSON ou o back-end).
 - Login e permissões (só editores gravam), papéis, "Publicar", versionamento e T6 (IA, upload e prévia do Novo procedimento).
 
+### A 320px
+
+- `/biblioteca` rola 12px na horizontal por causa dos cartões `li.pc2`/`a.pc2-m` (300px de largura; regra responsável não localizada).
+- O menu fixo de baixo (`.menu__nav`/`.menu__rodape`) passa da largura: "Implantações" cortado e "Buscar" fora; não aumenta a largura da página; não se sabe se é intencional.
+
+### Observações
+
+- `main#conteudo` focado a cada troca de rota pode ser anunciado como região por leitor de tela (checar manualmente).
+- Alvos de 34 a 42px no menu lateral e na barra superior a 390px; chip "Demonstração / Dados só neste navegador" atrás de "Buscar em tudo" a 860px (layout compartilhado).
+- Não verificados: Firefox, WebKit, leitor de tela real e `prefers-reduced-motion`. Valores do toast (96, 112, 120, 136 e 200px) fixos no CSS.
+- "Em revisão" no time: regra futura `status==='em_revisao'` (`referencia/telas/biblioteca.js:120`).
+
 ---
 
 ## 🚨 Bloqueadores abertos
 
-| Bloqueador                                                                                                                        | Subfase afetada                  | Próximo passo                                                                       |
-| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------- |
-| Mapa visual (`/mapa-visual`): ADIADO por decisão do usuário; sem protótipo em `telas_zamp/` nem `referencia/telas/mapa-visual.js` | 2.3                              | Retomar quando existir desenho ou protótipo (sem escolher biblioteca antes)         |
-| Login e permissões: Supabase não configurado                                                                                      | 2.9                              | Manter a UI provisória até a fase de back-end                                       |
-| Novo procedimento T6 e demais itens de back-end: API a confirmar no contrato                                                      | 2.6b (e Acesso Rápido do Início) | Tratar na fase de back-end (proposta de API em `docs/contrato_frontend_backend.md`) |
+| Bloqueador                                                                   | Subfase afetada                  | Próximo passo                                                                       |
+| ---------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------- |
+| Mapa visual e Login (Supabase)                                               | 2.3 e 2.9                        | Ver "Subfases pendentes"                                                            |
+| Novo procedimento T6 e demais itens de back-end: API a confirmar no contrato | 2.6b (e Acesso Rápido do Início) | Tratar na fase de back-end (proposta de API em `docs/contrato_frontend_backend.md`) |
 
 Bloqueadores resolvidos ficam só em `docs/historico_plano.md`.
 
@@ -304,6 +285,6 @@ Padrões de código, pastas, nomes e Git: `docs/diretrizes_desenvolvimento.md`.
 - **Plano geral da migração:** `docs/plano_migracao_react.md`
 - **Dados disponíveis:** `dados/mapa_dados.md`
 - **Protótipo para referência:** `backup/prototipo_v1_funcionando.html`
-- **Histórico da fase 4 e das sessões de 07/12/2026:** `docs/historico_fase4.md`
+- **Histórico da fase 4, das sessões de 07/12/2026 e da limpeza do plano:** `docs/historico_fase4.md`
 - **Histórico do plano (arquivo morto):** `docs/historico_plano.md`
 - **Decisões de arquitetura:** `docs/decisoes/`
