@@ -23,7 +23,7 @@ Histórico: `docs/historico_fase4.md` (detalhe completo da fase 4, das sessões 
 | **2.7**       | Vídeos pelo OneDrive                           | ❌ Adiada (junto com o back-end)                                                  |
 | **2.8**       | Dados e papéis e Gravações                     | ✅ Concluídas em 07/12/2026 (Dados igual ao protótipo); validação manual pendente |
 | **2.9**       | Login                                          | ❌ Pendente (aguarda back-end/Supabase)                                           |
-| **5**         | Novas funcionalidades operacionais (5.1 a 5.9) | ❌ Pendente (registrada em 08/12/2026; ver "Fase 5")                              |
+| **5**         | Novas funcionalidades operacionais (5.1 a 5.9) | 🟡 Em andamento (5.1 concluída; 5.2 em modelagem; ver "Fase 5")                   |
 
 Versão anterior da tabela em `docs/historico_fase4.md`.
 
@@ -31,7 +31,7 @@ Versão anterior da tabela em `docs/historico_fase4.md`.
 
 ## ▶️ Onde parei / como continuar
 
-- **Data:** 07/12/2026. **Branch de trabalho:** `feature/fase-4-ajustes-mapas` (tudo commitado e enviado). Suíte: 56 arquivos, 810 testes ok, 4 ignorados; tsc, eslint e prettier ok.
+- **Data:** 08/12/2026. **Branch de trabalho:** `feature/fase5-novas-telas`. Fase 5: 5.1 Ficha da loja concluída e enviada; 5.2 Checklist em modelagem no Figma (ver Fase 5). Suíte: 59 arquivos, 888 testes ok, 4 ignorados; tsc, eslint e prettier ok. A Fase 4 (branch `feature/fase-4-ajustes-mapas`) está concluída e enviada.
 - **Fase 4 (redesign e padronização de ícones, só no conteúdo das páginas; nunca no menu lateral, na barra superior, no nome do sistema nem no layout):** concluída para Mapa de lojas, Implantações, Demandas, Biblioteca e Início, e contraste das insígnias de sistema, tudo validado pelo visual-validator (1440 a 390, claro e escuro). O que mudou em cada tela, as decisões aprovadas e as medições estão em `docs/historico_fase4.md`.
 - **Padrão visual aprovado:** ícones de traço 1,8px (`componentes/Icone.tsx`, tamanhos 16/18/20 via prop `tamanho`), um ícone por conceito, caixa de ícone de 36px com fundo suave e ícone de 20px, cabeçalho com eyebrow sem quadrado de ícone, KPIs clicáveis como filtro (`src/estilos/indicadores.css`), alvos de 44px só ≤700px ou em toque, cores de insígnia em `src/estilos/global.css` (o `css/style.css` não é movido nem alterado, decisão do usuário).
 - **Fluxo de trabalho (decisão do usuário):** o visual-validator mede e aponta primeiro, o frontend corrige só o que foi apontado, o validador confere, e só então o commit. Próximo passo combinado: protocolo HORSE, que o usuário vai explicar.
@@ -78,12 +78,12 @@ Commits por tela: `docs/historico_fase4.md`.
 
 ### Prioridade alta
 
-- **5.1 Ficha da loja** (tela nova, rota `/lojas/:id`; sem item no menu, por causa da regra da Fase 4; acesso por link a partir do Mapa e de Implantações). Dependência: nenhuma. Status: 🟡 Modelagem APROVADA pelo usuário em 08/12/2026 (passo 4 do fluxo); implementação pendente.
+- **5.1 Ficha da loja** (tela nova, rota `/lojas/:id`; sem item no menu, por causa da regra da Fase 4; acesso por link a partir do Mapa e de Implantações). Dependência: nenhuma. Status: ✅ Concluída e aprovada pelo usuário em 08/12/2026 (modelagem, implementação, validação visual e manual); enviada na branch `feature/fase5-novas-telas` (commits `8398ce7` e `875d564`). Link "Abrir ficha" com ícone "+" em Mapa e Implantações. Cartões Procedimentos, Checklist e Fornecedores usam dados fictícios somente leitura até a 5.2 e a 5.4.
   - Figma: https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp (página "5.1 Ficha da loja"). Decisões aprovadas na subseção abaixo. Sem back-end; gravação no navegador por `src/servicos/`.
   - Dados: marca, número da loja, cidade, UF, tipo de projeto (abertura, reimagem, reforma, realocação, desmobilização), data de inauguração e montadora.
   - Vários chamados por loja, cada um ligado a um item, com número e data.
   - Checklist, fornecedores e procedimentos relacionados.
-- **5.2 Checklist de abertura.** Dependência: 5.1. Status: ⏳ Pendente.
+- **5.2 Checklist de abertura.** Dependência: 5.1 ✔. Status: 🟡 EM ANDAMENTO (início em 08/12/2026): decisões respondidas pelo usuário; designer-figma modelando (passo 2 do fluxo) em nova página "5.2 Checklist de abertura" do mesmo Figma (https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp); PNGs previstos em `/tmp/claude-0/s/449763990093/scratchpad/fase5-checklist/` (temporário). Próximos: validação (Modo B), aprovação do usuário, frontend, validação (Modo C), validação manual.
   - Modelo por marca, gerado no cadastro da loja.
   - Situações: pendente, solicitado, concluído, não necessário.
   - Itens: e-mail da loja, documento do ambiente, IP, ID SiTef, links, separação de equipamentos, celular, notebook e impressora (Simpress).
@@ -111,6 +111,17 @@ Commits por tela: `docs/historico_fase4.md`.
 | Id  | Item                                                                                                                              | Dependência | Status      |
 | --- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------- |
 | 5.9 | **Entrega da loja:** links das evidências, checklist dos parceiros e quem validou (exemplos com papel ou função, sem nomes reais) | 5.1 e 5.2 ✔ | ⏳ Pendente |
+
+### 5.2 Checklist de abertura: decisões aprovadas em 08/12/2026
+
+- Tela própria `/lojas/:id/checklist`, aberta pelo link "Ver checklist completo" do cartão da ficha, que vira resumo (contagens e próximos itens). Sem item no menu.
+- Modelo único com os 9 itens para todas as marcas e todos os tipos de projeto; cada item pode ser "Não necessário" por loja. Sem adicionar/remover itens, sem modelo por marca (regra da Subway não decidida) e sem edição de modelos.
+- Situações iguais às da ficha: pendente, solicitado, concluído, não necessário.
+- Prazo digitado à mão (opcional), com destaque de "vence em breve" e "vencido" e um "Prazo sugerido" de exemplo; o cálculo real pela inauguração fica para o 5.6 (prazo e-Deploy e validade do cronograma em aberto).
+- Dependências só informativas (ex.: "Aguardando: ID SiTef"), sem bloqueio. HORSE aparece só no painel 5.3.
+- Coexiste com as pendências de Implantações (sem alterá-las). Sem controle por papel agora: perfis e permissões serão tratados no back-end.
+- Observação curta por item (até 200 caracteres), com aviso para não registrar senhas, tokens ou dados pessoais. Histórico só com "Atualizado em DD/MM/AAAA".
+- Situação editada direto na linha; modal "Editar item" para prazo e observação. Não regera: só "Excluir checklist" com confirmação (avisa os chamados ligados). Chamados continuam exigindo checklist gerado.
 
 ### 5.1 Ficha da loja: decisões aprovadas em 08/12/2026
 
