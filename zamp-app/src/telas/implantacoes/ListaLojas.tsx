@@ -225,7 +225,7 @@ export function ListaLojas({
       aria-label={`Abrir ficha de ${l.nome}`}
       title="Abrir ficha"
     >
-      <Icone name="arrow" tamanho={18} />
+      <Icone name="plus" tamanho={18} />
     </Link>
   );
 

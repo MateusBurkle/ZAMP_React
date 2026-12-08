@@ -165,7 +165,7 @@ export function CardsAtencao({
               aria-label={`Abrir ficha de ${loja.nome}`}
             >
               Abrir ficha
-              <Icone name="arrow" tamanho={16} />
+              <Icone name="plus" tamanho={16} />
             </Link>
           </div>
         ))}

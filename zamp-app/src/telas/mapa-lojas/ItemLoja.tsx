@@ -45,7 +45,7 @@ export function ItemLoja({ loja, extra = false, onEditar, onExcluir }: ItemLojaP
           aria-label={`Abrir ficha de ${loja.nome}`}
           title="Abrir ficha"
         >
-          <Icone name="arrow" tamanho={16} />
+          <Icone name="plus" tamanho={16} />
         </Link>
         <button
           type="button"
