@@ -446,7 +446,11 @@
 /* ---------- Estado vazio ---------- */
 
 .ck-tela .ficha-vazio {
-  padding: var(--espaco-6) var(--espaco-2);
+  padding: var(--espaco-5) var(--espaco-2);
+}
+
+.ck-tela .ficha-vazio__titulo {
+  font-size: 16px;
 }
 
 .ck-tela .ficha-vazio__texto {
@@ -459,8 +463,32 @@
 }
 
 @media (max-width: 640px) {
+  .ck-tela .ficha-vazio {
+    padding-inline: 0;
+  }
+
   .ck-tela .ficha-vazio .ficha-botao {
     width: 100%;
+  }
+}
+
+/* ---------- Esqueleto ---------- */
+
+.ck-tela .ficha-esq--bloco {
+  height: 56px;
+}
+
+.ck-tela .ficha-esq--titulo {
+  width: 260px;
+}
+
+@media (max-width: 640px) {
+  .ck-tela .ficha-esq--bloco {
+    height: 72px;
+  }
+
+  .ck-tela .ficha-esq--titulo {
+    width: min(260px, 100%);
   }
 }
 
