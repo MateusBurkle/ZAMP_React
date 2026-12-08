@@ -2,6 +2,8 @@
 
 import Icone, { type NomeIcone } from '../../componentes/Icone.tsx';
 import type { ItemChecklist, FornecedorDaLoja } from '../../tipos/ficha-loja.ts';
+import { calcularIndicadores } from '../../utilitarios/checklist-regras.ts';
+import { hojeISOLocal } from '../../utilitarios/data-iso.ts';
 import { diasAte, formatarData } from '../implantacoes/implantacoes-utilitarios.ts';
 import { valorKpiInauguracao } from './ficha-loja-utilitarios.ts';
 
@@ -29,7 +31,8 @@ export function KpisFicha({
   fornecedores,
   hoje,
 }: KpisFichaProps) {
-  const concluidos = checklist.filter((i) => i.situacao === 'concluido').length;
+  // Mesma regra do checklist (5.2): conta só itens aplicáveis, sem "Não necessário"
+  const { concluidos, total: aplicaveis } = calcularIndicadores(checklist, hoje ?? hojeISOLocal());
   const agendados = fornecedores.filter(
     (f) => f.situacao === 'agendado' || f.situacao === 'concluido',
   ).length;
@@ -54,7 +57,7 @@ export function KpisFicha({
       icone: 'clipboard-check',
       tom: 'verde',
       rotulo: 'Checklist',
-      valor: checklist.length > 0 ? `${concluidos} de ${checklist.length}` : '—',
+      valor: checklist.length > 0 ? `${concluidos} de ${aplicaveis}` : '—',
       detalhe: checklist.length > 0 ? 'itens concluídos' : 'não gerado',
     },
     {

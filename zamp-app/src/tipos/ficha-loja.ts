@@ -1,7 +1,7 @@
 /**
- * Tipos dos cartões da ficha da loja que ainda dependem de outras subfases (5.2 e 5.4):
- * checklist de abertura, fornecedores e procedimentos relacionados.
- * Por ora são dados de exemplo somente leitura (ver servicos/ficha-exemplos-servico.ts).
+ * Tipos dos cartões da ficha da loja: checklist de abertura (5.2, serviço de checklist),
+ * fornecedores e procedimentos relacionados (dados de exemplo somente leitura, ver
+ * servicos/ficha-exemplos-servico.ts; a 5.4 substitui os dois últimos).
  */
 
 import type { Rotulo } from './loja.ts';
@@ -14,6 +14,14 @@ export interface ItemChecklist {
   id: string;
   titulo: string;
   situacao: SituacaoChecklist;
+  /** Prazo opcional digitado à mão, no formato AAAA-MM-DD; ausente = sem prazo */
+  prazo?: string;
+  /** Observação curta (até 200 caracteres); ausente = sem observação */
+  observacao?: string;
+  /** Data da última alteração (AAAA-MM-DD): único histórico do item */
+  atualizado_em?: string;
+  /** Id do item do qual este depende (só informativo, não bloqueia) */
+  depende_de?: string;
 }
 
 export interface FornecedorDaLoja {

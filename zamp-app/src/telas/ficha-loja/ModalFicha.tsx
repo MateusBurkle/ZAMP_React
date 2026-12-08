@@ -18,6 +18,8 @@ interface ModalFichaProps {
   titulo: ReactNode;
   subtitulo?: string;
   alerta?: boolean;
+  /** Classe extra no diálogo (escopo de estilos de uma tela; o portal fica fora dela) */
+  classe?: string;
   /** Seletor do elemento que recebe o foco ao abrir */
   focoInicial: string;
   /** Elemento que recebe o foco se o que abriu o diálogo deixou de existir */
@@ -32,6 +34,7 @@ export function ModalFicha({
   titulo,
   subtitulo,
   alerta = false,
+  classe,
   focoInicial,
   focoAlternativo,
   ocupado = false,
@@ -82,7 +85,7 @@ export function ModalFicha({
     <div className="ficha-fundo" onClick={fecharPeloFundo}>
       <div
         ref={dialogoRef}
-        className={`ficha-dialogo${alerta ? ' ficha-dialogo--alerta' : ''}`}
+        className={`ficha-dialogo${alerta ? ' ficha-dialogo--alerta' : ''}${classe ? ` ${classe}` : ''}`}
         role={alerta ? 'alertdialog' : 'dialog'}
         aria-modal="true"
         aria-labelledby={idTitulo}

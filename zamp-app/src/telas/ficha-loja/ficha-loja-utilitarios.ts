@@ -4,6 +4,7 @@
 
 import { validarLoja, ErroValidacaoLoja } from '../../servicos/lojas-servico.ts';
 import type { DadosLoja } from '../../servicos/lojas-servico.ts';
+import type { ItemChecklist } from '../../tipos/ficha-loja.ts';
 import { TIPOS_PROJETO, type Loja, type TipoProjeto } from '../../tipos/loja.ts';
 import { ehDataIsoValida } from '../../utilitarios/data-iso.ts';
 
@@ -131,4 +132,25 @@ export function lerOrigem(state: unknown): OrigemFicha {
   const origem =
     typeof state === 'object' && state !== null ? (state as { origem?: unknown }).origem : null;
   return origem === 'implantacoes' ? 'implantacoes' : 'mapa';
+}
+
+/** Quantidade de próximos itens mostrados no resumo. */
+export const PROXIMOS_ITENS = 4;
+
+/** Itens em aberto (pendente ou solicitado): com prazo primeiro, do mais próximo ao mais distante. */
+export function proximosItens(
+  itens: readonly ItemChecklist[],
+  limite = PROXIMOS_ITENS,
+): ItemChecklist[] {
+  return itens
+    .filter((i) => i.situacao === 'pendente' || i.situacao === 'solicitado')
+    .map((i, ordem) => ({ i, ordem }))
+    .sort((a, b) => {
+      if (a.i.prazo && b.i.prazo) return a.i.prazo.localeCompare(b.i.prazo) || a.ordem - b.ordem;
+      if (a.i.prazo) return -1;
+      if (b.i.prazo) return 1;
+      return a.ordem - b.ordem;
+    })
+    .slice(0, limite)
+    .map(({ i }) => i);
 }

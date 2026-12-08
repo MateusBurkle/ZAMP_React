@@ -1,0 +1,577 @@
+/*
+ * Estilos do Checklist de abertura (/lojas/:id/checklist). Reaproveita os da ficha da loja
+ * (ficha-loja.css e ficha-loja-dialogos.css); aqui só o que é próprio da tela.
+ * Apresentação da lista por largura da janela (o menu lateral recolhe em 800px):
+ *   >= 1200px tabela de 5 colunas; 641 a 1199px enxuta ("Atualizado em" sob o item);
+ *   <= 640px cartões empilhados.
+ */
+
+.ficha-tom--perigo {
+  --tom: var(--danger);
+}
+
+/* Fundo âmbar dos selos e do aviso de chamados: claro sólido (contraste do texto >= 4,5:1);
+   no escuro mantém a mistura translúcida com o âmbar do tema. */
+:root,
+[data-mode='light'] {
+  --ck-ambar-fundo: #fdf3dc;
+}
+
+[data-mode='dark'] {
+  --ck-ambar-fundo: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+/* Valor do KPI de vencidos em vermelho (o rótulo e o subtexto dizem o que é, não só a cor) */
+.ck-kpi__perigo {
+  color: var(--danger);
+}
+
+@media (min-width: 1000px) {
+  .ck-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Botão Excluir checklist (contorno vermelho) ---------- */
+
+.ck-botao-excluir {
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+
+.ck-botao-excluir:hover:not(:disabled) {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+/* ---------- Tabela de itens ---------- */
+
+.ck-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ck-tabela th,
+.ck-tabela td {
+  padding: var(--espaco-3) var(--espaco-2) var(--espaco-3) 0;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--cor-linha);
+}
+
+.ck-tabela thead th {
+  padding-top: 0;
+  padding-bottom: var(--espaco-2);
+  font-size: 12px;
+  font-weight: var(--peso-texto);
+  color: var(--cor-texto-secundario);
+}
+
+.ck-tabela tbody tr:last-child th,
+.ck-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ck-tabela .ck-col-acoes {
+  width: 44px;
+  padding-right: 0;
+  text-align: right;
+}
+
+.ck-tabela tbody th.ck-col-item {
+  display: table-cell;
+  font-weight: var(--peso-texto-destaque);
+  overflow-wrap: anywhere;
+}
+
+.ck-item__nome {
+  display: block;
+}
+
+.ck-item__dependencia {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-1);
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--ficha-info);
+}
+
+.ck-item__observacao,
+.ck-item__atualizado {
+  display: block;
+  margin-top: var(--espaco-1);
+  font-size: 13px;
+  font-weight: var(--peso-texto);
+  color: var(--cor-texto-secundario);
+}
+
+.ck-item__atualizado {
+  font-size: 12px;
+}
+
+/* Item "Não necessário": nome em tom secundário (a situação também diz o estado em texto) */
+.ck-linha--nao-necessario .ck-item__nome {
+  color: var(--cor-texto-secundario);
+}
+
+.ck-col-atualizado {
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.ck-so-cartao,
+.ck-rotulo-cartao {
+  display: none;
+}
+
+/* ---------- Prazo ---------- */
+
+.ck-prazo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-2);
+}
+
+.ck-prazo__valor {
+  white-space: nowrap;
+}
+
+.ck-sem-prazo {
+  color: var(--cor-texto-secundario);
+}
+
+.ck-prazo__sugerido {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.ck-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: var(--peso-texto-destaque);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--selo) 13%, transparent);
+  color: color-mix(in srgb, var(--selo) var(--ficha-teor-texto, 100%), #000);
+}
+
+.ck-selo--breve {
+  --selo: var(--warning);
+  background: var(--ck-ambar-fundo);
+}
+
+.ck-selo--vencido {
+  --selo: var(--danger);
+}
+
+.ck-selo .icone {
+  flex: none;
+}
+
+/* ---------- Controle de situação (select com ponto de cor) ---------- */
+
+.ck-situacao {
+  --selo: var(--cor-texto-secundario);
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 220px;
+}
+
+.ck-situacao--pendente {
+  --selo: var(--warning);
+}
+.ck-situacao--solicitado {
+  --selo: var(--ficha-info);
+}
+.ck-situacao--concluido {
+  --selo: var(--success);
+}
+.ck-situacao--neutro {
+  --selo: var(--cor-texto-secundario);
+}
+
+.ck-situacao__select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 36px 0 30px;
+  border: 1.5px solid var(--cor-campo);
+  border-radius: var(--raio-medio);
+  background: var(--cor-popover);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--peso-texto-destaque);
+  appearance: none;
+  cursor: pointer;
+}
+
+.ck-situacao__select:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.ck-situacao__ponto,
+.ck-situacao__seta {
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+
+.ck-situacao__ponto {
+  left: 12px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--selo);
+}
+
+.ck-situacao__seta {
+  right: 10px;
+  display: grid;
+  margin-top: -8px;
+  color: var(--cor-texto-secundario);
+}
+
+/* ---------- Botão Editar item ---------- */
+
+.ck-editar {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-primaria);
+}
+
+/* ---------- Tablet: tabela enxuta (4 colunas, "Atualizado em" sob o item) ---------- */
+
+@media (max-width: 1199px) {
+  .ck-tabela .ck-col-atualizado,
+  .ck-tabela thead .ck-col-atualizado {
+    display: none;
+  }
+
+  .ck-tabela .ck-col-situacao {
+    width: 176px;
+  }
+
+  .ck-tabela .ck-col-prazo {
+    width: 160px;
+  }
+}
+
+/* ---------- Telas largas: tabela de 5 colunas ---------- */
+
+/* Com o menu lateral aberto, a 1024px o conteúdo tem só ~645px: colunas reduzidas, selo do prazo
+   quebra para baixo da data. */
+@media (min-width: 1000px) {
+  .ck-tabela .ck-col-situacao {
+    width: 166px;
+  }
+
+  .ck-tabela .ck-col-prazo {
+    width: 140px;
+  }
+
+  .ck-situacao__select {
+    padding: 0 28px 0 26px;
+    font-size: 13px;
+  }
+
+  .ck-situacao__ponto {
+    left: 10px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .ck-so-compacto {
+    display: none;
+  }
+
+  .ck-situacao__select {
+    padding: 0 36px 0 30px;
+    font-size: 14px;
+  }
+
+  .ck-situacao__ponto {
+    left: 12px;
+  }
+
+  .ck-tabela .ck-col-situacao {
+    width: 160px;
+  }
+
+  .ck-tabela .ck-col-prazo {
+    width: 230px;
+  }
+
+  .ck-tabela .ck-col-atualizado {
+    width: 110px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ck-tabela .ck-col-situacao {
+    width: 200px;
+  }
+
+  .ck-tabela .ck-col-prazo {
+    width: 280px;
+  }
+
+  .ck-tabela .ck-col-atualizado {
+    width: 150px;
+  }
+}
+
+/* ---------- Toque: alvos de 44px até 768px ---------- */
+
+@media (max-width: 768px), (pointer: coarse) {
+  .ck-situacao__select {
+    min-height: 44px;
+  }
+
+  .ck-editar {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------- Celular: cartões empilhados ---------- */
+
+@media (max-width: 640px) {
+  .ck-tabela,
+  .ck-tabela tbody {
+    display: block;
+  }
+
+  .ck-tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .ck-tabela tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'item acoes'
+      'situacao situacao'
+      'prazo prazo'
+      'atualizado atualizado';
+    column-gap: var(--espaco-3);
+    row-gap: var(--espaco-2);
+    padding: var(--espaco-4) 0;
+    border-bottom: 1px solid var(--cor-linha);
+  }
+
+  .ck-tabela tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ck-tabela tbody th,
+  .ck-tabela tbody td {
+    display: block;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .ck-tabela tbody th.ck-col-item {
+    display: block;
+    grid-area: item;
+  }
+
+  .ck-tabela tbody td.ck-col-situacao {
+    grid-area: situacao;
+    width: auto;
+  }
+
+  .ck-tabela tbody td.ck-col-prazo {
+    grid-area: prazo;
+    width: auto;
+  }
+
+  .ck-tabela tbody td.ck-col-acoes {
+    grid-area: acoes;
+    width: auto;
+    align-self: start;
+  }
+
+  .ck-tabela tbody td.ck-col-atualizado {
+    display: block;
+    grid-area: atualizado;
+    width: auto;
+    font-size: 12px;
+  }
+
+  .ck-so-compacto {
+    display: none;
+  }
+
+  .ck-situacao {
+    max-width: none;
+  }
+
+  .ck-rotulo-cartao {
+    display: block;
+    margin-bottom: var(--espaco-1);
+    font-size: 13px;
+    color: var(--cor-texto-secundario);
+  }
+
+  .ck-so-cartao {
+    display: inline;
+  }
+
+  .ck-sem-prazo {
+    display: inline-block;
+  }
+
+  .ck-sem-prazo::first-letter {
+    text-transform: lowercase;
+  }
+}
+
+/* ---------- Estado vazio ---------- */
+
+.ck-tela .ficha-vazio {
+  padding: var(--espaco-6) var(--espaco-2);
+}
+
+.ck-tela .ficha-vazio__texto {
+  max-width: 60ch;
+  line-height: 1.4;
+}
+
+.ck-tela .ficha-vazio .ficha-botao + .ficha-vazio__texto {
+  margin-top: var(--espaco-4);
+}
+
+@media (max-width: 640px) {
+  .ck-tela .ficha-vazio .ficha-botao {
+    width: 100%;
+  }
+}
+
+/* ---------- Diálogos da tela (classe ck-dialogo, portal fora de .ck-tela) ---------- */
+
+.ck-dialogo .ficha-controle {
+  border-color: var(--cor-campo);
+}
+
+.ck-dialogo .ficha-controle[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.ficha-dialogo.ck-dialogo--alerta .ficha-dialogo__titulo {
+  color: var(--cor-texto);
+}
+
+.ficha-dialogo.ck-dialogo--alerta .ficha-dialogo__titulo .icone {
+  color: var(--danger);
+}
+
+/* ---------- Modal Editar item ---------- */
+
+.ck-campo-data {
+  position: relative;
+  display: block;
+}
+
+.ck-campo-data .ficha-controle {
+  padding-right: 44px;
+}
+
+.ck-campo-data__icone {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  margin-top: -9px;
+  color: var(--cor-texto-secundario);
+  pointer-events: none;
+}
+
+.ck-observacao {
+  min-height: 96px;
+  padding: var(--espaco-3);
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.ck-contador {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.ck-contador__valor {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.ck-contador__aviso {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--espaco-1);
+  color: color-mix(in srgb, var(--warning) var(--ficha-teor-texto, 100%), #000);
+  font-weight: var(--peso-texto-destaque);
+}
+
+.ck-contador--limite .ck-contador__valor {
+  color: color-mix(in srgb, var(--warning) var(--ficha-teor-texto, 100%), #000);
+  font-weight: var(--peso-texto-destaque);
+}
+
+.ck-contador__aviso .icone {
+  flex: none;
+  margin-top: 1px;
+}
+
+.ck-aviso-dados {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border-radius: var(--raio-medio);
+  background: var(--cor-suave);
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+}
+
+.ck-aviso-dados .icone {
+  flex: none;
+}
+
+/* Aviso dos chamados que serão excluídos (âmbar, com ícone e texto) */
+.ck-aviso-chamados {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border-radius: var(--raio-medio);
+  background: var(--ck-ambar-fundo);
+  color: color-mix(in srgb, var(--warning) var(--ficha-teor-texto, 100%), #000);
+  font-size: 13px;
+}
+
+.ck-aviso-chamados .icone {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* A 390px o diálogo já usa max-height com rolagem e margem de 16px (ficha-loja-dialogos.css) */

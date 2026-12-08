@@ -26,6 +26,7 @@ import {
 } from '../tipos/loja.ts';
 import { gravarJson, lerJson } from './armazenamento-local.ts';
 import { excluirChamadosDaLoja } from './chamados-servico.ts';
+import { excluirChecklistDaLoja } from './checklist-servico.ts';
 import lojasData from '../dados/lojas.json';
 import pendenciasData from '../dados/implantacao_pendencias.json';
 
@@ -348,7 +349,7 @@ export async function atualizarLoja(id: string, dados: DadosLoja): Promise<Loja>
   return { ...loja };
 }
 
-/** Exclui a loja, as pendências e os chamados dela. Id inexistente não faz nada. */
+/** Exclui a loja, as pendências, o checklist e os chamados dela. Id inexistente não faz nada. */
 export async function excluirLoja(id: string): Promise<void> {
   const lojas = lerLojas();
   if (!lojas.some((l) => l.id === id)) return;
@@ -358,6 +359,7 @@ export async function excluirLoja(id: string): Promise<void> {
     pendencias.filter((p) => p.loja_id !== id),
   );
   excluirChamadosDaLoja(id);
+  excluirChecklistDaLoja(id);
   gravar(
     CHAVE_LOJAS,
     lojas.filter((l) => l.id !== id),

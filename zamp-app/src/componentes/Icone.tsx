@@ -246,6 +246,12 @@ const paths = {
       <path d="M9 4V3h6v1M9.5 13l2 2 3.5-4" />
     </>
   ),
+  'clipboard-plus': (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4V3h6v1M12 10v7M8.5 13.5h7" />
+    </>
+  ),
   'bar-chart': <path d="M5 20V10M12 20V4M19 20v-7" />,
   'alert-triangle': (
     <>
@@ -323,6 +329,12 @@ const paths = {
     </>
   ),
   'chevron-up': <path d="m6 15 6-6 6 6" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </>
+  ),
   'arrow-up': <path d="M12 19V5M6 11l6-6 6 6" />,
   'arrow-down': <path d="M12 5v14M6 13l6 6 6-6" />,
   // Biblioteca e Início (traço 1,8, mesma grade 24x24)

@@ -81,7 +81,7 @@
   --cor-suave: #f0f1f8; /* --muted */
   --cor-realce: #e7e9f5; /* --accent */
   --cor-borda: #e2e4f1; /* --border */
-  --cor-campo: #9a9eb8; /* --input */
+  --cor-campo: #7f83a0; /* --input; >= 3:1 sobre branco (5.2) */
   --cor-texto: #14162b; /* --foreground */
   --cor-texto-secundario: #5a5e7c; /* --muted-foreground */
   --cor-primaria: #4f46f0; /* --primary */

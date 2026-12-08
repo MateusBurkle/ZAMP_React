@@ -1,0 +1,66 @@
+{
+  "loja-003": [
+    {
+      "id": "email-loja",
+      "titulo": "E-mail da loja",
+      "situacao": "concluido",
+      "prazo": "2026-12-02",
+      "atualizado_em": "2026-12-02"
+    },
+    {
+      "id": "documento-ambiente",
+      "titulo": "Documento do ambiente",
+      "situacao": "concluido",
+      "prazo": "2026-12-03",
+      "atualizado_em": "2026-12-03"
+    },
+    {
+      "id": "ip",
+      "titulo": "IP",
+      "situacao": "solicitado",
+      "prazo": "2026-12-10",
+      "atualizado_em": "2026-12-05"
+    },
+    {
+      "id": "id-sitef",
+      "titulo": "ID SiTef",
+      "situacao": "solicitado",
+      "prazo": "2026-12-04",
+      "atualizado_em": "2026-12-01"
+    },
+    {
+      "id": "links",
+      "titulo": "Links",
+      "situacao": "pendente",
+      "prazo": "2026-12-18",
+      "observacao": "Aguardar o ID SiTef antes de solicitar os links.",
+      "atualizado_em": "2026-12-06",
+      "depende_de": "id-sitef"
+    },
+    {
+      "id": "separacao-equipamentos",
+      "titulo": "Separação de equipamentos",
+      "situacao": "pendente",
+      "atualizado_em": "2026-12-01"
+    },
+    {
+      "id": "celular",
+      "titulo": "Celular",
+      "situacao": "concluido",
+      "prazo": "2026-12-05",
+      "atualizado_em": "2026-12-05"
+    },
+    {
+      "id": "notebook",
+      "titulo": "Notebook",
+      "situacao": "pendente",
+      "atualizado_em": "2026-12-01"
+    },
+    {
+      "id": "impressora",
+      "titulo": "Impressora (Simpress)",
+      "situacao": "nao_necessario",
+      "atualizado_em": "2026-12-03"
+    }
+  ]
+}

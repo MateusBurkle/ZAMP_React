@@ -113,7 +113,8 @@ describe('FichaLoja: estados', () => {
     const kpis = screen.getByRole('region', { name: 'Resumo da loja' });
     expect(within(kpis).getByText('2')).toBeInTheDocument();
     expect(within(kpis).getByText('nesta loja')).toBeInTheDocument();
-    expect(within(kpis).getByText('3 de 9')).toBeInTheDocument();
+    // Conta só itens aplicáveis (a impressora é "Não necessário")
+    expect(within(kpis).getByText('3 de 8')).toBeInTheDocument();
     expect(within(kpis).getByText('itens concluídos')).toBeInTheDocument();
     expect(within(kpis).getByText('2 de 3')).toBeInTheDocument();
     expect(within(kpis).getByText('agendados ou concluídos')).toBeInTheDocument();
@@ -124,6 +125,38 @@ describe('FichaLoja: estados', () => {
     const dados = cartao('Dados do projeto');
     expect(within(dados).getAllByText('Não informado').length).toBeGreaterThanOrEqual(2);
     expect(within(dados).getByText('15/05/2027')).toBeInTheDocument();
+  });
+});
+
+describe('FichaLoja: resumo do checklist', () => {
+  it('mostra contagens, próximos itens em aberto e o link "Ver checklist completo"', async () => {
+    await abrirPronta();
+    const checklist = cartao('Checklist de abertura');
+    expect(within(checklist).getByRole('link', { name: /Ver checklist completo/ })).toHaveAttribute(
+      'href',
+      '/lojas/loja-003/checklist',
+    );
+    expect(
+      within(checklist).getByRole('heading', { level: 3, name: 'Próximos itens' }),
+    ).toBeVisible();
+    // Só itens em aberto, no máximo 4: o mais antigo (ID SiTef, 04/12) primeiro
+    const itens = within(checklist).getAllByRole('listitem').slice(4);
+    expect(itens).toHaveLength(4);
+    expect(itens[0]).toHaveTextContent('ID SiTef');
+    expect(within(checklist).queryByText('Impressora (Simpress)')).not.toBeInTheDocument();
+    expect(within(checklist).queryByText('E-mail da loja')).not.toBeInTheDocument();
+  });
+
+  it('sem checklist, o cartão oferece o caminho para gerar', async () => {
+    await abrirPronta('loja-001');
+    const checklist = cartao('Checklist de abertura');
+    expect(within(checklist).getByRole('link', { name: /Gerar checklist/ })).toHaveAttribute(
+      'href',
+      '/lojas/loja-001/checklist',
+    );
+    expect(
+      within(checklist).queryByRole('link', { name: /Ver checklist completo/ }),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -188,7 +221,7 @@ describe('FichaLoja: chamados', () => {
     const opcoes = within(item)
       .getAllByRole('option')
       .map((o) => o.textContent);
-    expect(opcoes).toContain('Impressora');
+    expect(opcoes).toContain('Impressora (Simpress)');
     expect(opcoes).toHaveLength(10);
     expect(within(dialogo).getByText(/Campo obrigatório/)).toBeInTheDocument();
   });

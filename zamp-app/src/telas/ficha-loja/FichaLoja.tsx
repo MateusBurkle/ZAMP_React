@@ -4,9 +4,10 @@
  * Referência: Figma aprovado em 08/12/2026, página "5.1 Ficha da loja"
  * (https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp).
  *
- * Mostra os dados do projeto, os chamados (cadastro no navegador, serviço de chamados) e, por
- * enquanto com dados de exemplo somente leitura, procedimentos, checklist e fornecedores
- * (servicos/ficha-exemplos-servico.ts; substituídos pelas subfases 5.2 e 5.4).
+ * Mostra os dados do projeto, os chamados (cadastro no navegador, serviço de chamados), o resumo
+ * do checklist de abertura (serviço de checklist, 5.2; a tela completa fica em
+ * /lojas/:id/checklist) e, por enquanto com dados de exemplo somente leitura, procedimentos e
+ * fornecedores (servicos/ficha-exemplos-servico.ts; substituídos pela subfase 5.4).
  * "Editar dados" regrava a loja pelo serviço de lojas, regerando o `nome` (marca + número).
  */
 
@@ -14,8 +15,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import { listarChamadosDaLoja } from '../../servicos/chamados-servico.ts';
+import { obterChecklistDaLoja } from '../../servicos/checklist-servico.ts';
 import {
-  obterChecklistDaLoja,
   obterFornecedoresDaLoja,
   obterProcedimentosDaLoja,
 } from '../../servicos/ficha-exemplos-servico.ts';
@@ -172,7 +173,7 @@ function FichaLojaConteudo({ id }: { id: string }) {
           <CartaoProcedimentos procedimentos={procedimentos} />
         </div>
         <div className="ficha-coluna">
-          <CartaoChecklist itens={checklist} />
+          <CartaoChecklist lojaId={loja.id} origem={origem} itens={checklist} hoje={hoje} />
           <CartaoFornecedores fornecedores={fornecedores} />
         </div>
       </div>

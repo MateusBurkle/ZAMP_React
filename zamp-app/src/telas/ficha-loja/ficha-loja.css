@@ -200,7 +200,7 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 700px), (pointer: coarse) {
+@media (max-width: 768px), (pointer: coarse) {
   .ficha-botao-icone {
     width: 44px;
     height: 44px;
@@ -857,4 +857,19 @@
   .ficha-titulo {
     font-size: 1.625rem;
   }
+}
+
+/* ---------- Resumo do checklist (5.2) ---------- */
+
+.ficha-checklist__subtitulo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-texto-secundario);
+}
+
+.ficha-itens__vencido {
+  font-size: 12px;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--danger);
 }
