@@ -78,7 +78,8 @@ Commits por tela: `docs/historico_fase4.md`.
 
 ### Prioridade alta
 
-- **5.1 Ficha da loja** (tela nova, rota sugerida `/lojas/:id`). Dependência: nenhuma. Status: ⏳ Pendente.
+- **5.1 Ficha da loja** (tela nova, rota `/lojas/:id`; sem item no menu, por causa da regra da Fase 4; acesso por link a partir do Mapa e de Implantações). Dependência: nenhuma. Status: 🟡 Modelagem APROVADA pelo usuário em 08/12/2026 (passo 4 do fluxo); implementação pendente.
+  - Figma: https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp (página "5.1 Ficha da loja"). Decisões aprovadas na subseção abaixo. Sem back-end; gravação no navegador por `src/servicos/`.
   - Dados: marca, número da loja, cidade, UF, tipo de projeto (abertura, reimagem, reforma, realocação, desmobilização), data de inauguração e montadora.
   - Vários chamados por loja, cada um ligado a um item, com número e data.
   - Checklist, fornecedores e procedimentos relacionados.
@@ -110,6 +111,16 @@ Commits por tela: `docs/historico_fase4.md`.
 | Id  | Item                                                                                                                              | Dependência | Status      |
 | --- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------- |
 | 5.9 | **Entrega da loja:** links das evidências, checklist dos parceiros e quem validou (exemplos com papel ou função, sem nomes reais) | 5.1 e 5.2 ✔ | ⏳ Pendente |
+
+### 5.1 Ficha da loja: decisões aprovadas em 08/12/2026
+
+- Dados: marca, número, cidade, UF, tipo de projeto, data de inauguração e montadora (opcional).
+- Tipo de projeto com 5 selos: Abertura (primária), Reimagem (info), Reforma (aviso), Realocação (ciano #067E9B, selo cheio, texto branco), Desmobilização (perigo). Selos suaves, exceto Realocação. Chips de sistema em 6 tons (sc0 a sc5), texto branco.
+- Fundo escuro plano. Botão Voltar dinâmico ("Voltar ao Mapa de lojas" ou "Voltar para Implantações", conforme a origem).
+- Chamados exigem checklist gerado. "Adicionar chamado" fica desabilitado, com a dica "Crie o checklist da loja para cadastrar chamados.", enquanto não houver checklist. Item obrigatório (vem do checklist). Número digitado (placeholder CH-0000), único por loja ("Já existe um chamado com este número nesta loja."). Data obrigatória e válida. Chamado sem situação (só número, item e data). Editar e excluir por linha (confirmação "Esta ação não pode ser desfeita.", padrão do diálogo de Implantações).
+- KPI de fornecedores: "agendados ou concluídos". KPIs 2x2 em 768 e 390. Ordem dos cartões em todas as larguras: Dados do projeto, Chamados, Procedimentos relacionados, Checklist de abertura, Fornecedores.
+- Modais: borda de campo de 1,5px em cor neutro (≥3:1); asterisco vermelho e legenda "* Campo obrigatório"; botão de envio desabilitado também com erro de validação visível; select abre para cima se faltar espaço; a 390px, max-height com rolagem e margem de 16px.
+- Estados: preenchido, vazio, carregando (esqueleto resumido, `aria-busy`) e erro ("Loja não encontrada"). Hover e foco não modelados: usar o padrão do projeto.
 
 ### Fluxo obrigatório de cada funcionalidade
 
