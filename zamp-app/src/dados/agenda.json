@@ -1,0 +1,143 @@
+{
+  "fornecedores": ["Fornecedor X", "Fornecedor Y", "Fornecedor Z"],
+  "montadoras": ["Montadora A", "Montadora B"],
+  "agendamentos": [
+    {
+      "id": "ag-001",
+      "lojaId": "loja-013",
+      "fornecedor": "Fornecedor X",
+      "montadora": "Montadora B",
+      "servico": "Medição do ambiente",
+      "data": "2026-12-07",
+      "situacao": "concluido"
+    },
+    {
+      "id": "ag-002",
+      "lojaId": "loja-004",
+      "fornecedor": "Fornecedor X",
+      "montadora": "Montadora A",
+      "servico": "Montagem de mobiliário",
+      "data": "2026-12-08",
+      "situacao": "agendado"
+    },
+    {
+      "id": "ag-003",
+      "lojaId": "loja-005",
+      "fornecedor": "Fornecedor X",
+      "montadora": "Montadora A",
+      "servico": "Instalação de balcão",
+      "data": "2026-12-08",
+      "situacao": "concluido"
+    },
+    {
+      "id": "ag-004",
+      "lojaId": "loja-012",
+      "fornecedor": "Fornecedor X",
+      "montadora": "Montadora A",
+      "servico": "Montagem de mobiliário",
+      "data": "2026-12-10",
+      "situacao": "agendado"
+    },
+    {
+      "id": "ag-005",
+      "lojaId": "loja-012",
+      "fornecedor": "Fornecedor Y",
+      "montadora": "Montadora B",
+      "servico": "Instalação de câmeras",
+      "data": "2026-12-08",
+      "situacao": "agendado"
+    },
+    {
+      "id": "ag-006",
+      "lojaId": "loja-004",
+      "fornecedor": "Fornecedor Y",
+      "montadora": "Montadora B",
+      "servico": "Instalação de câmeras",
+      "data": "2026-12-09",
+      "situacao": "agendado"
+    },
+    {
+      "id": "ag-007",
+      "lojaId": "loja-013",
+      "fornecedor": "Fornecedor Y",
+      "montadora": "Montadora B",
+      "servico": "Instalação de câmeras",
+      "data": "2026-12-11",
+      "situacao": "agendado"
+    },
+    {
+      "id": "ag-008",
+      "lojaId": "loja-017",
+      "fornecedor": "Fornecedor Z",
+      "servico": "Cabeamento estruturado",
+      "data": "2026-12-07",
+      "situacao": "concluido"
+    },
+    {
+      "id": "ag-009",
+      "lojaId": "loja-017",
+      "fornecedor": "Fornecedor Z",
+      "servico": "Vistoria final",
+      "data": "2026-12-08",
+      "situacao": "concluido"
+    },
+    {
+      "id": "ag-010",
+      "lojaId": "loja-013",
+      "fornecedor": "Fornecedor Z",
+      "montadora": "Montadora B",
+      "servico": "Cabeamento estruturado",
+      "data": "2026-12-08",
+      "situacao": "agendado"
+    },
+    {
+      "id": "ag-011",
+      "lojaId": "loja-005",
+      "fornecedor": "Fornecedor Z",
+      "montadora": "Montadora B",
+      "servico": "Vistoria final",
+      "data": "2026-12-10",
+      "situacao": "agendado"
+    },
+    {
+      "id": "ag-012",
+      "lojaId": "loja-020",
+      "fornecedor": "Fornecedor X",
+      "montadora": "Montadora B",
+      "servico": "Instalação de balcão",
+      "situacao": "a_agendar"
+    },
+    {
+      "id": "ag-013",
+      "lojaId": "loja-003",
+      "fornecedor": "Fornecedor Y",
+      "montadora": "Montadora A",
+      "servico": "Montagem de mobiliário",
+      "situacao": "a_agendar"
+    },
+    {
+      "id": "ag-014",
+      "lojaId": "loja-026",
+      "fornecedor": "Fornecedor Z",
+      "servico": "Vistoria final",
+      "situacao": "a_agendar"
+    },
+    {
+      "id": "ag-015",
+      "lojaId": "loja-003",
+      "fornecedor": "Fornecedor X",
+      "montadora": "Montadora A",
+      "servico": "Montagem de mobiliário",
+      "data": "2027-01-20",
+      "situacao": "agendado"
+    },
+    {
+      "id": "ag-016",
+      "lojaId": "loja-003",
+      "fornecedor": "Fornecedor Z",
+      "servico": "Vistoria final",
+      "data": "2026-12-05",
+      "situacao": "concluido"
+    }
+  ]
+}

@@ -1,13 +1,12 @@
 /**
- * Dados de exemplo da ficha da loja: fornecedores e procedimentos relacionados (somente
- * leitura, fictícios). O checklist de abertura passou para servicos/checklist-servico.ts (5.2).
- *
- * Provisório: a 5.4 (fornecedores) substitui estas funções por dados reais, mantendo os mesmos
- * nomes e tipos de retorno. Só lojas em implantação têm exemplo.
+ * Dados da ficha da loja: fornecedores (derivados da agenda de fornecedores, 5.4, fonte única) e
+ * procedimentos relacionados (exemplo somente leitura, fictício; só lojas em implantação).
+ * O checklist de abertura está em servicos/checklist-servico.ts (5.2).
  */
 
 import type { FornecedorDaLoja, ProcedimentoRelacionado } from '../tipos/ficha-loja.ts';
 import exemplos from '../dados/ficha_loja_exemplo.json';
+import { listarAgendamentosDaLoja } from './agenda-servico.ts';
 import { obterLoja } from './lojas-servico.ts';
 
 async function temExemplo(lojaId: string): Promise<boolean> {
@@ -15,9 +14,18 @@ async function temExemplo(lojaId: string): Promise<boolean> {
   return loja?.situacao === 'implantacao';
 }
 
+/** Agendamentos da loja na visão resumida da ficha (papel = montadora do agendamento). */
 export async function obterFornecedoresDaLoja(lojaId: string): Promise<FornecedorDaLoja[]> {
-  if (!(await temExemplo(lojaId))) return [];
-  return (exemplos.fornecedores as FornecedorDaLoja[]).map((f) => ({ ...f }));
+  const itens = await listarAgendamentosDaLoja(lojaId);
+  return itens
+    .sort((a, b) => a.fornecedor.localeCompare(b.fornecedor, 'pt-BR') || a.id.localeCompare(b.id))
+    .map((a) => ({
+      id: a.id,
+      nome: a.fornecedor,
+      ...(a.montadora ? { papel: a.montadora } : {}),
+      ...(a.data ? { data: a.data } : {}),
+      situacao: a.situacao,
+    }));
 }
 
 export async function obterProcedimentosDaLoja(lojaId: string): Promise<ProcedimentoRelacionado[]> {

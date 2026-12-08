@@ -1,24 +1,4 @@
 {
-  "fornecedores": [
-    {
-      "id": "fo-01",
-      "nome": "Fornecedor X",
-      "papel": "Montadora",
-      "data": "2027-01-20",
-      "situacao": "agendado"
-    },
-    {
-      "id": "fo-02",
-      "nome": "Fornecedor Y",
-      "situacao": "a_agendar"
-    },
-    {
-      "id": "fo-03",
-      "nome": "Fornecedor Z",
-      "data": "2026-12-05",
-      "situacao": "concluido"
-    }
-  ],
   "procedimentos": [
     {
       "id": "pr-01",

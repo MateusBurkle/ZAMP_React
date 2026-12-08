@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router';
 import GuiaUso from '../telas/ajuda/GuiaUso.tsx';
+import AgendaFornecedores from '../telas/agenda-fornecedores/AgendaFornecedores.tsx';
 import Biblioteca from '../telas/biblioteca/Biblioteca.tsx';
 import NovoProcedimento from '../telas/cadastro/NovoProcedimento.tsx';
 import Checklist from '../telas/checklist/Checklist.tsx';
@@ -29,6 +30,7 @@ export const routes: RouteObject[] = [
       { path: 'biblioteca/:id', element: <DetalheProcedimento /> },
       { path: 'cadastro', element: <NovoProcedimento /> },
       { path: 'demandas', element: <Demandas /> },
+      { path: 'agenda-fornecedores', element: <AgendaFornecedores /> },
       { path: 'mapa', element: <MapaLojas /> },
       { path: 'implantacoes', element: <Implantacoes /> },
       { path: 'lojas/:id', element: <FichaLoja /> },

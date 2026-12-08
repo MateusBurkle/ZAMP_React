@@ -1,8 +1,11 @@
-/** Fornecedores da loja com a situação do agendamento (exemplo somente leitura até a 5.4). */
+/** Fornecedores da loja com a situação do agendamento (derivados da agenda, 5.4) e link para ela. */
 
+import { Link } from 'react-router';
+import Icone from '../../componentes/Icone.tsx';
 import { SITUACOES_FORNECEDOR, type FornecedorDaLoja } from '../../tipos/ficha-loja.ts';
 import { formatarData } from '../implantacoes/implantacoes-utilitarios.ts';
 import CartaoFicha, { EstadoVazioCartao } from './CartaoFicha.tsx';
+import type { OrigemFicha } from './ficha-loja-utilitarios.ts';
 
 const ROTULO = Object.fromEntries(SITUACOES_FORNECEDOR) as Record<
   FornecedorDaLoja['situacao'],
@@ -14,11 +17,20 @@ const CLASSE_STATUS: Record<FornecedorDaLoja['situacao'], string> = {
   concluido: 'concluido',
 };
 
-export function CartaoFornecedores({
-  fornecedores,
-}: {
+interface CartaoFornecedoresProps {
   fornecedores: readonly FornecedorDaLoja[];
-}) {
+  /** Loja de origem: a agenda usa para o link "Voltar para a ficha da loja" */
+  lojaId?: string;
+  origem?: OrigemFicha;
+}
+
+export function CartaoFornecedores({ fornecedores, lojaId, origem }: CartaoFornecedoresProps) {
+  const link = (
+    <Link to="/agenda-fornecedores" state={{ lojaId, origem }} className="ficha-link">
+      Abrir agenda de fornecedores
+      <Icone name="arrow" tamanho={16} />
+    </Link>
+  );
   return (
     <CartaoFicha id="ficha-fornecedores" icone="users" tom="roxo" titulo="Fornecedores">
       {fornecedores.length === 0 ? (
@@ -27,7 +39,9 @@ export function CartaoFornecedores({
           tom="roxo"
           titulo="Nenhum fornecedor vinculado"
           texto="Fornecedores e montadora aparecem aqui quando forem vinculados à loja."
-        />
+        >
+          {link}
+        </EstadoVazioCartao>
       ) : (
         <ul className="ficha-itens ficha-itens--fornecedores">
           {fornecedores.map((f) => (
@@ -48,6 +62,7 @@ export function CartaoFornecedores({
           ))}
         </ul>
       )}
+      {fornecedores.length > 0 && link}
     </CartaoFicha>
   );
 }

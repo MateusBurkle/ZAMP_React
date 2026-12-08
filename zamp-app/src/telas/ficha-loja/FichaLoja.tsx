@@ -6,8 +6,7 @@
  *
  * Mostra os dados do projeto, os chamados (cadastro no navegador, serviço de chamados), o resumo
  * do checklist de abertura (serviço de checklist, 5.2; a tela completa fica em
- * /lojas/:id/checklist) e, por enquanto com dados de exemplo somente leitura, procedimentos e
- * fornecedores (servicos/ficha-exemplos-servico.ts; substituídos pela subfase 5.4).
+ * /lojas/:id/checklist) os fornecedores (derivados da agenda, 5.4, com link para /agenda-fornecedores) e, por enquanto com dados de exemplo somente leitura, os procedimentos (servicos/ficha-exemplos-servico.ts).
  * "Editar dados" regrava a loja pelo serviço de lojas, regerando o `nome` (marca + número).
  */
 
@@ -174,7 +173,7 @@ function FichaLojaConteudo({ id }: { id: string }) {
         </div>
         <div className="ficha-coluna">
           <CartaoChecklist lojaId={loja.id} origem={origem} itens={checklist} hoje={hoje} />
-          <CartaoFornecedores fornecedores={fornecedores} />
+          <CartaoFornecedores fornecedores={fornecedores} lojaId={loja.id} origem={origem} />
         </div>
       </div>
 

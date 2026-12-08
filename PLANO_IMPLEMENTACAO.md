@@ -88,11 +88,11 @@ Commits por tela: `docs/historico_fase4.md`.
   - Situações: pendente, solicitado, concluído, não necessário.
   - Itens: e-mail da loja, documento do ambiente, IP, ID SiTef, links, separação de equipamentos, celular, notebook e impressora (Simpress).
   - Prazos e dependências (ex.: HORSE aguardando ID SiTef).
-- **5.3 Painel HORSE** (tela nova). Dependência: 5.2. Status: ⏳ Pendente.
+- **5.3 Painel HORSE** (tela nova). Dependência: 5.2. Status: ⏸ ADIADA por decisão do usuário (09/12/2026), até ele ter mais informações. Não há página da 5.3 no Figma. Para retomar, definir: itens do checklist que cada marca exige para a HORSE ficar "pronta para envio" e o prazo de envio.
   - Lojas por situação: aguardando dados, pronta para envio, enviada.
   - Mostra o que falta em cada loja e o prazo de envio.
   - Considera o documento de cada marca, conforme os procedimentos.
-- **5.4 Agenda de fornecedores** (tela nova). Dependência: 5.1. Status: ⏳ Pendente.
+- **5.4 Agenda de fornecedores** (tela nova). Dependência: 5.1. Status: ✅ Implementada em 09/12/2026 (modelagem aprovada, visual-validator Modo C aprovado, B3 aceito, B4 e B5 mantidos). Figma: https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp (página "5.4 Agenda de fornecedores", node 61:2). Rota `/agenda-fornecedores` (sem item no menu; acesso pelo cartão Fornecedores da ficha); código em `zamp-app/src/telas/agenda-fornecedores/`, regras em `utilitarios/agenda-regras.ts`, serviço em `servicos/agenda-servico.ts` (chave `zamp.agenda.v1`). A agenda é a fonte única; o cartão Fornecedores da ficha deriva dela. Fora do escopo: atalho no Início (5.5), exclusão em cascata ao apagar loja (hoje "Loja removida"), regras de prazo (5.6). Suíte: 65 arquivos, 1009 testes ok, 4 ignorados.
   - Visão diária e semanal por fornecedor e montadora.
   - Situações: a agendar, agendado, concluído.
   - Datas informadas manualmente até a 5.6.
