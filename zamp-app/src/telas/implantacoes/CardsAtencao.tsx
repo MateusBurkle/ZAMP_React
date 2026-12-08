@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
 import { calcularScoreAtencao, ini, pluralizar, rdCor } from './implantacoes-utilitarios.ts';
@@ -127,36 +128,46 @@ export function CardsAtencao({
         onScroll={medir}
       >
         {lojasComScore.map(({ loja, scoreInfo }) => (
-          <button
-            key={loja.id}
-            type="button"
-            className={`impl-at ${critica(scoreInfo.mensagens) ? 'impl-at--critico' : ''}`}
-            aria-pressed={lojaSelecionada === loja.id}
-            aria-label={`Ver pendências de ${loja.nome}`}
-            onClick={() => onSelecionar?.(loja.id)}
-          >
-            <span className="impl-at__topo">
-              <span
-                className={`impl-marca sc${rdCor(loja.marca || '')}`}
-                title={loja.marca || 'Sem marca'}
-                aria-hidden="true"
-              >
-                {ini(loja.marca || '') || '—'}
-              </span>
-              <b className="impl-at__nome">{loja.nome}</b>
-              <Icone name="chevron-right" tamanho={18} />
-            </span>
-            <span className="impl-at__tags">
-              {scoreInfo.mensagens.slice(0, 3).map(([tipo, msg]) => (
-                <span key={msg} className={`impl-tag impl-tag--${tipo}`}>
-                  {msg}
+          <div key={loja.id} className="impl-at-item">
+            <button
+              type="button"
+              className={`impl-at ${critica(scoreInfo.mensagens) ? 'impl-at--critico' : ''}`}
+              aria-pressed={lojaSelecionada === loja.id}
+              aria-label={`Ver pendências de ${loja.nome}`}
+              onClick={() => onSelecionar?.(loja.id)}
+            >
+              <span className="impl-at__topo">
+                <span
+                  className={`impl-marca sc${rdCor(loja.marca || '')}`}
+                  title={loja.marca || 'Sem marca'}
+                  aria-hidden="true"
+                >
+                  {ini(loja.marca || '') || '—'}
                 </span>
-              ))}
-            </span>
-            <span className="impl-at__link" aria-hidden="true">
-              Ver pendências →
-            </span>
-          </button>
+                <b className="impl-at__nome">{loja.nome}</b>
+                <Icone name="chevron-right" tamanho={18} />
+              </span>
+              <span className="impl-at__tags">
+                {scoreInfo.mensagens.slice(0, 3).map(([tipo, msg]) => (
+                  <span key={msg} className={`impl-tag impl-tag--${tipo}`}>
+                    {msg}
+                  </span>
+                ))}
+              </span>
+              <span className="impl-at__link" aria-hidden="true">
+                Ver pendências →
+              </span>
+            </button>
+            <Link
+              to={`/lojas/${encodeURIComponent(loja.id)}`}
+              state={{ origem: 'implantacoes' }}
+              className="impl-at-ficha"
+              aria-label={`Abrir ficha de ${loja.nome}`}
+            >
+              Abrir ficha
+              <Icone name="arrow" tamanho={16} />
+            </Link>
+          </div>
         ))}
       </div>
     </section>

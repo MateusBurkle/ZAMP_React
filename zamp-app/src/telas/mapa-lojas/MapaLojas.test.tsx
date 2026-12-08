@@ -5,6 +5,7 @@
 
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Loja } from '../../tipos/loja.ts';
 import MapaLojas from './MapaLojas.tsx';
@@ -58,7 +59,11 @@ beforeEach(() => {
 /** Renderiza e espera as lojas carregarem. */
 async function renderizar() {
   const user = userEvent.setup();
-  render(<MapaLojas />);
+  render(
+    <MemoryRouter>
+      <MapaLojas />
+    </MemoryRouter>,
+  );
   await screen.findByRole('region', { name: 'Resumo das lojas' });
   return user;
 }
@@ -79,7 +84,11 @@ describe('MapaLojas', () => {
         entregar = resolver;
       }),
     );
-    render(<MapaLojas />);
+    render(
+      <MemoryRouter>
+        <MapaLojas />
+      </MemoryRouter>,
+    );
     expect(screen.getByRole('status')).toHaveTextContent('Carregando lojas…');
     expect(screen.queryByRole('region', { name: 'Resumo das lojas' })).not.toBeInTheDocument();
 
@@ -90,7 +99,11 @@ describe('MapaLojas', () => {
 
   it('mostra mensagem de erro se o carregamento falhar', async () => {
     listarLojas.mockRejectedValue(new Error('falha'));
-    render(<MapaLojas />);
+    render(
+      <MemoryRouter>
+        <MapaLojas />
+      </MemoryRouter>,
+    );
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Não foi possível carregar as lojas.',
     );
@@ -99,13 +112,25 @@ describe('MapaLojas', () => {
 
   it('sem lojas cadastradas mostra o aviso de lista vazia', async () => {
     listarLojas.mockResolvedValue([]);
-    render(<MapaLojas />);
+    render(
+      <MemoryRouter>
+        <MapaLojas />
+      </MemoryRouter>,
+    );
     expect(await screen.findByText('Nenhuma loja cadastrada ainda')).toBeInTheDocument();
   });
 
   it('mostra o título da tela', async () => {
     await renderizar();
     expect(screen.getByRole('heading', { level: 1, name: 'Mapa de lojas' })).toBeInTheDocument();
+  });
+
+  it('cada loja do painel tem o link para a ficha, com a origem "mapa"', async () => {
+    await renderizar();
+    const primeira = lojasFicticias[0] as Loja;
+    const links = screen.getAllByRole('link', { name: `Abrir ficha de ${primeira.nome}` });
+    expect(links.length).toBeGreaterThan(0);
+    expect(links[0]).toHaveAttribute('href', `/lojas/${primeira.id}`);
   });
 
   it('barra de números: total, estados com loja, ativas e em implantação', async () => {

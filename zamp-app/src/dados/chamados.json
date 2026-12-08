@@ -1,0 +1,23 @@
+[
+  {
+    "id": "chamado-001",
+    "loja_id": "loja-003",
+    "numero": "CH-0001",
+    "item": "E-mail da loja",
+    "data": "2026-12-03"
+  },
+  {
+    "id": "chamado-002",
+    "loja_id": "loja-003",
+    "numero": "CH-0002",
+    "item": "ID SiTef",
+    "data": "2026-12-04"
+  },
+  {
+    "id": "chamado-003",
+    "loja_id": "loja-004",
+    "numero": "CH-0001",
+    "item": "Links",
+    "data": "2026-12-05"
+  }
+]

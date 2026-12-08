@@ -135,3 +135,20 @@ describe('rota inexistente', () => {
     expect(getActiveLinks()).toHaveLength(0);
   });
 });
+
+describe('rota /lojas/:id (Ficha da loja)', () => {
+  it('abre a ficha dentro do layout e não destaca item do menu', async () => {
+    window.localStorage.clear();
+    renderAt('/lojas/loja-003');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Loja Vila Nova' })).toBeVisible();
+    expect(getMenu()).toBeInTheDocument();
+    expect(getActiveLinks()).toHaveLength(0);
+  });
+
+  it('id inexistente mostra "Loja não encontrada"', async () => {
+    renderAt('/lojas/nao-existe');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Loja não encontrada' }),
+    ).toBeVisible();
+  });
+});

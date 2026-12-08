@@ -11,6 +11,7 @@
  */
 
 import { useId, useMemo, useState, type Ref } from 'react';
+import { Link } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import { nomeDoEstado } from '../../componentes/mapa-brasil-contornos.ts';
 import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
@@ -215,6 +216,19 @@ export function ListaLojas({
     </button>
   );
 
+  const linkFicha = (l: Loja) => (
+    <Link
+      to={`/lojas/${encodeURIComponent(l.id)}`}
+      state={{ origem: 'implantacoes' }}
+      className="impl-botao-icone impl-botao-icone--pequeno"
+      onClick={(e) => e.stopPropagation()}
+      aria-label={`Abrir ficha de ${l.nome}`}
+      title="Abrir ficha"
+    >
+      <Icone name="arrow" tamanho={18} />
+    </Link>
+  );
+
   const celulaLoja = (l: Loja) => (
     <button
       type="button"
@@ -255,7 +269,10 @@ export function ListaLojas({
       <td>{seloRisco(l)}</td>
       <td className="lista-lojas__col-montadora">{l.montadora || '—'}</td>
       <td className="lista-lojas__col-pend">{contador(l)}</td>
-      <td className="lista-lojas__col-editar">{botaoLapis(l)}</td>
+      <td className="lista-lojas__col-editar">
+        {linkFicha(l)}
+        {botaoLapis(l)}
+      </td>
     </tr>
   );
 
@@ -409,6 +426,7 @@ export function ListaLojas({
             >
               <div className="lista-lojas__cartao-topo">
                 {celulaLoja(l)}
+                {linkFicha(l)}
                 {botaoLapis(l)}
               </div>
               <div className="lista-lojas__cartao-meta">

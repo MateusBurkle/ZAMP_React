@@ -6,6 +6,7 @@ import DadosPapeis from '../telas/dados/DadosPapeis.tsx';
 import Demandas from '../telas/demandas/Demandas.tsx';
 import DetalheProcedimento from '../telas/detalhe-procedimento/DetalheProcedimento.tsx';
 import Entrar from '../telas/entrar/Entrar.tsx';
+import FichaLoja from '../telas/ficha-loja/FichaLoja.tsx';
 import DetalheGravacao from '../telas/gravacoes/DetalheGravacao.tsx';
 import Gravacoes from '../telas/gravacoes/Gravacoes.tsx';
 import Implantacoes from '../telas/implantacoes/Implantacoes.tsx';
@@ -29,6 +30,7 @@ export const routes: RouteObject[] = [
       { path: 'demandas', element: <Demandas /> },
       { path: 'mapa', element: <MapaLojas /> },
       { path: 'implantacoes', element: <Implantacoes /> },
+      { path: 'lojas/:id', element: <FichaLoja /> },
       { path: 'sistemas', element: <Sistemas /> },
       { path: 'gravacoes', element: <Gravacoes /> },
       { path: 'gravacoes/:id', element: <DetalheGravacao /> },

@@ -67,6 +67,7 @@ Na Fase 1, cada rota mostra uma tela provisória. As rotas estão em `src/app/ro
 | `/demandas`       | Demandas                    | Sim                  |
 | `/mapa`           | Mapa de lojas               | Sim                  |
 | `/implantacoes`   | Implantações                | Sim                  |
+| `/lojas/:id`      | Ficha da loja               | Não                  |
 | `/sistemas`       | Sistemas                    | Não                  |
 | `/gravacoes`      | Gravações                   | Não                  |
 | `/dados`          | Dados e papéis              | Não                  |
@@ -75,6 +76,14 @@ Na Fase 1, cada rota mostra uma tela provisória. As rotas estão em `src/app/ro
 | qualquer outra    | Página não encontrada       | Não                  |
 
 Itens do menu, como no protótipo: Início, Biblioteca, Demandas, Mapa e Implantações; no rodapé, Buscar (Ctrl K), Ajuda e Tema. `/sistemas`, `/gravacoes`, `/dados` e `/cadastro` deixam a Biblioteca ativa. Ver [`0007`](../docs/decisoes/0007-marca-do-prototipo.md).
+
+A Ficha da loja (`/lojas/:id`, fase 5.1) abre por link no Mapa de lojas e em Implantações, com `state: { origem: 'mapa' | 'implantacoes' }` para o botão Voltar. Sem origem (URL direta ou recarga), volta ao Mapa.
+
+Serviços novos da Ficha da loja, todos com gravação no navegador até a fase de back-end:
+
+- `src/servicos/chamados-servico.ts`: chamados da loja (número, item e data; chave `zamp.chamados.v1`; carga inicial fictícia em `src/dados/chamados.json`). Funções: `listarChamadosDaLoja`, `criarChamado`, `atualizarChamado`, `excluirChamado`, `validarChamado`. O número é único por loja. Excluir a loja apaga os chamados dela.
+- `src/servicos/ficha-exemplos-servico.ts`: checklist, fornecedores e procedimentos de exemplo, somente leitura e fictícios (`obterChecklistDaLoja`, `obterFornecedoresDaLoja`, `obterProcedimentosDaLoja`). Provisório: as fases 5.2 e 5.4 substituem estas funções.
+- `src/servicos/lojas-servico.ts`: a `Loja` ganhou os campos opcionais `numero` e `tipo_projeto` (`TIPOS_PROJETO` em `src/tipos/loja.ts`).
 
 Pendências e Cobertura estão adiadas até confirmação. "Mapa visual" e "Caderno" continuam em aberto.
 

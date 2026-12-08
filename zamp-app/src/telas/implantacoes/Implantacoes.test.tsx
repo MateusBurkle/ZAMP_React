@@ -131,6 +131,17 @@ describe('Implantacoes - Testes de Integração', () => {
     expect(corpo.querySelector(':scope > .lista-lojas')).not.toBeNull();
   });
 
+  it('[Ficha] a lista de implantações tem o link para a ficha da loja', async () => {
+    vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
+    vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
+
+    render(<Implantacoes />);
+    await screen.findByText('Implantações');
+
+    const links = screen.getAllByRole('link', { name: 'Abrir ficha de Loja Vila Nova' });
+    expect(links[0]).toHaveAttribute('href', '/lojas/loja-003');
+  });
+
   it('[Cabeçalho] rótulo, título, link para o Mapa e sem "Nova implantação"', async () => {
     vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
     vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);

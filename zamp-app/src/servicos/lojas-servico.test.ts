@@ -22,6 +22,7 @@ import {
   RISCOS_IMPLANTACAO,
   SITUACOES_IMPLANTACAO,
   SITUACOES_LOJA,
+  TIPOS_PROJETO,
   UFS_BRASIL,
   type Loja,
 } from '../tipos/loja.ts';
@@ -372,6 +373,38 @@ describe('lojas-servico', () => {
       expect(new Map(SITUACOES_IMPLANTACAO).get('analise')).toBe('Em análise');
       expect(new Map(CATEGORIAS_PENDENCIA).get('licencas')).toBe('Licenças');
       expect(new Map(RISCOS_IMPLANTACAO).get('medio')).toBe('Médio');
+    });
+  });
+
+  describe('campos da ficha da loja (numero e tipo_projeto)', () => {
+    it('são opcionais: lojas existentes seguem válidas sem eles', () => {
+      expect(validarLoja(novaLoja())).toEqual({});
+    });
+
+    it('gravam número e tipo de projeto e apara o número', async () => {
+      const loja = await criarLoja(novaLoja({ numero: ' 0123 ', tipo_projeto: 'realocacao' }));
+      expect(loja.numero).toBe('0123');
+      expect(loja.tipo_projeto).toBe('realocacao');
+      expect((await obterLoja(loja.id))?.tipo_projeto).toBe('realocacao');
+    });
+
+    it('rejeita tipo de projeto desconhecido e número longo demais', () => {
+      const erros = validarLoja(
+        comoDados({ ...novaLoja(), tipo_projeto: 'outro', numero: '1'.repeat(21) }),
+      );
+      expect(erros.tipo_projeto).toBeDefined();
+      expect(erros.numero).toMatch(/no máximo 20/);
+    });
+
+    it('TIPOS_PROJETO tem os 5 tipos na ordem do Figma', () => {
+      expect(TIPOS_PROJETO.map(([v]) => v)).toEqual([
+        'abertura',
+        'reimagem',
+        'reforma',
+        'realocacao',
+        'desmobilizacao',
+      ]);
+      expect(TIPOS_PROJETO.map(([, r]) => r)).toContain('Realocação');
     });
   });
 });

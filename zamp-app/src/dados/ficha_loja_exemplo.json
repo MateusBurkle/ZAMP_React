@@ -1,0 +1,47 @@
+{
+  "checklist": [
+    { "id": "ck-01", "titulo": "E-mail da loja", "situacao": "concluido" },
+    { "id": "ck-02", "titulo": "Documento do ambiente", "situacao": "concluido" },
+    { "id": "ck-03", "titulo": "IP", "situacao": "solicitado" },
+    { "id": "ck-04", "titulo": "ID SiTef", "situacao": "solicitado" },
+    { "id": "ck-05", "titulo": "Links", "situacao": "pendente" },
+    { "id": "ck-06", "titulo": "Separação de equipamentos", "situacao": "pendente" },
+    { "id": "ck-07", "titulo": "Celular", "situacao": "concluido" },
+    { "id": "ck-08", "titulo": "Notebook", "situacao": "pendente" },
+    { "id": "ck-09", "titulo": "Impressora", "situacao": "nao_necessario" }
+  ],
+  "fornecedores": [
+    {
+      "id": "fo-01",
+      "nome": "Fornecedor X",
+      "papel": "Montadora",
+      "data": "2027-01-20",
+      "situacao": "agendado"
+    },
+    { "id": "fo-02", "nome": "Fornecedor Y", "situacao": "a_agendar" },
+    { "id": "fo-03", "nome": "Fornecedor Z", "data": "2026-12-05", "situacao": "concluido" }
+  ],
+  "procedimentos": [
+    {
+      "id": "pr-01",
+      "titulo": "Solicitar o e-mail da loja",
+      "sistema": "Sistema A",
+      "tom": 0,
+      "passos": 6
+    },
+    {
+      "id": "pr-02",
+      "titulo": "Cadastrar o IP da loja",
+      "sistema": "Sistema B",
+      "tom": 1,
+      "passos": 4
+    },
+    {
+      "id": "pr-03",
+      "titulo": "Separar os equipamentos da loja",
+      "sistema": "Sistema C",
+      "tom": 2,
+      "passos": 8
+    }
+  ]
+}

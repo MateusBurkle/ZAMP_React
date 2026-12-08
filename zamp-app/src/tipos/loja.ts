@@ -16,6 +16,8 @@ export type SituacaoImplantacao = 'aberto' | 'analise' | 'ativa' | 'acompanhamen
 export type CategoriaPendencia =
   'documentacao' | 'montadora' | 'obras' | 'equipamentos' | 'licencas' | 'outros';
 
+export type TipoProjeto = 'abertura' | 'reimagem' | 'reforma' | 'realocacao' | 'desmobilizacao';
+
 export interface Loja {
   id: string;
   nome: string;
@@ -35,6 +37,10 @@ export interface Loja {
   marca?: string;
   montadora?: string;
   escalada?: boolean;
+  /** Número da loja (texto, para preservar zeros à esquerda). Opcional em lojas antigas. */
+  numero?: string;
+  /** Tipo de projeto da ficha da loja. Opcional em lojas antigas. */
+  tipo_projeto?: TipoProjeto;
 }
 
 export interface PendenciaImplantacao {
@@ -89,6 +95,14 @@ export const CATEGORIAS_PENDENCIA: ReadonlyArray<Rotulo<CategoriaPendencia>> = [
   ['equipamentos', 'Equipamentos'],
   ['licencas', 'Licenças'],
   ['outros', 'Outros'],
+];
+
+export const TIPOS_PROJETO: ReadonlyArray<Rotulo<TipoProjeto>> = [
+  ['abertura', 'Abertura'],
+  ['reimagem', 'Reimagem'],
+  ['reforma', 'Reforma'],
+  ['realocacao', 'Realocação'],
+  ['desmobilizacao', 'Desmobilização'],
 ];
 
 /** Siglas das 27 UFs (26 estados e o Distrito Federal), em ordem alfabética */

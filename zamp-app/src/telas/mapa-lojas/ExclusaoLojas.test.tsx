@@ -7,6 +7,7 @@
 
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   listarLojas,
@@ -26,7 +27,11 @@ afterEach(() => {
 
 async function renderizar() {
   const user = userEvent.setup();
-  const tela = render(<MapaLojas />);
+  const tela = render(
+    <MemoryRouter>
+      <MapaLojas />
+    </MemoryRouter>,
+  );
   await screen.findByRole('region', { name: 'Resumo das lojas' });
   return { user, tela };
 }
@@ -179,7 +184,11 @@ describe('Mapa de lojas: exclusão', () => {
     await screen.findByText('Loja "Loja Pituba" excluída.');
 
     tela.unmount();
-    render(<MapaLojas />);
+    render(
+      <MemoryRouter>
+        <MapaLojas />
+      </MemoryRouter>,
+    );
     // A cor do estado muda junto com a contagem.
     expect(await screen.findByRole('button', { name: 'Bahia: 0 lojas' })).toHaveClass(
       'mapa-brasil--faixa-0',
@@ -236,7 +245,12 @@ describe('Mapa de lojas: fundo bloqueado com o diálogo aberto', () => {
 
   async function abrir(nome = 'Loja Barra') {
     const user = userEvent.setup();
-    const tela = render(<MapaLojas />, { container: raiz });
+    const tela = render(
+      <MemoryRouter>
+        <MapaLojas />
+      </MemoryRouter>,
+      { container: raiz },
+    );
     await screen.findByRole('region', { name: 'Resumo das lojas' });
     await user.click(within(painel()).getByRole('button', { name: `Excluir ${nome}` }));
     const caixa = await screen.findByRole('alertdialog');

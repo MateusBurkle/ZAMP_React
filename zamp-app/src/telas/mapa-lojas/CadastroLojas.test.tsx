@@ -6,6 +6,7 @@
 
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listarLojas } from '../../servicos/lojas-servico.ts';
 import MapaLojas from './MapaLojas.tsx';
@@ -21,7 +22,11 @@ afterEach(() => {
 
 async function renderizar() {
   const user = userEvent.setup();
-  const tela = render(<MapaLojas />);
+  const tela = render(
+    <MemoryRouter>
+      <MapaLojas />
+    </MemoryRouter>,
+  );
   await screen.findByRole('region', { name: 'Resumo das lojas' });
   return { user, tela };
 }
@@ -186,7 +191,11 @@ describe('Mapa de lojas: cadastro e edição', () => {
 
     // Recarregar a página: a loja continua no mapa.
     tela.unmount();
-    render(<MapaLojas />);
+    render(
+      <MemoryRouter>
+        <MapaLojas />
+      </MemoryRouter>,
+    );
     expect(await screen.findByRole('button', { name: 'Acre: 1 loja' })).toHaveClass(
       'mapa-brasil--faixa-1',
     );

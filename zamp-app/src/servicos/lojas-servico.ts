@@ -17,6 +17,7 @@ import {
   RISCOS_IMPLANTACAO,
   SITUACOES_IMPLANTACAO,
   SITUACOES_LOJA,
+  TIPOS_PROJETO,
   UFS_BRASIL,
   type Loja,
   type PendenciaImplantacao,
@@ -24,6 +25,7 @@ import {
   type SituacaoLoja,
 } from '../tipos/loja.ts';
 import { gravarJson, lerJson } from './armazenamento-local.ts';
+import { excluirChamadosDaLoja } from './chamados-servico.ts';
 import lojasData from '../dados/lojas.json';
 import pendenciasData from '../dados/implantacao_pendencias.json';
 
@@ -73,6 +75,7 @@ export const LIMITES_LOJA = {
   cliente: 80,
   marca: 60,
   montadora: 80,
+  numero: 20,
 } as const;
 
 export const LIMITES_PENDENCIA = {
@@ -160,6 +163,8 @@ const CAMPOS_TEXTO_OPCIONAIS = [
   'cliente',
   'marca',
   'montadora',
+  'numero',
+  'tipo_projeto',
 ] as const;
 
 function aparar(v: unknown): string {
@@ -219,6 +224,7 @@ export function validarLoja(dados: DadosLoja): ErrosValidacaoLoja {
     'cliente',
     'marca',
     'montadora',
+    'numero',
   ] as const) {
     const valor = d[campo];
     const limite = LIMITES_LOJA[campo];
@@ -236,6 +242,9 @@ export function validarLoja(dados: DadosLoja): ErrosValidacaoLoja {
   }
   if (d.inauguracao !== undefined && !ehDataValida(d.inauguracao)) {
     erros.inauguracao = 'Use uma data válida no formato AAAA-MM-DD.';
+  }
+  if (d.tipo_projeto !== undefined && !ehValorDe(TIPOS_PROJETO, d.tipo_projeto)) {
+    erros.tipo_projeto = 'Tipo de projeto inválido.';
   }
   if (d.escalada !== undefined && typeof d.escalada !== 'boolean') {
     erros.escalada = 'Valor inválido.';
@@ -339,7 +348,7 @@ export async function atualizarLoja(id: string, dados: DadosLoja): Promise<Loja>
   return { ...loja };
 }
 
-/** Exclui a loja e as pendências dela. Id inexistente não faz nada. */
+/** Exclui a loja, as pendências e os chamados dela. Id inexistente não faz nada. */
 export async function excluirLoja(id: string): Promise<void> {
   const lojas = lerLojas();
   if (!lojas.some((l) => l.id === id)) return;
@@ -348,6 +357,7 @@ export async function excluirLoja(id: string): Promise<void> {
     CHAVE_PENDENCIAS,
     pendencias.filter((p) => p.loja_id !== id),
   );
+  excluirChamadosDaLoja(id);
   gravar(
     CHAVE_LOJAS,
     lojas.filter((l) => l.id !== id),

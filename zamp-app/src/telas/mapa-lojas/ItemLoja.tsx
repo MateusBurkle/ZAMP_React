@@ -3,6 +3,8 @@
  * Referência: linhaLoja (referencia/compartilhado.js).
  */
 
+import { Link } from 'react-router';
+import Icone from '../../componentes/Icone.tsx';
 import type { Loja } from '../../tipos/loja.ts';
 import { nomeDaSituacao } from './filtro-lojas.ts';
 import { IconeEditar, IconeLixeira } from './IconesLoja.tsx';
@@ -36,6 +38,15 @@ export function ItemLoja({ loja, extra = false, onEditar, onExcluir }: ItemLojaP
         {nomeDaSituacao(loja.situacao)}
       </span>
       <span className="mapa-lojas__acoes-loja">
+        <Link
+          to={`/lojas/${encodeURIComponent(loja.id)}`}
+          state={{ origem: 'mapa' }}
+          className="mapa-lojas__ferramenta"
+          aria-label={`Abrir ficha de ${loja.nome}`}
+          title="Abrir ficha"
+        >
+          <Icone name="arrow" tamanho={16} />
+        </Link>
         <button
           type="button"
           className="mapa-lojas__ferramenta"

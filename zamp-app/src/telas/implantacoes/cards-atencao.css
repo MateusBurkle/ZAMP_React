@@ -59,6 +59,37 @@
     box-shadow 0.2s;
 }
 
+/* Cartão (botão) + link da ficha da loja, lado a lado na faixa */
+.impl-at-item {
+  flex: 0 0 276px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.impl-at-item > .impl-at {
+  flex: 1 1 auto;
+}
+
+.impl-at-ficha {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--espaco-1);
+  min-height: 32px;
+  padding: 0 var(--espaco-2);
+  font-size: 0.8125rem;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-primaria);
+  text-decoration: none;
+}
+
+.impl-at-ficha:hover {
+  text-decoration: underline;
+}
+
 .impl-at--critico {
   border-color: var(--danger);
 }
@@ -117,8 +148,12 @@
     margin-left: auto;
   }
 
-  .impl-at {
+  .impl-at-item {
     flex-basis: 240px;
+  }
+
+  .impl-at-ficha {
+    min-height: 44px;
   }
 
   .impl-atencao__faixa {

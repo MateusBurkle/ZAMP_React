@@ -1,0 +1,169 @@
+/*
+ * Diálogos da ficha da loja (editar dados, adicionar/editar chamado e excluir chamado).
+ * Os diálogos ficam em document.body (portal), então usam media queries da janela.
+ * Campos: borda de 1,5px em cor neutra (>= 3:1); erro em vermelho com ícone e mensagem.
+ */
+
+.ficha-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espaco-4);
+  background: var(--cor-fundo-sobreposicao);
+}
+
+.ficha-dialogo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-grande);
+  background: var(--cor-popover);
+  color: var(--cor-texto);
+  box-shadow: 0 20px 40px -12px rgba(20, 22, 43, 0.35);
+}
+
+.ficha-dialogo--alerta {
+  max-width: 440px;
+}
+
+.ficha-dialogo__cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.ficha-dialogo__titulos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  min-width: 0;
+}
+
+.ficha-dialogo__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: 1.25rem;
+}
+
+.ficha-dialogo--alerta .ficha-dialogo__titulo {
+  color: var(--danger);
+}
+
+.ficha-dialogo__subtitulo {
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.ficha-dialogo__aviso {
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.ficha-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.ficha-form__grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-4);
+  align-items: start;
+}
+
+.ficha-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.ficha-campo--inteira {
+  grid-column: 1 / -1;
+}
+
+.ficha-campo__rotulo {
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+}
+
+.ficha-obrigatorio {
+  color: var(--danger);
+}
+
+.ficha-controle {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--espaco-3);
+  border: 1.5px solid var(--ficha-borda-campo);
+  border-radius: var(--raio-medio);
+  background: var(--cor-popover);
+  color: var(--cor-texto);
+  font: inherit;
+}
+
+.ficha-controle::placeholder {
+  color: var(--cor-texto-secundario);
+}
+
+.ficha-controle[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.ficha-controle:disabled {
+  opacity: 0.6;
+}
+
+.ficha-campo__erro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-medio);
+  background: var(--danger-subtle);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.ficha-campo__erro .icone {
+  margin-top: 2px;
+}
+
+.ficha-campo__ajuda,
+.ficha-legenda {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.ficha-dialogo__acoes {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+@media (max-width: 560px) {
+  .ficha-form__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ficha-dialogo {
+    padding: var(--espaco-4);
+  }
+
+  .ficha-dialogo__acoes > .ficha-botao {
+    flex: 1;
+  }
+}
