@@ -2,7 +2,7 @@
 
 **Branch:** `feature/fase-3-inicio` (a Fase 2 foi desenvolvida em `feature/fase-2-telas-agrupadas`, mantida como histórico)  
 **Criado em:** 02/12/2026  
-**Última atualização:** 07/12/2026  
+**Última atualização:** 08/12/2026  
 **Status geral:** ⏳ Em andamento
 
 Nota: o nome do branch diz "fase-3", mas as subfases são 2.x; a "Fase 3" do plano geral (dados e serviços) já foi feita junto com as telas.
@@ -25,6 +25,7 @@ Histórico: `docs/historico_fase4.md` (detalhe completo da fase 4 e das sessões
 | **2.7**  | ❌ Adiada por decisão do usuário (junto com o back-end)                                                      | Vídeos pelo OneDrive                                |
 | **2.8**  | ✅ Gravações e Dados e papéis concluídas em 07/12/2026 (Dados igual ao protótipo); validação manual pendente | Dados e papéis e Gravações                          |
 | **2.9**  | ❌ Pendente (aguarda back-end/Supabase)                                                                      | Login                                               |
+| **5**    | ❌ Pendente (registrada em 08/12/2026; ver "Fase 5")                                                         | Novas funcionalidades operacionais (5.1 a 5.9)      |
 
 ---
 
@@ -68,6 +69,106 @@ Histórico: `docs/historico_fase4.md` (detalhe completo da fase 4 e das sessões
 - **2.7 Vídeos pelo OneDrive:** adiada por decisão do usuário (junto com o back-end); escopo a definir.
 - **Mapa visual:** adiado por decisão do usuário até existir desenho ou protótipo; sem escolha de biblioteca.
 - **2.9 Login (`/entrar`, UI provisória):** referência `referencia/telas/login.js`; Supabase só na fase de back-end.
+
+---
+
+## 🆕 Fase 5: Novas funcionalidades operacionais
+
+**Origem:** reunião de 03/12/2026 e planilha da operação. **Registrada em:** 08/12/2026. Nada foi implementado; todos os itens estão pendentes.
+
+### Prioridade alta
+
+| Id  | Item                                                      | Dependência | Status      |
+| --- | --------------------------------------------------------- | ----------- | ----------- |
+| 5.1 | **Ficha da loja** (tela nova, rota sugerida `/lojas/:id`) | nenhuma     | ⏳ Pendente |
+| 5.2 | **Checklist de abertura**                                 | 5.1         | ⏳ Pendente |
+| 5.3 | **Painel HORSE** (tela nova)                              | 5.2         | ⏳ Pendente |
+| 5.4 | **Agenda de fornecedores** (tela nova)                    | 5.1         | ⏳ Pendente |
+
+- **5.1 Ficha da loja:**
+  - Dados: marca, número da loja, cidade, UF, tipo de projeto (abertura, reimagem, reforma, realocação, desmobilização), data de inauguração e montadora.
+  - Vários chamados por loja, cada um ligado a um item, com número e data.
+  - Checklist, fornecedores e procedimentos relacionados.
+- **5.2 Checklist de abertura:**
+  - Modelo por marca, gerado no cadastro da loja.
+  - Situações: pendente, solicitado, concluído, não necessário.
+  - Itens: e-mail da loja, documento do ambiente, IP, ID SiTef, links, separação de equipamentos, celular, notebook e impressora (Simpress).
+  - Prazos e dependências (ex.: HORSE aguardando ID SiTef).
+- **5.3 Painel HORSE:**
+  - Lojas por situação: aguardando dados, pronta para envio, enviada.
+  - Mostra o que falta em cada loja e o prazo de envio.
+  - Considera o documento de cada marca, conforme os procedimentos.
+- **5.4 Agenda de fornecedores:**
+  - Visão diária e semanal por fornecedor e montadora.
+  - Situações: a agendar, agendado, concluído.
+  - Datas informadas manualmente até a 5.6.
+
+### Prioridade média
+
+| Id  | Item                                                                                                                               | Dependência | Status      |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------- |
+| 5.5 | **"Hoje e amanhã" no Início:** inaugurações, agendamentos e prazos vencendo                                                        | 5.1 e 5.4   | ⏳ Pendente |
+| 5.6 | **Regras de prazo por fornecedor,** calculadas pela data de inauguração e editáveis                                                | 5.1 e 5.4   | ⏳ Pendente |
+| 5.7 | **Alertas no Mapa:** pendências por estado, clicáveis, com loja e chamado                                                          | 5.1         | ⏳ Pendente |
+| 5.8 | **Importação de planilha:** só colunas necessárias; ignora abas ocultas, credenciais e valores financeiros; prévia antes de gravar | 5.1         | ⏳ Pendente |
+
+### Prioridade baixa
+
+| Id  | Item                                                                                                                              | Dependência | Status      |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------- |
+| 5.9 | **Entrega da loja:** links das evidências, checklist dos parceiros e quem validou (exemplos com papel ou função, sem nomes reais) | 5.1 e 5.2   | ⏳ Pendente |
+
+As dependências de 5.5 a 5.9 foram aprovadas pelo usuário em 08/12/2026.
+
+### Fluxo obrigatório de cada funcionalidade
+
+1. O orquestrador prepara o briefing e delega ao designer-figma.
+2. O designer-figma modela no Figma e exporta as imagens.
+3. O visual-validator valida a modelagem; se reprovar, volta ao designer-figma.
+4. O usuário aprova. Sem aprovação, não há desenvolvimento.
+5. O orquestrador delega a implementação ao frontend, com testes.
+6. O visual-validator compara o React com o Figma aprovado.
+7. O usuário valida manualmente; commit somente com autorização.
+
+Para telas novas, a referência visual é o Figma aprovado, pois não há protótipo.
+
+Agentes envolvidos: orquestrador, designer-figma, visual-validator e frontend (`.claude/agents/designer-figma.md`).
+
+### Fora do escopo
+
+- Acompanhamento de logística (expedição, transporte, entrega).
+- Integrações por API (Braslog, SOMA).
+- Armazenamento de senhas, tokens ou certificados.
+- O chamado de separação de equipamentos fica apenas como item do checklist.
+
+### Decisões em aberto (a decidir pelo usuário)
+
+Em 08/12/2026, o usuário decidiu que estas 8 decisões serão vistas depois. Nenhuma foi assumida; todas continuam abertas e não bloqueiam o registro da fase.
+
+- [ ] Prazo da e-Deploy: D-1 (reunião), D-3 (procedimento) ou D-9 (planilha).
+- [ ] Som (VTT) em Popeyes e Subway: a reunião diz que é padrão, o procedimento diz que não têm.
+- [ ] Validade dos prazos do cronograma da planilha.
+- [ ] Papel da Netlogic: fornecedor de sistema e/ou montadora.
+- [ ] Checklist e situações da Subway.
+- [ ] Menu das telas novas: a regra da Fase 4 impede alterar o menu lateral.
+- [ ] Relação entre as pendências atuais de Implantações e o novo checklist.
+- [ ] Ferramentas do Figma: o agente `designer-figma` passa a ter as ferramentas do Figma declaradas (decisão do usuário em 08/12/2026); os demais agentes seguem sem elas.
+
+### Ajustes em telas existentes
+
+Somente anotados; não executar sem ordem do usuário.
+
+- **Mapa de lojas:** tipo de projeto no cadastro, aviso de loja duplicada e acesso à ficha.
+- **Implantações:** acesso à ficha, unificação com o checklist e confirmação manual de loja inaugurada.
+- **Demandas:** permitir vincular um cartão a uma loja.
+- **Busca (Ctrl K):** encontrar loja por número ou chamado.
+- **Menu e rotas:** incluir as telas novas, após decisão (ver decisões em aberto).
+- **Guia de uso:** documentar as novas funcionalidades.
+- **Sugerido, exclusão de loja:** hoje apaga só as pendências (decisão vigente); passar a tratar também chamados, checklist e agenda da loja, com aviso antes de excluir.
+- **Sugerido, Início:** os KPIs e "Próximas inaugurações" devem usar a data de inauguração da ficha, evitando duas fontes da mesma data (relaciona-se a 5.5).
+- **Sugerido, Biblioteca e Detalhe:** mostrar, nos procedimentos, as lojas relacionadas e permitir abrir o procedimento a partir da ficha e do painel HORSE.
+- **Sugerido, Dados e papéis:** incluir os novos campos (chamado, tipo de projeto, situações do checklist) no inventário de dados, com a LGPD em vista.
+- **Sugerido, back-end:** listar os novos dados da Fase 5 em `docs/contrato_frontend_backend.md`; até lá, gravação no navegador por `src/servicos/`.
 
 ---
 

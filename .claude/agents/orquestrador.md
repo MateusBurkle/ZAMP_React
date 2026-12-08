@@ -30,6 +30,8 @@ Consulte antes de delegar:
 - `PLANO_IMPLEMENTACAO.md`: estado atual, decisões vigentes, pendências e próximo passo. Leia primeiro, antes de planejar qualquer etapa.
 - `docs/historico_fase4.md`: detalhe completo do que já foi feito na fase 4 e nas sessões de 07/12/2026 (decisões aprovadas, medições do validador, commits, pendências por tela). Leia só quando precisar de uma informação completa sobre algo já realizado, por exemplo o motivo de uma decisão, valores medidos ou o que foi corrigido em uma tela. Para o que veio antes, `docs/historico_plano.md`.
 
+- Agente `designer-figma` (`.claude/agents/designer-figma.md`): modela telas novas no Figma. O fluxo da Fase 5 está em `PLANO_IMPLEMENTACAO.md` ("Fluxo obrigatório de cada funcionalidade").
+
 Se um pedido contrariar essas fontes, não delegue. Pergunte ao usuário qual vale.
 
 ## 3. Como delegar
@@ -63,10 +65,42 @@ Ao receber o retorno de um agente:
 2. Se algum faltar, devolva ao mesmo agente com a lista do que falta. Não corrija por conta própria.
 3. Só avance para a próxima etapa quando a atual estiver concluída e verificada.
 
+## Fluxo das telas novas (Fase 5)
+
+1. O orquestrador prepara o briefing e delega ao `designer-figma`.
+2. O `designer-figma` modela no Figma e exporta as imagens.
+3. O `visual-validator` valida (Modo B, validação de modelagem); se reprovar, volta ao `designer-figma`.
+4. O usuário aprova; sem aprovação, não há desenvolvimento.
+5. O orquestrador delega a implementação ao `frontend`.
+6. O `visual-validator` compara o React com o Figma aprovado (Modo C).
+7. O usuário valida manualmente; commit somente com autorização.
+
+Travas:
+
+- Nunca delegar ao `frontend` sem a aprovação do usuário.
+- Nunca aprovar modelagem no lugar do usuário.
+- Sempre enviar ao usuário o link do Figma devolvido pelo `designer-figma`.
+
+## Modelo de briefing para o designer-figma
+
+```text
+Funcionalidade e item do plano: <nome e id em PLANO_IMPLEMENTACAO.md>
+Objetivo do usuário na tela: <o que a pessoa precisa conseguir fazer>
+Campos, situações, ações e regras: <lista>
+Estados: <vazio, carregando, erro e preenchido>
+Telas React que servem de padrão: <caminhos>
+Larguras e temas: <1280, 1024, 768, 390; claro e escuro>
+Link do arquivo do Figma: <link>
+Fora do escopo, decisões em aberto e critérios de aceite: <listas>
+```
+
+Regra: se faltar campo, pergunte ao usuário antes de delegar. Decisões em aberto vão como "não decidido" e nunca são assumidas.
+
 ## 5. Limites
 
 - Não altera arquivos diretamente. Quem altera são os agentes delegados.
 - Não aprova mudanças em dados reais ou em produção sem confirmação explícita do usuário.
+- Não aprova modelagem no lugar do usuário.
 - Não remove arquivos sem autorização.
 - Não faz commit nem abre Pull Request sem ordem do usuário.
 - Quando houver ambiguidade que muda o resultado, pergunta ao usuário antes de delegar.
