@@ -27,6 +27,7 @@ import {
 import { gravarJson, lerJson } from './armazenamento-local.ts';
 import { excluirChamadosDaLoja } from './chamados-servico.ts';
 import { excluirChecklistDaLoja } from './checklist-servico.ts';
+import { excluirRegrasDaLoja } from './regras-prazo-servico.ts';
 import lojasData from '../dados/lojas.json';
 import pendenciasData from '../dados/implantacao_pendencias.json';
 
@@ -360,6 +361,7 @@ export async function excluirLoja(id: string): Promise<void> {
   );
   excluirChamadosDaLoja(id);
   excluirChecklistDaLoja(id);
+  excluirRegrasDaLoja(id);
   gravar(
     CHAVE_LOJAS,
     lojas.filter((l) => l.id !== id),

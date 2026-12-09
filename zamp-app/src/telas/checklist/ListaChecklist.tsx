@@ -5,17 +5,22 @@
  * ficam escondidos (display: none) nas outras, sem duplicar leitura para leitores de tela.
  */
 
+import { Link } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import type { ItemChecklist, SituacaoChecklist } from '../../tipos/ficha-loja.ts';
+import { isoParaTexto, statusDoPrazo } from '../../utilitarios/checklist-regras.ts';
+import { textoRegra } from '../../utilitarios/prazo-regras.ts';
 import {
-  PRAZO_SUGERIDO_EXEMPLO,
-  isoParaTexto,
-  statusDoPrazo,
-} from '../../utilitarios/checklist-regras.ts';
+  prazoDaChave,
+  type PrazoCalculado,
+  type PrazosDaLoja,
+} from '../../servicos/regras-prazo-servico.ts';
 import ControleSituacao from './ControleSituacao.tsx';
 import { dependenciaEmAberto } from './checklist-utilitarios.ts';
 
 interface ListaChecklistProps {
+  /** Loja do checklist (destino dos links de prazo) */
+  lojaId: string;
   itens: readonly ItemChecklist[];
   /** Data de hoje (AAAA-MM-DD) */
   hoje: string;
@@ -25,33 +30,54 @@ interface ListaChecklistProps {
   erro?: string;
   onSituacao: (item: ItemChecklist, situacao: SituacaoChecklist) => void;
   onEditar: (item: ItemChecklist) => void;
+  /** Regras de prazo da loja (5.6); ausente = sem cálculo */
+  prazos?: PrazosDaLoja;
+  /** "Restaurar prazo calculado" de um item ajustado à mão */
+  onRestaurarPrazo?: (item: ItemChecklist) => void;
 }
 
-function Prazo({ item, hoje }: { item: ItemChecklist; hoje: string }) {
-  const status = statusDoPrazo(item, hoje);
-  const data = isoParaTexto(item.prazo);
-  if (!data) {
-    const sugerir = item.situacao === 'pendente' || item.situacao === 'solicitado';
-    return (
-      <div className="ck-prazo">
-        <span className="ck-prazo__valor">
-          <span className="ck-so-cartao">Prazo: </span>
-          <span className="ck-sem-prazo">Sem prazo</span>
-        </span>
-        {sugerir && (
-          <small className="ck-prazo__sugerido">
-            Prazo sugerido: {PRAZO_SUGERIDO_EXEMPLO} (exemplo)
-          </small>
-        )}
-      </div>
-    );
-  }
+function Prazo({
+  item,
+  lojaId,
+  hoje,
+  calculado,
+  onRestaurar,
+}: {
+  item: ItemChecklist;
+  lojaId: string;
+  hoje: string;
+  /** Regra e prazo calculado do item (5.6); ausente = regras não carregadas */
+  calculado?: PrazoCalculado;
+  onRestaurar: (item: ItemChecklist) => void;
+}) {
+  const manual = Boolean(item.prazo);
+  const data = item.prazo ?? calculado?.data ?? undefined;
+  const status = statusDoPrazo({ situacao: item.situacao, prazo: data }, hoje);
+  const emAberto = item.situacao === 'pendente' || item.situacao === 'solicitado';
+  const texto = isoParaTexto(data);
+  const semCalculo = !manual && !calculado?.data && emAberto && calculado;
   return (
     <div className="ck-prazo">
       <span className="ck-prazo__valor">
         <span className="ck-so-cartao">Prazo: </span>
-        {data}
+        {texto ? (
+          texto
+        ) : semCalculo ? (
+          <span className="ck-sem-prazo">
+            {calculado.dias === undefined
+              ? 'Sem regra de prazo'
+              : 'Defina a inauguração para calcular o prazo'}
+          </span>
+        ) : (
+          <span className="ck-sem-prazo">Sem prazo</span>
+        )}
       </span>
+      {manual && (
+        <span className="ck-selo ck-selo--ajustado">
+          <Icone name="pencil" tamanho={16} />
+          Ajustado manualmente
+        </span>
+      )}
       {status === 'vence_em_breve' && (
         <span className="ck-selo ck-selo--breve">
           <Icone name="clock" tamanho={16} />
@@ -64,17 +90,53 @@ function Prazo({ item, hoje }: { item: ItemChecklist; hoje: string }) {
           Vencido
         </span>
       )}
+      {manual && calculado?.data && (
+        <>
+          <small className="ck-prazo__sugerido">
+            Calculado: {isoParaTexto(calculado.data)}
+            {calculado.dias !== undefined && ` · ${textoRegra(calculado.dias)}`}
+          </small>
+          <button
+            type="button"
+            className="ck-prazo__acao"
+            aria-label={`Restaurar prazo calculado de ${item.titulo}`}
+            onClick={() => onRestaurar(item)}
+          >
+            <Icone name="undo" tamanho={16} />
+            Restaurar prazo calculado
+          </button>
+        </>
+      )}
+      {!manual && calculado?.data && calculado.dias !== undefined && (
+        <small className="ck-prazo__sugerido">Prazo calculado: {textoRegra(calculado.dias)}</small>
+      )}
+      {semCalculo && calculado.dias === undefined && (
+        <Link to="/regras-prazo" state={{ lojaId }} className="ck-prazo__acao ck-prazo__acao--link">
+          Definir regra de prazo
+        </Link>
+      )}
+      {semCalculo && calculado.dias !== undefined && (
+        <Link
+          to={`/lojas/${encodeURIComponent(lojaId)}`}
+          className="ck-prazo__acao ck-prazo__acao--link"
+        >
+          Definir inauguração
+        </Link>
+      )}
     </div>
   );
 }
 
 export function ListaChecklist({
+  lojaId,
   itens,
   hoje,
   ocupados,
   erro,
   onSituacao,
   onEditar,
+  prazos,
+  onRestaurarPrazo,
 }: ListaChecklistProps) {
   return (
     <>
@@ -143,7 +205,13 @@ export function ListaChecklist({
                   />
                 </td>
                 <td className="ck-col-prazo">
-                  <Prazo item={item} hoje={hoje} />
+                  <Prazo
+                    item={item}
+                    lojaId={lojaId}
+                    hoje={hoje}
+                    calculado={prazos ? prazoDaChave(prazos, item.id) : undefined}
+                    onRestaurar={(i) => onRestaurarPrazo?.(i)}
+                  />
                 </td>
                 <td className="ck-col-atualizado">
                   <span className="ck-so-cartao">Atualizado em </span>

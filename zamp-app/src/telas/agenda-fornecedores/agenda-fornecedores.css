@@ -886,3 +886,44 @@
     font-size: 12px;
   }
 }
+
+/* Ações do cabeçalho: Regras de prazo (5.6) e Novo agendamento */
+.ag-cabecalho-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+@media (max-width: 560px) {
+  .ag-cabecalho-acoes {
+    width: 100%;
+  }
+
+  .ag-cabecalho-acoes > * {
+    flex: 1 1 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+/* Sugestão de data pela regra de prazo do fornecedor (5.6) */
+.ag-sugestao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border-radius: var(--raio-md, 8px);
+  background: color-mix(in srgb, var(--cor-primaria) 8%, transparent);
+  font-size: 14px;
+}
+
+.ag-sugestao > span {
+  flex: 1 1 180px;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .ag-sugestao__botao {
+    min-height: 44px;
+  }
+}

@@ -42,15 +42,25 @@ export const CabecalhoAgenda = forwardRef<HTMLButtonElement, CabecalhoAgendaProp
               Agendamentos de montagem e instalação por fornecedor, loja e data.
             </p>
           </div>
-          <button
-            ref={ref}
-            type="button"
-            className="ficha-botao ficha-botao--primario"
-            onClick={onNovo}
-          >
-            <Icone name="plus" tamanho={18} />
-            Novo agendamento
-          </button>
+          <div className="ag-cabecalho-acoes">
+            <Link
+              to="/regras-prazo"
+              state={{ lojaId: origem.lojaId, origem: origem.origemFicha, de: 'agenda' }}
+              className="ficha-botao ficha-botao--secundario"
+            >
+              <Icone name="calendar" tamanho={18} />
+              Regras de prazo
+            </Link>
+            <button
+              ref={ref}
+              type="button"
+              className="ficha-botao ficha-botao--primario"
+              onClick={onNovo}
+            >
+              <Icone name="plus" tamanho={18} />
+              Novo agendamento
+            </button>
+          </div>
         </div>
       </header>
     );

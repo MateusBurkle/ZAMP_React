@@ -180,6 +180,22 @@ export async function atualizarItemChecklist(
   });
 }
 
+/**
+ * "Restaurar prazo calculado": remove o prazo digitado à mão; o item volta a usar o prazo
+ * calculado pela regra (5.6) e deixa de aparecer como "Ajustado manualmente".
+ */
+export async function restaurarPrazoCalculado(
+  lojaId: string,
+  itemId: string,
+  hoje: string = hojeISOLocal(),
+): Promise<ItemChecklist> {
+  return alterarItem(lojaId, itemId, (i) => {
+    const { prazo: _p, ...resto } = i;
+    void _p;
+    return { ...resto, atualizado_em: hoje };
+  });
+}
+
 /** Quantidade de chamados ligados ao checklist da loja (todos os chamados da loja). */
 export async function contarChamadosLigados(lojaId: string): Promise<number> {
   return (await listarChamadosDaLoja(lojaId)).length;

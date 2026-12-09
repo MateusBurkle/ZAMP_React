@@ -137,6 +137,3 @@ export function validarObservacao(texto: string): string {
 export function limitarObservacao(texto: string): string {
   return texto.slice(0, LIMITE_OBSERVACAO);
 }
-
-/** Texto do prazo sugerido (só ilustrativo; o cálculo real fica no item 5.6). */
-export const PRAZO_SUGERIDO_EXEMPLO = '20/01/2027';

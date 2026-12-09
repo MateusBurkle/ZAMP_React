@@ -18,7 +18,13 @@ import {
   contarChamadosLigados,
   gerarChecklist,
   obterChecklistDaLoja,
+  restaurarPrazoCalculado,
 } from '../../servicos/checklist-servico.ts';
+import {
+  obterPrazosDaLoja,
+  prazoDaChave,
+  type PrazosDaLoja,
+} from '../../servicos/regras-prazo-servico.ts';
 import { obterLoja } from '../../servicos/lojas-servico.ts';
 import type { ItemChecklist, SituacaoChecklist } from '../../tipos/ficha-loja.ts';
 import type { Loja } from '../../tipos/loja.ts';
@@ -28,6 +34,7 @@ import { DESTINO_VOLTAR, lerOrigem, tituloDaLoja } from '../ficha-loja/ficha-loj
 import CabecalhoChecklist from './CabecalhoChecklist.tsx';
 import ConfirmarExclusaoChecklist from './ConfirmarExclusaoChecklist.tsx';
 import EsqueletoChecklist from './EsqueletoChecklist.tsx';
+import { ConfirmarRestaurarPrazo } from '../regras-prazo/DialogosConfirmacao.tsx';
 import FormularioItem from './FormularioItem.tsx';
 import KpisChecklist from './KpisChecklist.tsx';
 import ListaChecklist from './ListaChecklist.tsx';
@@ -39,21 +46,27 @@ interface Dados {
   loja: Loja;
   itens: ItemChecklist[];
   chamados: number;
+  /** Regras de prazo da loja (5.6) */
+  prazos: PrazosDaLoja;
 }
 
 type Carga =
   { estado: 'carregando' } | { estado: 'naoEncontrada' } | { estado: 'pronto'; dados: Dados };
 
-type Dialogo = { tipo: 'editar'; item: ItemChecklist } | { tipo: 'excluir' };
+type Dialogo =
+  | { tipo: 'editar'; item: ItemChecklist }
+  | { tipo: 'restaurar'; item: ItemChecklist }
+  | { tipo: 'excluir' };
 
 async function carregar(id: string): Promise<Dados | null> {
   const loja = await obterLoja(id);
   if (!loja) return null;
-  const [itens, chamados] = await Promise.all([
+  const [itens, chamados, prazos] = await Promise.all([
     obterChecklistDaLoja(id),
     contarChamadosLigados(id),
+    obterPrazosDaLoja(id, loja.inauguracao),
   ]);
-  return { loja, itens, chamados };
+  return { loja, itens, chamados, prazos };
 }
 
 const ITENS_DO_MODELO =
@@ -171,6 +184,13 @@ function ChecklistConteudo({ id }: { id: string }) {
   };
 
   const titulo = tituloDaLoja(loja);
+  const { prazos } = carga.dados;
+  // Para KPIs e selos, o prazo vale: o digitado à mão ou, na falta dele, o calculado pela regra
+  const itensEfetivos = itens.map((i) => {
+    const calculado = i.prazo ? null : prazoDaChave(prazos, i.id).data;
+    return calculado ? { ...i, prazo: calculado } : i;
+  });
+  const cronogramaPendente = prazos.inauguracaoMudou || prazos.desatualizado;
 
   return (
     <div className="ficha-loja ck-tela" aria-busy="false">
@@ -180,7 +200,20 @@ function ChecklistConteudo({ id }: { id: string }) {
         loja={loja}
         onExcluir={gerado ? () => setDialogo({ tipo: 'excluir' }) : undefined}
       />
-      <KpisChecklist itens={itens} hoje={hoje} />
+      <KpisChecklist itens={itensEfetivos} hoje={hoje} />
+      {gerado && cronogramaPendente && (
+        <p role="status" className="ck-aviso-cronograma">
+          <Icone name="alert" tamanho={16} />
+          <span>
+            {prazos.inauguracaoMudou
+              ? 'A inauguração mudou: os prazos calculados ainda usam a data anterior.'
+              : 'Cronograma desatualizado: a validade dos prazos calculados terminou.'}{' '}
+            <Link to="/regras-prazo" state={{ lojaId: id, origem }} className="ficha-link">
+              Recalcular prazos
+            </Link>
+          </span>
+        </p>
+      )}
       <CartaoFicha
         id="checklist-itens"
         icone="clipboard-check"
@@ -189,12 +222,15 @@ function ChecklistConteudo({ id }: { id: string }) {
       >
         {gerado ? (
           <ListaChecklist
+            lojaId={id}
             itens={itens}
             hoje={hoje}
             ocupados={ocupados}
             erro={erro}
             onSituacao={(item, s) => void mudarSituacao(item, s)}
             onEditar={(item) => setDialogo({ tipo: 'editar', item })}
+            prazos={prazos}
+            onRestaurarPrazo={(item) => setDialogo({ tipo: 'restaurar', item })}
           />
         ) : (
           <EstadoVazioCartao
@@ -236,6 +272,21 @@ function ChecklistConteudo({ id }: { id: string }) {
           }}
         />
       )}
+      {dialogo?.tipo === 'restaurar' &&
+        dialogo.item.prazo &&
+        prazoDaChave(prazos, dialogo.item.id).data && (
+          <ConfirmarRestaurarPrazo
+            titulo={dialogo.item.titulo}
+            tituloLoja={titulo}
+            prazoAtual={dialogo.item.prazo}
+            prazoCalculado={prazoDaChave(prazos, dialogo.item.id).data ?? ''}
+            onCancelar={() => setDialogo(null)}
+            onConfirmar={async () => {
+              trocarItem(await restaurarPrazoCalculado(id, dialogo.item.id));
+              setDialogo(null);
+            }}
+          />
+        )}
       {dialogo?.tipo === 'excluir' && (
         <ConfirmarExclusaoChecklist
           lojaId={id}

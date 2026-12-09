@@ -212,15 +212,15 @@ describe('Checklist: linhas', () => {
     expect(screen.getAllByText('Vencido')).toHaveLength(1);
   });
 
-  it('prazos em DD/MM/AAAA, "Sem prazo" e "Prazo sugerido ... (exemplo)" só em itens em aberto', async () => {
+  it('prazos em DD/MM/AAAA, "Sem prazo" e "Sem regra de prazo" só em itens em aberto', async () => {
     await abrirPronta();
     expect(within(linha('Links')).getByText('18/12/2026')).toBeInTheDocument();
     const equip = within(linha('Separação de equipamentos'));
-    expect(equip.getByText('Sem prazo')).toBeInTheDocument();
-    expect(equip.getByText('Prazo sugerido: 20/01/2027 (exemplo)')).toBeInTheDocument();
+    expect(equip.getByText('Sem regra de prazo')).toBeInTheDocument();
+    expect(equip.getByRole('link', { name: 'Definir regra de prazo' })).toBeInTheDocument();
     const impressora = within(linha('Impressora \\(Simpress\\)'));
     expect(impressora.getByText('Sem prazo')).toBeInTheDocument();
-    expect(impressora.queryByText(/Prazo sugerido/)).not.toBeInTheDocument();
+    expect(within(linha('Celular')).queryByText('Sem regra de prazo')).not.toBeInTheDocument();
   });
 
   it('dependência é só informativa: aparece enquanto o ID SiTef está em aberto e não bloqueia o item', async () => {
@@ -293,13 +293,13 @@ describe('Checklist: modal Editar item', () => {
     expect(gravado).toMatchObject({ prazo: '2026-12-25', observacao: 'Pedir à TI.' });
   });
 
-  it('apagar o prazo e a observação volta a "Sem prazo"', async () => {
+  it('apagar o prazo e a observação volta a "Sem regra de prazo"', async () => {
     const { user, dialogo } = await abrirEdicao();
     await user.clear(within(dialogo).getByLabelText('Prazo (opcional)'));
     await user.clear(within(dialogo).getByLabelText('Observação (opcional)'));
     await user.click(within(dialogo).getByRole('button', { name: 'Salvar item' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(within(linha('Links')).getByText('Sem prazo')).toBeInTheDocument();
+    expect(within(linha('Links')).getByText('Sem regra de prazo')).toBeInTheDocument();
     expect(within(linha('Links')).queryByText(/Observação:/)).not.toBeInTheDocument();
   });
 

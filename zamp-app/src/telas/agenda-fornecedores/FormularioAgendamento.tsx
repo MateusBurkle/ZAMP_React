@@ -7,7 +7,7 @@
  * Até 560px o modal ocupa a tela toda, com cabeçalho e rodapé fixos.
  */
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import Icone from '../../componentes/Icone.tsx';
 import {
   ErroValidacaoAgenda,
@@ -15,6 +15,11 @@ import {
   criarAgendamento,
 } from '../../servicos/agenda-servico.ts';
 import type { Agendamento, CatalogoAgenda, ErrosAgendamento } from '../../tipos/agenda.ts';
+import {
+  obterPrazosDaLoja,
+  prazoDaChave,
+  type PrazoCalculado,
+} from '../../servicos/regras-prazo-servico.ts';
 import type { SituacaoFornecedor } from '../../tipos/ficha-loja.ts';
 import type { Loja } from '../../tipos/loja.ts';
 import { MENSAGEM_DATA_INVALIDA, validarAgendamento } from '../../utilitarios/agenda-regras.ts';
@@ -25,6 +30,7 @@ import {
   mascararData,
   textoParaIso,
 } from '../../utilitarios/checklist-regras.ts';
+import { chaveFornecedor, textoDiasUteis } from '../../utilitarios/prazo-regras.ts';
 import CampoFicha from '../ficha-loja/CampoFicha.tsx';
 import ModalFicha from '../ficha-loja/ModalFicha.tsx';
 import { idErroCampo } from '../ficha-loja/ficha-loja-utilitarios.ts';
@@ -65,6 +71,34 @@ export function FormularioAgendamento({
   const [erros, setErros] = useState<ErrosAgendamento>({});
   const [erroGeral, setErroGeral] = useState('');
   const [salvando, setSalvando] = useState(false);
+
+  const [sugestao, setSugestao] = useState<{ chave: string; prazo: PrazoCalculado } | null>(null);
+  const inauguracaoDaLoja = lojas.find((l) => l.id === lojaId)?.inauguracao;
+
+  // Sugestão de data pela regra do fornecedor (5.6): inauguração menos N dias úteis
+  useEffect(() => {
+    if (!lojaId || !fornecedor) return;
+    let ativo = true;
+    const chave = `${lojaId}|${fornecedor}`;
+    obterPrazosDaLoja(lojaId, inauguracaoDaLoja)
+      .then((prazos) => {
+        if (ativo) setSugestao({ chave, prazo: prazoDaChave(prazos, chaveFornecedor(fornecedor)) });
+      })
+      .catch(() => {
+        if (ativo) setSugestao(null);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [lojaId, fornecedor, inauguracaoDaLoja]);
+  const sugestaoAtual =
+    lojaId && fornecedor && sugestao?.chave === `${lojaId}|${fornecedor}` ? sugestao.prazo : null;
+
+  const usarSugestao = (dataIso: string) => {
+    setData(isoParaTexto(dataIso));
+    limpar('data');
+    if (situacao === 'a_agendar') setSituacao('agendado');
+  };
 
   const temErro = Object.keys(erros).length > 0;
   const noLimite = observacao.length >= LIMITE_OBSERVACAO;
@@ -283,6 +317,31 @@ export function FormularioAgendamento({
               )}
             </CampoFicha>
           </div>
+
+          {sugestaoAtual && sugestaoAtual.dias !== undefined && (
+            <div className="ag-sugestao" role="status">
+              <Icone name="calendar" tamanho={18} />
+              {sugestaoAtual.data ? (
+                <>
+                  <span>
+                    Sugestão: {isoParaTexto(sugestaoAtual.data)} ·{' '}
+                    {textoDiasUteis(sugestaoAtual.dias)} antes da inauguração (
+                    {isoParaTexto(inauguracaoDaLoja)}). Você pode confirmar ou ajustar a data.
+                  </span>
+                  <button
+                    type="button"
+                    className="ficha-botao ficha-botao--secundario ag-sugestao__botao"
+                    disabled={salvando}
+                    onClick={() => usarSugestao(sugestaoAtual.data ?? '')}
+                  >
+                    Usar sugestão
+                  </button>
+                </>
+              ) : (
+                <span>Defina a inauguração da loja para calcular a sugestão de data.</span>
+              )}
+            </div>
+          )}
 
           <CampoFicha id={id('observacao')} rotulo="Observação (opcional)" erro={erros.observacao}>
             {(attrs) => (

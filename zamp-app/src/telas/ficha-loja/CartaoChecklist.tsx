@@ -32,6 +32,12 @@ export function CartaoChecklist({ lojaId, origem, itens, hoje }: CartaoChecklist
   const estado = origem ? { origem } : undefined;
   const proximos = proximosItens(itens);
   const referencia = hoje ?? hojeISOLocal();
+  const linkRegras = (
+    <Link to="/regras-prazo" state={{ lojaId, origem }} className="ficha-link">
+      Regras de prazo desta loja
+      <Icone name="arrow" tamanho={16} />
+    </Link>
+  );
   return (
     <CartaoFicha
       id="ficha-checklist"
@@ -51,6 +57,7 @@ export function CartaoChecklist({ lojaId, origem, itens, hoje }: CartaoChecklist
             Gerar checklist
             <Icone name="arrow" tamanho={16} />
           </Link>
+          {linkRegras}
         </EstadoVazioCartao>
       ) : (
         <>
@@ -93,6 +100,7 @@ export function CartaoChecklist({ lojaId, origem, itens, hoje }: CartaoChecklist
             Ver checklist completo
             <Icone name="arrow" tamanho={16} />
           </Link>
+          {linkRegras}
         </>
       )}
     </CartaoFicha>

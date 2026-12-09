@@ -373,6 +373,18 @@ const paths = {
       <path d="m9 15 2.2 2.2L15.5 13" />
     </>
   ),
+  sliders: (
+    <>
+      <path d="M6 4v16M12 4v16M18 4v16" />
+      <path d="M4 9h4M10 14h4M16 8h4" />
+    </>
+  ),
+  undo: (
+    <>
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type NomeIcone = keyof typeof paths;

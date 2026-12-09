@@ -151,6 +151,28 @@
   color: var(--cor-texto-secundario);
 }
 
+.ck-prazo__acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-basis: 100%;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-primaria);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ck-selo--ajustado {
+  --selo: var(--cor-primaria);
+}
+
 .ck-selo {
   display: inline-flex;
   align-items: center;
@@ -343,6 +365,10 @@
   .ck-editar {
     width: 44px;
     height: 44px;
+  }
+
+  .ck-prazo__acao {
+    min-height: 44px;
   }
 }
 
@@ -603,3 +629,22 @@
 }
 
 /* A 390px o diálogo já usa max-height com rolagem e margem de 16px (ficha-loja-dialogos.css) */
+
+/* ---------- Aviso de cronograma a recalcular (5.6) ---------- */
+
+.ck-aviso-cronograma {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3);
+  border: 1px solid var(--warning);
+  border-radius: var(--raio-md, 8px);
+  background: var(--ck-ambar-fundo);
+  font-size: 14px;
+}
+
+.ck-aviso-cronograma svg {
+  flex: none;
+  margin-top: 2px;
+}
