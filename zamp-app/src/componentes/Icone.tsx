@@ -240,6 +240,12 @@ const paths = {
       <path d="M12 8.5v4M12 16h.01" />
     </>
   ),
+  'shield-check': (
+    <>
+      <path d="M12 3 4.5 6v5.5c0 4.5 3.1 8 7.5 9.5 4.4-1.5 7.5-5 7.5-9.5V6z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
   'clipboard-check': (
     <>
       <rect x="5" y="4" width="14" height="17" rx="2" />

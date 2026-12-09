@@ -13,15 +13,18 @@ export interface ContextoLoja {
 export function Selo({
   tom,
   icone,
+  ponto,
   children,
 }: {
   tom: 'cinza' | 'roxo' | 'ambar' | 'perigo' | 'ok' | 'azul';
   icone?: NomeIcone;
+  /** Ponto colorido no lugar do ícone; texto na cor do tema */
+  ponto?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <span className={`ck-selo rp-selo rp-selo--${tom}`}>
-      {icone && <Icone name={icone} tamanho={16} />}
+    <span className={`ck-selo rp-selo rp-selo--${tom}${ponto ? ' rp-selo--ponto' : ''}`}>
+      {icone && !ponto && <Icone name={icone} tamanho={16} />}
       {children}
     </span>
   );
@@ -114,84 +117,106 @@ export function KpisRegras({ kpis }: { kpis: readonly KpiRegra[] }) {
 interface CartaoEspecialProps {
   icone: NomeIcone;
   titulo: string;
-  descricao: string;
+  /** Subtítulo do cabeçalho ("Dias úteis antes da inauguração") */
+  subtitulo: string;
   regra: RegraResolvida;
-  /** Sufixo do valor ("dias antes da inauguração" etc.) */
+  /** Sufixo do valor definido ("dias úteis", "dias corridos") */
   sufixo: string;
-  /** Faixa âmbar de aviso (valor indefinido ou cronograma vencido) */
+  /** Rótulo do botão quando não há valor ("Definir prazo" / "Definir validade") */
+  rotuloDefinir: string;
+  /** Rótulo do botão quando há valor ("Editar prazo" / "Editar validade") */
+  rotuloEditar: string;
+  /** Linha de aviso (ícone âmbar, texto neutro) */
   aviso?: string;
-  /** Linha de situação (insígnia com rótulo) abaixo do aviso */
-  situacao?: { rotulo: string; texto: string };
+  /** Linha "Situação atual:" com insígnia em pílula */
+  situacao?: { rotulo: string; texto: string; tom: 'ambar' | 'ok' };
   /** Linhas extras (ex.: validade calculada) */
   extra?: React.ReactNode;
   onEditar: () => void;
+  /** Cronograma desatualizado: botão primário "Revisar cronograma" (ação de recalcular) */
+  onRevisar?: () => void;
 }
 
 /** Cartão de uma regra sem valor padrão (Prazo e-Deploy e Validade do cronograma). */
 export function CartaoEspecial({
   icone,
   titulo,
-  descricao,
+  subtitulo,
   regra,
   sufixo,
+  rotuloDefinir,
+  rotuloEditar,
   aviso,
   situacao,
   extra,
   onEditar,
+  onRevisar,
 }: CartaoEspecialProps) {
   const indefinida = regra.dias === undefined;
+  const rotuloEdicao = indefinida ? rotuloDefinir : rotuloEditar;
   return (
-    <section
-      className={`ficha-cartao rp-especial${indefinida ? ' rp-especial--indefinido' : ''}`}
-      aria-label={titulo}
-    >
-      <div className="ficha-cartao__cab">
-        <span className="ficha-icone ficha-tom--roxo" aria-hidden="true">
+    <section className="rp-especial" aria-label={titulo}>
+      <div className="rp-especial__cab">
+        <span className="rp-especial__icone" aria-hidden="true">
           <Icone name={icone} tamanho={20} />
         </span>
-        <h2 className="ficha-h2">{titulo}</h2>
-        {indefinida && <Selo tom="ambar">Sem valor padrão</Selo>}
-        {regra.origem === 'loja' && (
-          <Selo tom="roxo" icone="pencil">
-            Ajustada nesta loja
-          </Selo>
-        )}
+        <div className="rp-especial__titulos">
+          <h2 className="rp-especial__titulo">{titulo}</h2>
+          <p className="rp-especial__subtitulo">{subtitulo}</p>
+          {regra.origem === 'loja' && (
+            <Selo tom="roxo" icone="pencil">
+              Ajustada nesta loja
+            </Selo>
+          )}
+        </div>
       </div>
-      <p className="rp-descricao">{descricao}</p>
-      <p className="rp-valor-grande">
-        <b
-          className={
-            indefinida ? 'rp-valor-grande__num rp-valor-grande__num--vazio' : 'rp-valor-grande__num'
-          }
-        >
-          {indefinida ? 'Não definido' : regra.dias}
-        </b>
-        <span>{sufixo}</span>
-      </p>
-      {aviso && (
-        <p className="rp-faixa-aviso">
-          <Icone name="alert" tamanho={16} />
-          <span>{aviso}</span>
+      <div className="rp-especial__corpo">
+        <p className="rp-valor-grande">
+          <b
+            className={
+              indefinida
+                ? 'rp-valor-grande__num rp-valor-grande__num--vazio'
+                : 'rp-valor-grande__num'
+            }
+          >
+            {indefinida ? 'Não definido' : regra.dias}
+          </b>
+          {!indefinida && <span>{sufixo}</span>}
         </p>
-      )}
-      {situacao && (
-        <p className="rp-situacao">
-          <span>{situacao.rotulo}</span>
-          <Selo tom="perigo" icone="alert">
-            {situacao.texto}
-          </Selo>
-        </p>
-      )}
-      {extra}
+        {aviso && (
+          <p className="rp-faixa-aviso">
+            <Icone name="alert" tamanho={16} />
+            <span>{aviso}</span>
+          </p>
+        )}
+        {situacao && (
+          <p className="rp-situacao">
+            <span>{situacao.rotulo}</span>
+            <Selo tom={situacao.tom} ponto>
+              {situacao.texto}
+            </Selo>
+          </p>
+        )}
+        {extra}
+      </div>
       <div className="rp-acoes">
+        {onRevisar && (
+          <button
+            type="button"
+            className="ficha-botao ficha-botao--primario"
+            aria-label={`Revisar cronograma (${titulo})`}
+            onClick={onRevisar}
+          >
+            Revisar cronograma
+          </button>
+        )}
         <button
           type="button"
-          className="ficha-botao ficha-botao--secundario"
-          aria-label={`${indefinida ? 'Definir prazo' : 'Editar prazo'} (${titulo})`}
+          className={`ficha-botao ${indefinida ? 'ficha-botao--primario' : 'ficha-botao--secundario'}`}
+          aria-label={`${rotuloEdicao} (${titulo})`}
           onClick={onEditar}
         >
-          <Icone name="pencil" tamanho={18} />
-          {indefinida ? 'Definir prazo' : 'Editar prazo'}
+          {rotuloEdicao}
         </button>
       </div>
     </section>

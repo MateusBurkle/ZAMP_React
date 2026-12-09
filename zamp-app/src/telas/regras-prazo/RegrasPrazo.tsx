@@ -230,7 +230,7 @@ function RegrasPrazoConteudo() {
         <CaixaComoFunciona />
         <section className="rp-centro rp-centro--vazio">
           <span className="rp-caixa-icone rp-caixa-icone--roxo" aria-hidden="true">
-            <Icone name="list" tamanho={20} />
+            <Icone name="clock" tamanho={20} />
           </span>
           <h2 className="ficha-h2">Defina as regras de prazo</h2>
           <p>
@@ -243,7 +243,6 @@ function RegrasPrazoConteudo() {
             className="ficha-botao ficha-botao--primario"
             onClick={() => setMostrarTudo(true)}
           >
-            <Icone name="pencil" tamanho={18} />
             Definir regras de prazo
           </button>
         </section>
@@ -371,15 +370,13 @@ function RegrasPrazoConteudo() {
 
       <div className="rp-especiais">
         <CartaoEspecial
-          icone="rocket"
+          icone="calendar"
           titulo={TITULO_EDEPLOY}
-          descricao="Dias antes da inauguração em que o e-Deploy precisa estar concluído. Editável, sem valor padrão."
+          subtitulo="Dias úteis antes da inauguração"
           regra={eDeploy}
-          sufixo={
-            eDeploy.dias === undefined
-              ? 'dias antes da inauguração'
-              : 'dias úteis antes da inauguração'
-          }
+          sufixo="dias úteis"
+          rotuloDefinir="Definir prazo"
+          rotuloEditar="Editar prazo"
           aviso={
             eDeploy.dias === undefined
               ? 'Enquanto não definido, o prazo não é calculado.'
@@ -395,33 +392,36 @@ function RegrasPrazoConteudo() {
           onEditar={() => abrirEdicao({ chave: CHAVE_EDEPLOY, titulo: TITULO_EDEPLOY })}
         />
         <CartaoEspecial
-          icone="clock"
+          icone="shield-check"
           titulo={TITULO_VALIDADE}
-          descricao="Por quantos dias o cronograma fica válido depois de gerado. Passado esse prazo, é preciso recalcular. Sem valor padrão."
+          subtitulo="Dias corridos, valor global"
           regra={validade}
-          sufixo="dias após gerar o cronograma"
+          sufixo="dias corridos"
+          rotuloDefinir="Definir validade"
+          rotuloEditar="Editar validade"
           aviso={
             validade.dias === undefined
               ? 'Defina a validade para ativar o aviso de cronograma desatualizado.'
-              : desatualizado && prazos?.cronograma
-                ? `Cronograma gerado em ${isoParaTexto(prazos.cronograma.calculadoEm)} · validade terminou em ${validoAteTexto}.`
-                : undefined
+              : undefined
           }
           situacao={
-            validade.dias === undefined
-              ? { rotulo: 'Exemplo do aviso:', texto: 'Cronograma desatualizado' }
+            validade.dias === undefined || !calculadoEm
+              ? undefined
               : desatualizado
-                ? { rotulo: 'Situação atual:', texto: 'Cronograma desatualizado' }
-                : undefined
+                ? { rotulo: 'Situação atual:', texto: 'Cronograma desatualizado', tom: 'ambar' }
+                : { rotulo: 'Situação atual:', texto: 'Cronograma válido', tom: 'ok' }
           }
           extra={
-            loja && calculadoEm && validade.dias !== undefined && !desatualizado ? (
+            loja && calculadoEm && validade.dias !== undefined ? (
               <p className="rp-previa-texto">
-                Calculado em {isoParaTexto(calculadoEm)} · válido até {validoAteTexto}
+                {desatualizado
+                  ? `Cronograma gerado em ${isoParaTexto(calculadoEm)} · validade terminou em ${validoAteTexto}.`
+                  : `Calculado em ${isoParaTexto(calculadoEm)} · válido até ${validoAteTexto}`}
               </p>
             ) : undefined
           }
           onEditar={() => abrirEdicao({ chave: CHAVE_VALIDADE, titulo: TITULO_VALIDADE })}
+          onRevisar={desatualizado ? () => setDialogo({ tipo: 'recalcular' }) : undefined}
         />
       </div>
 

@@ -66,7 +66,7 @@ describe('estados e navegação', () => {
     expect(screen.getByLabelText('Resumo das regras')).toBeInTheDocument();
     expect(within(linha('IP')).getByText('Não definido')).toBeInTheDocument();
     expect(screen.getAllByText('Não definido').length).toBeGreaterThanOrEqual(11);
-    expect(screen.getAllByText('Sem valor padrão')).toHaveLength(2);
+    expect(screen.queryByText('Sem valor padrão')).not.toBeInTheDocument();
     // 9 itens do checklist + 3 fornecedores da agenda, sem "Nova regra"
     expect(screen.getByText('9 itens')).toBeInTheDocument();
     expect(screen.getByText('Fornecedores da agenda')).toBeInTheDocument();
@@ -140,7 +140,7 @@ describe('edição das regras', () => {
     ).toBeInTheDocument();
     await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
     await user.click(
-      screen.getByRole('button', { name: 'Definir prazo (Validade do cronograma)' }),
+      screen.getByRole('button', { name: 'Definir validade (Validade do cronograma)' }),
     );
     dialogo = screen.getByRole('dialog', { name: 'Definir validade do cronograma' });
     expect(within(dialogo).getByText('Vale para todas as lojas')).toBeInTheDocument();
@@ -261,9 +261,14 @@ describe('recálculo', () => {
   it('validade vencida mostra "Cronograma desatualizado" e o botão Recalcular', async () => {
     await definirRegra('validade-cronograma', '3');
     await obterPrazosDaLoja('loja-003', '2027-05-15', '2026-12-01');
-    await abrir({ lojaId: 'loja-003' });
+    const user = await abrir({ lojaId: 'loja-003' });
     expect(screen.getAllByText('Cronograma desatualizado').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Situação atual:')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Recalcular' })).toBeInTheDocument();
+    // Cartão: "Revisar cronograma" abre o mesmo modal de recálculo
+    await user.click(
+      screen.getByRole('button', { name: 'Revisar cronograma (Validade do cronograma)' }),
+    );
+    expect(screen.getByRole('dialog', { name: 'Recalcular prazos?' })).toBeInTheDocument();
   });
 });
