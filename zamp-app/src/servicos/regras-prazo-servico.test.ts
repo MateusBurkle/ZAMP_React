@@ -32,7 +32,7 @@ describe('regras de prazo (serviço)', () => {
 
   it('valida: inteiro, mínimo 0; validade, mínimo 1', async () => {
     await expect(definirRegra('ip', '-1')).rejects.toBeInstanceOf(ErroValidacaoRegras);
-    await expect(definirRegra('ip', '')).rejects.toThrow('Informe o número de dias.');
+    await expect(definirRegra('ip', 'abc')).rejects.toBeInstanceOf(ErroValidacaoRegras);
     await expect(definirRegra('ip', '1,5')).rejects.toBeInstanceOf(ErroValidacaoRegras);
     await expect(definirRegra('validade-cronograma', '0')).rejects.toBeInstanceOf(
       ErroValidacaoRegras,
@@ -40,6 +40,24 @@ describe('regras de prazo (serviço)', () => {
     await definirRegra('ip', '0');
     await definirRegra('validade-cronograma', '1');
     expect((await obterEstadoRegras()).globais).toEqual({ ip: 0, 'validade-cronograma': 1 });
+  });
+
+  it('texto vazio remove a regra padrão e o ajuste da loja (volta a Não definido / ao padrão)', async () => {
+    await definirRegra('ip', '5');
+    await definirRegra('validade-cronograma', '7');
+    await definirRegra('ip', '2', 'loja-1');
+    await definirRegra('ip', '  ', 'loja-1');
+    let e = await obterEstadoRegras();
+    expect(e.porLoja).toEqual({});
+    expect(e.globais.ip).toBe(5);
+    await definirRegra('ip', '');
+    await definirRegra('validade-cronograma', '');
+    e = await obterEstadoRegras();
+    expect(e.globais).toEqual({});
+    const p = await obterPrazosDaLoja('loja-1', '2027-05-14', '2026-12-08');
+    expect(prazoDaChave(p, 'ip')).toMatchObject({ origem: 'indefinida', data: null });
+    expect(p.validade).toBeUndefined();
+    await expect(definirRegra('ip', '')).resolves.toBeDefined();
   });
 
   it('sem regra ou sem inauguração, nada é calculado', async () => {

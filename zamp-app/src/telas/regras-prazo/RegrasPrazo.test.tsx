@@ -104,14 +104,43 @@ describe('edição das regras', () => {
     expect(within(dialogo).getByText(/IP · Redes/)).toBeInTheDocument();
     const salvar = within(dialogo).getByRole('button', { name: 'Salvar' });
     expect(salvar).toBeEnabled();
-    await user.click(salvar);
-    expect(within(dialogo).getByText('Informe o número de dias.')).toBeInTheDocument();
-    expect(salvar).toBeEnabled();
+    expect(
+      within(dialogo).getByText(/Deixe vazio para voltar a Não definido\./),
+    ).toBeInTheDocument();
     await user.type(within(dialogo).getByLabelText('Dias úteis antes da inauguração'), '1,5');
     await user.click(salvar);
     expect(
       within(dialogo).getByText('Informe um número inteiro, a partir de 0.'),
     ).toBeInTheDocument();
+  });
+
+  it('campo vazio ao salvar volta a "Não definido" (padrão, e-Deploy e validade)', async () => {
+    await definirRegra('ip', '5');
+    await definirRegra('e-deploy', '3');
+    await definirRegra('validade-cronograma', '7');
+    const user = await abrir();
+    await user.click(screen.getByRole('button', { name: 'Editar regra de IP' }));
+    await user.clear(
+      within(screen.getByRole('dialog')).getByLabelText('Dias úteis antes da inauguração'),
+    );
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(within(linha('IP')).getByText('Não definido')).toBeInTheDocument();
+    expect((await obterEstadoRegras()).globais).toEqual({
+      'e-deploy': 3,
+      'validade-cronograma': 7,
+    });
+    for (const nome of [
+      'Editar prazo (Prazo e-Deploy)',
+      'Editar validade (Validade do cronograma)',
+    ]) {
+      await user.click(screen.getByRole('button', { name: nome }));
+      const d = screen.getByRole('dialog');
+      await user.clear(within(d).getByRole('textbox'));
+      await user.click(within(d).getByRole('button', { name: 'Salvar' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    }
+    expect((await obterEstadoRegras()).globais).toEqual({});
   });
 
   it('salva a regra global e passa a mostrá-la', async () => {

@@ -92,18 +92,34 @@ export const minimoDias = (chave: string) => (chave === CHAVE_VALIDADE ? 1 : 0);
 /**
  * Define os dias de uma regra, no padrão global ou, com `lojaId`, só para a loja ("Ajustada nesta
  * loja"). Rejeita com ErroValidacaoRegras se não for inteiro ou estiver abaixo do mínimo.
+ * Texto vazio (só espaços) NÃO é erro: remove a regra ("Não definido"); com `lojaId`, remove o
+ * ajuste da loja e volta ao padrão (como "Restaurar padrão").
  */
 export async function definirRegra(
   chave: string,
   textoDias: string,
   lojaId?: string,
 ): Promise<EstadoRegras> {
+  if (textoDias.trim() === '') return limparRegra(chave, lojaId);
   const { erro, valor } = validarDias(textoDias, minimoDias(chave));
   if (erro || valor === undefined) throw new ErroValidacaoRegras(erro);
   const estado = ler();
   if (lojaId) estado.porLoja[lojaId] = { ...estado.porLoja[lojaId], [chave]: valor };
   else estado.globais[chave] = valor;
   gravar(estado);
+  return estado;
+}
+
+/** Remove a regra padrão (volta a "Não definido") ou, com `lojaId`, o ajuste da loja. */
+async function limparRegra(chave: string, lojaId?: string): Promise<EstadoRegras> {
+  if (lojaId) return restaurarPadrao(lojaId, chave);
+  const estado = ler();
+  if (chave in estado.globais) {
+    const { [chave]: _removida, ...resto } = estado.globais;
+    void _removida;
+    estado.globais = resto;
+    gravar(estado);
+  }
   return estado;
 }
 

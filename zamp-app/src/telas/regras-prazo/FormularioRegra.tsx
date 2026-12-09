@@ -1,7 +1,7 @@
 /**
  * Modal de edição de uma regra (A: item do checklist; B: Prazo e-Deploy; C: Validade do
  * cronograma). "Salvar" fica SEMPRE habilitado: a validação roda ao salvar e o erro aparece no
- * campo (inteiro, mínimo 0; validade, mínimo 1). Com loja selecionada, mostra a prévia da data,
+ * campo (inteiro, mínimo 0; validade, mínimo 1). Campo vazio não é erro: a regra volta a "Não definido". Com loja selecionada, mostra a prévia da data,
  * o escopo ("Para todas as lojas" ou "Só para esta loja") e, se ajustada, "Restaurar padrão".
  */
 
@@ -79,7 +79,8 @@ export function FormularioRegra({
   const salvar = (evento: React.FormEvent) => {
     evento.preventDefault();
     if (salvando) return;
-    const resultado = validarDias(texto, minimo);
+    // Campo vazio é válido: a regra volta a "Não definido" (ver definirRegra)
+    const resultado = texto.trim() === '' ? { erro: '' } : validarDias(texto, minimo);
     if (resultado.erro) {
       setErro(resultado.erro);
       return;
@@ -134,8 +135,8 @@ export function FormularioRegra({
         : regra.titulo;
   const rotulo = validade ? 'Validade em dias' : 'Dias úteis antes da inauguração';
   const ajuda = validade
-    ? 'Número inteiro, mínimo 1.'
-    : 'Número inteiro, mínimo 0. Contamos só dias úteis, sem sábados, domingos e feriados nacionais.';
+    ? 'Número inteiro, mínimo 1. Deixe vazio para voltar a Não definido.'
+    : 'Número inteiro, mínimo 0. Contamos só dias úteis, sem sábados, domingos e feriados nacionais. Deixe vazio para voltar a Não definido.';
 
   return (
     <ModalFicha
