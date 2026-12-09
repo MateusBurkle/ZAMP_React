@@ -13,6 +13,8 @@
   },
   "permissions": {
     "allow": [
+      "mcp__claude_ai_Figma__*",
+      "mcp__claude_ai_Figma",
       "mcp__Figma",
       "mcp__Figma__*",
       "mcp__Figma__add_code_connect_map",
