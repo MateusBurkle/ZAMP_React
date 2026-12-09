@@ -28,6 +28,7 @@ import type {
 } from '../../tipos/ficha-loja.ts';
 import type { Loja } from '../../tipos/loja.ts';
 import { hojeISOLocal } from '../implantacoes/implantacoes-utilitarios.ts';
+import { lerDestaqueFicha, lerVoltarAoMapa } from '../../utilitarios/alertas-regras.ts';
 import CabecalhoFicha from './CabecalhoFicha.tsx';
 import CartaoChamados from './CartaoChamados.tsx';
 import CartaoChecklist from './CartaoChecklist.tsx';
@@ -75,7 +76,10 @@ async function carregar(id: string): Promise<DadosFicha | null> {
 }
 
 function FichaLojaConteudo({ id }: { id: string }) {
-  const origem = lerOrigem(useLocation().state);
+  const estadoNav = useLocation().state;
+  const origem = lerOrigem(estadoNav);
+  const voltarAoMapa = lerVoltarAoMapa(estadoNav);
+  const destaque = lerDestaqueFicha(estadoNav);
   const [carga, setCarga] = useState<Carga>({ estado: 'carregando' });
   const [dialogo, setDialogo] = useState<DialogoAberto | null>(null);
   const botaoAdicionar = useRef<HTMLButtonElement>(null);
@@ -132,7 +136,7 @@ function FichaLojaConteudo({ id }: { id: string }) {
   if (carga.estado === 'carregando') {
     return (
       <div className="ficha-loja" aria-busy="true">
-        <CabecalhoFicha origem={origem} />
+        <CabecalhoFicha origem={origem} voltarAoMapa={voltarAoMapa} />
         <p role="status" className="somente-leitor">
           Carregando a ficha da loja…
         </p>
@@ -148,6 +152,7 @@ function FichaLojaConteudo({ id }: { id: string }) {
     <div className="ficha-loja" aria-busy="false">
       <CabecalhoFicha
         origem={origem}
+        voltarAoMapa={voltarAoMapa}
         loja={loja}
         onEditar={() => setDialogo({ tipo: 'editarLoja' })}
       />
@@ -173,7 +178,12 @@ function FichaLojaConteudo({ id }: { id: string }) {
         </div>
         <div className="ficha-coluna">
           <CartaoChecklist lojaId={loja.id} origem={origem} itens={checklist} hoje={hoje} />
-          <CartaoFornecedores fornecedores={fornecedores} lojaId={loja.id} origem={origem} />
+          <CartaoFornecedores
+            fornecedores={fornecedores}
+            lojaId={loja.id}
+            origem={origem}
+            emDestaque={destaque === 'prazos'}
+          />
         </div>
       </div>
 

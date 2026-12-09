@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { atualizarItemChecklist } from './checklist-servico.ts';
+import { definirRegra } from './regras-prazo-servico.ts';
 import { carregarItensHojeAmanha, listarLojasEmImplantacao } from './hoje-amanha-servico.ts';
 
 const HOJE = '2026-12-08';
@@ -29,6 +30,14 @@ describe('hoje-amanha-servico (dados de exemplo)', () => {
     await atualizarItemChecklist('loja-003', 'ip', { prazo: '2026-12-09' }, HOJE);
     const { itens } = await carregarItensHojeAmanha(HOJE);
     expect(itens.find((i) => i.id === 'prazo:loja-003:ip')?.data).toBe('2026-12-09');
+  });
+
+  it('usa o prazo calculado pela regra quando o item não tem prazo digitado', async () => {
+    await definirRegra('notebook', '5');
+    const { itens } = await carregarItensHojeAmanha('2026-12-09');
+    const notebook = itens.find((i) => i.id === 'prazo:loja-003:notebook');
+    // loja-003 inaugura em 15/05/2027: o prazo calculado cai em maio de 2027
+    expect(notebook?.data).toBe('2027-05-10');
   });
 
   it('lista só lojas em implantação', async () => {

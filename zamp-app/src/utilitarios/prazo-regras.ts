@@ -193,3 +193,19 @@ export function resolverRegra(
   const global = estado.globais[chave];
   return global !== undefined ? { dias: global, origem: 'padrao' } : { origem: 'indefinida' };
 }
+
+/**
+ * Prazo calculado de uma chave para a loja, sem acesso a armazenamento (regra única do Início e
+ * do Mapa). Usa a inauguração do cronograma gravado (ou a atual, se ainda não houver cronograma)
+ * e só calcula com a loja tendo inauguração e a regra definida; senão devolve null.
+ */
+export function prazoCalculadoDaLoja(
+  estado: Pick<EstadoRegras, 'globais' | 'porLoja' | 'cronogramas'>,
+  chave: string,
+  lojaId: string,
+  inauguracaoAtual: string | undefined,
+): string | null {
+  if (!inauguracaoAtual) return null;
+  const base = estado.cronogramas[lojaId]?.inauguracao ?? inauguracaoAtual;
+  return calcularPrazo(base, resolverRegra(estado, chave, lojaId).dias);
+}

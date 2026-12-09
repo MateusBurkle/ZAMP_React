@@ -5,6 +5,7 @@
  * ficam escondidos (display: none) nas outras, sem duplicar leitura para leitores de tela.
  */
 
+import { useEffect } from 'react';
 import { Link } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import type { ItemChecklist, SituacaoChecklist } from '../../tipos/ficha-loja.ts';
@@ -28,6 +29,8 @@ interface ListaChecklistProps {
   ocupados?: ReadonlySet<string>;
   /** Mensagem de falha ao gravar uma situação */
   erro?: string;
+  /** Item em destaque (vindo dos alertas do Mapa): rola até ele e o realça */
+  itemEmDestaque?: string;
   onSituacao: (item: ItemChecklist, situacao: SituacaoChecklist) => void;
   onEditar: (item: ItemChecklist) => void;
   /** Regras de prazo da loja (5.6); ausente = sem cálculo */
@@ -133,11 +136,19 @@ export function ListaChecklist({
   hoje,
   ocupados,
   erro,
+  itemEmDestaque,
   onSituacao,
   onEditar,
   prazos,
   onRestaurarPrazo,
 }: ListaChecklistProps) {
+  const temDestaque = itens.some((i) => i.id === itemEmDestaque);
+  useEffect(() => {
+    if (!temDestaque || !itemEmDestaque) return;
+    document
+      .getElementById(`ck-item-${itemEmDestaque}`)
+      ?.scrollIntoView?.({ block: 'center', behavior: 'auto' });
+  }, [temDestaque, itemEmDestaque]);
   return (
     <>
       {erro && (
@@ -174,7 +185,14 @@ export function ListaChecklist({
             return (
               <tr
                 key={item.id}
-                className={item.situacao === 'nao_necessario' ? 'ck-linha--nao-necessario' : ''}
+                id={`ck-item-${item.id}`}
+                aria-current={item.id === itemEmDestaque ? 'true' : undefined}
+                className={[
+                  item.situacao === 'nao_necessario' ? 'ck-linha--nao-necessario' : '',
+                  item.id === itemEmDestaque ? 'ck-linha--destaque' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
                 <th scope="row" className="ck-col-item">
                   <span className="ck-item__nome">{item.titulo}</span>

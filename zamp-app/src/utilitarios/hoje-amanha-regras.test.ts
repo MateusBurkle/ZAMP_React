@@ -160,6 +160,45 @@ describe('montarItensHoje', () => {
   });
 });
 
+describe('prazo calculado (regra única com o Mapa)', () => {
+  const lojas = [
+    {
+      id: 'z1',
+      nome: 'Loja Z',
+      uf: 'SP',
+      cidade: 'Campinas',
+      situacao: 'implantacao' as const,
+      inauguracao: '2026-12-14',
+    },
+  ];
+  const regras = { globais: { ip: 5, links: 5 }, porLoja: {}, cronogramas: {} };
+  const checklists = {
+    z1: [
+      { id: 'ip', titulo: 'IP', situacao: 'pendente' as const },
+      { id: 'links', titulo: 'Links', situacao: 'pendente' as const, prazo: '2027-01-30' },
+      { id: 'celular', titulo: 'Celular', situacao: 'pendente' as const },
+    ],
+  };
+
+  it('item sem prazo digitado usa o calculado; o digitado vale; sem regra continua fora', () => {
+    const itens = montarItensHoje({ lojas, agendamentos: [], checklists, regras }, HOJE).filter(
+      (i) => i.tipo === 'prazo',
+    );
+    // 14/12 menos 5 dias úteis = 07/12 (vencido)
+    expect(itens.map((i) => [i.id, i.data, i.vencido])).toEqual([
+      ['prazo:z1:ip', '2026-12-07', true],
+      ['prazo:z1:links', '2027-01-30', false],
+    ]);
+  });
+
+  it('sem regras na entrada só valem os prazos digitados', () => {
+    const itens = montarItensHoje({ lojas, agendamentos: [], checklists }, HOJE).filter(
+      (i) => i.tipo === 'prazo',
+    );
+    expect(itens.map((i) => i.id)).toEqual(['prazo:z1:links']);
+  });
+});
+
 describe('período', () => {
   it('intervalos do padrão, dia, mês e ano', () => {
     expect(intervaloDoPeriodo(periodoPadrao(HOJE), HOJE)).toEqual({

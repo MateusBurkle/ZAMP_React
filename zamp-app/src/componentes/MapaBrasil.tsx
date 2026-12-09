@@ -31,6 +31,14 @@ interface MapaBrasilProps {
   tituloLegenda?: string;
   /** Não desenha a legenda embaixo; quem usa a coloca onde quiser com LegendaMapa. */
   semLegenda?: boolean;
+  /**
+   * Colore por gravidade em vez de por faixa de quantidade (alertas do Mapa, 5.7): estados com
+   * "vencido" ou "breve" ganham a cor do nível; os ausentes ficam neutros. `contagem` vira o
+   * número de alertas do estado.
+   */
+  gravidade?: Readonly<Record<string, 'vencido' | 'breve'>>;
+  /** Nome acessível do mapa (padrão: "Mapa do Brasil por estado…"). */
+  rotulo?: string;
 }
 
 /** Legenda das 5 faixas de cor do mapa. */
@@ -55,7 +63,15 @@ export function MapaBrasil({
   unidade = ['loja', 'lojas'],
   tituloLegenda = 'Lojas por estado:',
   semLegenda = false,
+  gravidade,
+  rotulo = 'Mapa do Brasil por estado. Use Tab e Enter para escolher um estado.',
 }: MapaBrasilProps) {
+  const classeDaUf = (uf: string, n: number) =>
+    gravidade
+      ? `mapa-brasil--grav-${gravidade[uf] ?? 'sem'}`
+      : `mapa-brasil--faixa-${faixaDaContagem(n)}`;
+  const siglaForte = (uf: string, n: number) =>
+    gravidade ? gravidade[uf] === 'vencido' : faixaDaContagem(n) >= 3;
   // O estado selecionado vai por último para o contorno de destaque ficar por cima.
   const ordemDesenho = [
     ...SIGLAS_ESTADOS.filter((s) => s !== ufSelecionada),
@@ -75,7 +91,7 @@ export function MapaBrasil({
         className="mapa-brasil__svg"
         viewBox={`0 0 ${LARGURA_MAPA} ${ALTURA_MAPA}`}
         role="group"
-        aria-label="Mapa do Brasil por estado. Use Tab e Enter para escolher um estado."
+        aria-label={rotulo}
       >
         {ordemDesenho.map((uf) => {
           const estado = CONTORNOS_ESTADOS[uf];
@@ -86,7 +102,7 @@ export function MapaBrasil({
           return (
             <g
               key={uf}
-              className={`mapa-brasil__uf mapa-brasil--faixa-${faixaDaContagem(n)}${selecionado ? ' mapa-brasil__uf--selecionado' : ''}`}
+              className={`mapa-brasil__uf ${classeDaUf(uf, n)}${selecionado ? ' mapa-brasil__uf--selecionado' : ''}`}
               role="button"
               tabIndex={0}
               aria-pressed={selecionado}
@@ -108,7 +124,7 @@ export function MapaBrasil({
             return (
               <g key={uf} data-rotulo-uf={uf}>
                 <text
-                  className={`mapa-brasil__sigla${faixaDaContagem(n) >= 3 ? ' mapa-brasil__sigla--forte' : ''}`}
+                  className={`mapa-brasil__sigla${siglaForte(uf, n) ? ' mapa-brasil__sigla--forte' : ''}`}
                   x={estado.x}
                   y={estado.y}
                 >

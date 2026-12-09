@@ -1,5 +1,6 @@
 /** Fornecedores da loja com a situação do agendamento (derivados da agenda, 5.4) e link para ela. */
 
+import { useEffect } from 'react';
 import { Link } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import { SITUACOES_FORNECEDOR, type FornecedorDaLoja } from '../../tipos/ficha-loja.ts';
@@ -22,9 +23,23 @@ interface CartaoFornecedoresProps {
   /** Loja de origem: a agenda usa para o link "Voltar para a ficha da loja" */
   lojaId?: string;
   origem?: OrigemFicha;
+  /** Realça o cartão e rola até ele (vindo do alerta de prazo calculado do Mapa) */
+  emDestaque?: boolean;
 }
 
-export function CartaoFornecedores({ fornecedores, lojaId, origem }: CartaoFornecedoresProps) {
+export function CartaoFornecedores({
+  fornecedores,
+  lojaId,
+  origem,
+  emDestaque = false,
+}: CartaoFornecedoresProps) {
+  useEffect(() => {
+    if (emDestaque) {
+      document
+        .getElementById('ficha-fornecedores-titulo')
+        ?.scrollIntoView?.({ block: 'center', behavior: 'auto' });
+    }
+  }, [emDestaque]);
   const link = (
     <Link to="/agenda-fornecedores" state={{ lojaId, origem }} className="ficha-link">
       Abrir agenda de fornecedores
@@ -32,7 +47,13 @@ export function CartaoFornecedores({ fornecedores, lojaId, origem }: CartaoForne
     </Link>
   );
   return (
-    <CartaoFicha id="ficha-fornecedores" icone="users" tom="roxo" titulo="Fornecedores">
+    <CartaoFicha
+      id="ficha-fornecedores"
+      icone="users"
+      tom="roxo"
+      titulo="Fornecedores"
+      className={emDestaque ? 'ficha-cartao--destaque' : undefined}
+    >
       {fornecedores.length === 0 ? (
         <EstadoVazioCartao
           icone="users"

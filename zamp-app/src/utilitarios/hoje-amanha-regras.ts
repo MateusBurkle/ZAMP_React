@@ -9,10 +9,12 @@
 
 import type { Agendamento } from '../tipos/agenda.ts';
 import type { ItemChecklist } from '../tipos/ficha-loja.ts';
+import type { EstadoRegras } from '../tipos/regras-prazo.ts';
 import { ETAPAS_IMPLANTACAO, SITUACOES_IMPLANTACAO, type Loja } from '../tipos/loja.ts';
 import { rotuloDia, somarDias } from './agenda-regras.ts';
 import { diasEntre, isoParaTexto, statusDoPrazo } from './checklist-regras.ts';
 import { ehDataIsoValida } from './data-iso.ts';
+import { prazoCalculadoDaLoja } from './prazo-regras.ts';
 
 /** Itens exibidos por dia (ou por grupo) antes do "Ver todos". */
 export const LIMITE_ITENS_POR_GRUPO = 5;
@@ -44,6 +46,11 @@ export interface EntradaItens {
   agendamentos: readonly Agendamento[];
   /** Itens do checklist por loja (lojaId -> itens) */
   checklists: Readonly<Record<string, readonly ItemChecklist[]>>;
+  /**
+   * Regras de prazo (5.6): item sem prazo digitado usa o prazo calculado. O digitado vale sempre.
+   * Ausente = só os prazos digitados.
+   */
+  regras?: Pick<EstadoRegras, 'globais' | 'porLoja' | 'cronogramas'>;
 }
 
 function rotuloDe<T extends string>(lista: ReadonlyArray<readonly [T, string]>, valor?: string) {
@@ -122,16 +129,22 @@ export function montarItensHoje(entrada: EntradaItens, hoje: string): ItemHoje[]
   for (const [lojaId, lista] of Object.entries(entrada.checklists)) {
     const loja = porId.get(lojaId);
     if (!loja) continue;
-    for (const item of lista) {
-      if (item.situacao === 'nao_necessario') continue;
-      if (!item.prazo || !ehDataIsoValida(item.prazo)) continue;
+    for (const original of lista) {
+      if (original.situacao === 'nao_necessario') continue;
+      const prazo =
+        original.prazo ??
+        (entrada.regras
+          ? prazoCalculadoDaLoja(entrada.regras, original.id, loja.id, loja.inauguracao)
+          : null);
+      if (!prazo || !ehDataIsoValida(prazo)) continue;
+      const item = { ...original, prazo };
       const concluido = item.situacao === 'concluido';
       const status = statusDoPrazo(item, hoje);
       const vencido = status === 'vencido';
       itens.push({
         id: `prazo:${lojaId}:${item.id}`,
         tipo: 'prazo',
-        data: item.prazo,
+        data: prazo,
         lojaId: loja.id,
         lojaNome: loja.nome,
         ...(loja.codigo ? { lojaCodigo: loja.codigo } : {}),

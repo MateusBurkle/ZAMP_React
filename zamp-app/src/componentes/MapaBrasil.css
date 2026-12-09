@@ -80,6 +80,19 @@
   outline: none;
 }
 
+/* Cor por gravidade dos alertas do Mapa (5.7) */
+.mapa-brasil--grav-vencido path {
+  fill: var(--danger);
+}
+
+.mapa-brasil--grav-breve path {
+  fill: color-mix(in srgb, var(--warning) 62%, var(--cor-cartao));
+}
+
+.mapa-brasil--grav-sem path {
+  fill: color-mix(in srgb, var(--cor-texto) 11%, var(--cor-cartao));
+}
+
 /* Siglas e contadores (camada sem eventos, por cima dos estados) */
 .mapa-brasil__rotulos {
   pointer-events: none;

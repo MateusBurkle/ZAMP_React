@@ -7,19 +7,24 @@
 import { forwardRef } from 'react';
 import { Link } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
+import { VoltarAoMapa } from '../../componentes/VoltarAoMapa.tsx';
 import type { OrigemAgenda } from './agenda-utilitarios.ts';
 
 interface CabecalhoAgendaProps {
   origem: OrigemAgenda;
   onNovo: () => void;
+  /** Vindo dos alertas do Mapa: o Voltar leva ao Mapa (mesma UF e filtro) */
+  voltarAoMapa?: string;
 }
 
 export const CabecalhoAgenda = forwardRef<HTMLButtonElement, CabecalhoAgendaProps>(
-  function CabecalhoAgenda({ origem, onNovo }, ref) {
+  function CabecalhoAgenda({ origem, onNovo, voltarAoMapa }, ref) {
     const daFicha = origem.lojaId !== undefined;
     return (
       <header className="ficha-cabecalho">
-        {daFicha ? (
+        {voltarAoMapa ? (
+          <VoltarAoMapa para={voltarAoMapa} />
+        ) : daFicha ? (
           <Link
             to={`/lojas/${encodeURIComponent(origem.lojaId ?? '')}`}
             state={origem.origemFicha ? { origem: origem.origemFicha } : undefined}

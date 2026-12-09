@@ -648,3 +648,11 @@
   flex: none;
   margin-top: 2px;
 }
+
+/* Item em destaque (aberto pelos alertas do Mapa): anel de 2px na cor primária e fundo suave */
+.ck-linha--destaque {
+  background: color-mix(in srgb, var(--cor-primaria) 9%, transparent);
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: -2px;
+  border-radius: var(--raio-pequeno);
+}

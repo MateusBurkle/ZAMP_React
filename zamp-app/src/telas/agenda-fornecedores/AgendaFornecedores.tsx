@@ -44,6 +44,7 @@ import {
 import { isoParaTexto } from '../../utilitarios/checklist-regras.ts';
 import { ehDataIsoValida, hojeISOLocal } from '../../utilitarios/data-iso.ts';
 import { EstadoVazioCartao } from '../ficha-loja/CartaoFicha.tsx';
+import { lerVoltarAoMapa } from '../../utilitarios/alertas-regras.ts';
 import CabecalhoAgenda from './CabecalhoAgenda.tsx';
 import ConfirmarExclusaoAgendamento from './ConfirmarExclusaoAgendamento.tsx';
 import ControlesAgenda from './ControlesAgenda.tsx';
@@ -84,7 +85,9 @@ function dataInicial(parametro: string | null, hoje: string): string {
 }
 
 export function AgendaFornecedores() {
-  const origem = lerOrigemAgenda(useLocation().state);
+  const estadoNav = useLocation().state;
+  const origem = lerOrigemAgenda(estadoNav);
+  const voltarAoMapa = lerVoltarAoMapa(estadoNav);
   const [params] = useSearchParams();
   const hoje = hojeISOLocal();
   const [carga, setCarga] = useState<Carga>({ estado: 'carregando' });
@@ -144,7 +147,12 @@ export function AgendaFornecedores() {
   };
 
   const cabecalho = (
-    <CabecalhoAgenda ref={botaoNovo} origem={origem} onNovo={() => setDialogo({ tipo: 'form' })} />
+    <CabecalhoAgenda
+      ref={botaoNovo}
+      origem={origem}
+      voltarAoMapa={voltarAoMapa}
+      onNovo={() => setDialogo({ tipo: 'form' })}
+    />
   );
 
   const controles = (

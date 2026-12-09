@@ -28,6 +28,7 @@ import {
 import { obterLoja } from '../../servicos/lojas-servico.ts';
 import type { ItemChecklist, SituacaoChecklist } from '../../tipos/ficha-loja.ts';
 import type { Loja } from '../../tipos/loja.ts';
+import { lerItemEmDestaque, lerVoltarAoMapa } from '../../utilitarios/alertas-regras.ts';
 import { hojeISOLocal } from '../../utilitarios/data-iso.ts';
 import CartaoFicha, { EstadoVazioCartao } from '../ficha-loja/CartaoFicha.tsx';
 import { DESTINO_VOLTAR, lerOrigem, tituloDaLoja } from '../ficha-loja/ficha-loja-utilitarios.ts';
@@ -73,7 +74,10 @@ const ITENS_DO_MODELO =
   'e-mail da loja, documento do ambiente, IP, ID SiTef, links, separação de equipamentos, celular, notebook e impressora (Simpress)';
 
 function ChecklistConteudo({ id }: { id: string }) {
-  const origem = lerOrigem(useLocation().state);
+  const estadoNav = useLocation().state;
+  const origem = lerOrigem(estadoNav);
+  const voltarAoMapa = lerVoltarAoMapa(estadoNav);
+  const itemEmDestaque = lerItemEmDestaque(estadoNav);
   const [carga, setCarga] = useState<Carga>({ estado: 'carregando' });
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
   const [ocupados, setOcupados] = useState<ReadonlySet<string>>(new Set());
@@ -123,7 +127,7 @@ function ChecklistConteudo({ id }: { id: string }) {
   if (carga.estado === 'carregando') {
     return (
       <div className="ficha-loja ck-tela" aria-busy="true">
-        <CabecalhoChecklist lojaId={id} origem={origem} />
+        <CabecalhoChecklist lojaId={id} origem={origem} voltarAoMapa={voltarAoMapa} />
         <p role="status" className="somente-leitor">
           Carregando os itens do checklist…
         </p>
@@ -197,6 +201,7 @@ function ChecklistConteudo({ id }: { id: string }) {
       <CabecalhoChecklist
         lojaId={id}
         origem={origem}
+        voltarAoMapa={voltarAoMapa}
         loja={loja}
         onExcluir={gerado ? () => setDialogo({ tipo: 'excluir' }) : undefined}
       />
@@ -227,6 +232,7 @@ function ChecklistConteudo({ id }: { id: string }) {
             hoje={hoje}
             ocupados={ocupados}
             erro={erro}
+            itemEmDestaque={itemEmDestaque}
             onSituacao={(item, s) => void mudarSituacao(item, s)}
             onEditar={(item) => setDialogo({ tipo: 'editar', item })}
             prazos={prazos}

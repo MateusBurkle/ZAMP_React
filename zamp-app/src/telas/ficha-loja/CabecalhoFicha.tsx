@@ -5,6 +5,7 @@
 
 import { Link } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
+import { VoltarAoMapa } from '../../componentes/VoltarAoMapa.tsx';
 import type { Loja } from '../../tipos/loja.ts';
 import SeloTipoProjeto from './SeloTipoProjeto.tsx';
 import { DESTINO_VOLTAR, tituloDaLoja, type OrigemFicha } from './ficha-loja-utilitarios.ts';
@@ -14,16 +15,22 @@ interface CabecalhoFichaProps {
   /** Sem loja = carregando (esqueleto) */
   loja?: Loja;
   onEditar?: () => void;
+  /** Vindo dos alertas do Mapa: o Voltar leva ao Mapa (mesma UF e filtro) */
+  voltarAoMapa?: string;
 }
 
-export function CabecalhoFicha({ origem, loja, onEditar }: CabecalhoFichaProps) {
+export function CabecalhoFicha({ origem, loja, onEditar, voltarAoMapa }: CabecalhoFichaProps) {
   const voltar = DESTINO_VOLTAR[origem];
   return (
     <header className="ficha-cabecalho">
-      <Link to={voltar.para} className="ficha-voltar">
-        <Icone name="back" tamanho={16} />
-        {voltar.rotulo}
-      </Link>
+      {voltarAoMapa ? (
+        <VoltarAoMapa para={voltarAoMapa} />
+      ) : (
+        <Link to={voltar.para} className="ficha-voltar">
+          <Icone name="back" tamanho={16} />
+          {voltar.rotulo}
+        </Link>
+      )}
       <div className="ficha-cabecalho__linha">
         <div className="ficha-cabecalho__texto">
           <p className="ficha-eyebrow">Loja</p>

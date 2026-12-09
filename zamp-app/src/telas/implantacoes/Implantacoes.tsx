@@ -8,6 +8,9 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
+import { VoltarAoMapa } from '../../componentes/VoltarAoMapa.tsx';
+import { lerVoltarAoMapa } from '../../utilitarios/alertas-regras.ts';
 import Icone from '../../componentes/Icone.tsx';
 import {
   listarLojas,
@@ -82,6 +85,12 @@ function Implantacoes() {
   // Incrementa a cada pedido de abertura; leva foco e rolagem ao painel já renderizado
   const [pedidoFocoPainel, setPedidoFocoPainel] = useState(0);
   const [filtros, setFiltros] = useState<FiltrosImplantacoes>(FILTROS_INICIAIS);
+  // Vindo dos alertas do Mapa: "?loja=<id>" abre a loja e o "Voltar ao Mapa" aparece no topo.
+  // Sem o parâmetro, a tela se comporta como sempre.
+  const [params] = useSearchParams();
+  const lojaDoAlerta = params.get('loja');
+  const voltarAoMapa = lerVoltarAoMapa(useLocation().state);
+  const lojaDoAlertaAberta = useRef(false);
   const [formularioPendencia, setFormularioPendencia] = useState<FormularioAberto | null>(null);
   const [exclusaoPendencia, setExclusaoPendencia] = useState<ExclusaoAberta | null>(null);
 
@@ -124,13 +133,18 @@ function Implantacoes() {
         setLojas(lojasCarregadas);
         setPendencias(pendenciasCarregadas);
         setCarga({ estado: 'sucesso' });
+        // Abre a loja do alerta uma única vez, depois que as lojas carregaram
+        if (lojaDoAlerta && !lojaDoAlertaAberta.current) {
+          lojaDoAlertaAberta.current = true;
+          if (lojasCarregadas.some((l) => l.id === lojaDoAlerta)) abrirPendencias(lojaDoAlerta);
+        }
       } catch (err) {
         const mensagem = err instanceof Error ? err.message : String(err);
         setCarga({ estado: 'erro', erro: mensagem });
       }
     };
     carregar();
-  }, [versao]);
+  }, [versao, lojaDoAlerta]);
 
   const tentarNovamente = () => {
     setCarga({ estado: 'carregando' });
@@ -143,6 +157,7 @@ function Implantacoes() {
   return (
     <div className="implantacoes">
       <div className="impl-corpo">
+        {voltarAoMapa && <VoltarAoMapa para={voltarAoMapa} />}
         <Cabecalho />
 
         {carga.estado === 'carregando' && <Esqueleto />}
