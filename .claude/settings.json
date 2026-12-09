@@ -54,6 +54,20 @@
       "mcp__Figma__update_shader",
       "mcp__Figma__upload_assets",
       "mcp__Figma__use_figma",
+      "mcp__Figma__weave_build_workflow",
+      "mcp__Figma__weave_cancel_tool_run",
+      "mcp__Figma__weave_find_model",
+      "mcp__Figma__weave_get_model_run_output",
+      "mcp__Figma__weave_get_node_catalog",
+      "mcp__Figma__weave_get_tool_inputs",
+      "mcp__Figma__weave_get_tool_run_output",
+      "mcp__Figma__weave_get_workflow",
+      "mcp__Figma__weave_list_tools",
+      "mcp__Figma__weave_request_report",
+      "mcp__Figma__weave_run_model",
+      "mcp__Figma__weave_run_tool",
+      "mcp__Figma__weave_search_workspace",
+      "mcp__Figma__weave_upload_asset",
       "mcp__Figma__whoami"
     ]
   }
