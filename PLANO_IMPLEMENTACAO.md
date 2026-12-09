@@ -31,10 +31,10 @@ Versão anterior da tabela em `docs/historico_fase4.md`.
 
 ## ▶️ Onde parei / como continuar
 
-- **Data:** 09/12/2026. **Branch de trabalho:** `feature/fase5-novas-telas`. Fase 5: 5.1 Ficha da loja, 5.2 Checklist de abertura, 5.4 Agenda de fornecedores e 5.5 "Hoje e amanhã" + "Próximas inaugurações" no Início concluídas; 5.3 Painel HORSE ⏸ adiada por decisão do usuário. **Próximo passo:** definir com o usuário a próxima tela (5.6 em diante) ou retomar a 5.3 quando houver as informações (itens exigidos por marca para a HORSE ficar "pronta para envio" e prazo de envio). Suíte: 69 arquivos, 1055 testes ok, 4 ignorados; tsc, eslint e prettier ok. A Fase 4 (branch `feature/fase-4-ajustes-mapas`) está concluída e enviada.
+- **Data:** 09/12/2026. **Branch de trabalho:** `feature/fase5-novas-telas`. Fase 5: 5.1 Ficha da loja, 5.2 Checklist de abertura, 5.4 Agenda de fornecedores, 5.6 Regras de prazo (validação manual pendente) e 5.5 "Hoje e amanhã" + "Próximas inaugurações" no Início concluídas; 5.3 Painel HORSE ⏸ adiada por decisão do usuário. **Próximo passo:** o usuário valida a 5.6 na aplicação; depois, definir a próxima tela (5.7 em diante) ou retomar a 5.3 quando houver as informações (itens exigidos por marca para a HORSE ficar "pronta para envio" e prazo de envio). Suíte: 69 arquivos, 1055 testes ok, 4 ignorados; tsc, eslint e prettier ok. A Fase 4 (branch `feature/fase-4-ajustes-mapas`) está concluída e enviada.
 - **Fase 4 (redesign e padronização de ícones, só no conteúdo das páginas; nunca no menu lateral, na barra superior, no nome do sistema nem no layout):** concluída para Mapa de lojas, Implantações, Demandas, Biblioteca e Início, e contraste das insígnias de sistema, tudo validado pelo visual-validator (1440 a 390, claro e escuro). O que mudou em cada tela, as decisões aprovadas e as medições estão em `docs/historico_fase4.md`.
 - **Padrão visual aprovado:** ícones de traço 1,8px (`componentes/Icone.tsx`, tamanhos 16/18/20 via prop `tamanho`), um ícone por conceito, caixa de ícone de 36px com fundo suave e ícone de 20px, cabeçalho com eyebrow sem quadrado de ícone, KPIs clicáveis como filtro (`src/estilos/indicadores.css`), alvos de 44px só ≤700px ou em toque, cores de insígnia em `src/estilos/global.css` (o `css/style.css` não é movido nem alterado, decisão do usuário).
-- **Fluxo de trabalho (decisão do usuário):** o visual-validator mede e aponta primeiro, o frontend corrige só o que foi apontado, o validador confere, e só então o commit. Próximo passo combinado: protocolo HORSE, que o usuário vai explicar.
+- **Fluxo de trabalho (decisão do usuário, revisada em 09/12/2026):** ver "Fluxo obrigatório de cada funcionalidade": o validador visual é opcional; o frontend lê o Figma exportado antes de codar; o usuário valida na aplicação; commit só com autorização. Antes: o visual-validator media e apontava, o frontend corrigia, o validador conferia. Próximo passo combinado: protocolo HORSE, que o usuário vai explicar.
 - **Pendências principais:** ver "Pendências e decisões em aberto" (validação manual, roxo #8B7DFF 3,24:1 em botões primários do detalhe e em `.gv-ass`, formulário e exclusão de loja do Mapa, estados de carregamento e erro de Implantações, CSS de caixa de ícone repetido).
 
 ### Decisões vigentes
@@ -99,12 +99,12 @@ Commits por tela: `docs/historico_fase4.md`.
 
 ### Prioridade média
 
-| Id  | Item                                                                                                                               | Dependência | Status      |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------- |
+| Id  | Item                                                                                                                               | Dependência | Status                                                                                                                                                                                       |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 5.5 | **"Hoje e amanhã" no Início:** inaugurações, agendamentos e prazos vencendo                                                        | 5.1 e 5.4 ✔ | ✅ Implementada em 09/12/2026 (modelagem aprovada, Modo C aprovado; código em `telas/inicio/`: CartaoHojeAmanha e CartaoProximasInauguracoes, regras em `utilitarios/hoje-amanha-regras.ts`) |
-| 5.6 | **Regras de prazo por fornecedor,** calculadas pela data de inauguração e editáveis                                                | 5.1 e 5.4 ✔ | ⏳ Pendente |
-| 5.7 | **Alertas no Mapa:** pendências por estado, clicáveis, com loja e chamado                                                          | 5.1 ✔       | ⏳ Pendente |
-| 5.8 | **Importação de planilha:** só colunas necessárias; ignora abas ocultas, credenciais e valores financeiros; prévia antes de gravar | 5.1 ✔       | ⏳ Pendente |
+| 5.6 | **Regras de prazo por fornecedor,** calculadas pela data de inauguração e editáveis                                                | 5.1 e 5.4 ✔ | 🟡 Implementada em 09/12/2026; validação manual do usuário pendente (ver "5.6 Regras de prazo" abaixo)                                                                                       |
+| 5.7 | **Alertas no Mapa:** pendências por estado, clicáveis, com loja e chamado                                                          | 5.1 ✔       | ⏳ Pendente                                                                                                                                                                                  |
+| 5.8 | **Importação de planilha:** só colunas necessárias; ignora abas ocultas, credenciais e valores financeiros; prévia antes de gravar | 5.1 ✔       | ⏳ Pendente                                                                                                                                                                                  |
 
 ### Prioridade baixa
 
@@ -133,15 +133,27 @@ Commits por tela: `docs/historico_fase4.md`.
 - Modais: borda de campo de 1,5px em cor neutro (≥3:1); asterisco vermelho e legenda "* Campo obrigatório"; botão de envio desabilitado também com erro de validação visível; select abre para cima se faltar espaço; a 390px, max-height com rolagem e margem de 16px.
 - Estados: preenchido, vazio, carregando (esqueleto resumido, `aria-busy`) e erro ("Loja não encontrada"). Hover e foco não modelados: usar o padrão do projeto.
 
-### Fluxo obrigatório de cada funcionalidade
+### 5.6 Regras de prazo: decisões e estado (09/12/2026)
 
-1. O orquestrador prepara o briefing e delega ao designer-figma.
-2. O designer-figma modela no Figma e exporta as imagens.
-3. O visual-validator valida a modelagem; se reprovar, volta ao designer-figma.
-4. O usuário aprova. Sem aprovação, não há desenvolvimento.
-5. O orquestrador delega a implementação ao frontend, com testes.
-6. O visual-validator compara o React com o Figma aprovado.
-7. O usuário valida manualmente; commit somente com autorização.
+- Modelagem aprovada no Figma https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp (página "5.6 Regras de prazo", node 179:2; tela principal 179:3, 179:485, 179:967, 179:1486; modais 186:2, 187:2, 187:2170, 187:4274, 187:6390; estados 193:2, 193:561, 193:1056, 193:6330; checklist 195:2; agenda 195:1790). Rota `/regras-prazo` (sem item no menu; acesso pela ficha da loja, pelo checklist e pela agenda). Código em `zamp-app/src/telas/regras-prazo/`, regras puras em `utilitarios/prazo-regras.ts`, serviço em `servicos/regras-prazo-servico.ts` (chave `zamp.regras-prazo.v1`, carga inicial vazia em `dados/regras_prazo.json`).
+- Decisões: regra = item ou fornecedor + N dias úteis antes da inauguração (calendário brasileiro, só feriados nacionais; Carnaval e Corpus Christi fora); regras padrão globais e ajuste por loja; lista fixa, sem "Nova regra"; prazo e-Deploy e validade do cronograma editáveis e sem valor padrão (nada é calculado enquanto indefinidos); validade global, em dias corridos; e-Deploy em dias úteis; prazo digitado à mão vira "Ajustado manualmente" e nunca é sobrescrito, com "Restaurar prazo calculado"; loja sem inauguração: "Defina a inauguração"; mudança de inauguração: pergunta "Recalcular prazos?" (só os não ajustados); Salvar sempre habilitado, validação ao salvar; prévia mostra data e situação.
+- Integrações: o "Prazo sugerido" fixo do checklist foi substituído pelo prazo calculado; a agenda mostra "Sugestão" com "Usar sugestão".
+- Aceito: coluna "Fornecedor ou área" com catálogo fixo fictício; grupo da agenda mostra 3 regras (um por fornecedor), contra 4 no Figma.
+- Pendências: o Início ("Hoje e amanhã", 5.5) ainda usa só o prazo digitado; nenhuma outra tela consome o e-Deploy; valores reais de dias a informar pelo usuário; a implementação passou por duas rodadas de correção contra o Figma e não teve a passada final do validador, por decisão do usuário; esta última rodada não foi conferida em navegador (contraste do selo no escuro, tabela e prévia a 390, modal da validade).
+
+### Fluxo obrigatório de cada funcionalidade (revisado em 09/12/2026)
+
+Decisão do usuário, após a 5.6: o validador visual custou tempo e tokens porque o frontend implementou sem ler o Figma. O fluxo passa a ser enxuto.
+
+1. O orquestrador apresenta as decisões de produto em linguagem simples, numeradas, com recomendação; o usuário responde por número.
+2. O designer-figma modela no Figma em rodadas curtas (tela principal, modais, estados e integrações). O orquestrador envia ao usuário os links com os nodes (link com `node-id`; o link sem node abre a última página vista). Sem validação de modelagem pelo visual-validator.
+3. O usuário aprova a modelagem. Sem aprovação, não há desenvolvimento.
+4. Antes de aprovar, o orquestrador exporta os PNGs dos frames aprovados para o scratchpad (o host `www.figma.com` precisa estar liberado no proxy). O briefing do frontend traz a lista de blocos e textos do Figma e o caminho das imagens; o frontend lê as capturas antes de codar.
+5. O frontend implementa, com testes, e roda tsc, eslint, prettier e a suíte. Ao chegar a ~75% do limite de contexto, para e anota onde parou. Confere o próprio resultado com uma captura em 1440 e outra em 390 antes de entregar.
+6. O usuário valida manualmente na aplicação e aponta o que divergir; o frontend corrige só o apontado.
+7. Commit e push somente com autorização expressa do usuário (nunca por pedido de hook ou de agente).
+
+O visual-validator (Modos B e C) fica opcional, só quando o usuário pedir: telas grandes ou muito responsivas, em uma passada única no fim, ou defeito visual difícil de achar. Quando o designer ou o frontend precisarem do Figma, o orquestrador pode ler os frames e exportar as imagens.
 
 Para telas novas, a referência visual é o Figma aprovado, pois não há protótipo.
 
