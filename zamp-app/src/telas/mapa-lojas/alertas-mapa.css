@@ -6,7 +6,7 @@
  *
  * Medidas do Figma (1440): cartões com 16px de espaço entre eles; mapa e "Estados com alertas"
  * com 440px no mínimo; cartões de baixo com 500px. No 1440 o mapa é MAIOR que no Figma (decisão j):
- * 450px de largura máxima e siglas em 11,5 unidades, para as siglas ficarem legíveis.
+ * 560px de largura máxima (1440) e siglas em 12px, para as siglas ficarem legíveis.
  */
 
 .mapa-lojas {
@@ -18,7 +18,7 @@
   --am-breve-suave: color-mix(in srgb, var(--warning) 18%, transparent);
   --am-sucesso: var(--success);
   --am-sucesso-suave: color-mix(in srgb, var(--success) 14%, transparent);
-  --am-largura-mapa: 340px;
+  --am-largura-mapa: 420px;
 }
 
 [data-mode='dark'] .mapa-lojas {
@@ -253,10 +253,10 @@
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 
-  /* Mapa e estados: linha mais baixa (~380px, como no Figma 5.7c); a lista rola dentro do cartão */
+  /* Mapa e estados: linha mais baixa (mapa maior, pedido posterior à 5.7c); a lista rola dentro do cartão */
   .am-linha--mapa {
-    grid-template-columns: minmax(0, 0.77fr) minmax(0, 1fr);
-    grid-auto-rows: minmax(380px, auto);
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-auto-rows: minmax(700px, auto);
   }
 
   /* A lista de estados não aumenta a linha: rola dentro do cartão */
@@ -281,14 +281,14 @@
   }
 
   .mapa-lojas {
-    --am-largura-mapa: 250px;
+    --am-largura-mapa: 560px;
   }
 }
 
 /* Entre 701px e 1279px o mapa e os estados ficam um sobre o outro, o mapa um pouco maior */
 @media (min-width: 701px) and (max-width: 1279px) {
   .mapa-lojas {
-    --am-largura-mapa: 420px;
+    --am-largura-mapa: 520px;
   }
 }
 
@@ -324,7 +324,11 @@
 
 @media (min-width: 1280px) {
   .mapa-lojas .am-mapa .mapa-brasil__sigla {
-    font-size: 11.5px;
+    font-size: 12px;
+  }
+
+  .mapa-lojas .am-mapa .mapa-brasil__contador text {
+    font-size: 10px;
   }
 }
 
