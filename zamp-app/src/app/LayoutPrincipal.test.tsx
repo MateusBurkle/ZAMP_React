@@ -118,10 +118,12 @@ describe('LayoutPrincipal: busca', () => {
     const { router, user } = renderLayout();
 
     await user.keyboard('{Control>}k{/Control}');
-    const input = screen.getByRole('combobox');
+    // Escopo no diálogo: o Início também tem selects (filtros de Próximas inaugurações)
+    const dialog = screen.getByRole('dialog', { name: 'Buscar no Caderno' });
+    const input = within(dialog).getByRole('combobox');
 
     await user.type(input, 'sistemas');
-    const options = screen.getAllByRole('option');
+    const options = within(dialog).getAllByRole('option');
     expect(options).toHaveLength(1);
     expect(options[0]).toHaveTextContent('Sistemas');
 
@@ -134,11 +136,12 @@ describe('LayoutPrincipal: busca', () => {
     const { user } = renderLayout();
 
     await user.keyboard('{Control>}k{/Control}');
-    await user.type(screen.getByRole('combobox'), 'xyzxyz');
+    const dialog = screen.getByRole('dialog', { name: 'Buscar no Caderno' });
+    await user.type(within(dialog).getByRole('combobox'), 'xyzxyz');
     expect(
       screen.getByText('Nada encontrado para “xyzxyz”. Tente outra palavra.'),
     ).toBeInTheDocument();
-    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    expect(within(dialog).queryAllByRole('option')).toHaveLength(0);
   });
 });
 

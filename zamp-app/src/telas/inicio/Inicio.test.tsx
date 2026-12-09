@@ -590,4 +590,23 @@ describe('Tela Início', () => {
     expect(container.querySelector('.ax.top')).toBeNull();
     expect(container.querySelector('.ax a.btn3.pri')).toBeNull();
   });
+
+  it('mostra Hoje e amanhã e Próximas inaugurações logo após os KPIs, antes de Cobertura por sistema (5.5)', async () => {
+    renderizar();
+    const hoje = await screen.findByRole('heading', {
+      level: 2,
+      name: /Hoje e amanhã|Não foi possível carregar Hoje/,
+    });
+    const proximas = await screen.findByRole('heading', {
+      level: 2,
+      name: /Próximas inaugurações|Não foi possível carregar as próximas/,
+    });
+    const cobertura = screen.getByRole('heading', { level: 2, name: /Cobertura por sistema/ });
+    const kpi = screen.getByRole('link', { name: /Procedimentos:/ });
+    expect(kpi.compareDocumentPosition(hoje) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hoje.compareDocumentPosition(proximas) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      proximas.compareDocumentPosition(cobertura) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

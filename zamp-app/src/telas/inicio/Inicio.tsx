@@ -22,6 +22,8 @@ import { listarProcedimentosDoTime } from '../../servicos/procedimentos-time-ser
 import type { Procedimento } from '../../tipos/procedimento';
 import type { Sistema } from '../../tipos/loja';
 import Icone from '../../componentes/Icone';
+import CartaoHojeAmanha from './CartaoHojeAmanha';
+import CartaoProximasInauguracoes from './CartaoProximasInauguracoes';
 import './inicio.css';
 
 interface SistemaComContagem {
@@ -384,6 +386,10 @@ export function Inicio() {
           </div>
         </div>
       </div>
+
+      {/* Hoje e amanhã e Próximas inaugurações (5.5) */}
+      <CartaoHojeAmanha />
+      <CartaoProximasInauguracoes />
 
       {/* Grid 3 colunas */}
       <div className="rd-g3">
