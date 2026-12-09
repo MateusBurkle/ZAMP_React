@@ -77,6 +77,13 @@ const paths = {
       <path d="M5 5v14h2l1-4h7l-1 4h2V5h-2l1-4H5l1 4z" />
     </>
   ),
+  'clipboard-alert': (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <rect x="9" y="2.5" width="6" height="3.5" rx="1" />
+      <path d="M12 10v4M12 17h.01" />
+    </>
+  ),
   list: (
     <>
       <path d="M4 6h16M4 12h16M4 18h16" />

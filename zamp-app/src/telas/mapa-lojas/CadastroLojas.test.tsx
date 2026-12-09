@@ -11,8 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listarLojas } from '../../servicos/lojas-servico.ts';
 import MapaLojas from './MapaLojas.tsx';
 
-// Sem estado na URL a tela abre no estado mais grave dos alertas; estes testes partem do Brasil todo.
-const URL_BRASIL_TODO = '/mapa?uf=todos';
+// Sem estado na URL a tela mostra o Brasil todo (nenhum estado selecionado).
+const URL_BRASIL_TODO = '/mapa';
 
 beforeEach(() => {
   window.localStorage.clear();

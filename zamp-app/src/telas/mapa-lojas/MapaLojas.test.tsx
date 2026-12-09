@@ -3,7 +3,7 @@
  * listarLojas é substituída por lojas fictícias para os números não dependerem de src/dados.
  */
 
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -170,33 +170,65 @@ describe('MapaLojas', () => {
     expect(aba(/^Todas/)).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('KPI Lojas limpa a situação; KPI Estados atendidos abre a lista dos 27 estados', async () => {
+  it('KPI Lojas limpa a situação; Estados atendidos só destaca o KPI e mantém o mapa azul', async () => {
     const user = await renderizar();
     const barra = screen.getByRole('region', { name: 'Resumo das lojas' });
+    const lojasKpi = within(barra).getByRole('button', { name: /Ver todas as lojas/ });
+    const estadosKpi = within(barra).getByRole('button', { name: /Estados atendidos/ });
+    // Ao entrar: nenhum estado selecionado e o KPI Lojas ativo
+    expect(lojasKpi).toHaveAttribute('aria-pressed', 'true');
+    expect(within(mapa()).queryByRole('button', { pressed: true })).toBeNull();
+
     await user.click(within(barra).getByRole('button', { name: /lojas ativas/ }));
-    await user.click(within(barra).getByRole('button', { name: /Ver todas as lojas/ }));
+    expect(lojasKpi).toHaveAttribute('aria-pressed', 'false');
+    await user.click(lojasKpi);
+    expect(lojasKpi).toHaveAttribute('aria-pressed', 'true');
     expect(within(painel()).getByRole('button', { name: /^Todas/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
 
-    expect(screen.queryByRole('list', { name: 'Estados' })).not.toBeInTheDocument();
-    await user.click(within(barra).getByRole('button', { name: /27 estados/ }));
-    const lista = screen.getByRole('list', { name: 'Estados' });
-    expect(within(lista).getAllByRole('button')).toHaveLength(27);
-    expect(lista).toHaveFocus();
+    await user.click(estadosKpi);
+    expect(estadosKpi).toHaveAttribute('aria-pressed', 'true');
+    expect(lojasKpi).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: /lista dos 27 estados/ })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Lojas por estado' })).toBeInTheDocument();
   });
 
-  it('desenha os 27 estados e um só mapa, colorido pela gravidade, com legenda', async () => {
+  it('KPI Ativas: o mapa conta só as lojas ativas por estado (mesmo tom azul)', async () => {
+    const user = await renderizar();
+    expect(within(mapa()).getByRole('button', { name: 'São Paulo: 2 lojas' })).toBeInTheDocument();
+    const barra = screen.getByRole('region', { name: 'Resumo das lojas' });
+    await user.click(within(barra).getByRole('button', { name: /lojas ativas/ }));
+    expect(within(mapa()).getByRole('button', { name: 'São Paulo: 1 loja' })).toBeInTheDocument();
+    expect(within(mapa()).getByRole('button', { name: 'Rio de Janeiro: 0 lojas' })).toBeVisible();
+    expect(mapa().closest('.mapa-brasil')).toHaveClass('mapa-brasil--tom-azul');
+  });
+
+  it('Vencidos deixa o KPI Lojas sem destaque e o mapa vermelho; os KPIs de lojas voltam ao azul', async () => {
+    const user = await renderizar();
+    const barra = screen.getByRole('region', { name: 'Resumo das lojas' });
+    const lojasKpi = within(barra).getByRole('button', { name: /Ver todas as lojas/ });
+    await user.click(screen.getByRole('button', { name: /^Filtrar: vencidos/ }));
+    expect(lojasKpi).toHaveAttribute('aria-pressed', 'false');
+    expect(mapa().closest('.mapa-brasil')).toHaveClass('mapa-brasil--tom-vermelho');
+    await user.click(within(barra).getByRole('button', { name: /Estados atendidos/ }));
+    expect(mapa().closest('.mapa-brasil')).toHaveClass('mapa-brasil--tom-azul');
+    expect(screen.getByRole('button', { name: /^Filtrar: vencidos/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  it('desenha os 27 estados e um só mapa azul por número de lojas, com legenda', async () => {
     await renderizar();
     expect(screen.getAllByRole('group', { name: /Mapa do Brasil por estado/ })).toHaveLength(1);
     expect(within(mapa()).getAllByRole('button')).toHaveLength(27);
-    // Sem alertas nos dados fictícios: todos os estados ficam neutros.
-    const sp = within(mapa()).getByRole('button', { name: 'São Paulo: 0 alertas' });
-    expect(sp).toHaveClass('mapa-brasil--grav-sem');
+    const sp = within(mapa()).getByRole('button', { name: 'São Paulo: 2 lojas' });
+    expect(sp).toHaveClass('mapa-brasil--faixa-2');
     const cartaoMapa = screen.getByRole('region', { name: 'Lojas por estado' });
-    expect(within(cartaoMapa).getByText('Sem alerta')).toBeInTheDocument();
-    expect(within(cartaoMapa).queryByText('Vence em breve')).not.toBeInTheDocument();
+    expect(within(cartaoMapa).getByText('Sem lojas')).toBeInTheDocument();
+    expect(within(cartaoMapa).getByText('10 ou mais')).toBeInTheDocument();
   });
 
   it('clicar num estado seleciona e mostra as lojas dele; clicar de novo volta ao Brasil todo', async () => {
@@ -204,7 +236,7 @@ describe('MapaLojas', () => {
     const sp = within(mapa()).getByRole('button', { name: /^São Paulo:/ });
     expect(sp).toHaveAttribute('aria-pressed', 'false');
     expect(
-      within(painel()).getByRole('heading', { level: 2, name: 'Lojas no Brasil todo' }),
+      within(painel()).getByRole('heading', { level: 2, name: 'Lojas do Brasil todo' }),
     ).toBeInTheDocument();
 
     await user.click(sp);
@@ -218,7 +250,7 @@ describe('MapaLojas', () => {
     expect(sp).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('heading', { level: 2, name: 'Lojas por estado' })).toBeInTheDocument();
     expect(
-      within(painel()).getByRole('heading', { level: 2, name: 'Lojas no Brasil todo' }),
+      within(painel()).getByRole('heading', { level: 2, name: 'Lojas do Brasil todo' }),
     ).toBeInTheDocument();
     expect(nomesDasLojasNoPainel()).toHaveLength(4);
   });
@@ -254,33 +286,6 @@ describe('MapaLojas', () => {
     expect(beta).toHaveTextContent('Campinas · SP · cód. LJ-B2');
     expect(beta).toHaveTextContent('Obra em andamento.');
     expect(beta).toHaveTextContent('Em implantação');
-  });
-
-  it('o botão "Ver a lista dos 27 estados" mostra os 27 com nome e sigla, e também seleciona', async () => {
-    const user = await renderizar();
-    const botao = screen.getByRole('button', { name: 'Ver a lista dos 27 estados' });
-    expect(botao).toHaveAttribute('aria-expanded', 'false');
-    await user.click(botao);
-    expect(botao).toHaveAttribute('aria-expanded', 'true');
-
-    const lista = screen.getByRole('list', { name: 'Estados' });
-    const botoes = within(lista).getAllByRole('button');
-    expect(botoes).toHaveLength(27);
-    // Sem alertas: ordem pelo nome do estado.
-    expect(botoes[0]).toHaveTextContent('AcreSem lojas');
-
-    const rj = within(lista).getByRole('button', { name: /Rio de Janeiro/ });
-    expect(rj).toHaveTextContent('1 loja');
-    await user.click(rj);
-    await waitFor(() => expect(rj).toHaveAttribute('aria-pressed', 'true'));
-    expect(within(mapa()).getByRole('button', { name: /^Rio de Janeiro:/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(nomesDasLojasNoPainel()).toEqual(['Loja Gama']);
-
-    await user.click(rj);
-    await waitFor(() => expect(rj).toHaveAttribute('aria-pressed', 'false'));
   });
 
   it.each([

@@ -16,8 +16,8 @@ import {
 } from '../../servicos/lojas-servico.ts';
 import MapaLojas from './MapaLojas.tsx';
 
-// Sem estado na URL a tela abre no estado mais grave dos alertas; estes testes partem do Brasil todo.
-const URL_BRASIL_TODO = '/mapa?uf=todos';
+// Sem estado na URL a tela mostra o Brasil todo (nenhum estado selecionado).
+const URL_BRASIL_TODO = '/mapa';
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -178,7 +178,7 @@ describe('Mapa de lojas: exclusão', () => {
   it('a exclusão continua depois de recarregar a página', async () => {
     const { user, tela } = await renderizar();
     expect(
-      within(resumo()).getByRole('button', { name: /27 estados: 10 atendidos/ }),
+      within(resumo()).getByRole('button', { name: /Estados atendidos: 10 de 27/ }),
     ).toBeVisible();
     await user.click(within(painel()).getByRole('button', { name: 'Excluir Loja Pituba' }));
     await user.click(
@@ -196,7 +196,7 @@ describe('Mapa de lojas: exclusão', () => {
     expect(
       await within(await screen.findByRole('region', { name: 'Resumo das lojas' })).findByRole(
         'button',
-        { name: /27 estados: 9 atendidos/ },
+        { name: /Estados atendidos: 9 de 27/ },
       ),
     ).toBeVisible();
     expect(resumo()).toHaveTextContent('Lojas26em todo o Brasil');

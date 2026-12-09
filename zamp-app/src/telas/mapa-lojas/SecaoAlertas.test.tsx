@@ -43,11 +43,7 @@ function renderizar(inicial = '/mapa') {
           path="/mapa"
           element={
             <SecaoAlertas
-              resumoLojas={({ abrirEstados }) => (
-                <button type="button" onClick={abrirEstados}>
-                  Abrir os 27 estados
-                </button>
-              )}
+              resumoLojas={({ nivel }) => <p data-testid="nivel">{nivel || 'sem filtro'}</p>}
               painelLojas={({ uf }) => (
                 <aside aria-label="Lojas de teste">Lojas de {uf || 'todos'}</aside>
               )}
@@ -139,20 +135,161 @@ describe('SecaoAlertas: nova disposição (5.7b)', () => {
     ]);
   });
 
-  it('tem um só mapa do Brasil, colorido pela gravidade, e entrega o estado à tela', async () => {
-    renderizar('/mapa?uf=SP');
+  it('sem filtro o mapa é azul por número de lojas (com o número em cada estado)', async () => {
+    renderizar('/mapa');
     const mapa = await screen.findByRole('group', { name: /Mapa do Brasil por estado/ });
     expect(screen.getAllByRole('group', { name: /Mapa do Brasil/ })).toHaveLength(1);
-    expect(within(mapa).getByRole('button', { name: 'São Paulo: 1 alerta' })).toHaveClass(
-      'mapa-brasil--grav-vencido',
+    expect(within(mapa).getByRole('button', { name: 'São Paulo: 1 loja' })).toHaveClass(
+      'mapa-brasil--faixa-1',
     );
-    expect(within(mapa).getByRole('button', { name: 'Rio de Janeiro: 1 alerta' })).toHaveClass(
-      'mapa-brasil--grav-breve',
+    expect(within(mapa).getByRole('button', { name: 'Ceará: 1 loja' })).toHaveClass(
+      'mapa-brasil--faixa-1',
     );
-    expect(within(mapa).getByRole('button', { name: 'Ceará: 0 alertas' })).toHaveClass(
-      'mapa-brasil--grav-sem',
+    expect(within(mapa).getByRole('button', { name: 'Acre: 0 lojas' })).toHaveClass(
+      'mapa-brasil--faixa-0',
     );
-    expect(screen.getByLabelText('Lojas de teste')).toHaveTextContent('Lojas de SP');
+    expect(mapa.closest('.mapa-brasil')).toHaveClass('mapa-brasil--tom-azul');
+    expect(screen.getByRole('heading', { level: 2, name: 'Lojas por estado' })).toBeInTheDocument();
+    expect(mapa.querySelectorAll('.mapa-brasil__contador')).toHaveLength(3);
+  });
+
+  it('a situação do mapa azul conta só as lojas da situação (KPI Ativas)', async () => {
+    gravar(CHAVE_LOJAS, [
+      ...lojas,
+      { id: 'd', nome: 'Loja Delta', uf: 'SP', cidade: 'Santos', situacao: 'implantacao' },
+    ]);
+    const { rerender } = render(
+      <MemoryRouter>
+        <SecaoAlertas situacaoMapa="ativa" />
+      </MemoryRouter>,
+    );
+    const mapa = await screen.findByRole('group', { name: /Mapa do Brasil por estado/ });
+    expect(within(mapa).getByRole('button', { name: 'São Paulo: 1 loja' })).toBeInTheDocument();
+    rerender(
+      <MemoryRouter>
+        <SecaoAlertas situacaoMapa="" />
+      </MemoryRouter>,
+    );
+    expect(within(mapa).getByRole('button', { name: 'São Paulo: 2 lojas' })).toBeInTheDocument();
+  });
+
+  it('Vencidos: mapa vermelho, só vencidos por estado, título e legenda acompanham', async () => {
+    const user = userEvent.setup();
+    renderizar('/mapa');
+    await user.click(await screen.findByRole('button', { name: /Filtrar: vencidos, 1/i }));
+    const mapa = screen.getByRole('group', { name: /Mapa do Brasil por estado/ });
+    expect(mapa.closest('.mapa-brasil')).toHaveClass('mapa-brasil--tom-vermelho');
+    expect(within(mapa).getByRole('button', { name: 'São Paulo: 1 alerta vencido' })).toHaveClass(
+      'mapa-brasil--faixa-1',
+    );
+    expect(
+      within(mapa).getByRole('button', { name: 'Rio de Janeiro: 0 alertas vencidos' }),
+    ).toHaveClass('mapa-brasil--faixa-0');
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Vencidos por estado' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Sem vencidos')).toBeInTheDocument();
+    expect(screen.getByTestId('nivel')).toHaveTextContent('vencido');
+  });
+
+  it('Vence em breve: mapa marrom, só os que vencem em breve', async () => {
+    const user = userEvent.setup();
+    renderizar('/mapa?nivel=breve');
+    const mapa = await screen.findByRole('group', { name: /Mapa do Brasil por estado/ });
+    expect(mapa.closest('.mapa-brasil')).toHaveClass('mapa-brasil--tom-marrom');
+    expect(
+      within(mapa).getByRole('button', { name: 'Rio de Janeiro: 1 alerta que vence em breve' }),
+    ).toHaveClass('mapa-brasil--faixa-1');
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Vence em breve por estado' }),
+    ).toBeInTheDocument();
+    // Só o RJ tem alerta que vence em breve
+    const estados = screen.getByRole('list', { name: 'Estados' });
+    expect(within(estados).getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByText(/^Primeiro a vencer /)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Limpar filtro: vence em breve/i }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Lojas por estado' })).toBeInTheDocument();
+  });
+
+  it('com Vencidos, clicar num estado mostra só ele; clicar de novo volta a todos', async () => {
+    gravar(CHAVE_PENDENCIAS, [
+      pend('p1', 'a', somarDias(hoje, -3)),
+      pend('p3', 'b', somarDias(hoje, -2)),
+      pend('p2', 'b', somarDias(hoje, 1)),
+    ]);
+    const user = userEvent.setup();
+    renderizar('/mapa?nivel=vencido');
+    const lista = await screen.findByRole('list', { name: 'Estados' });
+    expect(within(lista).getAllByRole('button')).toHaveLength(2);
+    await user.click(within(lista).getByRole('button', { name: /^São Paulo/ }));
+    expect(
+      within(screen.getByRole('list', { name: 'Estados' })).getAllByRole('button'),
+    ).toHaveLength(1);
+    expect(
+      screen.getByText('Só São Paulo · clique nele de novo para ver os 2 estados'),
+    ).toBeInTheDocument();
+    // O clique no mapa no mesmo estado também desmarca
+    const mapa = screen.getByRole('group', { name: /Mapa do Brasil por estado/ });
+    await user.click(within(mapa).getByRole('button', { name: /^São Paulo/ }));
+    expect(
+      within(screen.getByRole('list', { name: 'Estados' })).getAllByRole('button'),
+    ).toHaveLength(2);
+    expect(screen.queryByText(/^Só São Paulo/)).not.toBeInTheDocument();
+  });
+
+  it('os alertas seguem o tipo do filtro (lista, contagem) e sem filtro mostram todos', async () => {
+    const user = userEvent.setup();
+    renderizar('/mapa');
+    expect(await screen.findByText('Pendência p1')).toBeInTheDocument();
+    expect(screen.getByText('Pendência p2')).toBeInTheDocument();
+    expect(screen.getByText('2 alertas · 1 vencido · 1 vence em breve')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Filtrar: vencidos/i }));
+    expect(screen.getByText('Pendência p1')).toBeInTheDocument();
+    expect(screen.queryByText('Pendência p2')).not.toBeInTheDocument();
+    expect(screen.getByText('1 alerta vencido')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Limpar filtro: vencidos/i }));
+    await user.click(screen.getByRole('button', { name: /Filtrar: vence em breve/i }));
+    expect(screen.queryByText('Pendência p1')).not.toBeInTheDocument();
+    expect(screen.getByText('Pendência p2')).toBeInTheDocument();
+  });
+
+  it('sem estado selecionado: "Alertas do Brasil todo" com a UF em cada linha e legenda', async () => {
+    renderizar('/mapa');
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Alertas do Brasil todo' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Campinas\/SP/)).toBeInTheDocument();
+    expect(screen.getByText(/Niterói\/RJ/)).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Legenda dos ícones' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Lojas de teste')).toHaveTextContent('Lojas de todos');
+    expect(screen.queryByRole('button', { name: /Ver a lista dos 27 estados/ })).toBeNull();
+  });
+
+  it('ordenar: mais antigos primeiro (padrão) e mais novos primeiro, pela data do alerta', async () => {
+    const user = userEvent.setup();
+    renderizar('/mapa');
+    await screen.findByText('Pendência p1');
+    const titulos = () =>
+      within(screen.getByRole('list', { name: 'Alertas' }))
+        .getAllByRole('link', { name: /^Abrir Implantações/ })
+        .map((l) => l.textContent);
+    const campo = screen.getByRole('combobox', { name: 'Ordenar:' });
+    expect(campo).toHaveValue('antigos');
+    expect(titulos()).toEqual(['Pendência p1', 'Pendência p2']);
+    await user.selectOptions(campo, 'Chamados mais novos primeiro');
+    expect(titulos()).toEqual(['Pendência p2', 'Pendência p1']);
+    await user.selectOptions(campo, 'Chamados mais antigos primeiro');
+    expect(titulos()).toEqual(['Pendência p1', 'Pendência p2']);
+  });
+
+  it('a pendência de implantação usa a prancheta com exclamação (não a bandeira)', async () => {
+    renderizar('/mapa?uf=SP');
+    const icone = await screen.findByRole('img', { name: 'Pendência de implantação' });
+    const traços = Array.from(icone.querySelectorAll('rect, path')).map(
+      (e) => e.getAttribute('d') ?? e.tagName,
+    );
+    expect(traços).toContain('M12 10v4M12 17h.01');
+    expect(traços).not.toContain('M5 5v14h2l1-4h7l-1 4h2V5h-2l1-4H5l1 4z');
   });
 
   it('o item de alerta tem o ícone da fonte com nome (aria-label) e tooltip só com o mouse', async () => {
@@ -187,26 +324,7 @@ describe('SecaoAlertas: nova disposição (5.7b)', () => {
     expect(screen.getByText(/^Alertas: ações pendentes vencidas/)).toBeInTheDocument();
   });
 
-  it('o KPI "Estados atendidos" abre a lista dos 27 estados e leva o foco a ela', async () => {
-    const user = userEvent.setup();
-    renderizar('/mapa?uf=SP');
-    await screen.findByText('Pendência p1');
-    expect(
-      within(screen.getByRole('list', { name: 'Estados' })).getAllByRole('button'),
-    ).toHaveLength(3);
-    await user.click(screen.getByRole('button', { name: 'Abrir os 27 estados' }));
-    const lista = screen.getByRole('list', { name: 'Estados' });
-    expect(within(lista).getAllByRole('button')).toHaveLength(27);
-    expect(lista).toHaveFocus();
-  });
-
-  it('sem estado na URL abre no estado mais grave; "todos" mostra o Brasil todo com a UF na linha', async () => {
-    renderizar('/mapa');
-    expect(await screen.findByText('Pendência p1')).toBeInTheDocument();
-    expect(screen.getByLabelText('Lojas de teste')).toHaveTextContent('Lojas de SP');
-  });
-
-  it('o Brasil todo (uf=todos) lista os alertas com cidade/UF', async () => {
+  it('o Brasil todo (sem uf) lista os alertas com cidade/UF; "uf=todos" também', async () => {
     renderizar('/mapa?uf=todos');
     expect(await screen.findByText(/Niterói\/RJ/)).toBeInTheDocument();
     expect(screen.getByText(/Campinas\/SP/)).toBeInTheDocument();
@@ -250,6 +368,15 @@ describe('SecaoAlertas no celular (até 1279px)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Voltar ao Mapa' }));
     expect(await screen.findByRole('button', { name: 'Ver 1 alerta de São Paulo' })).toBeVisible();
+  });
+
+  it('sem estado, o botão fixo é "Ver N alertas do Brasil todo" e abre a tela cheia com a UF', async () => {
+    const user = userEvent.setup();
+    renderizar('/mapa');
+    await user.click(await screen.findByRole('button', { name: 'Ver 2 alertas do Brasil todo' }));
+    expect(await screen.findByText('Brasil todo')).toBeInTheDocument();
+    expect(screen.getByText(/Campinas\/SP/)).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Ordenar por:' })).toBeInTheDocument();
   });
 
   it('a URL antiga (uf, nivel e painel) continua abrindo o painel com o filtro', async () => {

@@ -1,6 +1,6 @@
 /**
- * Ícone de cada fonte de alerta (5.7b). Os mesmos quatro ícones aparecem nos itens da lista e na
- * legenda do painel de alertas: bandeira (pendência de implantação), checklist, calendário
+ * Ícone de cada fonte de alerta (5.7b e 5.7c). Os mesmos quatro ícones aparecem nos itens da lista e na
+ * legenda do painel de alertas: prancheta com exclamação (pendência de implantação), checklist, calendário
  * (agendamento a agendar) e relógio (prazo calculado).
  */
 
@@ -8,7 +8,7 @@ import type { NomeIcone } from '../../componentes/Icone.tsx';
 import type { FonteAlerta } from '../../utilitarios/alertas-regras.ts';
 
 export const ICONE_FONTE: Record<FonteAlerta, NomeIcone> = {
-  pendencia: 'flag',
+  pendencia: 'clipboard-alert',
   checklist: 'task',
   agendamento: 'calendar',
   prazo: 'clock',

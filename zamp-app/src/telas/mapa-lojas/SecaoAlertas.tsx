@@ -1,34 +1,42 @@
 /**
- * Corpo do Mapa de lojas com alertas (5.7 e 5.7b): linha de totais (os KPIs de lojas, entregues
- * pela tela, e os totais Vencidos / Vence em breve, que são o filtro), cartão do mapa do Brasil
- * ("Lojas por estado") ao lado de "Estados com alertas", e a linha de baixo com o painel de lojas
- * (entregue pela tela) e "Alertas em <estado>". A UF e o filtro ficam na URL
- * (?uf=SP&nivel=vencido), para o "Voltar ao Mapa" dos destinos reabrir o Mapa exatamente como o
- * usuário o deixou. No celular (até 1279px) o painel de alertas vira um botão fixo que o abre em
- * tela cheia (?painel=1).
+ * Corpo do Mapa de lojas com alertas (5.7c): linha de totais (os KPIs de lojas, entregues pela
+ * tela, e os totais Vencidos / Vence em breve, que são o filtro), cartão do mapa do Brasil ao lado
+ * de "Estados com alertas", e a linha de baixo com o painel de lojas (entregue pela tela) e
+ * "Alertas em <estado>" / "Alertas do Brasil todo".
+ *
+ * Ao entrar NÃO há estado selecionado. O mapa mostra lojas por estado em azul (KPIs Lojas, Estados
+ * atendidos, Ativas e Em implantação), alertas vencidos em vermelho (filtro Vencidos) ou alertas
+ * que vencem em breve em marrom (filtro Vence em breve), sempre com o número em cada estado. Com
+ * Vencidos ou Vence em breve, clicar num estado mostra só ele em "Estados com alertas"; clicar de
+ * novo volta a todos. Os alertas (lista, contagem e painel em tela cheia) seguem o tipo do filtro.
+ *
+ * A UF e o filtro ficam na URL (?uf=SP&nivel=vencido; sem `uf` = Brasil todo), para o "Voltar ao
+ * Mapa" dos destinos reabrir o Mapa exatamente como o usuário o deixou. No celular (até 1279px) o
+ * painel de alertas vira um botão fixo que o abre em tela cheia (?painel=1).
  *
  * Carrega os alertas pelo serviço de alertas e recarrega quando `versao` muda (após gravações da
  * tela). Estados: carregando (esqueletos), erro (mensagem por seção, sem esconder o resto), vazio
  * geral e estado sem alerta.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import { nomeDoEstado, plural } from '../../componentes/mapa-brasil-contornos.ts';
 import { carregarAlertas, type DadosAlertas } from '../../servicos/alertas-servico.ts';
+import type { SituacaoLoja } from '../../tipos/loja.ts';
 import {
-  UF_TODOS,
   agruparPorEstado,
-  agruparPorLoja,
   contar,
   estadosComNivel,
   filtrarPorNivel,
   lerEstadoMapa,
+  ordenarPorData,
   urlDoMapa,
-  type NivelAlerta,
+  type FiltroNivel,
+  type OrdemAlertas,
 } from '../../utilitarios/alertas-regras.ts';
-import { CartaoMapaEstados } from './CartaoMapaEstados.tsx';
+import { CartaoMapaEstados, type ModoMapa } from './CartaoMapaEstados.tsx';
 import { EstadosAlertas } from './EstadosAlertas.tsx';
 import { FaixaAlertas } from './FaixaAlertas.tsx';
 import { PainelAlertas } from './PainelAlertas.tsx';
@@ -43,20 +51,28 @@ const SEM_ALERTAS: DadosAlertas['alertas'] = [];
 interface SecaoAlertasProps {
   /** Muda a cada gravação da tela (cadastro, edição, exclusão): recarrega os alertas */
   versao?: number;
-  /** Cartões de resumo das lojas (ao lado dos totais de alertas); `abrirEstados` abre os 27 estados */
-  resumoLojas?: (acoes: { abrirEstados: () => void }) => ReactNode;
+  /** Situação das lojas contadas no mapa azul (KPIs Ativas e Em implantação); '' = todas */
+  situacaoMapa?: SituacaoLoja | '';
+  /**
+   * Cartões de resumo das lojas (ao lado dos totais de alertas); `nivel` é o filtro de alertas
+   * ativo e `limparNivel` o desfaz (os KPIs de lojas voltam o mapa ao azul).
+   */
+  resumoLojas?: (contexto: { nivel: FiltroNivel; limparNivel: () => void }) => ReactNode;
   /** Cartão "Lojas em <estado>" (primeira coluna da linha de baixo) */
   painelLojas?: (contexto: { uf: string; limparUf: () => void }) => ReactNode;
 }
 
-export function SecaoAlertas({ versao = 0, resumoLojas, painelLojas }: SecaoAlertasProps) {
+export function SecaoAlertas({
+  versao = 0,
+  situacaoMapa = '',
+  resumoLojas,
+  painelLojas,
+}: SecaoAlertasProps) {
   const [params, setParams] = useSearchParams();
   const url = lerEstadoMapa(params);
   const compacto = useCompacto();
   const [carga, setCarga] = useState<Carga>({ estado: 'carregando' });
-  const [listaCompleta, setListaCompleta] = useState(false);
-  const [pedidoFoco, setPedidoFoco] = useState(0);
-  const listaEstados = useRef<HTMLUListElement>(null);
+  const [ordem, setOrdem] = useState<OrdemAlertas>('antigos');
 
   useEffect(() => {
     let ativo = true;
@@ -73,96 +89,72 @@ export function SecaoAlertas({ versao = 0, resumoLojas, painelLojas }: SecaoAler
     };
   }, [versao]);
 
-  // KPI "Estados atendidos": abre os 27 estados, rola até a lista e leva o foco a ela.
-  useEffect(() => {
-    if (!pedidoFoco) return;
-    const lista = listaEstados.current;
-    lista?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-    lista?.focus({ preventScroll: true });
-  }, [pedidoFoco]);
-
-  const abrirEstados = () => {
-    setListaCompleta(true);
-    setPedidoFoco((n) => n + 1);
-  };
-
   const dados = carga.estado === 'pronto' ? carga.dados : null;
   const carregando = carga.estado === 'carregando';
   const erro = carga.estado === 'erro';
   const nivel = url.nivel;
+  // Sem `uf` na URL = nenhum estado selecionado (Brasil todo)
+  const ufAtual = url.uf;
+  const modo: ModoMapa = nivel || 'lojas';
 
-  const visao = (() => {
-    const alertas = dados?.alertas ?? SEM_ALERTAS;
-    const filtrados = filtrarPorNivel(alertas, nivel);
-    const estados = agruparPorEstado(filtrados);
-    // Lojas por estado: todas as cadastradas (como o antigo mapa), não só as que geram alerta
-    const lojasPorUf: Record<string, number> = {};
-    for (const l of dados?.lojas ?? []) lojasPorUf[l.uf] = (lojasPorUf[l.uf] ?? 0) + 1;
-    // Mapa: cor do nível mais grave de cada estado e total de alertas (do filtro de agora)
-    const gravidadePorUf: Record<string, NivelAlerta> = {};
-    const totalPorUf: Record<string, number> = {};
-    for (const e of estados) {
-      gravidadePorUf[e.uf] = e.nivel;
-      totalPorUf[e.uf] = e.total;
+  const alertas = dados?.alertas ?? SEM_ALERTAS;
+  // Alertas do tipo do filtro ativo (todos, sem filtro): base da lista, dos estados e do mapa
+  const filtrados = filtrarPorNivel(alertas, nivel);
+  const estados = agruparPorEstado(filtrados);
+
+  // Número em cada estado: lojas (azul) ou alertas do nível (vermelho e marrom)
+  const contagemPorUf: Record<string, number> = {};
+  if (nivel) {
+    for (const e of estados) contagemPorUf[e.uf] = e.total;
+  } else {
+    for (const l of dados?.lojas ?? []) {
+      if (situacaoMapa && l.situacao !== situacaoMapa) continue;
+      contagemPorUf[l.uf] = (contagemPorUf[l.uf] ?? 0) + 1;
     }
-    return { alertas, filtrados, estados, lojasPorUf, gravidadePorUf, totalPorUf };
-  })();
-
-  // Estado escolhido: o da URL se for válido; senão o mais grave. "todos" = Brasil todo.
-  const ufDaUrl = url.uf;
-  const ufAtual =
-    ufDaUrl === UF_TODOS
-      ? ''
-      : ufDaUrl && (nivel ? visao.estados.some((e) => e.uf === ufDaUrl) : true)
-        ? ufDaUrl
-        : (visao.estados[0]?.uf ?? '');
+  }
 
   const atualizar = (mudancas: { uf?: string; nivel?: string; painel?: boolean }) => {
-    const proximo = {
-      uf: ufAtual || UF_TODOS,
-      nivel,
-      painel: url.painel,
-      ...mudancas,
-    };
+    const proximo = { uf: ufAtual, nivel, painel: url.painel, ...mudancas };
     const destino = urlDoMapa({
       uf: proximo.uf,
-      nivel: proximo.nivel as typeof nivel,
+      nivel: proximo.nivel as FiltroNivel,
       painel: proximo.painel,
     });
     setParams(new URLSearchParams(destino.split('?')[1] ?? ''), { replace: true });
   };
 
-  const voltarAoMapa = urlDoMapa({
-    uf: ufAtual || UF_TODOS,
-    nivel,
-    painel: compacto && url.painel,
-  });
+  const voltarAoMapa = urlDoMapa({ uf: ufAtual, nivel, painel: compacto && url.painel });
 
-  const todos = contar(visao.alertas);
+  const todos = contar(alertas);
   const vazioGeral = !carregando && !erro && todos.total === 0;
 
-  // Alertas do estado (ou do Brasil todo), sem o filtro de nível, para os totais do painel
-  const doEscopo = (lista: typeof visao.alertas) =>
+  // Escopo do painel: o estado escolhido ou o Brasil todo. Os totais ignoram o filtro de tipo;
+  // a lista e a contagem seguem o tipo do filtro.
+  const doEscopo = (lista: typeof alertas) =>
     ufAtual ? lista.filter((a) => a.uf === ufAtual) : lista;
-  const totaisEscopo = contar(doEscopo(visao.alertas));
-  const gruposEscopo = agruparPorLoja(doEscopo(visao.filtrados));
-  const estadoMaisGrave = visao.estados[0]?.uf;
+  const totaisEscopo = contar(doEscopo(alertas));
+  const listaPainel = ordenarPorData(doEscopo(filtrados), ordem);
+  const estadoMaisGrave = estados[0]?.uf;
 
-  const escolherNoMapa = (uf: string) => atualizar({ uf: uf === ufAtual ? UF_TODOS : uf });
+  // Clicar no estado o escolhe; clicar de novo no escolhido desmarca (Brasil todo).
+  const escolherUf = (uf: string) => atualizar({ uf: uf === ufAtual ? '' : uf });
+  const alternarNivel = (n: string) => atualizar({ nivel: nivel === n ? '' : n });
 
   const emPainel = compacto && url.painel;
   const painel = (telaCheia: boolean) => (
     <PainelAlertas
       uf={ufAtual}
-      grupos={gruposEscopo}
+      alertas={listaPainel}
+      ordem={ordem}
+      onMudarOrdem={setOrdem}
       vencidos={totaisEscopo.vencidos}
       breves={totaisEscopo.breves}
       nivel={nivel}
-      onAlternarNivel={(n) => atualizar({ nivel: nivel === n ? '' : n })}
+      onAlternarNivel={alternarNivel}
       voltarAoMapa={voltarAoMapa}
       {...(estadoMaisGrave ? { estadoMaisGrave } : {})}
       onVerMaisGrave={() => estadoMaisGrave && atualizar({ uf: estadoMaisGrave })}
-      onLimparEstado={() => atualizar({ uf: UF_TODOS })}
+      onLimparEstado={() => atualizar({ uf: '' })}
       telaCheia={telaCheia}
       onFechar={() => atualizar({ painel: false })}
       carregando={carregando}
@@ -186,14 +178,14 @@ export function SecaoAlertas({ versao = 0, resumoLojas, painelLojas }: SecaoAler
   return (
     <>
       <div className="am-kpis">
-        {resumoLojas?.({ abrirEstados })}
+        {resumoLojas?.({ nivel, limparNivel: () => atualizar({ nivel: '' }) })}
         <FaixaAlertas
           vencidos={todos.vencidos}
           breves={todos.breves}
-          estadosVencidos={estadosComNivel(visao.alertas, 'vencido')}
-          estadosBreves={estadosComNivel(visao.alertas, 'breve')}
+          estadosVencidos={estadosComNivel(alertas, 'vencido')}
+          estadosBreves={estadosComNivel(alertas, 'breve')}
           nivel={nivel}
-          onAlternar={(n) => atualizar({ nivel: nivel === n ? '' : n })}
+          onAlternar={alternarNivel}
           vazioGeral={vazioGeral}
           carregando={carregando}
         />
@@ -201,22 +193,17 @@ export function SecaoAlertas({ versao = 0, resumoLojas, painelLojas }: SecaoAler
 
       <div className="am-linha am-linha--mapa">
         <CartaoMapaEstados
-          totalPorUf={visao.totalPorUf}
-          gravidadePorUf={visao.gravidadePorUf}
+          modo={modo}
+          contagemPorUf={contagemPorUf}
           ufAtual={ufAtual}
-          onEscolherUf={escolherNoMapa}
-          listaCompleta={listaCompleta}
-          onAlternarLista={() => setListaCompleta((v) => !v)}
-          vazioGeral={vazioGeral || erro}
+          onEscolherUf={escolherUf}
+          compacto={compacto}
         />
         <EstadosAlertas
-          listaRef={listaEstados}
-          estados={visao.estados}
-          lojasPorUf={visao.lojasPorUf}
+          estados={estados}
           ufAtual={ufAtual}
           nivel={nivel}
-          onEscolher={escolherNoMapa}
-          completa={listaCompleta}
+          onEscolher={escolherUf}
           vazioGeral={vazioGeral}
           carregando={carregando}
           erro={erro}
@@ -224,7 +211,7 @@ export function SecaoAlertas({ versao = 0, resumoLojas, painelLojas }: SecaoAler
       </div>
 
       <div className="am-linha am-linha--lojas">
-        {painelLojas?.({ uf: ufAtual, limparUf: () => atualizar({ uf: UF_TODOS }) })}
+        {painelLojas?.({ uf: ufAtual, limparUf: () => atualizar({ uf: '' }) })}
         {!compacto && painel(false)}
       </div>
 

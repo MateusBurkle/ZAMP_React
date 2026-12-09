@@ -1,11 +1,12 @@
 /**
- * Cartão "Lojas em <estado>" (5.7b): ícone e título, subtítulo com as contagens, chip do estado
- * (limpa a seleção), busca, abas de situação com contagem, lista de lojas com rolagem interna e o
+ * Cartão "Lojas em <estado>" (5.7b e 5.7c): ícone e título, subtítulo com as contagens, chip do estado
+ * (só com estado; limpa a seleção), busca, abas de situação com contagem, lista de lojas com rolagem interna e o
  * botão "Cadastrar loja em UF". Referência: painelLojas (referencia/compartilhado.js).
  *
  * - Com estado escolhido e sem busca: lojas desse estado.
  * - Com busca: resultados no Brasil todo.
- * - Sem estado e sem busca: todas as lojas.
+ * - Sem estado e sem busca: "Lojas do Brasil todo" (todas as lojas, sem chip de estado nem botão
+ *   de cadastro por estado).
  */
 
 import { nomeDoEstado, plural } from '../../componentes/mapa-brasil-contornos.ts';
@@ -67,7 +68,7 @@ export function PainelLojas({
   const titulo =
     ufSelecionada && !procurando
       ? `Lojas ${comPreposicao(ufSelecionada, nome)}`
-      : 'Lojas no Brasil todo';
+      : 'Lojas do Brasil todo';
   const subtitulo = procurando
     ? `${plural(lista.length, 'resultado', 'resultados')} no Brasil todo`
     : porEstado
@@ -76,8 +77,10 @@ export function PainelLojas({
             ? nomeDaSituacao(filtro.situacao).toLowerCase()
             : `${emImplantacao} em implantação`
         }`
-      : `${plural(lista.length, 'loja', 'lojas')} no Brasil todo${
-          filtro.situacao ? ` · ${nomeDaSituacao(filtro.situacao).toLowerCase()}` : ''
+      : `${plural(lista.length, 'loja', 'lojas')} · ${
+          filtro.situacao
+            ? nomeDaSituacao(filtro.situacao).toLowerCase()
+            : `${emImplantacao} em implantação`
         }`;
 
   return (

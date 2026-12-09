@@ -1,19 +1,22 @@
 /**
- * Painel de alertas do estado escolhido (5.7b): cartão "Alertas em <estado>" na linha de baixo do
- * desktop e tela cheia no celular (botão voltar de 44px, totais do estado como filtro). Mostra os
- * totais, a legenda dos ícones por fonte, a lista plana de alertas (por loja e data) com rolagem
- * interna e o rodapé com as regras. Estado sem alerta mostra "Sem alertas neste estado" com o
- * botão para o estado mais grave; carregando mostra esqueletos.
+ * Painel de alertas (5.7c): cartão "Alertas em <estado>" ou "Alertas do Brasil todo" (sem estado
+ * selecionado) na linha de baixo do desktop, e tela cheia no celular (botão voltar de 44px, totais
+ * do escopo como filtro). Mostra a contagem, a legenda dos ícones por fonte, o select "Ordenar"
+ * (data do alerta, mais antigos ou mais novos primeiro), a lista plana de alertas com rolagem
+ * interna (já filtrada pelo tipo do filtro ativo) e o rodapé com as regras. Escopo sem alerta
+ * mostra "Sem alertas neste estado"; carregando mostra esqueletos.
  */
 
+import { useId } from 'react';
 import Icone from '../../componentes/Icone.tsx';
 import { nomeDoEstado, plural } from '../../componentes/mapa-brasil-contornos.ts';
 import {
   ROTULO_FONTE,
   comPreposicao,
+  type Alerta,
   type FiltroNivel,
-  type GrupoLoja,
   type NivelAlerta,
+  type OrdemAlertas,
 } from '../../utilitarios/alertas-regras.ts';
 import { EsqueletoListaAlertas } from './EsqueletoAlertas.tsx';
 import { FaixaAlertas } from './FaixaAlertas.tsx';
@@ -26,8 +29,11 @@ export const NOTA_ALERTAS =
 interface PainelAlertasProps {
   /** Sigla do estado ('' = Brasil todo) */
   uf: string;
-  grupos: readonly GrupoLoja[];
-  /** Totais do estado (sem filtro de nível) */
+  /** Alertas do escopo, já filtrados pelo nível ativo e ordenados */
+  alertas: readonly Alerta[];
+  ordem: OrdemAlertas;
+  onMudarOrdem: (ordem: OrdemAlertas) => void;
+  /** Totais do escopo (sem filtro de nível) */
   vencidos: number;
   breves: number;
   nivel: FiltroNivel;
@@ -46,16 +52,53 @@ interface PainelAlertasProps {
   erro?: boolean;
 }
 
-function resumo(vencidos: number, breves: number, nivel: FiltroNivel, telaCheia: boolean): string {
+function resumo(vencidos: number, breves: number, nivel: FiltroNivel, uf: string): string {
   const total = vencidos + breves;
-  if (total === 0) return 'Nenhum alerta neste estado';
+  if (total === 0) return uf ? 'Nenhum alerta neste estado' : 'Nenhum alerta';
   if (nivel) {
     const n = nivel === 'vencido' ? vencidos : breves;
-    return telaCheia
-      ? `Mostrando ${n} ${nivel === 'vencido' ? (n === 1 ? 'vencido' : 'vencidos') : n === 1 ? 'que vence em breve' : 'que vencem em breve'} de ${plural(total, 'alerta', 'alertas')} · filtro: ${nivel === 'vencido' ? 'Vencidos' : 'Vence em breve'}`
-      : `${plural(n, 'alerta', 'alertas')} · ${n} ${nivel === 'vencido' ? (n === 1 ? 'vencido' : 'vencidos') : n === 1 ? 'vence em breve' : 'vencem em breve'}`;
+    const tipo =
+      nivel === 'vencido'
+        ? n === 1
+          ? 'vencido'
+          : 'vencidos'
+        : n === 1
+          ? 'vence em breve'
+          : 'vencem em breve';
+    return `${plural(n, 'alerta', 'alertas')} ${tipo}`;
   }
   return `${plural(total, 'alerta', 'alertas')} · ${vencidos} ${vencidos === 1 ? 'vencido' : 'vencidos'} · ${breves} ${breves === 1 ? 'vence em breve' : 'vencem em breve'}`;
+}
+
+/** Select de ordenação dos alertas (mesmo padrão dos campos do projeto: .am-campo-select). */
+function SelectOrdem({
+  ordem,
+  onMudar,
+  rotulo,
+}: {
+  ordem: OrdemAlertas;
+  onMudar: (ordem: OrdemAlertas) => void;
+  rotulo: string;
+}) {
+  const id = useId();
+  return (
+    <div className="am-ordenar">
+      <label className="am-ordenar__rotulo" htmlFor={id}>
+        {rotulo}
+      </label>
+      <span className="am-campo-select">
+        <select
+          id={id}
+          value={ordem}
+          onChange={(e) => onMudar(e.target.value === 'novos' ? 'novos' : 'antigos')}
+        >
+          <option value="antigos">Chamados mais antigos primeiro</option>
+          <option value="novos">Chamados mais novos primeiro</option>
+        </select>
+        <Icone name="chevron-down" tamanho={18} />
+      </span>
+    </div>
+  );
 }
 
 /** Legenda dos quatro ícones por fonte (o tooltip dos itens usa os mesmos nomes). */
@@ -77,7 +120,9 @@ export function LegendaFontes() {
 
 export function PainelAlertas({
   uf,
-  grupos,
+  alertas,
+  ordem,
+  onMudarOrdem,
   vencidos,
   breves,
   nivel,
@@ -94,10 +139,7 @@ export function PainelAlertas({
   const nome = uf ? nomeDoEstado(uf) : 'o Brasil todo';
   const total = vencidos + breves;
   const semAlertas = total === 0;
-  const textoResumo = carregando
-    ? 'Carregando alertas…'
-    : resumo(vencidos, breves, nivel, telaCheia);
-  const alertas = grupos.flatMap((g) => g.alertas);
+  const textoResumo = carregando ? 'Carregando alertas…' : resumo(vencidos, breves, nivel, uf);
 
   const corpo = carregando ? (
     <EsqueletoListaAlertas />
@@ -110,7 +152,7 @@ export function PainelAlertas({
       <span className="am-icone-sucesso" aria-hidden="true">
         <Icone name="check-circle" tamanho={20} />
       </span>
-      <h3>Sem alertas neste estado</h3>
+      <h3>{uf ? 'Sem alertas neste estado' : 'Sem alertas no Brasil todo'}</h3>
       <p>
         As ações das lojas {uf ? comPreposicao(uf, nome, 'de') : 'selecionadas'} estão em dia:
         nenhuma venceu, nenhuma vence em até 2 dias e não há pendência crítica aberta.
@@ -164,11 +206,7 @@ export function PainelAlertas({
             <Icone name="back" tamanho={20} />
           </button>
           <div>
-            {uf && (
-              <p className="am-painel__eyebrow">
-                {uf} · {nome}
-              </p>
-            )}
+            <p className="am-painel__eyebrow">{uf ? `${uf} · ${nome}` : 'Brasil todo'}</p>
             <h2 id="am-painel-titulo" className="am-painel__titulo">
               Alertas
             </h2>
@@ -186,6 +224,7 @@ export function PainelAlertas({
           carregando={carregando}
         />
         <LegendaFontes />
+        <SelectOrdem ordem={ordem} onMudar={onMudarOrdem} rotulo="Ordenar por:" />
         <div className="am-painel__lista">{corpo}</div>
         {nota}
         <button type="button" className="am-botao-voltar-mapa" onClick={onFechar}>
@@ -208,7 +247,7 @@ export function PainelAlertas({
         </span>
         <div className="am-cartao__cab-texto">
           <h2 id="am-painel-titulo" className="am-cartao__titulo">
-            Alertas {uf ? comPreposicao(uf, nome) : 'no Brasil todo'}
+            Alertas {uf ? comPreposicao(uf, nome) : 'do Brasil todo'}
           </h2>
           <p className="am-cartao__sub" role="status">
             {textoResumo}
@@ -231,6 +270,7 @@ export function PainelAlertas({
         )}
       </div>
       <LegendaFontes />
+      <SelectOrdem ordem={ordem} onMudar={onMudarOrdem} rotulo="Ordenar:" />
       {corpo}
       {nota}
     </section>

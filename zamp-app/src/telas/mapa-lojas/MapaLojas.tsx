@@ -51,6 +51,8 @@ function MapaLojas() {
   const [formulario, setFormulario] = useState<FormularioAberto | null>(null);
   const [exclusao, setExclusao] = useState<ExclusaoAberta | null>(null);
   const [mensagem, setMensagem] = useState('');
+  // KPI "Estados atendidos" ativo (só troca o mapa para azul; não filtra nada)
+  const [kpiEstados, setKpiEstados] = useState(false);
   // Painel de alertas em tela cheia (celular): ?painel=1; some o restante da tela
   const [params, setParams] = useSearchParams();
   const compacto = useCompacto();
@@ -100,8 +102,35 @@ function MapaLojas() {
   const lojasVisiveis = useMemo(() => filtrarLojas(lojas, filtro), [lojas, filtro]);
 
   // KPI de situação: clicar de novo desfaz; '' mostra todas (o estado escolhido continua).
-  const alternarSituacao = (situacao: SituacaoLoja | '') =>
-    setFiltro((atual) => ({ ...atual, situacao: atual.situacao === situacao ? '' : situacao }));
+  // Todos os KPIs de lojas desfazem o filtro de alertas (o mapa volta ao azul).
+  // Com filtro de alertas ou "Estados atendidos" ativo, o clique só escolhe a situação (não desfaz).
+  const alternarSituacao = (
+    situacao: SituacaoLoja | '',
+    desfazer: boolean,
+    limparNivel: () => void,
+  ) => {
+    setKpiEstados(false);
+    limparNivel();
+    setFiltro((atual) => ({
+      ...atual,
+      situacao: desfazer && atual.situacao === situacao ? '' : situacao,
+    }));
+  };
+  // Trocar a situação pelas abas do painel de lojas também tira o destaque de "Estados atendidos".
+  const mudarFiltro = (novo: FiltroLojas) => {
+    if (novo.situacao !== filtro.situacao) setKpiEstados(false);
+    setFiltro(novo);
+  };
+  const escolherLojas = (limparNivel: () => void) => {
+    setKpiEstados(false);
+    limparNivel();
+    setFiltro((atual) => ({ ...atual, situacao: '' }));
+  };
+  const escolherEstados = (limparNivel: () => void) => {
+    setKpiEstados(true);
+    limparNivel();
+    setFiltro((atual) => ({ ...atual, situacao: '' }));
+  };
 
   const abrirCadastro = (uf = '') => {
     setMensagem('');
@@ -255,7 +284,10 @@ function MapaLojas() {
       ) : (
         <SecaoAlertas
           versao={versao}
-          resumoLojas={({ abrirEstados }) => (
+          situacaoMapa={
+            filtro.situacao === 'ativa' || filtro.situacao === 'implantacao' ? filtro.situacao : ''
+          }
+          resumoLojas={({ nivel, limparNivel }) => (
             <div className="mapa-lojas__grupo-kpis">
               <p className="am-rotulo-grupo" aria-hidden="true">
                 Resumo das lojas
@@ -263,9 +295,10 @@ function MapaLojas() {
               <section className="mapa-lojas__numeros" aria-label="Resumo das lojas">
                 <button
                   type="button"
-                  className="mapa-lojas__kpi rd-kpi rd-kpi-acao"
+                  className="mapa-lojas__kpi rd-kpi rd-kpi-filtro"
+                  aria-pressed={!nivel && !kpiEstados && filtro.situacao === ''}
                   aria-label={`Ver todas as lojas: ${resumo.total}`}
-                  onClick={() => alternarSituacao('')}
+                  onClick={() => escolherLojas(limparNivel)}
                 >
                   <span className="mapa-lojas__kpi-rotulo">Lojas</span>
                   <b className="mapa-lojas__kpi-valor">{resumo.total}</b>
@@ -273,9 +306,10 @@ function MapaLojas() {
                 </button>
                 <button
                   type="button"
-                  className="mapa-lojas__kpi rd-kpi rd-kpi-acao"
-                  aria-label={`Ver a lista dos 27 estados: ${resumo.estados} atendidos`}
-                  onClick={abrirEstados}
+                  className="mapa-lojas__kpi rd-kpi rd-kpi-filtro"
+                  aria-pressed={!nivel && kpiEstados}
+                  aria-label={`Estados atendidos: ${resumo.estados} de 27`}
+                  onClick={() => escolherEstados(limparNivel)}
                 >
                   <span className="mapa-lojas__kpi-rotulo">Estados atendidos</span>
                   <b className="mapa-lojas__kpi-valor">{resumo.estados}</b>
@@ -284,9 +318,9 @@ function MapaLojas() {
                 <button
                   type="button"
                   className="mapa-lojas__kpi rd-kpi rd-kpi-filtro"
-                  aria-pressed={filtro.situacao === 'ativa'}
+                  aria-pressed={!nivel && !kpiEstados && filtro.situacao === 'ativa'}
                   aria-label={`${filtro.situacao === 'ativa' ? 'Limpar filtro' : 'Filtrar'}: lojas ativas, ${resumo.ativas}`}
-                  onClick={() => alternarSituacao('ativa')}
+                  onClick={() => alternarSituacao('ativa', !nivel && !kpiEstados, limparNivel)}
                 >
                   <span className="mapa-lojas__kpi-rotulo">
                     <i className="mapa-lojas__ponto mapa-lojas__ponto--ativa" aria-hidden="true" />
@@ -298,9 +332,11 @@ function MapaLojas() {
                 <button
                   type="button"
                   className="mapa-lojas__kpi rd-kpi rd-kpi-filtro"
-                  aria-pressed={filtro.situacao === 'implantacao'}
+                  aria-pressed={!nivel && !kpiEstados && filtro.situacao === 'implantacao'}
                   aria-label={`${filtro.situacao === 'implantacao' ? 'Limpar filtro' : 'Filtrar'}: lojas em implantação, ${resumo.emImplantacao}`}
-                  onClick={() => alternarSituacao('implantacao')}
+                  onClick={() =>
+                    alternarSituacao('implantacao', !nivel && !kpiEstados, limparNivel)
+                  }
                 >
                   <span className="mapa-lojas__kpi-rotulo">
                     <i
@@ -322,7 +358,7 @@ function MapaLojas() {
                 lojasVisiveis={lojasVisiveis}
                 ufSelecionada={uf}
                 filtro={filtro}
-                onMudarFiltro={setFiltro}
+                onMudarFiltro={mudarFiltro}
                 onVerTodos={limparUf}
                 onEditar={abrirEdicao}
                 onExcluir={abrirExclusao}

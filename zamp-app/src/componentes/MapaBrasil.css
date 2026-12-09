@@ -23,6 +23,19 @@
   margin: 0 auto;
 }
 
+/* Tom das faixas: azul (lojas), vermelho (vencidos) ou marrom (vencem em breve) */
+.mapa-brasil--tom-azul {
+  --mapa-tom: var(--cor-primaria);
+}
+
+.mapa-brasil--tom-vermelho {
+  --mapa-tom: var(--danger);
+}
+
+.mapa-brasil--tom-marrom {
+  --mapa-tom: color-mix(in srgb, var(--warning) 55%, #000);
+}
+
 /* Estados: cor por faixa de quantidade */
 .mapa-brasil__uf {
   cursor: pointer;
@@ -43,26 +56,26 @@
 
 .mapa-brasil--faixa-1 path,
 .mapa-brasil__amostra.mapa-brasil--faixa-1 {
-  fill: color-mix(in srgb, var(--cor-primaria) 30%, var(--cor-cartao));
-  background: color-mix(in srgb, var(--cor-primaria) 30%, var(--cor-cartao));
+  fill: color-mix(in srgb, var(--mapa-tom) 30%, var(--cor-cartao));
+  background: color-mix(in srgb, var(--mapa-tom) 30%, var(--cor-cartao));
 }
 
 .mapa-brasil--faixa-2 path,
 .mapa-brasil__amostra.mapa-brasil--faixa-2 {
-  fill: color-mix(in srgb, var(--cor-primaria) 52%, var(--cor-cartao));
-  background: color-mix(in srgb, var(--cor-primaria) 52%, var(--cor-cartao));
+  fill: color-mix(in srgb, var(--mapa-tom) 52%, var(--cor-cartao));
+  background: color-mix(in srgb, var(--mapa-tom) 52%, var(--cor-cartao));
 }
 
 .mapa-brasil--faixa-3 path,
 .mapa-brasil__amostra.mapa-brasil--faixa-3 {
-  fill: color-mix(in srgb, var(--cor-primaria) 76%, var(--cor-cartao));
-  background: color-mix(in srgb, var(--cor-primaria) 76%, var(--cor-cartao));
+  fill: color-mix(in srgb, var(--mapa-tom) 76%, var(--cor-cartao));
+  background: color-mix(in srgb, var(--mapa-tom) 76%, var(--cor-cartao));
 }
 
 .mapa-brasil--faixa-4 path,
 .mapa-brasil__amostra.mapa-brasil--faixa-4 {
-  fill: var(--cor-primaria);
-  background: var(--cor-primaria);
+  fill: var(--mapa-tom);
+  background: var(--mapa-tom);
 }
 
 .mapa-brasil__uf:hover path {
@@ -78,19 +91,6 @@
 
 .mapa-brasil__uf:focus {
   outline: none;
-}
-
-/* Cor por gravidade dos alertas do Mapa (5.7) */
-.mapa-brasil--grav-vencido path {
-  fill: var(--danger);
-}
-
-.mapa-brasil--grav-breve path {
-  fill: color-mix(in srgb, var(--warning) 62%, var(--cor-cartao));
-}
-
-.mapa-brasil--grav-sem path {
-  fill: color-mix(in srgb, var(--cor-texto) 11%, var(--cor-cartao));
 }
 
 /* Siglas e contadores (camada sem eventos, por cima dos estados) */

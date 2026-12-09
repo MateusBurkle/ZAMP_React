@@ -216,6 +216,20 @@ export function compararAlertas(a: Alerta, b: Alerta): number {
   );
 }
 
+export type OrdemAlertas = 'antigos' | 'novos';
+
+/**
+ * Ordena pela data do alerta: 'antigos' = data mais antiga primeiro; 'novos' = mais nova primeiro.
+ * Sem data (pendência crítica sem prazo) vai sempre por último; empate pelo título.
+ */
+export function ordenarPorData(alertas: readonly Alerta[], ordem: OrdemAlertas): Alerta[] {
+  return [...alertas].sort((a, b) => {
+    if (a.data !== b.data && (!a.data || !b.data)) return a.data ? -1 : 1;
+    const porData = compararDatas(a.data, b.data) * (ordem === 'novos' ? -1 : 1);
+    return porData || a.titulo.localeCompare(b.titulo, 'pt-BR');
+  });
+}
+
 export interface Contagem {
   total: number;
   vencidos: number;
@@ -411,13 +425,11 @@ export function rotuloAcessivelChamado(a: Alerta): string {
 export type FiltroNivel = NivelAlerta | '';
 
 export interface EstadoMapa {
-  /** UF escolhida; 'todos' = Brasil todo; '' = padrão (estado mais grave) */
+  /** UF escolhida; '' = Brasil todo (nenhum estado selecionado) */
   uf: string;
   nivel: FiltroNivel;
   painel: boolean;
 }
-
-export const UF_TODOS = 'todos';
 
 /** URL do Mapa com a UF, o filtro e o painel (celular) de onde o usuário saiu. */
 export function urlDoMapa({ uf, nivel, painel }: Partial<EstadoMapa> = {}): string {
@@ -433,7 +445,7 @@ export function lerEstadoMapa(p: URLSearchParams): EstadoMapa {
   const uf = (p.get('uf') ?? '').toUpperCase();
   const nivel = p.get('nivel');
   return {
-    uf: uf === 'TODOS' ? UF_TODOS : /^[A-Z]{2}$/.test(uf) ? uf : '',
+    uf: /^[A-Z]{2}$/.test(uf) ? uf : '',
     nivel: nivel === 'vencido' || nivel === 'breve' ? nivel : '',
     painel: p.get('painel') === '1',
   };

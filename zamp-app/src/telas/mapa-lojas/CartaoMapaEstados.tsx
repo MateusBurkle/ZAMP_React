@@ -1,37 +1,75 @@
 /**
- * Cartão "Lojas por estado" (5.7b): o mapa do Brasil real (componentes/MapaBrasil), colorido pela
- * gravidade dos alertas de cada estado (vencido, vence em breve, sem alerta), com legenda e o botão
- * "Ver a lista dos 27 estados". É o ÚNICO mapa da tela. Clicar num estado o escolhe; clicar de novo
- * volta ao Brasil todo (a tela decide).
+ * Cartão do mapa (5.7c): o mapa do Brasil real (componentes/MapaBrasil) com a legenda de faixas.
+ * É o ÚNICO mapa da tela. O modo define o tom e o que se conta por estado: "lojas" (azul, lojas
+ * por estado; também com os KPIs Estados atendidos, Ativas e Em implantação), "vencido"
+ * (vermelho, alertas vencidos) e "breve" (marrom, alertas que vencem em breve). Clicar num estado
+ * o escolhe; clicar de novo o desmarca (a tela decide).
  */
 
 import Icone from '../../componentes/Icone.tsx';
-import { MapaBrasil } from '../../componentes/MapaBrasil.tsx';
+import { LegendaMapa, MapaBrasil, type TomMapa } from '../../componentes/MapaBrasil.tsx';
 import type { NivelAlerta } from '../../utilitarios/alertas-regras.ts';
 
+export type ModoMapa = 'lojas' | NivelAlerta;
+
+interface TextosModo {
+  titulo: string;
+  sub: string;
+  subCompacto: string;
+  legenda: string;
+  semFaixa: string;
+  unidade: readonly [string, string];
+  tom: TomMapa;
+}
+
+const TEXTOS: Record<ModoMapa, TextosModo> = {
+  lojas: {
+    titulo: 'Lojas por estado',
+    sub: 'Clique em um estado para ver as lojas dele',
+    subCompacto: 'Toque em um estado para ver as lojas dele',
+    legenda: 'Lojas:',
+    semFaixa: 'Sem lojas',
+    unidade: ['loja', 'lojas'],
+    tom: 'azul',
+  },
+  vencido: {
+    titulo: 'Vencidos por estado',
+    sub: 'Clique em um estado para ver os alertas vencidos dele',
+    subCompacto: 'Toque em um estado para ver os alertas vencidos',
+    legenda: 'Vencidos:',
+    semFaixa: 'Sem vencidos',
+    unidade: ['alerta vencido', 'alertas vencidos'],
+    tom: 'vermelho',
+  },
+  breve: {
+    titulo: 'Vence em breve por estado',
+    sub: 'Clique em um estado para ver os alertas que vencem em breve',
+    subCompacto: 'Toque em um estado para ver os alertas que vencem em breve',
+    legenda: 'Vence em breve:',
+    semFaixa: 'Sem alertas',
+    unidade: ['alerta que vence em breve', 'alertas que vencem em breve'],
+    tom: 'marrom',
+  },
+};
+
 interface CartaoMapaEstadosProps {
-  /** Alertas por UF (número no estado) */
-  totalPorUf: Readonly<Record<string, number>>;
-  /** Nível mais grave por UF (cor); ausente = sem alerta */
-  gravidadePorUf: Readonly<Record<string, NivelAlerta>>;
+  modo: ModoMapa;
+  /** Número no estado: lojas (modo "lojas") ou alertas do nível (demais modos) */
+  contagemPorUf: Readonly<Record<string, number>>;
   ufAtual: string;
   onEscolherUf: (uf: string) => void;
-  /** Lista dos 27 estados já aberta */
-  listaCompleta: boolean;
-  onAlternarLista: () => void;
-  /** Não há alertas em lugar nenhum: a legenda só traz "Sem alerta" */
-  vazioGeral?: boolean;
+  /** Celular: "Toque em..." no lugar de "Clique em..." */
+  compacto?: boolean;
 }
 
 export function CartaoMapaEstados({
-  totalPorUf,
-  gravidadePorUf,
+  modo,
+  contagemPorUf,
   ufAtual,
   onEscolherUf,
-  listaCompleta,
-  onAlternarLista,
-  vazioGeral = false,
+  compacto = false,
 }: CartaoMapaEstadosProps) {
+  const t = TEXTOS[modo];
   return (
     <section className="am-cartao am-cartao--mapa" aria-labelledby="am-mapa-titulo">
       <div className="am-cartao__cab">
@@ -40,51 +78,24 @@ export function CartaoMapaEstados({
         </span>
         <div>
           <h2 id="am-mapa-titulo" className="am-cartao__titulo">
-            Lojas por estado
+            {t.titulo}
           </h2>
-          <p className="am-cartao__sub">Clique em um estado para ver as lojas dele</p>
+          <p className="am-cartao__sub">{compacto ? t.subCompacto : t.sub}</p>
         </div>
       </div>
 
-      <p className="am-legenda">
-        {!vazioGeral && (
-          <>
-            <span>
-              <i className="am-legenda__ponto am-legenda__ponto--vencido" aria-hidden="true" />
-              Vencido
-            </span>
-            <span>
-              <i className="am-legenda__ponto am-legenda__ponto--breve" aria-hidden="true" />
-              Vence em breve
-            </span>
-          </>
-        )}
-        <span>
-          <i className="am-legenda__ponto am-legenda__ponto--sem" aria-hidden="true" />
-          Sem alerta
-        </span>
-      </p>
+      <LegendaMapa titulo={t.legenda} tom={t.tom} rotuloSem={t.semFaixa} />
 
       <div className="am-mapa">
         <MapaBrasil
-          contagem={totalPorUf}
-          gravidade={gravidadePorUf}
-          unidade={['alerta', 'alertas']}
+          contagem={contagemPorUf}
+          unidade={t.unidade}
+          tom={t.tom}
           ufSelecionada={ufAtual}
           onEscolherUf={onEscolherUf}
           semLegenda
         />
       </div>
-
-      <button
-        type="button"
-        className="am-botao-lista"
-        aria-expanded={listaCompleta}
-        onClick={onAlternarLista}
-      >
-        <Icone name="list" tamanho={18} />
-        {listaCompleta ? 'Ver só os estados com alertas' : 'Ver a lista dos 27 estados'}
-      </button>
     </section>
   );
 }
