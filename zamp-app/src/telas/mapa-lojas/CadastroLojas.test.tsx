@@ -4,12 +4,15 @@
  * (as lojas iniciais são as fictícias de src/dados/lojas.json).
  */
 
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listarLojas } from '../../servicos/lojas-servico.ts';
 import MapaLojas from './MapaLojas.tsx';
+
+// Sem estado na URL a tela abre no estado mais grave dos alertas; estes testes partem do Brasil todo.
+const URL_BRASIL_TODO = '/mapa?uf=todos';
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -23,7 +26,7 @@ afterEach(() => {
 async function renderizar() {
   const user = userEvent.setup();
   const tela = render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[URL_BRASIL_TODO]}>
       <MapaLojas />
     </MemoryRouter>,
   );
@@ -159,8 +162,9 @@ describe('Mapa de lojas: cadastro e edição', () => {
 
   it('salvar uma loja nova grava, fecha, seleciona o estado, confirma e persiste', async () => {
     const { user, tela } = await renderizar();
-    expect(within(mapa()).getByRole('button', { name: 'Acre: 0 lojas' })).toHaveClass(
-      'mapa-brasil--faixa-0',
+    expect(within(mapa()).getByRole('button', { name: /^Acre:/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
     );
 
     await user.click(screen.getByRole('button', { name: 'Cadastrar loja' }));
@@ -173,10 +177,17 @@ describe('Mapa de lojas: cadastro e edição', () => {
       confirmacao(),
     );
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
-    const acre = within(mapa()).getByRole('button', { name: 'Acre: 1 loja' });
-    expect(acre).toHaveAttribute('aria-pressed', 'true');
-    expect(acre).toHaveClass('mapa-brasil--faixa-1');
-    expect(within(painel()).getByRole('heading', { level: 2, name: 'Acre' })).toBeInTheDocument();
+    // A URL (com o estado) muda logo depois da confirmação.
+    await waitFor(() =>
+      expect(within(mapa()).getByRole('button', { name: /^Acre:/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    );
+    expect(
+      within(painel()).getByRole('heading', { level: 2, name: 'Lojas no Acre' }),
+    ).toBeInTheDocument();
+    expect(await within(painel()).findByText(/^1 loja/)).toBeInTheDocument();
     expect(within(painel()).getByText('Loja Rio Branco')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Resumo das lojas' })).toHaveTextContent(
       'Lojas28em todo o Brasil',
@@ -192,13 +203,11 @@ describe('Mapa de lojas: cadastro e edição', () => {
     // Recarregar a página: a loja continua no mapa.
     tela.unmount();
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[URL_BRASIL_TODO]}>
         <MapaLojas />
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('button', { name: 'Acre: 1 loja' })).toHaveClass(
-      'mapa-brasil--faixa-1',
-    );
+    expect(await screen.findByText('Loja Rio Branco')).toBeInTheDocument();
   });
 
   it('o botão do painel cadastra já no estado selecionado', async () => {
@@ -220,9 +229,11 @@ describe('Mapa de lojas: cadastro e edição', () => {
 
     expect(await screen.findByText('Loja "Loja Centro Histórico" atualizada.')).toBe(confirmacao());
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
-    expect(within(mapa()).getByRole('button', { name: /^São Paulo:/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    await waitFor(() =>
+      expect(within(mapa()).getByRole('button', { name: /^São Paulo:/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
     );
     expect(await screen.findByText('Loja Centro Histórico')).toBeInTheDocument();
     const depois = await lojaSalva('Loja Centro Histórico');
@@ -281,7 +292,7 @@ describe('Mapa de lojas: cadastro e edição', () => {
     });
 
     // Tirar a etapa de uma loja acompanhada remove a situação da implantação.
-    await user.click(screen.getByRole('button', { name: 'Ver o Brasil todo' }));
+    await user.click(screen.getByRole('button', { name: 'Limpar estado selecionado' }));
     await user.click(within(painel()).getByRole('button', { name: 'Editar Loja Vila Nova' }));
     await user.selectOptions(screen.getByLabelText('Etapa'), '');
     await user.click(screen.getByRole('button', { name: 'Salvar loja' }));

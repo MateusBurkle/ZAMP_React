@@ -29,6 +29,7 @@ interface CartaoNivel {
   total: number;
   estados?: number;
   icone: 'alert-circle' | 'clock';
+  /** Parte fixa da nota quando há alertas (ex.: "em até 2 dias"); vazia = só os estados */
   notaCheia: string;
   notaVazia: string;
 }
@@ -49,9 +50,17 @@ function CartaoFaixa({
   onAlternar: (nivel: NivelAlerta) => void;
 }) {
   const ativo = nivel === c.nivel;
-  const nota = c.total === 0 ? c.notaVazia : c.notaCheia;
   const estados =
     c.estados !== undefined && c.total > 0 ? plural(c.estados, 'estado', 'estados') : '';
+  // "em 5 estados" (vencidos) ou "em até 2 dias · 9 estados" (vence em breve)
+  const nota =
+    c.total === 0
+      ? c.notaVazia
+      : c.notaCheia
+        ? `${c.notaCheia}${estados ? ` · ${estados}` : ''}`
+        : estados
+          ? `em ${estados}`
+          : '';
   return (
     <button
       type="button"
@@ -79,15 +88,7 @@ function CartaoFaixa({
       {carregando ? (
         <span className="am-esq am-esq--nota" aria-hidden="true" />
       ) : variante === 'pagina' ? (
-        <span className="am-faixa__nota">
-          <span className="am-faixa__nota-longa">{nota}</span>
-          {estados && (
-            <span>
-              {c.total > 0 && <span className="am-faixa__nota-longa"> · </span>}
-              em {estados}
-            </span>
-          )}
-        </span>
+        <span className="am-faixa__nota">{nota}</span>
       ) : null}
     </button>
   );
@@ -111,8 +112,8 @@ export function FaixaAlertas({
       total: vencidos,
       estados: estadosVencidos,
       icone: 'alert-circle',
-      notaCheia: 'ações com prazo vencido',
-      notaVazia: 'nenhuma ação com prazo vencido',
+      notaCheia: '',
+      notaVazia: 'nenhuma ação vencida',
     },
     {
       nivel: 'breve',
@@ -120,12 +121,17 @@ export function FaixaAlertas({
       total: breves,
       estados: estadosBreves,
       icone: 'clock',
-      notaCheia: 'ações que vencem em até 2 dias',
-      notaVazia: 'nenhuma ação que vence em até 2 dias',
+      notaCheia: 'em até 2 dias',
+      notaVazia: 'nada vence em até 2 dias',
     },
   ];
   return (
-    <div className="am-faixa">
+    <div className={`am-faixa am-faixa--${variante}`}>
+      {variante === 'pagina' && (
+        <p className="am-rotulo-grupo" aria-hidden="true">
+          Alertas pendentes · toque para filtrar
+        </p>
+      )}
       <div className="am-faixa__grade" role="group" aria-label="Resumo dos alertas">
         {cartoes.map((c) => (
           <CartaoFaixa

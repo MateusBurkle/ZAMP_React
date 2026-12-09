@@ -1,92 +1,90 @@
 /**
- * Coluna "Estados com alertas": o mapa do Brasil colorido pela gravidade (vencido, vence em breve,
- * sem alerta) e a lista de estados, do mais grave ao menos grave e, em cada nível, da data mais
- * antiga. O contador do estado é o total de alertas, na cor do nível mais grave; estado sem alerta
- * não tem selo. Com filtro ativo só aparecem estados com aquele nível e o link "Ver os 27 estados"
- * some.
+ * Cartão "Estados com alertas" (5.7b): lista de estados, do mais grave ao menos grave e, em cada
+ * nível, da data mais antiga, com rolagem interna. O contador do estado é o total de alertas, na
+ * cor do nível mais grave; estado sem alerta não tem selo. Com filtro ativo só aparecem estados
+ * com aquele nível. Com `completa` (botão "Ver a lista dos 27 estados" ou KPI "Estados atendidos")
+ * a lista traz os 27 estados. O mapa do Brasil fica no cartão ao lado (CartaoMapaEstados).
  */
 
-import { useState } from 'react';
+import type { Ref } from 'react';
 import Icone from '../../componentes/Icone.tsx';
-import { MapaBrasil } from '../../componentes/MapaBrasil.tsx';
 import { nomeDoEstado, plural, siglasPorNome } from '../../componentes/mapa-brasil-contornos.ts';
 import {
   ROTULO_NIVEL,
   type FiltroNivel,
   type GrupoEstado,
-  type NivelAlerta,
 } from '../../utilitarios/alertas-regras.ts';
 import { isoParaTexto } from '../../utilitarios/checklist-regras.ts';
-
-/** Quantas linhas aparecem antes do "Ver os 27 estados". */
-const LINHAS_INICIAIS = 10;
+import { EsqueletoEstados } from './EsqueletoAlertas.tsx';
 
 interface EstadosAlertasProps {
+  /** Lista de estados (a tela leva o foco a ela ao abrir os 27 estados) */
+  listaRef?: Ref<HTMLUListElement>;
   /** Estados com alerta (já filtrados pelo nível), na ordem de gravidade */
   estados: readonly GrupoEstado[];
-  /** Lojas ativas ou em implantação por UF (para estados sem alerta) */
+  /** Lojas cadastradas por UF (para estados sem alerta) */
   lojasPorUf: Readonly<Record<string, number>>;
   ufAtual: string;
   nivel: FiltroNivel;
-  /** Todos os alertas por UF (cor do mapa); sem filtro igual a `estados` */
-  gravidadePorUf: Readonly<Record<string, NivelAlerta>>;
-  totalPorUf: Readonly<Record<string, number>>;
   onEscolher: (uf: string) => void;
-  /** Nenhum alerta em lugar nenhum (subtítulo próprio) */
+  /** Lista dos 27 estados no lugar dos estados com alerta */
+  completa?: boolean;
+  /** Nenhum alerta em lugar nenhum (texto próprio, sem lista) */
   vazioGeral?: boolean;
+  carregando?: boolean;
+  /** Falha ao carregar os alertas: mensagem no lugar da lista */
+  erro?: boolean;
 }
 
-function subtitulo(nivel: FiltroNivel, vazioGeral: boolean): string {
-  if (vazioGeral) return 'Nenhum estado com ações vencidas ou a vencer';
-  if (nivel === 'vencido') return 'Só com vencidos · data mais antiga primeiro';
-  if (nivel === 'breve') return 'Só com vence em breve · data mais antiga primeiro';
-  return 'Mais grave primeiro, depois a data mais antiga';
-}
-
-export function LegendaGravidade() {
-  return (
-    <p className="am-legenda">
-      <span>
-        <i className="am-legenda__ponto am-legenda__ponto--vencido" aria-hidden="true" />
-        Vencido
-      </span>
-      <span>
-        <i className="am-legenda__ponto am-legenda__ponto--breve" aria-hidden="true" />
-        Vence em breve
-      </span>
-      <span>
-        <i className="am-legenda__ponto am-legenda__ponto--sem" aria-hidden="true" />
-        Sem alerta
-      </span>
-    </p>
-  );
+function subtitulo(
+  nivel: FiltroNivel,
+  total: number,
+  vazioGeral: boolean,
+  carregando: boolean,
+  completa: boolean,
+): string {
+  if (carregando) return 'Carregando alertas…';
+  if (vazioGeral) return 'Nenhum estado com alerta';
+  const n = plural(total, 'estado', 'estados');
+  if (completa) return 'Os 27 estados · mais grave primeiro';
+  if (nivel === 'vencido') return `${n} só com vencidos · data mais antiga primeiro`;
+  if (nivel === 'breve') return `${n} só com vence em breve · data mais antiga primeiro`;
+  return `${n} · mais grave primeiro, data mais antiga primeiro`;
 }
 
 export function EstadosAlertas({
+  listaRef,
   estados,
   lojasPorUf,
   ufAtual,
   nivel,
-  gravidadePorUf,
-  totalPorUf,
   onEscolher,
+  completa = false,
   vazioGeral = false,
+  carregando = false,
+  erro = false,
 }: EstadosAlertasProps) {
-  const [expandido, setExpandido] = useState(false);
-
   const comAlerta = new Set(estados.map((e) => e.uf));
-  // Sem filtro: depois dos estados com alerta vêm os que têm lojas, em ordem alfabética.
+  // Depois dos estados com alerta vêm os que têm lojas, em ordem alfabética.
   const semAlerta = nivel
     ? []
     : siglasPorNome().filter((uf) => !comAlerta.has(uf) && (lojasPorUf[uf] ?? 0) > 0);
   const base = [...estados.map((e) => e.uf), ...semAlerta];
-  const todos = nivel ? base : [...base, ...siglasPorNome().filter((uf) => !base.includes(uf))];
-  const visiveis = expandido ? todos : base.slice(0, LINHAS_INICIAIS);
+  // Lista completa: os com alerta (mais grave primeiro) e depois os demais, por nome.
+  const todos = [
+    ...estados.map((e) => e.uf),
+    ...siglasPorNome().filter((uf) => !comAlerta.has(uf)),
+  ];
+  const visiveis = completa ? todos : base;
   const grupos = new Map(estados.map((e) => [e.uf, e]));
 
   return (
-    <section className="am-cartao am-cartao--estados" aria-labelledby="am-estados-titulo">
-      <header className="am-cartao__cab">
+    <section
+      className="am-cartao am-cartao--estados"
+      aria-labelledby="am-estados-titulo"
+      aria-busy={carregando || undefined}
+    >
+      <div className="am-cartao__cab">
         <span className="am-icone-caixa" aria-hidden="true">
           <Icone name="map-pin" tamanho={20} />
         </span>
@@ -94,34 +92,29 @@ export function EstadosAlertas({
           <h2 id="am-estados-titulo" className="am-cartao__titulo">
             Estados com alertas
           </h2>
-          <p className="am-cartao__sub">{subtitulo(nivel, vazioGeral)}</p>
+          <p className="am-cartao__sub">
+            {subtitulo(nivel, base.length, vazioGeral, carregando, completa)}
+          </p>
         </div>
-      </header>
-
-      <div className="am-mapa">
-        <MapaBrasil
-          contagem={totalPorUf}
-          gravidade={gravidadePorUf}
-          rotulo="Estados coloridos pela gravidade dos alertas. Use Tab e Enter para escolher um estado."
-          unidade={['alerta', 'alertas']}
-          ufSelecionada={ufAtual === 'todos' ? '' : ufAtual}
-          onEscolherUf={onEscolher}
-          semLegenda
-        />
-        <LegendaGravidade />
       </div>
 
-      {vazioGeral ? (
+      {carregando ? (
+        <EsqueletoEstados />
+      ) : erro ? (
+        <p className="mapa-lojas__vazio" role="alert">
+          Não foi possível carregar os alertas. Recarregue a página para tentar de novo.
+        </p>
+      ) : vazioGeral && !completa ? (
         <div className="am-tudo-em-dia">
           <span className="am-icone-sucesso" aria-hidden="true">
             <Icone name="check-circle" tamanho={20} />
           </span>
-          <h3>Nenhum alerta. Tudo em dia.</h3>
-          <p>Nenhuma ação vencida e nenhuma que vence em até 2 dias, em todos os estados.</p>
+          <h3>Nenhum alerta pendente</h3>
+          <p>As ações de todas as lojas estão em dia: nada venceu e nada vence em até 2 dias.</p>
         </div>
       ) : (
-        <>
-          <ul className="am-estados" aria-label="Estados">
+        <div className="am-rolagem">
+          <ul ref={listaRef} className="am-estados" aria-label="Estados" tabIndex={-1}>
             {visiveis.map((uf) => {
               const g = grupos.get(uf);
               const lojas = lojasPorUf[uf] ?? 0;
@@ -163,18 +156,7 @@ export function EstadosAlertas({
               );
             })}
           </ul>
-          {!nivel && todos.length > LINHAS_INICIAIS && (
-            <button
-              type="button"
-              className="am-link"
-              aria-expanded={expandido}
-              onClick={() => setExpandido((v) => !v)}
-            >
-              {expandido ? 'Ver menos estados' : 'Ver os 27 estados'}
-              <Icone name="arrow-right" tamanho={16} />
-            </button>
-          )}
-        </>
+        </div>
       )}
     </section>
   );

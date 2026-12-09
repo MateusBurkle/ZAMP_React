@@ -1,18 +1,23 @@
 /**
- * Painel de alertas do estado escolhido: terceira coluna no desktop e tela cheia no celular
- * (botão voltar de 44px e totais do estado como filtro). Alertas agrupados por loja; estado sem
- * alerta mostra "Sem alertas neste estado" com o botão para o estado mais grave.
+ * Painel de alertas do estado escolhido (5.7b): cartão "Alertas em <estado>" na linha de baixo do
+ * desktop e tela cheia no celular (botão voltar de 44px, totais do estado como filtro). Mostra os
+ * totais, a legenda dos ícones por fonte, a lista plana de alertas (por loja e data) com rolagem
+ * interna e o rodapé com as regras. Estado sem alerta mostra "Sem alertas neste estado" com o
+ * botão para o estado mais grave; carregando mostra esqueletos.
  */
 
 import Icone from '../../componentes/Icone.tsx';
 import { nomeDoEstado, plural } from '../../componentes/mapa-brasil-contornos.ts';
 import {
+  ROTULO_FONTE,
   comPreposicao,
   type FiltroNivel,
   type GrupoLoja,
   type NivelAlerta,
 } from '../../utilitarios/alertas-regras.ts';
+import { EsqueletoListaAlertas } from './EsqueletoAlertas.tsx';
 import { FaixaAlertas } from './FaixaAlertas.tsx';
+import { FONTES_LEGENDA, ICONE_FONTE } from './icones-alerta.ts';
 import { ItemAlerta } from './ItemAlerta.tsx';
 
 export const NOTA_ALERTAS =
@@ -36,6 +41,9 @@ interface PainelAlertasProps {
   /** Tela cheia (celular) */
   telaCheia?: boolean;
   onFechar?: () => void;
+  carregando?: boolean;
+  /** Falha ao carregar: mensagem no lugar da lista */
+  erro?: boolean;
 }
 
 function resumo(vencidos: number, breves: number, nivel: FiltroNivel, telaCheia: boolean): string {
@@ -48,6 +56,23 @@ function resumo(vencidos: number, breves: number, nivel: FiltroNivel, telaCheia:
       : `${plural(n, 'alerta', 'alertas')} · ${n} ${nivel === 'vencido' ? (n === 1 ? 'vencido' : 'vencidos') : n === 1 ? 'vence em breve' : 'vencem em breve'}`;
   }
   return `${plural(total, 'alerta', 'alertas')} · ${vencidos} ${vencidos === 1 ? 'vencido' : 'vencidos'} · ${breves} ${breves === 1 ? 'vence em breve' : 'vencem em breve'}`;
+}
+
+/** Legenda dos quatro ícones por fonte (o tooltip dos itens usa os mesmos nomes). */
+export function LegendaFontes() {
+  return (
+    <ul className="am-legenda-fontes" aria-label="Legenda dos ícones">
+      <li className="am-legenda-fontes__titulo" aria-hidden="true">
+        Legenda:
+      </li>
+      {FONTES_LEGENDA.map((fonte) => (
+        <li key={fonte} className="am-legenda-fontes__item">
+          <Icone name={ICONE_FONTE[fonte]} tamanho={16} />
+          {ROTULO_FONTE[fonte]}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function PainelAlertas({
@@ -63,13 +88,24 @@ export function PainelAlertas({
   onLimparEstado,
   telaCheia = false,
   onFechar,
+  carregando = false,
+  erro = false,
 }: PainelAlertasProps) {
   const nome = uf ? nomeDoEstado(uf) : 'o Brasil todo';
   const total = vencidos + breves;
   const semAlertas = total === 0;
-  const textoResumo = resumo(vencidos, breves, nivel, telaCheia);
+  const textoResumo = carregando
+    ? 'Carregando alertas…'
+    : resumo(vencidos, breves, nivel, telaCheia);
+  const alertas = grupos.flatMap((g) => g.alertas);
 
-  const lista = semAlertas ? (
+  const corpo = carregando ? (
+    <EsqueletoListaAlertas />
+  ) : erro ? (
+    <p className="mapa-lojas__vazio">
+      Não foi possível carregar os alertas. Recarregue a página para tentar de novo.
+    </p>
+  ) : semAlertas ? (
     <div className="am-sem-alerta">
       <span className="am-icone-sucesso" aria-hidden="true">
         <Icone name="check-circle" tamanho={20} />
@@ -96,40 +132,28 @@ export function PainelAlertas({
       )}
     </div>
   ) : (
-    <div className="am-grupos">
-      {grupos.map((g) => (
-        <section key={g.lojaId} className="am-grupo" aria-label={`Alertas da ${g.lojaNome}`}>
-          <header className="am-grupo__cab">
-            <Icone name="store" tamanho={18} />
-            <h3>{g.lojaNome}</h3>
-            <small>
-              {[g.lojaCodigo, uf ? g.cidade : `${g.cidade}/${g.uf}`].filter(Boolean).join(' · ')}
-            </small>
-            <span
-              className={`am-contador am-contador--${g.nivel}`}
-              role="img"
-              aria-label={plural(g.total, 'alerta', 'alertas')}
-            >
-              {g.total}
-            </span>
-          </header>
-          <ul className="am-alertas-lista" aria-label={`Alertas da ${g.lojaNome}`}>
-            {g.alertas.map((a) => (
-              <ItemAlerta key={a.id} alerta={a} voltarAoMapa={voltarAoMapa} />
-            ))}
-          </ul>
-        </section>
-      ))}
-      {grupos.length === 0 && (
-        <p className="am-vazio-lista">Nenhum alerta encontrado nesta busca.</p>
+    <div className="am-rolagem am-rolagem--alertas">
+      {alertas.length > 0 ? (
+        <ul className="am-alertas-lista" aria-label="Alertas">
+          {alertas.map((a) => (
+            <ItemAlerta key={a.id} alerta={a} voltarAoMapa={voltarAoMapa} mostrarUf={!uf} />
+          ))}
+        </ul>
+      ) : (
+        <p className="am-vazio-lista">Nenhum alerta neste filtro.</p>
       )}
-      <p className="am-nota">{NOTA_ALERTAS}</p>
     </div>
   );
 
+  const nota = !carregando && !erro && !semAlertas && <p className="am-nota">{NOTA_ALERTAS}</p>;
+
   if (telaCheia) {
     return (
-      <section className="am-painel am-painel--tela" aria-labelledby="am-painel-titulo">
+      <section
+        className="am-painel am-painel--tela"
+        aria-labelledby="am-painel-titulo"
+        aria-busy={carregando || undefined}
+      >
         <header className="am-painel__topo">
           <button
             type="button"
@@ -159,15 +183,26 @@ export function PainelAlertas({
           breves={breves}
           nivel={nivel}
           onAlternar={onAlternarNivel}
+          carregando={carregando}
         />
-        {lista}
+        <LegendaFontes />
+        <div className="am-painel__lista">{corpo}</div>
+        {nota}
+        <button type="button" className="am-botao-voltar-mapa" onClick={onFechar}>
+          <Icone name="chevron-left" tamanho={18} />
+          Voltar ao Mapa
+        </button>
       </section>
     );
   }
 
   return (
-    <section className="am-cartao am-cartao--alertas" aria-labelledby="am-painel-titulo">
-      <header className="am-cartao__cab">
+    <section
+      className="am-cartao am-cartao--alertas"
+      aria-labelledby="am-painel-titulo"
+      aria-busy={carregando || undefined}
+    >
+      <div className="am-cartao__cab">
         <span className="am-icone-caixa" aria-hidden="true">
           <Icone name="alert-circle" tamanho={20} />
         </span>
@@ -187,15 +222,17 @@ export function PainelAlertas({
             <button
               type="button"
               className="am-chip-estado__fechar"
-              aria-label="Limpar estado selecionado"
+              aria-label="Ver os alertas do Brasil todo"
               onClick={onLimparEstado}
             >
               <Icone name="x" tamanho={16} />
             </button>
           </span>
         )}
-      </header>
-      {lista}
+      </div>
+      <LegendaFontes />
+      {corpo}
+      {nota}
     </section>
   );
 }

@@ -16,6 +16,9 @@ import {
 } from '../../servicos/lojas-servico.ts';
 import MapaLojas from './MapaLojas.tsx';
 
+// Sem estado na URL a tela abre no estado mais grave dos alertas; estes testes partem do Brasil todo.
+const URL_BRASIL_TODO = '/mapa?uf=todos';
+
 beforeEach(() => {
   window.localStorage.clear();
 });
@@ -28,7 +31,7 @@ afterEach(() => {
 async function renderizar() {
   const user = userEvent.setup();
   const tela = render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[URL_BRASIL_TODO]}>
       <MapaLojas />
     </MemoryRouter>,
   );
@@ -145,9 +148,7 @@ describe('Mapa de lojas: exclusão', () => {
     const id = await idDaLoja('Loja Barra');
     const pendenciasAntes = (await listarPendencias()).length;
     await user.click(within(mapa()).getByRole('button', { name: /^Rio de Janeiro:/ }));
-    expect(within(mapa()).getByRole('button', { name: 'Rio de Janeiro: 5 lojas' })).toHaveClass(
-      'mapa-brasil--faixa-3',
-    );
+    expect(within(painel()).getByText(/^5 lojas/)).toBeInTheDocument();
 
     await user.click(within(painel()).getByRole('button', { name: 'Excluir Loja Barra' }));
     await user.click(
@@ -159,11 +160,13 @@ describe('Mapa de lojas: exclusão', () => {
     expect(screen.getByRole('button', { name: 'Cadastrar loja' })).toHaveFocus();
 
     // Lista, mapa e contagem atualizados; o estado continua selecionado.
-    const rj = await within(mapa()).findByRole('button', { name: 'Rio de Janeiro: 4 lojas' });
+    const rj = await within(mapa()).findByRole('button', { name: /^Rio de Janeiro:/ });
+    expect(await within(painel()).findByText(/^4 lojas/)).toBeInTheDocument();
     expect(resumo()).toHaveTextContent('Lojas26em todo o Brasil');
     expect(rj).toHaveAttribute('aria-pressed', 'true');
-    expect(within(painel()).getByRole('heading', { name: 'Rio de Janeiro' })).toBeInTheDocument();
-    expect(within(painel()).getByText('4 lojas')).toBeInTheDocument();
+    expect(
+      within(painel()).getByRole('heading', { name: 'Lojas no Rio de Janeiro' }),
+    ).toBeInTheDocument();
     expect(within(painel()).queryByText('Loja Barra')).not.toBeInTheDocument();
 
     // Cascata: as 3 pendências da loja também saíram; as outras ficaram.
@@ -174,9 +177,9 @@ describe('Mapa de lojas: exclusão', () => {
 
   it('a exclusão continua depois de recarregar a página', async () => {
     const { user, tela } = await renderizar();
-    expect(within(mapa()).getByRole('button', { name: 'Bahia: 1 loja' })).toHaveClass(
-      'mapa-brasil--faixa-1',
-    );
+    expect(
+      within(resumo()).getByRole('button', { name: /27 estados: 10 atendidos/ }),
+    ).toBeVisible();
     await user.click(within(painel()).getByRole('button', { name: 'Excluir Loja Pituba' }));
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Excluir loja' }),
@@ -185,14 +188,17 @@ describe('Mapa de lojas: exclusão', () => {
 
     tela.unmount();
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[URL_BRASIL_TODO]}>
         <MapaLojas />
       </MemoryRouter>,
     );
-    // A cor do estado muda junto com a contagem.
-    expect(await screen.findByRole('button', { name: 'Bahia: 0 lojas' })).toHaveClass(
-      'mapa-brasil--faixa-0',
-    );
+    // Bahia só tinha a Loja Pituba: um estado atendido a menos.
+    expect(
+      await within(await screen.findByRole('region', { name: 'Resumo das lojas' })).findByRole(
+        'button',
+        { name: /27 estados: 9 atendidos/ },
+      ),
+    ).toBeVisible();
     expect(resumo()).toHaveTextContent('Lojas26em todo o Brasil');
     expect(screen.queryByText('Loja Pituba')).not.toBeInTheDocument();
   });
@@ -246,7 +252,7 @@ describe('Mapa de lojas: fundo bloqueado com o diálogo aberto', () => {
   async function abrir(nome = 'Loja Barra') {
     const user = userEvent.setup();
     const tela = render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[URL_BRASIL_TODO]}>
         <MapaLojas />
       </MemoryRouter>,
       { container: raiz },

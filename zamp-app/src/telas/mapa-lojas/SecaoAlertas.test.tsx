@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHAVE_LOJAS, CHAVE_PENDENCIAS } from '../../servicos/lojas-servico.ts';
 import { somarDias } from '../../utilitarios/agenda-regras.ts';
 import { hojeISOLocal } from '../../utilitarios/data-iso.ts';
@@ -39,7 +39,21 @@ function renderizar(inicial = '/mapa') {
   return render(
     <MemoryRouter initialEntries={[inicial]}>
       <Routes>
-        <Route path="/mapa" element={<SecaoAlertas />} />
+        <Route
+          path="/mapa"
+          element={
+            <SecaoAlertas
+              resumoLojas={({ abrirEstados }) => (
+                <button type="button" onClick={abrirEstados}>
+                  Abrir os 27 estados
+                </button>
+              )}
+              painelLojas={({ uf }) => (
+                <aside aria-label="Lojas de teste">Lojas de {uf || 'todos'}</aside>
+              )}
+            />
+          }
+        />
         <Route path="*" element={<Destino />} />
       </Routes>
     </MemoryRouter>,
@@ -112,7 +126,139 @@ describe('SecaoAlertas', () => {
 describe('SecaoAlertas sem alertas', () => {
   it('mostra "Nenhum alerta. Tudo em dia."', async () => {
     renderizar();
-    expect(await screen.findByText('Nenhum alerta. Tudo em dia.')).toBeInTheDocument();
-    expect(screen.getByText('nenhuma ação com prazo vencido')).toBeInTheDocument();
+    expect(await screen.findByText('Nenhum alerta pendente')).toBeInTheDocument();
+    expect(screen.getByText('nenhuma ação vencida')).toBeInTheDocument();
+  });
+});
+
+describe('SecaoAlertas: nova disposição (5.7b)', () => {
+  beforeEach(() => {
+    gravar(CHAVE_PENDENCIAS, [
+      pend('p1', 'a', somarDias(hoje, -3)),
+      pend('p2', 'b', somarDias(hoje, 1)),
+    ]);
+  });
+
+  it('tem um só mapa do Brasil, colorido pela gravidade, e entrega o estado à tela', async () => {
+    renderizar('/mapa?uf=SP');
+    const mapa = await screen.findByRole('group', { name: /Mapa do Brasil por estado/ });
+    expect(screen.getAllByRole('group', { name: /Mapa do Brasil/ })).toHaveLength(1);
+    expect(within(mapa).getByRole('button', { name: 'São Paulo: 1 alerta' })).toHaveClass(
+      'mapa-brasil--grav-vencido',
+    );
+    expect(within(mapa).getByRole('button', { name: 'Rio de Janeiro: 1 alerta' })).toHaveClass(
+      'mapa-brasil--grav-breve',
+    );
+    expect(within(mapa).getByRole('button', { name: 'Ceará: 0 alertas' })).toHaveClass(
+      'mapa-brasil--grav-sem',
+    );
+    expect(screen.getByLabelText('Lojas de teste')).toHaveTextContent('Lojas de SP');
+  });
+
+  it('o item de alerta tem o ícone da fonte com nome (aria-label) e tooltip só com o mouse', async () => {
+    const user = userEvent.setup();
+    renderizar('/mapa?uf=SP');
+    const icone = await screen.findByRole('img', { name: 'Pendência de implantação' });
+    expect(screen.queryByRole('tooltip', { hidden: true })).not.toBeInTheDocument();
+    await user.hover(icone);
+    expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent(
+      'Pendência de implantação',
+    );
+    await user.unhover(icone);
+    expect(screen.queryByRole('tooltip', { hidden: true })).not.toBeInTheDocument();
+  });
+
+  it('a lista de alertas é plana (sem cabeçalho por loja) e a legenda traz os 4 ícones', async () => {
+    renderizar('/mapa?uf=SP');
+    await screen.findByText('Pendência p1');
+    const legenda = screen.getByRole('list', { name: 'Legenda dos ícones' });
+    expect(
+      within(legenda)
+        .getAllByRole('listitem')
+
+        .map((li) => li.textContent),
+    ).toEqual([
+      'Pendência de implantação',
+      'Item de checklist',
+      'Agendamento a agendar',
+      'Prazo calculado (regras de prazo)',
+    ]);
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+    expect(screen.getByText(/^Alertas: ações pendentes vencidas/)).toBeInTheDocument();
+  });
+
+  it('o KPI "Estados atendidos" abre a lista dos 27 estados e leva o foco a ela', async () => {
+    const user = userEvent.setup();
+    renderizar('/mapa?uf=SP');
+    await screen.findByText('Pendência p1');
+    expect(
+      within(screen.getByRole('list', { name: 'Estados' })).getAllByRole('button'),
+    ).toHaveLength(3);
+    await user.click(screen.getByRole('button', { name: 'Abrir os 27 estados' }));
+    const lista = screen.getByRole('list', { name: 'Estados' });
+    expect(within(lista).getAllByRole('button')).toHaveLength(27);
+    expect(lista).toHaveFocus();
+  });
+
+  it('sem estado na URL abre no estado mais grave; "todos" mostra o Brasil todo com a UF na linha', async () => {
+    renderizar('/mapa');
+    expect(await screen.findByText('Pendência p1')).toBeInTheDocument();
+    expect(screen.getByLabelText('Lojas de teste')).toHaveTextContent('Lojas de SP');
+  });
+
+  it('o Brasil todo (uf=todos) lista os alertas com cidade/UF', async () => {
+    renderizar('/mapa?uf=todos');
+    expect(await screen.findByText(/Niterói\/RJ/)).toBeInTheDocument();
+    expect(screen.getByText(/Campinas\/SP/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Lojas de teste')).toHaveTextContent('Lojas de todos');
+  });
+});
+
+describe('SecaoAlertas no celular (até 1279px)', () => {
+  beforeEach(() => {
+    gravar(CHAVE_PENDENCIAS, [
+      pend('p1', 'a', somarDias(hoje, -3)),
+      pend('p2', 'b', somarDias(hoje, 1)),
+    ]);
+    vi.stubGlobal(
+      'matchMedia',
+      (consulta: string) =>
+        ({
+          matches: consulta.includes('max-width: 1279px'),
+          media: consulta,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }) as unknown as MediaQueryList,
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('mostra o botão "Ver N alertas de <estado>" no lugar do painel inline e abre a tela cheia', async () => {
+    const user = userEvent.setup();
+    renderizar('/mapa?uf=SP');
+    const botao = await screen.findByRole('button', { name: 'Ver 1 alerta de São Paulo' });
+    expect(screen.queryByText('Pendência p1')).not.toBeInTheDocument();
+    await user.click(botao);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Alertas' })).toBeInTheDocument();
+    expect(screen.getByText('Pendência p1')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /Mapa do Brasil/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voltar para estados e lojas' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Voltar ao Mapa' }));
+    expect(await screen.findByRole('button', { name: 'Ver 1 alerta de São Paulo' })).toBeVisible();
+  });
+
+  it('a URL antiga (uf, nivel e painel) continua abrindo o painel com o filtro', async () => {
+    renderizar('/mapa?uf=SP&nivel=vencido&painel=1');
+    expect(await screen.findByText('Pendência p1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Limpar filtro: vencidos/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText(/^SP · São Paulo$/)).toBeInTheDocument();
   });
 });

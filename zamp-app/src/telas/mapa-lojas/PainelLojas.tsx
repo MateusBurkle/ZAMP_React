@@ -1,17 +1,16 @@
 /**
- * Painel de lojas do Mapa de lojas: busca, filtro de situação, linha do estado escolhido,
- * chips de situação com contagem, lista de lojas (rola dentro do painel) e rodapé com
- * "Cadastrar loja em UF".
- * Referência: painelLojas (referencia/compartilhado.js).
+ * Cartão "Lojas em <estado>" (5.7b): ícone e título, subtítulo com as contagens, chip do estado
+ * (limpa a seleção), busca, abas de situação com contagem, lista de lojas com rolagem interna e o
+ * botão "Cadastrar loja em UF". Referência: painelLojas (referencia/compartilhado.js).
  *
  * - Com estado escolhido e sem busca: lojas desse estado.
  * - Com busca: resultados no Brasil todo.
  * - Sem estado e sem busca: todas as lojas.
- * No celular a lista mostra só as primeiras lojas e um botão "Ver mais N lojas".
  */
 
-import { useState } from 'react';
 import { nomeDoEstado, plural } from '../../componentes/mapa-brasil-contornos.ts';
+import Icone from '../../componentes/Icone.tsx';
+import { comPreposicao } from '../../utilitarios/alertas-regras.ts';
 import { SITUACOES_LOJA, type Loja, type SituacaoLoja } from '../../tipos/loja.ts';
 import { IconeMais } from './IconesLoja.tsx';
 import { ItemLoja } from './ItemLoja.tsx';
@@ -23,11 +22,8 @@ import {
   type FiltroLojas,
 } from './filtro-lojas.ts';
 
-/** Quantas lojas aparecem no celular antes do "Ver mais". */
-const LOJAS_NO_CELULAR = 5;
-
 interface PainelLojasProps {
-  /** Todas as lojas (base das contagens dos chips de situação). */
+  /** Todas as lojas (base das contagens das abas de situação). */
   lojas: readonly Loja[];
   lojasVisiveis: readonly Loja[];
   ufSelecionada: string;
@@ -51,7 +47,6 @@ export function PainelLojas({
   onExcluir,
   onCadastrarNoEstado,
 }: PainelLojasProps) {
-  const [mostrarTodas, setMostrarTodas] = useState(false);
   const procurando = filtro.termo.trim() !== '';
   const porEstado = Boolean(ufSelecionada) && !procurando;
 
@@ -59,121 +54,110 @@ export function PainelLojas({
   const nome = nomeDoEstado(ufSelecionada);
   const ordenadas = ordenarPorNome(lista);
 
-  // Contagem dos chips: mesmo recorte (estado ou busca), sem o filtro de situação.
+  // Contagem das abas: mesmo recorte (estado ou busca), sem o filtro de situação.
   const base = filtrarLojas(lojas, { termo: filtro.termo, situacao: '' }).filter(
     (l) => !porEstado || l.uf === ufSelecionada,
   );
   const contar = (situacao: SituacaoLoja) => base.filter((l) => l.situacao === situacao).length;
+  const emImplantacao = contar('implantacao');
 
   const mudarSituacao = (valor: string) =>
     onMudarFiltro({ ...filtro, situacao: ehSituacaoLoja(valor) ? valor : '' });
 
-  const restantes = ordenadas.length - LOJAS_NO_CELULAR;
+  const titulo =
+    ufSelecionada && !procurando
+      ? `Lojas ${comPreposicao(ufSelecionada, nome)}`
+      : 'Lojas no Brasil todo';
+  const subtitulo = procurando
+    ? `${plural(lista.length, 'resultado', 'resultados')} no Brasil todo`
+    : porEstado
+      ? `${plural(lista.length, 'loja', 'lojas')} · ${
+          filtro.situacao
+            ? nomeDaSituacao(filtro.situacao).toLowerCase()
+            : `${emImplantacao} em implantação`
+        }`
+      : `${plural(lista.length, 'loja', 'lojas')} no Brasil todo${
+          filtro.situacao ? ` · ${nomeDaSituacao(filtro.situacao).toLowerCase()}` : ''
+        }`;
 
   return (
     <div className="mapa-lojas__painel-interno">
-      <div className="mapa-lojas__painel-topo">
-        <form
-          className="mapa-lojas__filtros"
-          role="search"
-          aria-label="Filtrar lojas"
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <input
-            className="mapa-lojas__campo"
-            type="search"
-            placeholder="Buscar loja ou cidade"
-            aria-label="Buscar lojas"
-            value={filtro.termo}
-            onChange={(e) => onMudarFiltro({ ...filtro, termo: e.target.value })}
-          />
-          <select
-            className="mapa-lojas__campo"
-            aria-label="Filtrar por situação"
-            value={filtro.situacao}
-            onChange={(e) => mudarSituacao(e.target.value)}
-          >
-            <option value="">Todas</option>
-            {SITUACOES_LOJA.map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
-        </form>
-
-        {porEstado ? (
-          <div className="mapa-lojas__linha-estado">
-            <span className="mapa-lojas__chip-estado">
-              <h2 className="mapa-lojas__chip-titulo">
-                <span aria-hidden="true">{ufSelecionada} · </span>
-                {nome}
-              </h2>
-              <button
-                type="button"
-                className="mapa-lojas__chip-fechar"
-                aria-label="Limpar estado selecionado"
-                onClick={onVerTodos}
-              >
-                <span aria-hidden="true">✕</span>
-              </button>
+      <div className="am-cartao__cab mapa-lojas__painel-cab">
+        <span className="am-icone-caixa" aria-hidden="true">
+          <Icone name="store" tamanho={20} />
+        </span>
+        <div className="am-cartao__cab-texto">
+          <h2 className="am-cartao__titulo">{titulo}</h2>
+          <p className="am-cartao__sub" role="status">
+            {subtitulo}
+          </p>
+        </div>
+        {porEstado && (
+          <span className="am-chip-estado mapa-lojas__chip-estado">
+            <span aria-hidden="true">
+              {ufSelecionada} · {nome}
             </span>
-            <span className="mapa-lojas__detalhe" role="status">
-              {plural(lista.length, 'loja', 'lojas')}
-              {filtro.situacao ? ` · ${nomeDaSituacao(filtro.situacao).toLowerCase()}` : ''}
-            </span>
-            <button type="button" className="mapa-lojas__link" onClick={onVerTodos}>
-              Ver o Brasil todo
+            <button
+              type="button"
+              className="am-chip-estado__fechar mapa-lojas__chip-fechar"
+              aria-label="Limpar estado selecionado"
+              onClick={onVerTodos}
+            >
+              <Icone name="x" tamanho={16} />
             </button>
-          </div>
-        ) : procurando ? (
-          <p className="mapa-lojas__detalhe" role="status">
-            {plural(lista.length, 'resultado', 'resultados')} no Brasil todo
-          </p>
-        ) : (
-          <p className="mapa-lojas__detalhe" role="status">
-            {plural(lista.length, 'loja', 'lojas')} no Brasil todo
-          </p>
+          </span>
         )}
+      </div>
 
-        <div className="mapa-lojas__chips" role="group" aria-label="Situação das lojas">
+      <form
+        className="am-busca"
+        role="search"
+        aria-label="Filtrar lojas"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <Icone name="search" tamanho={18} />
+        <input
+          type="search"
+          placeholder="Buscar loja ou cidade"
+          aria-label="Buscar lojas"
+          value={filtro.termo}
+          onChange={(e) => onMudarFiltro({ ...filtro, termo: e.target.value })}
+        />
+      </form>
+
+      <div className="mapa-lojas__chips" role="group" aria-label="Situação das lojas">
+        <button
+          type="button"
+          className="mapa-lojas__chip"
+          aria-pressed={filtro.situacao === ''}
+          onClick={() => mudarSituacao('')}
+        >
+          Todas <b>{base.length}</b>
+        </button>
+        {SITUACOES_LOJA.filter(
+          ([valor]) =>
+            valor === 'ativa' ||
+            valor === 'implantacao' ||
+            contar(valor) > 0 ||
+            filtro.situacao === valor,
+        ).map(([valor, rotulo]) => (
           <button
+            key={valor}
             type="button"
             className="mapa-lojas__chip"
-            aria-pressed={filtro.situacao === ''}
-            onClick={() => mudarSituacao('')}
+            aria-pressed={filtro.situacao === valor}
+            onClick={() => mudarSituacao(valor)}
           >
-            Todas <b>{base.length}</b>
+            {rotulo} <b>{contar(valor)}</b>
           </button>
-          {SITUACOES_LOJA.map(([valor, rotulo]) => (
-            <button
-              key={valor}
-              type="button"
-              className="mapa-lojas__chip"
-              aria-pressed={filtro.situacao === valor}
-              onClick={() => mudarSituacao(valor)}
-            >
-              {rotulo} <b>{contar(valor)}</b>
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
 
       <div className="mapa-lojas__painel-lista">
         {ordenadas.length > 0 ? (
-          <ul
-            className="mapa-lojas__lojas"
-            aria-label="Lojas"
-            data-expandida={mostrarTodas ? 'true' : undefined}
-          >
-            {ordenadas.map((l, i) => (
-              <ItemLoja
-                key={l.id}
-                loja={l}
-                extra={i >= LOJAS_NO_CELULAR}
-                onEditar={onEditar}
-                onExcluir={onExcluir}
-              />
+          <ul className="mapa-lojas__lojas" aria-label="Lojas">
+            {ordenadas.map((l) => (
+              <ItemLoja key={l.id} loja={l} onEditar={onEditar} onExcluir={onExcluir} />
             ))}
           </ul>
         ) : procurando ? (
@@ -186,29 +170,17 @@ export function PainelLojas({
         ) : (
           <p className="mapa-lojas__vazio">Nenhuma loja neste filtro.</p>
         )}
-        {restantes > 0 && (
-          <button
-            type="button"
-            className="mapa-lojas__ver-mais"
-            aria-expanded={mostrarTodas}
-            onClick={() => setMostrarTodas((v) => !v)}
-          >
-            {mostrarTodas ? 'Ver menos lojas' : `Ver mais ${restantes} lojas`}
-          </button>
-        )}
       </div>
 
       {porEstado && (
-        <div className="mapa-lojas__painel-rodape">
-          <button
-            type="button"
-            className="mapa-lojas__botao-secundario"
-            onClick={() => onCadastrarNoEstado(ufSelecionada)}
-          >
-            <IconeMais />
-            Cadastrar loja em {ufSelecionada}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="mapa-lojas__botao-secundario"
+          onClick={() => onCadastrarNoEstado(ufSelecionada)}
+        >
+          <IconeMais />
+          Cadastrar loja em {ufSelecionada}
+        </button>
       )}
     </div>
   );

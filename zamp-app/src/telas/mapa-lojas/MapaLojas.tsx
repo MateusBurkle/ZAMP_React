@@ -10,22 +10,17 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { LegendaMapa, MapaBrasil } from '../../componentes/MapaBrasil.tsx';
+import Icone from '../../componentes/Icone.tsx';
 import { nomeDoEstado } from '../../componentes/mapa-brasil-contornos.ts';
-import {
-  contarLojasPorUf,
-  listarLojas,
-  listarPendenciasDaLoja,
-} from '../../servicos/lojas-servico.ts';
+import { listarLojas, listarPendenciasDaLoja } from '../../servicos/lojas-servico.ts';
 import type { Loja, SituacaoLoja } from '../../tipos/loja.ts';
 import { ConfirmarExclusaoLoja } from './ConfirmarExclusaoLoja.tsx';
 import { FormularioLoja } from './FormularioLoja.tsx';
 import { IconeMais } from './IconesLoja.tsx';
-import { ListaEstados, type ListaEstadosAcoes } from './ListaEstados.tsx';
 import { PainelLojas } from './PainelLojas.tsx';
 import { SecaoAlertas } from './SecaoAlertas.tsx';
 import { useCompacto } from './useCompacto.ts';
-import { lerEstadoMapa } from '../../utilitarios/alertas-regras.ts';
+import { lerEstadoMapa, urlDoMapa } from '../../utilitarios/alertas-regras.ts';
 import { filtrarLojas, resumirLojas, type FiltroLojas } from './filtro-lojas.ts';
 import './mapa-lojas.css';
 
@@ -52,16 +47,14 @@ const SEM_LOJAS: Loja[] = [];
 function MapaLojas() {
   const [carga, setCarga] = useState<Carga>({ estado: 'carregando' });
   const [versao, setVersao] = useState(0);
-  const [ufSelecionada, setUfSelecionada] = useState('');
   const [filtro, setFiltro] = useState<FiltroLojas>({ termo: '', situacao: '' });
   const [formulario, setFormulario] = useState<FormularioAberto | null>(null);
   const [exclusao, setExclusao] = useState<ExclusaoAberta | null>(null);
   const [mensagem, setMensagem] = useState('');
   // Painel de alertas em tela cheia (celular): ?painel=1; some o restante da tela
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const compacto = useCompacto();
   const botaoCadastrar = useRef<HTMLButtonElement>(null);
-  const listaEstados = useRef<ListaEstadosAcoes>(null);
   const destinoFoco = useRef<DestinoFoco | null>(null);
 
   // Carrega na abertura e de novo após cada gravação (versao muda).
@@ -104,15 +97,7 @@ function MapaLojas() {
 
   const lojas = carga.estado === 'pronto' ? carga.lojas : SEM_LOJAS;
   const resumo = resumirLojas(lojas);
-  // O filtro de situação muda as cores do mapa; a busca por texto não.
-  const contagem = useMemo(
-    () => contarLojasPorUf(lojas, filtro.situacao || undefined),
-    [lojas, filtro.situacao],
-  );
   const lojasVisiveis = useMemo(() => filtrarLojas(lojas, filtro), [lojas, filtro]);
-
-  // Clicar de novo no estado selecionado volta ao Brasil todo.
-  const escolherUf = (uf: string) => setUfSelecionada((atual) => (atual === uf ? '' : uf));
 
   // KPI de situação: clicar de novo desfaz; '' mostra todas (o estado escolhido continua).
   const alternarSituacao = (situacao: SituacaoLoja | '') =>
@@ -167,7 +152,14 @@ function MapaLojas() {
     const editada = Boolean(formulario?.loja);
     destinoFoco.current = { tipo: 'cadastrar' };
     setFormulario(null);
-    setUfSelecionada(loja.uf);
+    // O estado escolhido fica na URL (junto com o filtro de alertas, se houver).
+    const atual = lerEstadoMapa(params);
+    setParams(
+      new URLSearchParams(urlDoMapa({ uf: loja.uf, nivel: atual.nivel }).split('?')[1] ?? ''),
+      {
+        replace: true,
+      },
+    );
     // A busca por texto esconderia a lista do estado; o filtro de situação continua.
     setFiltro((atual) => ({ ...atual, termo: '' }));
     setMensagem(
@@ -193,7 +185,10 @@ function MapaLojas() {
           <div className="mapa-lojas__header-texto">
             <div className="mapa-lojas__rotulo">Operação</div>
             <h1 className="mapa-lojas__titulo">Mapa de lojas</h1>
-            <p className="mapa-lojas__descricao">Ações vencidas ou que vencem em até 2 dias</p>
+            <p className="mapa-lojas__descricao">
+              Onde estão as lojas atendidas, estado por estado. Clique em um estado para ver as
+              lojas ou cadastrar uma nova.
+            </p>
           </div>
           {podeCadastrar && (
             <button
@@ -239,8 +234,11 @@ function MapaLojas() {
           />
         </div>
       ) : lojas.length === 0 ? (
-        <div className="mapa-lojas__sem-lojas">
-          <b>Nenhuma loja cadastrada ainda</b>
+        <section className="mapa-lojas__sem-lojas" aria-labelledby="mapa-lojas-sem-lojas">
+          <span className="am-icone-sucesso mapa-lojas__sem-lojas-icone" aria-hidden="true">
+            <Icone name="map-pin" tamanho={20} />
+          </span>
+          <b id="mapa-lojas-sem-lojas">Nenhuma loja cadastrada ainda</b>
           <p className="mapa-lojas__detalhe">
             Quando as lojas forem cadastradas, cada estado do mapa ganha cor conforme a quantidade,
             e você pode clicar nele para ver a lista.
@@ -253,12 +251,15 @@ function MapaLojas() {
             <IconeMais />
             Cadastrar a primeira loja
           </button>
-        </div>
+        </section>
       ) : (
-        <>
-          <SecaoAlertas versao={versao} />
-          {!emPainel && (
-            <>
+        <SecaoAlertas
+          versao={versao}
+          resumoLojas={({ abrirEstados }) => (
+            <div className="mapa-lojas__grupo-kpis">
+              <p className="am-rotulo-grupo" aria-hidden="true">
+                Resumo das lojas
+              </p>
               <section className="mapa-lojas__numeros" aria-label="Resumo das lojas">
                 <button
                   type="button"
@@ -274,7 +275,7 @@ function MapaLojas() {
                   type="button"
                   className="mapa-lojas__kpi rd-kpi rd-kpi-acao"
                   aria-label={`Ver a lista dos 27 estados: ${resumo.estados} atendidos`}
-                  onClick={() => listaEstados.current?.abrir()}
+                  onClick={abrirEstados}
                 >
                   <span className="mapa-lojas__kpi-rotulo">Estados atendidos</span>
                   <b className="mapa-lojas__kpi-valor">{resumo.estados}</b>
@@ -312,55 +313,24 @@ function MapaLojas() {
                   <span className="mapa-lojas__kpi-nota">abertura em andamento</span>
                 </button>
               </section>
-
-              <div className="mapa-lojas__conteudo">
-                <section
-                  className="mapa-lojas__cartao-mapa"
-                  aria-labelledby="mapa-lojas-titulo-mapa"
-                >
-                  <div className="mapa-lojas__cartao-cabecalho">
-                    <div>
-                      <h2 id="mapa-lojas-titulo-mapa" className="mapa-lojas__subtitulo">
-                        Lojas por estado
-                      </h2>
-                      <p className="mapa-lojas__detalhe">
-                        Clique em um estado para ver as lojas dele
-                      </p>
-                    </div>
-                    <LegendaMapa titulo="" />
-                  </div>
-                  <div className="mapa-lojas__mapa-corpo">
-                    <MapaBrasil
-                      contagem={contagem}
-                      ufSelecionada={ufSelecionada}
-                      onEscolherUf={escolherUf}
-                      semLegenda
-                    />
-                    <ListaEstados
-                      ref={listaEstados}
-                      contagem={contagem}
-                      ufSelecionada={ufSelecionada}
-                      onEscolherUf={escolherUf}
-                    />
-                  </div>
-                </section>
-                <aside className="mapa-lojas__painel" aria-label="Lojas">
-                  <PainelLojas
-                    lojas={lojas}
-                    lojasVisiveis={lojasVisiveis}
-                    ufSelecionada={ufSelecionada}
-                    filtro={filtro}
-                    onMudarFiltro={setFiltro}
-                    onVerTodos={() => setUfSelecionada('')}
-                    onEditar={abrirEdicao}
-                    onExcluir={abrirExclusao}
-                    onCadastrarNoEstado={abrirCadastro}
-                  />
-                </aside>
-              </div>
-            </>
+            </div>
           )}
-        </>
+          painelLojas={({ uf, limparUf }) => (
+            <aside className="am-cartao mapa-lojas__painel" aria-label="Lojas">
+              <PainelLojas
+                lojas={lojas}
+                lojasVisiveis={lojasVisiveis}
+                ufSelecionada={uf}
+                filtro={filtro}
+                onMudarFiltro={setFiltro}
+                onVerTodos={limparUf}
+                onEditar={abrirEdicao}
+                onExcluir={abrirExclusao}
+                onCadastrarNoEstado={abrirCadastro}
+              />
+            </aside>
+          )}
+        />
       )}
 
       {exclusao && (
