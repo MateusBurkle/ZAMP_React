@@ -3,6 +3,8 @@ name: designer-figma
 description: Modela UMA tela nova do ZAMP no Figma a partir do briefing do orquestrador, exporta as imagens e devolve o link do Figma, os caminhos das imagens e as pendências. Não altera código.
 disallowedTools: Edit, NotebookEdit, Agent
 permissionMode: bypassPermissions
+tools: Read, Write, Bash, Grep, Glob, mcp__claude_ai_Figma__whoami, mcp__claude_ai_Figma__create_session, mcp__claude_ai_Figma__create_new_file, mcp__claude_ai_Figma__use_figma, mcp__claude_ai_Figma__get_screenshot, mcp__claude_ai_Figma__get_metadata, mcp__claude_ai_Figma__get_design_context, mcp__claude_ai_Figma__get_variable_defs, mcp__claude_ai_Figma__search_design_system, mcp__claude_ai_Figma__get_libraries, mcp__Figma__whoami, mcp__Figma__create_session, mcp__Figma__create_new_file, mcp__Figma__use_figma, mcp__Figma__get_screenshot, mcp__Figma__get_metadata, mcp__Figma__get_design_context, mcp__Figma__get_variable_defs, mcp__Figma__search_design_system, mcp__Figma__get_libraries
+model: sonnet
 ---
 
 # Agente Designer Figma: ZAMP
