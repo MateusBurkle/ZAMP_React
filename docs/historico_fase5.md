@@ -140,6 +140,16 @@ Commits por tela: `docs/historico_fase4.md`.
 
 ---
 
+## 5.8 Importação de planilha (10/12/2026)
+
+**Estado:** 5.8a (etapas 1 e 2) feita e validada pelo usuário em 10/12/2026 (a tela ficou igual ao Figma; lida a partir dos PNGs, sem validador). 5.8b (ENDEREÇO e CEP) pendente. Commits `9a3eaaa` (etapa 1, lógica) e `5ffcf25` (etapa 2, tela). Figma: página "5.8 Importar planilha" (frame principal 259:3; ver node-ids na seção "Etapa 2").
+
+Registro completo (como estava no plano):
+
+- **5.8 Importação de planilha (decisões aprovadas em 10/12/2026):** (1) importar só as abas visíveis ("DADOS RESTAURANTES 2026" e "REFM, REIM, DESM DADOS 2026"); abas ocultas ignoradas; (2) chave anti-duplicata = marca + número da loja; (3) loja existente: só preencher campos vazios, nunca sobrescrever sem confirmar na prévia; (4) importar também o checklist (situação dos itens) e os chamados RITM/SC com data; (5) ENDEREÇO e CEP são essenciais, mas o cadastro e a ficha não têm esses campos: fazer por ÚLTIMO (5.8b: incluir os campos no cadastro e na ficha e só então importá-los); (6) tela própria, sem item no menu, aberta pelo botão "Importar planilha" no Mapa; (7) leitura de `.xlsx` no navegador com biblioteca nova (SheetJS), autorizada pelo usuário. Colunas lidas: LOJA, CIDADE, UF, BKN/PLKN/STARN (número), MARCA, INAUGURAÇÃO, PROJETO, MONTADORA, INAUGURADA?, E-MAIL, IP, ID SITEF, LINK 1 e 2, SEPARAÇÃO EQUIPAMENTOS, CELULAR, NOTEBOOK, IMPRESSORA SIMPRESS e as datas de chamado. Nunca lidas (nem entram na memória): GERENTE REGIONAL, COORDENADOR OPS, CNPJ, I.E, CENTRO DE CUSTO, PEP, DVR (traz senha), CAPEX e RFP (valores). HORSE fica para a 5.3. O arquivo da planilha NÃO vai para o repositório (CNPJ, senha e valores). Fluxo: designer modela em 1440 (claro e escuro) → aprovação → frontend. **Etapa 1 pronta (10/12/2026):** `servicos/leitor-xlsx.ts` (leitor próprio com `fflate` 0.8.4, lê só abas visíveis e só colunas da lista branca; SheetJS oficial bloqueado pelo proxy, `xlsx` do npm e `exceljs` com vulnerabilidades), `servicos/importacao-servico.ts` (`listarAbasVisiveis`, `lerAba`, `gerarPrevia`, `gravarImportacao`), `utilitarios/importacao-planilha.ts` (regras puras) e testes só com planilhas fictícias; suíte: 79 arquivos, 1163 testes ok, 4 ignorados. Pendente de decisão: loja nova importada sem `etapa` não aparece em Implantações (definir etapa inicial?). PNGs aprovados: scratchpad `export58/`. **Etapa 2 pronta (10/12/2026):** tela em `zamp-app/src/telas/importar-planilha/` com os 11 estados do Figma, botão "Importar planilha" no Mapa, rota `/importar` sem item no menu; loja nova em implantação entra com `etapa: 'planejamento'`; suíte: 80 arquivos, 1177 testes ok, 4 ignorados. Divergências conhecidas: linhas com erro e ignoradas mostram "—" (a lógica não guarda dados nelas); chip extra "Inaugurada?"; título do resultado conta só o que mudou; estado de carregamento só coberto por teste. O teste de `get_design_context` pelo frontend NÃO aconteceu (o subagente não recebeu as ferramentas do Figma; leu os PNGs). Etapa 5.8b (ENDEREÇO e CEP) pendente.
+
+---
+
 ## 🔀 Divergências intencionais em relação ao protótipo
 
 ### Dados e papéis (2.8b)
