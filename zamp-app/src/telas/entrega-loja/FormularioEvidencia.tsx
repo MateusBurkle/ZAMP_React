@@ -5,6 +5,7 @@
  */
 
 import { useId, useState } from 'react';
+import BotaoCalendario from '../../componentes/BotaoCalendario.tsx';
 import Icone from '../../componentes/Icone.tsx';
 import {
   adicionarEvidencia,
@@ -179,9 +180,14 @@ export function FormularioEvidencia({
                   limpar('data');
                 }}
               />
-              <span className="ck-campo-data__icone" aria-hidden="true">
-                <Icone name="calendar" tamanho={18} />
-              </span>
+              <BotaoCalendario
+                valor={data}
+                onEscolher={(t) => {
+                  setData(t);
+                  limpar('data');
+                }}
+                disabled={salvando}
+              />
             </span>
           )}
         </CampoFicha>

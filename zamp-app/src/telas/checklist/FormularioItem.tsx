@@ -6,6 +6,7 @@
  */
 
 import { useId, useState } from 'react';
+import BotaoCalendario from '../../componentes/BotaoCalendario.tsx';
 import Icone from '../../componentes/Icone.tsx';
 import {
   atualizarItemChecklist,
@@ -118,9 +119,15 @@ export function FormularioItem({
                 }}
                 onBlur={() => setErroPrazo(validarPrazoTexto(prazo))}
               />
-              <span className="ck-campo-data__icone" aria-hidden="true">
-                <Icone name="calendar" tamanho={18} />
-              </span>
+              <BotaoCalendario
+                valor={prazo}
+                onEscolher={(t) => {
+                  setPrazo(t);
+                  setErroPrazo('');
+                  setErroGeral('');
+                }}
+                disabled={salvando}
+              />
             </span>
           )}
         </CampoFicha>

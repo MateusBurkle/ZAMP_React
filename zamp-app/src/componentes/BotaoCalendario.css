@@ -1,0 +1,50 @@
+/* Botão de calendário dentro de .ck-campo-data (posição vem de .ck-campo-data__icone) */
+.botao-calendario {
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.botao-calendario:hover:not(:disabled) {
+  background: var(--cor-realce);
+  color: var(--cor-texto);
+}
+
+.botao-calendario:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 1px;
+}
+
+.botao-calendario:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Seletor nativo: invisível, mas presente para o showPicker ancorar o calendário no campo */
+.botao-calendario__nativo {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  color-scheme: inherit; /* calendário do navegador acompanha o tema claro/escuro */
+}
+
+@media print {
+  .botao-calendario,
+  .botao-calendario__nativo {
+    display: none;
+  }
+}

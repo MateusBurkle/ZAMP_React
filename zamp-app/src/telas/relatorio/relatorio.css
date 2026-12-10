@@ -649,7 +649,7 @@
 
 @page {
   size: A4 portrait;
-  margin: 12mm 14mm 18mm;
+  margin: 12mm 14mm 14mm;
 }
 
 @media print {
@@ -657,6 +657,36 @@
   body,
   .layout:has(.rel-tela) {
     background: #fff !important;
+  }
+
+  /*
+   * Hastes finas ('l', 'i') pesadas no PDF do Windows ("Microsoft: Print To PDF" converte as
+   * letras em contorno): causa provável é o arredondamento/hinting das hastes da Roboto Light
+   * (300) nessa impressora. Ajuste defensivo: precisão geométrica, sem suavização/negrito
+   * sintetizado e texto corrido em Roboto Regular (400) só na impressão. Os pesos 500 e 700
+   * existem como arquivos de fonte reais (nada é sintetizado).
+   */
+  .rel-folha,
+  .rel-folha * {
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+    font-kerning: normal;
+    font-synthesis: none;
+  }
+
+  .rel-folha {
+    font-weight: 400;
+  }
+
+  .rel-tabela td,
+  .rel-tabela tbody th,
+  .rel-tabela tfoot th {
+    font-weight: 400;
+  }
+
+  .rel-tabela tfoot th,
+  .rel-tabela tfoot td {
+    font-weight: 700;
   }
 
   .layout:has(.rel-tela) {
@@ -710,6 +740,20 @@
   .rel-conclusoes,
   .rel-folha__rodape {
     break-inside: avoid;
+  }
+
+  /* Rodapé nunca sozinho numa página: margem menor e, se não couber, leva as conclusões junto */
+  .rel-folha__rodape {
+    break-before: avoid;
+    margin-top: 8px;
+  }
+
+  .rel-conclusoes ul {
+    margin-top: 8px !important;
+  }
+
+  .rel-conclusoes {
+    break-after: avoid;
   }
 
   /* Blocos de tabela longa (estado x marca, pendências): podem seguir para a página seguinte */

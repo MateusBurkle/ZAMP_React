@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useId, useState } from 'react';
+import BotaoCalendario from '../../componentes/BotaoCalendario.tsx';
 import Icone from '../../componentes/Icone.tsx';
 import {
   ErroValidacaoAgenda,
@@ -295,9 +296,15 @@ export function FormularioAgendamento({
                         setErros((e) => ({ ...e, data: MENSAGEM_DATA_INVALIDA }));
                     }}
                   />
-                  <span className="ck-campo-data__icone" aria-hidden="true">
-                    <Icone name="calendar" tamanho={18} />
-                  </span>
+                  <BotaoCalendario
+                    valor={data}
+                    onEscolher={(t) => {
+                      setData(t);
+                      limpar('data');
+                      if (textoParaIso(t) && situacao === 'a_agendar') setSituacao('agendado');
+                    }}
+                    disabled={salvando}
+                  />
                 </span>
               )}
             </CampoFicha>

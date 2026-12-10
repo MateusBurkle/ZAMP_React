@@ -5,6 +5,7 @@
  */
 
 import { useId, useState } from 'react';
+import BotaoCalendario from '../../componentes/BotaoCalendario.tsx';
 import Icone from '../../componentes/Icone.tsx';
 import { PAPEIS_VALIDACAO, type EntregaDaLoja } from '../../tipos/entrega.ts';
 import {
@@ -139,9 +140,14 @@ export function CartaoValidacao({
                   setErros((a) => ({ ...a, data: undefined }));
                 }}
               />
-              <span className="ck-campo-data__icone" aria-hidden="true">
-                <Icone name="calendar" tamanho={18} />
-              </span>
+              <BotaoCalendario
+                valor={data}
+                onEscolher={(t) => {
+                  setData(t);
+                  setErros((a) => ({ ...a, data: undefined }));
+                }}
+                disabled={validada || salvando}
+              />
             </span>
           )}
         </CampoFicha>

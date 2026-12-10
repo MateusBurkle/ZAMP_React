@@ -4,6 +4,7 @@
  */
 
 import { useId } from 'react';
+import BotaoCalendario from '../../componentes/BotaoCalendario.tsx';
 import Icone from '../../componentes/Icone.tsx';
 import type { Loja } from '../../tipos/loja.ts';
 import type { EscopoRelatorio } from '../../tipos/relatorio.ts';
@@ -57,9 +58,7 @@ function CampoData({
           aria-describedby={descricao}
           onChange={(e) => onChange(mascararData(e.target.value))}
         />
-        <span className="ck-campo-data__icone" aria-hidden="true">
-          <Icone name="calendar" tamanho={18} />
-        </span>
+        <BotaoCalendario valor={valor} onEscolher={onChange} />
       </span>
     </div>
   );

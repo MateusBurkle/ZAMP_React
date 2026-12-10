@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -44,6 +44,21 @@ describe('Relatório', () => {
     ])
       expect(within(folha).getByRole('heading', { name: new RegExp(t) })).toBeInTheDocument();
     expect(within(folha).getByRole('heading', { name: 'Conclusões' })).toBeInTheDocument();
+  });
+
+  it('calendário do filtro preenche De e Até em ISO/DD/MM/AAAA e mantém a validação', async () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Relatorio />
+      </MemoryRouter>,
+    );
+    await screen.findByLabelText('Folha do relatório');
+    const nativo = container.querySelector('input[type="date"]') as HTMLInputElement;
+    const nativos = [nativo];
+    expect(screen.getAllByRole('button', { name: 'Abrir calendário' })).toHaveLength(2);
+    fireEvent.change(nativos[0] as HTMLInputElement, { target: { value: '2026-12-01' } });
+    expect(screen.getByRole('textbox', { name: 'De' })).toHaveValue('01/12/2026');
+    expect(screen.getByText('Período personalizado')).toBeInTheDocument();
   });
 
   it('botão Imprimir chama window.print', async () => {
