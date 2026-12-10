@@ -561,6 +561,9 @@ export function montarLojaNova(dados: DadosDaLinha): Omit<Loja, 'id'> {
     marca: dados.marca,
     numero: dados.numero,
     situacao: dados.situacao,
+    // Implantações só lista lojas com etapa: loja nova em implantação começa em Planejamento.
+    // Lojas existentes nunca mudam de etapa (aplicarDiferencas não toca nesse campo).
+    ...(dados.situacao === 'implantacao' ? { etapa: 'planejamento' as const } : {}),
     ...(dados.inauguracao ? { inauguracao: dados.inauguracao } : {}),
     ...(dados.tipo_projeto ? { tipo_projeto: dados.tipo_projeto } : {}),
     ...(dados.montadora ? { montadora: dados.montadora } : {}),

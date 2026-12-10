@@ -1,7 +1,7 @@
 ---
 name: frontend
 description: Implementa telas e componentes do front-end do ZAMP em React, Vite e TypeScript, seguindo o mapa de rotas e as diretrizes de desenvolvimento. Acionado pelo orquestrador com um resumo compacto da tarefa.
-tools: Read, Write, Edit, Glob, Grep, Bash
+tools: Read, Write, Edit, Glob, Grep, Bash, mcp__Figma__create_session, mcp__Figma__get_metadata, mcp__Figma__get_design_context
 ---
 
 # Agente de Front-end: ZAMP
@@ -57,6 +57,7 @@ Se faltar algum campo essencial, peça o campo que falta antes de começar.
 9. Telas novas são só para desktop (1440), nos temas claro e escuro: não implemente regras de celular (390) nem alvos de 44px novos; não remova o CSS responsivo que já existe. Confira o resultado com uma captura em 1440 em cada tema (claro e escuro).
 10. Ao chegar a cerca de 75% do limite de contexto, pare e anote onde parou no retorno.
 11. Ajustes apontados pelo usuário: corrija só o apontado, sem refazer o que já foi validado.
+12. Figma direto (só quando o orquestrador indicar o teste): `create_session` no arquivo indicado, `get_metadata` do frame para achar os filhos e `get_design_context` POR SUBFRAME (cartões e seções), nunca no frame inteiro (estoura 25 mil tokens e vem truncado); use `excludeScreenshot` se existir. O código vem em React com Tailwind e cores com nomes do Figma (`cor/xxx`): traduza para o CSS e os tokens do projeto (`zamp-app/src/estilos/tokens.css`), use os ícones de `componentes/Icone.tsx` em vez de baixar SVG, e nunca copie larguras fixas nem barras de rolagem desenhadas. Os PNGs servem só para conferir o resultado. Registre no retorno o que o texto do Figma não trouxe e o obrigou a ler PNG.
 
 ## 5. Limites
 

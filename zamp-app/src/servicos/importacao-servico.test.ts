@@ -9,7 +9,7 @@ import {
   lerAba,
   listarAbasVisiveis,
 } from './importacao-servico.ts';
-import { criarLoja, listarLojas } from './lojas-servico.ts';
+import { criarLoja, listarLojas, obterLojasEmImplantacao } from './lojas-servico.ts';
 
 const HOJE = '2026-12-10';
 
@@ -188,6 +188,10 @@ describe('importacao-servico: prévia e gravação', () => {
       situacao: 'implantacao',
     });
     expect(beta).toMatchObject({ situacao: 'ativa', tipo_projeto: 'reforma' });
+    // Loja nova em implantação entra em Implantações (etapa inicial); a ativa não ganha etapa
+    expect(alfa?.etapa).toBe('planejamento');
+    expect(beta?.etapa).toBeUndefined();
+    expect(obterLojasEmImplantacao(lojas).some((l) => l.id === alfa?.id)).toBe(true);
     const itens = await obterChecklistDaLoja(alfa?.id ?? '');
     const situacao = (id: string) => itens.find((i) => i.id === id)?.situacao;
     expect(situacao('email-loja')).toBe('solicitado');
@@ -265,6 +269,8 @@ describe('importacao-servico: prévia e gravação', () => {
     });
     loja = (await listarLojas()).find((l) => l.id === existente.id);
     expect(loja?.nome).toBe('Loja Ficticia Alfa');
+    // Loja existente sem etapa não ganha etapa ao ser atualizada
+    expect(loja?.etapa).toBeUndefined();
   });
 
   it('checklist existente: só altera itens pendentes e não repete chamado', async () => {

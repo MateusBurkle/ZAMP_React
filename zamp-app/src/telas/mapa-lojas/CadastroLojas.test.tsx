@@ -45,6 +45,13 @@ async function lojaSalva(nome: string) {
 }
 
 describe('Mapa de lojas: cadastro e edição', () => {
+  it('"Importar planilha" é um link para /importar ao lado de "Cadastrar loja"', async () => {
+    await renderizar();
+    const link = screen.getByRole('link', { name: 'Importar planilha' });
+    expect(link).toHaveAttribute('href', '/importar');
+    expect(link.nextElementSibling).toBe(screen.getByRole('button', { name: 'Cadastrar loja' }));
+  });
+
   it('"Cadastrar loja" abre o formulário vazio no lugar do mapa, com foco no nome', async () => {
     const { user } = await renderizar();
     await user.click(screen.getByRole('button', { name: 'Cadastrar loja' }));

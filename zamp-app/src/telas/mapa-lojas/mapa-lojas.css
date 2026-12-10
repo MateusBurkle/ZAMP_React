@@ -405,6 +405,41 @@
   opacity: 0.7;
 }
 
+.mapa-lojas__header-acoes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+/* "Importar planilha": botão secundário (contorno neutro) ao lado de "Cadastrar loja" */
+.mapa-lojas__botao-secundario-cabecalho {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-campo);
+  border-radius: var(--raio-medio);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: 0.875rem;
+  font-weight: var(--peso-texto-destaque);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mapa-lojas__botao-secundario-cabecalho:hover {
+  border-color: var(--cor-primaria);
+}
+
+.mapa-lojas__botao-secundario-cabecalho:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
 .mapa-lojas__botao-principal--inicio {
   margin-top: var(--espaco-2);
 }
@@ -484,6 +519,11 @@
 
   .mapa-lojas__header .mapa-lojas__botao-principal {
     width: 100%;
+  }
+
+  .mapa-lojas__header-acoes {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   /* No celular o estado se limpa tocando de novo no mapa; o chip some para o título caber */

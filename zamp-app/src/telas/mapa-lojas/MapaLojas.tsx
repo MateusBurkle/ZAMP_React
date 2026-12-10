@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import { nomeDoEstado } from '../../componentes/mapa-brasil-contornos.ts';
 import { listarLojas, listarPendenciasDaLoja } from '../../servicos/lojas-servico.ts';
@@ -220,15 +220,21 @@ function MapaLojas() {
             </p>
           </div>
           {podeCadastrar && (
-            <button
-              ref={botaoCadastrar}
-              type="button"
-              className="mapa-lojas__botao-principal"
-              onClick={() => abrirCadastro()}
-            >
-              <IconeMais />
-              Cadastrar loja
-            </button>
+            <div className="mapa-lojas__header-acoes">
+              <Link to="/importar" className="mapa-lojas__botao-secundario-cabecalho">
+                <Icone name="upload" tamanho={16} />
+                Importar planilha
+              </Link>
+              <button
+                ref={botaoCadastrar}
+                type="button"
+                className="mapa-lojas__botao-principal"
+                onClick={() => abrirCadastro()}
+              >
+                <IconeMais />
+                Cadastrar loja
+              </button>
+            </div>
           )}
         </div>
       )}
