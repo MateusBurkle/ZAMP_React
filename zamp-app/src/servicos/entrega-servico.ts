@@ -8,7 +8,7 @@
  * deixa a entrega fora de "Pronta para validar", a validação é descartada na própria gravação.
  * Fase de back-end: só a implementação deste módulo muda; as telas usam as funções exportadas.
  *
- * Pendência conhecida: apagar uma loja não apaga o registro de entrega dela (sem cascata).
+ * Apagar a loja apaga também o registro de entrega dela (excluirEntregaDaLoja, chamada por excluirLoja).
  */
 
 import {
@@ -256,4 +256,13 @@ export async function registrarValidacao(
   return salvar(lojaId, (r) => {
     r.validacao = { papel, data };
   });
+}
+
+/** Apaga o registro de entrega da loja (cascata de excluirLoja). Sem registro não faz nada. */
+export function excluirEntregaDaLoja(lojaId: string): void {
+  const tudo = lerTudo();
+  if (!tudo[lojaId]) return;
+  const { [lojaId]: _removido, ...resto } = tudo;
+  void _removido;
+  gravarTudo(resto);
 }

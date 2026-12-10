@@ -28,6 +28,7 @@ import { formatarCep } from '../utilitarios/cep.ts';
 import { gravarJson, lerJson } from './armazenamento-local.ts';
 import { excluirChamadosDaLoja } from './chamados-servico.ts';
 import { excluirChecklistDaLoja } from './checklist-servico.ts';
+import { excluirEntregaDaLoja } from './entrega-servico.ts';
 import { excluirRegrasDaLoja } from './regras-prazo-servico.ts';
 import lojasData from '../dados/lojas.json';
 import pendenciasData from '../dados/implantacao_pendencias.json';
@@ -360,7 +361,7 @@ export async function atualizarLoja(id: string, dados: DadosLoja): Promise<Loja>
   return { ...loja };
 }
 
-/** Exclui a loja, as pendências, o checklist e os chamados dela. Id inexistente não faz nada. */
+/** Exclui a loja, as pendências, o checklist, os chamados e a entrega dela. Id inexistente não faz nada. */
 export async function excluirLoja(id: string): Promise<void> {
   const lojas = lerLojas();
   if (!lojas.some((l) => l.id === id)) return;
@@ -371,6 +372,7 @@ export async function excluirLoja(id: string): Promise<void> {
   );
   excluirChamadosDaLoja(id);
   excluirChecklistDaLoja(id);
+  excluirEntregaDaLoja(id);
   excluirRegrasDaLoja(id);
   gravar(
     CHAVE_LOJAS,

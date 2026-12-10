@@ -1,3 +1,4 @@
+import { adicionarEvidencia, obterEntregaDaLoja } from './entrega-servico.ts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   CHAVE_LOJAS,
@@ -258,6 +259,24 @@ describe('lojas-servico', () => {
       expect(await listarPendenciasDaLoja('loja-012')).toEqual([]);
       expect(await listarPendencias()).toHaveLength(totalPendencias - antes.length);
       expect(gravado(CHAVE_PENDENCIAS)).toHaveLength(totalPendencias - antes.length);
+    });
+
+    it('exclui também a entrega da loja e preserva a das outras', async () => {
+      await adicionarEvidencia('loja-012', {
+        titulo: 'Fotos',
+        tipo: 'foto',
+        url: 'https://exemplo.com.br/a',
+        data: '2026-12-05',
+      });
+      await adicionarEvidencia('loja-001', {
+        titulo: 'Fotos',
+        tipo: 'foto',
+        url: 'https://exemplo.com.br/b',
+        data: '2026-12-05',
+      });
+      await excluirLoja('loja-012');
+      expect((await obterEntregaDaLoja('loja-012')).evidencias).toEqual([]);
+      expect((await obterEntregaDaLoja('loja-001')).evidencias).toHaveLength(1);
     });
 
     it('não mexe em nada se o id não existir', async () => {
