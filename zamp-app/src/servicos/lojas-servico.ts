@@ -24,6 +24,7 @@ import {
   type Rotulo,
   type SituacaoLoja,
 } from '../tipos/loja.ts';
+import { formatarCep } from '../utilitarios/cep.ts';
 import { gravarJson, lerJson } from './armazenamento-local.ts';
 import { excluirChamadosDaLoja } from './chamados-servico.ts';
 import { excluirChecklistDaLoja } from './checklist-servico.ts';
@@ -78,6 +79,7 @@ export const LIMITES_LOJA = {
   marca: 60,
   montadora: 80,
   numero: 20,
+  endereco: 120,
 } as const;
 
 export const LIMITES_PENDENCIA = {
@@ -167,6 +169,7 @@ const CAMPOS_TEXTO_OPCIONAIS = [
   'montadora',
   'numero',
   'tipo_projeto',
+  'endereco',
 ] as const;
 
 function aparar(v: unknown): string {
@@ -185,6 +188,9 @@ function normalizarLoja(dados: DadosLoja): DadosLoja {
     const valor = aparar(dados[campo]);
     if (valor) normal[campo] = valor;
   }
+  // CEP só com números vira 00000-000; se não tiver 8 dígitos, segue como digitado (a validação recusa).
+  const cep = aparar(dados.cep);
+  if (cep) normal.cep = formatarCep(cep) ?? cep;
   if (dados.escalada !== undefined && dados.escalada !== null) {
     normal.escalada = dados.escalada;
   }
@@ -227,12 +233,16 @@ export function validarLoja(dados: DadosLoja): ErrosValidacaoLoja {
     'marca',
     'montadora',
     'numero',
+    'endereco',
   ] as const) {
     const valor = d[campo];
     const limite = LIMITES_LOJA[campo];
     if (valor && valor.length > limite) erros[campo] = `Use no máximo ${limite} caracteres.`;
   }
 
+  if (d.cep !== undefined && !/^\d{5}-\d{3}$/.test(d.cep)) {
+    erros.cep = 'Use um CEP com 8 números (00000-000).';
+  }
   if (d.etapa !== undefined && !ehValorDe(ETAPAS_IMPLANTACAO, d.etapa)) {
     erros.etapa = 'Etapa inválida.';
   }

@@ -39,8 +39,6 @@ export interface PlanilhaLida {
   /** Linha do Excel onde estão os cabeçalhos */
   linhaCabecalho: number;
   colunasLidas: ColunaPermitida[];
-  /** ENDEREÇO e CEP: reconhecidas, mas só serão importadas na 5.8b */
-  colunasEmBreve: string[];
   /** Só o nome do cabeçalho e o motivo; os valores nunca são lidos */
   colunasIgnoradas: ColunaRelatada[];
   obrigatoriasAusentes: ColunaPermitida[];
@@ -321,7 +319,6 @@ export async function lerAba(arquivo: ArquivoXlsx, nomeAba: string): Promise<Pla
     aba: aba.nome,
     linhaCabecalho: numeroDaLinha(cabecalhoXml, indiceCabecalho),
     colunasLidas: [...mapa.posicoes.values()],
-    colunasEmBreve: mapa.emBreve,
     colunasIgnoradas: mapa.ignoradas,
     obrigatoriasAusentes: mapa.obrigatoriasAusentes,
     linhas,

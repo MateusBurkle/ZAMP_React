@@ -217,6 +217,57 @@ describe('Mapa de lojas: cadastro e edição', () => {
     expect(await screen.findByText('Loja Rio Branco')).toBeInTheDocument();
   });
 
+  it('cadastro e edição gravam endereço e CEP (opcionais; CEP com máscara)', async () => {
+    const { user } = await renderizar();
+    await user.click(screen.getByRole('button', { name: 'Cadastrar loja' }));
+    expect(screen.getByLabelText('Endereço (opcional)')).toHaveAttribute('maxlength', '120');
+    expect(screen.getByLabelText('CEP (opcional)')).toHaveAttribute('placeholder', '00000-000');
+    await user.type(screen.getByLabelText('Nome da loja'), 'Loja Com Endereco');
+    await user.selectOptions(screen.getByLabelText('Estado'), 'AC');
+    await user.type(screen.getByLabelText('Endereço (opcional)'), '  Rua Ficticia, 10  ');
+    await user.type(screen.getByLabelText('CEP (opcional)'), '69900100');
+    expect(screen.getByLabelText('CEP (opcional)')).toHaveValue('69900-100');
+    await user.click(screen.getByRole('button', { name: 'Salvar loja' }));
+    await screen.findByText(/Loja "Loja Com Endereco" cadastrada/);
+    expect(await lojaSalva('Loja Com Endereco')).toMatchObject({
+      endereco: 'Rua Ficticia, 10',
+      cep: '69900-100',
+    });
+
+    // Edição: o formulário abre preenchido e a troca é gravada
+    await user.click(
+      await within(painel()).findByRole('button', { name: 'Editar Loja Com Endereco' }),
+    );
+    expect(screen.getByLabelText('Endereço (opcional)')).toHaveValue('Rua Ficticia, 10');
+    expect(screen.getByLabelText('CEP (opcional)')).toHaveValue('69900-100');
+    const cep = screen.getByLabelText('CEP (opcional)');
+    await user.clear(cep);
+    await user.type(cep, '69900');
+    await user.click(screen.getByRole('button', { name: 'Salvar loja' }));
+    expect(cep).toHaveAccessibleDescription('Use um CEP com 8 números (00000-000).');
+    expect(cep).toHaveFocus();
+    await user.clear(cep);
+    await user.type(cep, '69900200');
+    await user.clear(screen.getByLabelText('Endereço (opcional)'));
+    await user.click(screen.getByRole('button', { name: 'Salvar loja' }));
+    await screen.findByText('Loja "Loja Com Endereco" atualizada.');
+    const depois = await lojaSalva('Loja Com Endereco');
+    expect(depois?.cep).toBe('69900-200');
+    expect(depois?.endereco).toBeUndefined();
+  });
+
+  it('cadastro sem endereço e CEP continua válido', async () => {
+    const { user } = await renderizar();
+    await user.click(screen.getByRole('button', { name: 'Cadastrar loja' }));
+    await user.type(screen.getByLabelText('Nome da loja'), 'Loja Sem Endereco');
+    await user.selectOptions(screen.getByLabelText('Estado'), 'AC');
+    await user.click(screen.getByRole('button', { name: 'Salvar loja' }));
+    await screen.findByText(/Loja "Loja Sem Endereco" cadastrada/);
+    const loja = await lojaSalva('Loja Sem Endereco');
+    expect(loja?.endereco).toBeUndefined();
+    expect(loja?.cep).toBeUndefined();
+  });
+
   it('o botão do painel cadastra já no estado selecionado', async () => {
     const { user } = await renderizar();
     await user.click(within(mapa()).getByRole('button', { name: /^Goiás:/ }));

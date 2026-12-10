@@ -429,7 +429,6 @@
   color: var(--success);
 }
 
-.ip-chip--breve,
 .ip-chip--ignorada {
   background: var(--cor-realce);
   color: var(--cor-texto);

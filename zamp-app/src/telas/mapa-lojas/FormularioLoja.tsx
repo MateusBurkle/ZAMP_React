@@ -32,6 +32,7 @@ import {
   type SituacaoImplantacao,
   type SituacaoLoja,
 } from '../../tipos/loja.ts';
+import { mascararCep } from '../../utilitarios/cep.ts';
 import { IconeBandeira } from './IconesLoja.tsx';
 import './formulario-loja.css';
 
@@ -40,6 +41,8 @@ interface CamposLoja {
   nome: string;
   uf: string;
   cidade: string;
+  endereco: string;
+  cep: string;
   codigo: string;
   situacao: string;
   observacao: string;
@@ -60,6 +63,8 @@ const ORDEM_CAMPOS: readonly Campo[] = [
   'nome',
   'uf',
   'cidade',
+  'endereco',
+  'cep',
   'codigo',
   'situacao',
   'observacao',
@@ -80,6 +85,8 @@ function camposIniciais(loja: Loja | null, ufInicial: string): CamposLoja {
     nome: loja?.nome ?? '',
     uf: loja?.uf ?? ufInicial,
     cidade: loja?.cidade ?? '',
+    endereco: loja?.endereco ?? '',
+    cep: loja?.cep ?? '',
     codigo: loja?.codigo ?? '',
     situacao: loja?.situacao ?? 'ativa',
     observacao: loja?.observacao ?? '',
@@ -105,6 +112,8 @@ function paraDadosLoja(c: CamposLoja): DadosLoja {
     cidade: c.cidade,
     situacao: c.situacao as SituacaoLoja,
   };
+  if (c.endereco.trim()) dados.endereco = c.endereco;
+  if (c.cep.trim()) dados.cep = c.cep;
   if (c.codigo.trim()) dados.codigo = c.codigo;
   if (c.observacao.trim()) dados.observacao = c.observacao;
   if (c.inauguracao) dados.inauguracao = c.inauguracao;
@@ -239,7 +248,7 @@ export function FormularioLoja({
   };
 
   const texto = (
-    campo: 'nome' | 'cidade' | 'codigo' | 'cliente' | 'marca' | 'montadora',
+    campo: 'nome' | 'cidade' | 'endereco' | 'codigo' | 'cliente' | 'marca' | 'montadora',
     rotulo: string,
     extra: { placeholder?: string; lista?: readonly string[] } = {},
   ): ReactNode => (
@@ -319,10 +328,28 @@ export function FormularioLoja({
           {selecao('uf', 'Estado', opcoesUf)}
           {texto('cidade', 'Cidade')}
         </div>
+        {texto('endereco', 'Endereço (opcional)', { placeholder: 'Rua, número e bairro' })}
         <div className="formulario-loja__dupla">
+          <div className="formulario-loja__campo">
+            <label className="formulario-loja__rotulo" htmlFor={idDe('cep')}>
+              CEP (opcional)
+            </label>
+            <input
+              {...atributos('cep')}
+              className="mapa-lojas__campo"
+              type="text"
+              inputMode="numeric"
+              value={campos.cep}
+              maxLength={9}
+              autoComplete="off"
+              placeholder="00000-000"
+              onChange={(ev) => mudar('cep', mascararCep(ev.target.value))}
+            />
+            {mensagemErro('cep')}
+          </div>
           {texto('codigo', 'Código (opcional)')}
-          {selecao('situacao', 'Situação', SITUACOES_LOJA)}
         </div>
+        {selecao('situacao', 'Situação', SITUACOES_LOJA)}
         <div className="formulario-loja__campo">
           <label className="formulario-loja__rotulo" htmlFor={idDe('observacao')}>
             Observação (opcional)

@@ -1,6 +1,8 @@
 [
   {
     "id": "loja-001",
+    "endereco": "Rua Exemplo, 100 - Centro",
+    "cep": "01000-000",
     "nome": "Loja Centro",
     "uf": "SP",
     "cidade": "São Paulo",
@@ -9,6 +11,8 @@
   },
   {
     "id": "loja-002",
+    "endereco": "Avenida Modelo, 200 - Bela Vista",
+    "cep": "01310-100",
     "nome": "Loja Paulista",
     "uf": "SP",
     "cidade": "São Paulo",
@@ -34,6 +38,8 @@
   },
   {
     "id": "loja-004",
+    "endereco": "Rua Ficticia, 300 - Distrito Industrial",
+    "cep": "20000-000",
     "nome": "Loja Jardim Sul",
     "uf": "SP",
     "cidade": "São Paulo",

@@ -52,8 +52,6 @@ export interface PreviaImportacao {
   totais: TotaisPrevia;
   /** Nomes (só nomes) das colunas não importadas, com o motivo */
   colunasIgnoradas: PlanilhaLida['colunasIgnoradas'];
-  /** ENDEREÇO e CEP: reconhecidas, serão importadas na 5.8b */
-  colunasEmBreve: string[];
   /** Colunas obrigatórias que não existem na aba (todas as linhas ficam com erro) */
   obrigatoriasAusentes: PlanilhaLida['obrigatoriasAusentes'];
   /** Data (AAAA-MM-DD) usada ao gerar a prévia */
@@ -94,7 +92,6 @@ export async function gerarPrevia(
     linhas,
     totais,
     colunasIgnoradas: planilha.colunasIgnoradas,
-    colunasEmBreve: planilha.colunasEmBreve,
     obrigatoriasAusentes: planilha.obrigatoriasAusentes,
     geradaEm: hoje,
   };

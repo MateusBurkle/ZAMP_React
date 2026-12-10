@@ -159,12 +159,6 @@ export function PreviaImportacaoTela(p: PreviaImportacaoTelaProps) {
                 {c.rotulo}
               </li>
             ))}
-            {previa.colunasEmBreve.map((c) => (
-              <li key={c} className="ip-chip ip-chip--breve">
-                {c === 'CEP' ? c : c.charAt(0) + c.slice(1).toLowerCase()}
-                <small>em breve</small>
-              </li>
-            ))}
           </ul>
         </section>
 

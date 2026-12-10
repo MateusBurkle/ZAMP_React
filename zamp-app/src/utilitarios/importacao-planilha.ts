@@ -18,6 +18,7 @@ import {
   type SituacaoLoja,
   type TipoProjeto,
 } from '../tipos/loja.ts';
+import { formatarCep } from './cep.ts';
 import { MODELO_CHECKLIST } from './checklist-regras.ts';
 import { ehDataIsoValida } from './data-iso.ts';
 
@@ -33,6 +34,8 @@ export type ColunaPermitida =
   | 'inauguracao'
   | 'projeto'
   | 'montadora'
+  | 'endereco'
+  | 'cep'
   | 'inaugurada'
   | 'email'
   | 'ip'
@@ -69,6 +72,8 @@ const CABECALHOS_PERMITIDOS: Record<string, ColunaPermitida> = {
   'DATA DE INAUGURACAO': 'inauguracao',
   PROJETO: 'projeto',
   MONTADORA: 'montadora',
+  ENDERECO: 'endereco',
+  CEP: 'cep',
   'INAUGURADA?': 'inaugurada',
   'E-MAIL': 'email',
   IP: 'ip',
@@ -84,9 +89,6 @@ const CABECALHOS_PERMITIDOS: Record<string, ColunaPermitida> = {
   'DATA CHAMADO ID SITEF': 'data_chamado_sitef',
 };
 
-/** Colunas reconhecidas, mas que só serão importadas na 5.8b. */
-const CABECALHOS_EM_BREVE = new Set(['ENDERECO', 'CEP']);
-
 export type CategoriaIgnorada =
   'dados_pessoais' | 'fiscais' | 'credenciais' | 'valores_financeiros' | 'outros';
 
@@ -100,7 +102,6 @@ export const ROTULOS_CATEGORIA_IGNORADA: Record<CategoriaIgnorada, string> = {
 
 export type ClassificacaoColuna =
   | { tipo: 'permitida'; coluna: ColunaPermitida }
-  | { tipo: 'em_breve' }
   | { tipo: 'ignorada'; categoria: CategoriaIgnorada; motivo: string };
 
 /** Coluna não importada: só o NOME do cabeçalho é guardado, nunca valores. */
@@ -139,12 +140,11 @@ const PADROES_IGNORADOS: ReadonlyArray<[RegExp, CategoriaIgnorada]> = [
   ],
 ];
 
-/** Classifica um cabeçalho (texto original) em permitida, "em breve" ou ignorada (com motivo). */
+/** Classifica um cabeçalho (texto original) em permitida ou ignorada (com motivo). */
 export function classificarColuna(cabecalho: unknown): ClassificacaoColuna {
   const n = normalizarCabecalho(cabecalho);
   const coluna = CABECALHOS_PERMITIDOS[n];
   if (coluna) return { tipo: 'permitida', coluna };
-  if (CABECALHOS_EM_BREVE.has(n)) return { tipo: 'em_breve' };
   for (const [padrao, categoria] of PADROES_IGNORADOS) {
     if (padrao.test(n)) {
       return { tipo: 'ignorada', categoria, motivo: ROTULOS_CATEGORIA_IGNORADA[categoria] };
@@ -153,7 +153,7 @@ export function classificarColuna(cabecalho: unknown): ClassificacaoColuna {
   return { tipo: 'ignorada', categoria: 'outros', motivo: ROTULOS_CATEGORIA_IGNORADA.outros };
 }
 
-/** Quantos cabeçalhos reconhecidos (permitidos ou "em breve") há na lista: acha a linha de cabeçalho. */
+/** Quantos cabeçalhos reconhecidos (permitidos) há na lista: acha a linha de cabeçalho. */
 export function contarCabecalhosReconhecidos(cabecalhos: readonly unknown[]): number {
   return cabecalhos.filter((c) => classificarColuna(c).tipo !== 'ignorada').length;
 }
@@ -161,7 +161,6 @@ export function contarCabecalhosReconhecidos(cabecalhos: readonly unknown[]): nu
 export interface MapaCabecalhos {
   /** Posição da coluna (0 = A) para cada coluna permitida (a primeira ocorrência vale) */
   posicoes: Map<number, ColunaPermitida>;
-  emBreve: string[];
   ignoradas: ColunaRelatada[];
   obrigatoriasAusentes: ColunaPermitida[];
 }
@@ -172,7 +171,6 @@ const TAMANHO_MAXIMO_NOME_COLUNA = 60;
 export function mapearCabecalhos(cabecalhos: ReadonlyMap<number, string>): MapaCabecalhos {
   const posicoes = new Map<number, ColunaPermitida>();
   const jaVistas = new Set<ColunaPermitida>();
-  const emBreve: string[] = [];
   const ignoradas: ColunaRelatada[] = [];
   const ordenadas = [...cabecalhos.entries()].sort((a, b) => a[0] - b[0]);
   for (const [posicao, texto] of ordenadas) {
@@ -186,15 +184,12 @@ export function mapearCabecalhos(cabecalhos: ReadonlyMap<number, string>): MapaC
         jaVistas.add(c.coluna);
         posicoes.set(posicao, c.coluna);
       }
-    } else if (c.tipo === 'em_breve') {
-      emBreve.push(nome);
     } else {
       ignoradas.push({ nome, categoria: c.categoria, motivo: c.motivo });
     }
   }
   return {
     posicoes,
-    emBreve,
     ignoradas,
     obrigatoriasAusentes: COLUNAS_OBRIGATORIAS.filter((c) => !jaVistas.has(c)),
   };
@@ -393,7 +388,15 @@ export interface ItemPlanejado {
 export type StatusLinha = 'nova' | 'atualizar' | 'erro' | 'ignorada';
 
 export type CampoDiferenca =
-  'nome' | 'cidade' | 'uf' | 'inauguracao' | 'tipo_projeto' | 'montadora' | 'situacao';
+  | 'nome'
+  | 'cidade'
+  | 'uf'
+  | 'inauguracao'
+  | 'tipo_projeto'
+  | 'montadora'
+  | 'endereco'
+  | 'cep'
+  | 'situacao';
 
 export type EstadoDiferenca = 'sera_preenchido' | 'mantido' | 'sera_trocado';
 
@@ -419,6 +422,9 @@ export interface DadosDaLinha {
   inauguracao?: string;
   tipo_projeto?: TipoProjeto;
   montadora?: string;
+  /** Endereço (até 120 caracteres) e CEP (00000-000); ausentes se vazios ou inválidos */
+  endereco?: string;
+  cep?: string;
   /** Situação lida de INAUGURADA?: 'ativa' (✔) ou 'implantacao' (vazio) */
   situacao: SituacaoLoja;
   /** INAUGURADA? tinha marca (só então a situação de uma loja existente é considerada) */
@@ -474,6 +480,8 @@ const ROTULOS_CAMPO: Record<CampoDiferenca, string> = {
   inauguracao: 'Inauguração',
   tipo_projeto: 'Projeto',
   montadora: 'Montadora',
+  endereco: 'Endereço',
+  cep: 'CEP',
   situacao: 'Situação',
 };
 
@@ -493,7 +501,7 @@ function exibir(campo: CampoDiferenca, valor: string): string {
 
 /** Valores de loja que são comparados pelo texto normalizado (ignora caixa e acentos). */
 function iguais(campo: CampoDiferenca, a: string, b: string): boolean {
-  if (campo === 'nome' || campo === 'cidade' || campo === 'montadora') {
+  if (campo === 'nome' || campo === 'cidade' || campo === 'montadora' || campo === 'endereco') {
     return normalizarTexto(a) === normalizarTexto(b);
   }
   return a.trim() === b.trim();
@@ -508,6 +516,8 @@ export function calcularDiferencas(existente: Loja, dados: DadosDaLinha): Difere
     ['inauguracao', existente.inauguracao, dados.inauguracao],
     ['tipo_projeto', existente.tipo_projeto, dados.tipo_projeto],
     ['montadora', existente.montadora, dados.montadora],
+    ['endereco', existente.endereco, dados.endereco],
+    ['cep', existente.cep, dados.cep],
     ['situacao', existente.situacao, dados.situacaoInformada ? dados.situacao : undefined],
   ];
   const lista: DiferencaCampo[] = [];
@@ -567,6 +577,8 @@ export function montarLojaNova(dados: DadosDaLinha): Omit<Loja, 'id'> {
     ...(dados.inauguracao ? { inauguracao: dados.inauguracao } : {}),
     ...(dados.tipo_projeto ? { tipo_projeto: dados.tipo_projeto } : {}),
     ...(dados.montadora ? { montadora: dados.montadora } : {}),
+    ...(dados.endereco ? { endereco: dados.endereco } : {}),
+    ...(dados.cep ? { cep: dados.cep } : {}),
   };
 }
 
@@ -628,8 +640,18 @@ function linhaIgnorada(numeroLinha: number, motivo: string): LinhaPrevia {
   };
 }
 
-/** Valida a linha. Retorna os dados (válidos) e a lista de motivos de erro. */
-export function validarLinha(linha: LinhaBruta): { dados?: DadosDaLinha; motivos: string[] } {
+/** Limite do endereço (o mesmo do cadastro de loja). */
+export const LIMITE_ENDERECO = 120;
+
+/**
+ * Valida a linha. Retorna os dados (válidos), os motivos de erro e os avisos (a linha entra):
+ * CEP fora do formato é ignorado e endereço longo demais é cortado em 120 caracteres.
+ */
+export function validarLinha(linha: LinhaBruta): {
+  dados?: DadosDaLinha;
+  motivos: string[];
+  avisos: string[];
+} {
   const c = linha.celulas;
   const motivos: string[] = [];
 
@@ -638,6 +660,7 @@ export function validarLinha(linha: LinhaBruta): { dados?: DadosDaLinha; motivos
   const nome = textoDaCelula(c.loja).replace(/\s+/g, ' ');
   const cidade = textoDaCelula(c.cidade).replace(/\s+/g, ' ');
   const uf = normalizarTexto(textoDaCelula(c.uf));
+  const avisos: string[] = [];
 
   if (!marca) motivos.push('Marca ausente');
   if (!numero) motivos.push('Número da loja ausente');
@@ -651,9 +674,17 @@ export function validarLinha(linha: LinhaBruta): { dados?: DadosDaLinha; motivos
   const projeto = mapearProjeto(c.projeto);
   if (projeto === null) motivos.push('Projeto inválido');
 
-  if (motivos.length > 0) return { motivos };
+  if (motivos.length > 0) return { motivos, avisos };
 
   const montadora = normalizarMontadora(c.montadora);
+  let endereco = textoDaCelula(c.endereco).replace(/\s+/g, ' ');
+  if (endereco.length > LIMITE_ENDERECO) {
+    endereco = endereco.slice(0, LIMITE_ENDERECO).trim();
+    avisos.push(`Endereço cortado em ${LIMITE_ENDERECO} caracteres`);
+  }
+  const cepTexto = textoDaCelula(c.cep);
+  const cep = cepTexto ? formatarCep(cepTexto) : '';
+  if (cepTexto && !cep) avisos.push('CEP inválido, não importado');
   const dados: DadosDaLinha = {
     nome,
     cidade,
@@ -665,8 +696,10 @@ export function validarLinha(linha: LinhaBruta): { dados?: DadosDaLinha; motivos
     ...(inauguracao ? { inauguracao } : {}),
     ...(projeto ? { tipo_projeto: projeto } : {}),
     ...(montadora ? { montadora } : {}),
+    ...(endereco ? { endereco } : {}),
+    ...(cep ? { cep } : {}),
   };
-  return { dados, motivos };
+  return { dados, motivos, avisos };
 }
 
 /** Monta a prévia de todas as linhas (Nova, Atualizar, Erro ou Ignorada). */
@@ -686,7 +719,7 @@ export function construirPrevia(entrada: EntradaPrevia): {
       linhas.push(linhaIgnorada(bruta.numeroLinha, 'Linha vazia'));
       continue;
     }
-    const { dados, motivos: erros } = validarLinha(bruta);
+    const { dados, motivos: erros, avisos: avisosLinha } = validarLinha(bruta);
     const extras = dados && entrada.validarLoja ? entrada.validarLoja(dados) : [];
     const motivos = [...erros, ...extras];
     if (!dados || motivos.length > 0) {
@@ -712,7 +745,7 @@ export function construirPrevia(entrada: EntradaPrevia): {
     const chamadosAtuais = existente ? (entrada.chamados[existente.id] ?? []) : [];
     const numerosExistentes = new Set(chamadosAtuais.map((x) => x.numero.trim().toUpperCase()));
 
-    const avisos: string[] = [];
+    const avisos: string[] = [...avisosLinha];
     const itens: ItemPlanejado[] = [];
     for (const m of MODELO_CHECKLIST) {
       const lida = situacoes.itens.get(m.id);

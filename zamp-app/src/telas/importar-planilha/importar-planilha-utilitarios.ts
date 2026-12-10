@@ -80,6 +80,8 @@ const GRUPOS_COLUNAS: ReadonlyArray<{
   { rotulo: 'Inauguração', colunas: ['inauguracao'], obrigatoria: false },
   { rotulo: 'Projeto', colunas: ['projeto'], obrigatoria: false },
   { rotulo: 'Montadora', colunas: ['montadora'], obrigatoria: false },
+  { rotulo: 'Endereço', colunas: ['endereco'], obrigatoria: false },
+  { rotulo: 'CEP', colunas: ['cep'], obrigatoria: false },
   { rotulo: 'Inaugurada?', colunas: ['inaugurada'], obrigatoria: false },
   { rotulo: 'E-mail', colunas: ['email'], obrigatoria: false },
   { rotulo: 'IP', colunas: ['ip'], obrigatoria: false },

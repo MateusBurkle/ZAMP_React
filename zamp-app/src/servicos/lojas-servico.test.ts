@@ -407,4 +407,43 @@ describe('lojas-servico', () => {
       expect(TIPOS_PROJETO.map(([, r]) => r)).toContain('Realocação');
     });
   });
+
+  describe('endereço e CEP (opcionais)', () => {
+    it('lojas sem os campos seguem válidas', () => {
+      expect(validarLoja(novaLoja())).toEqual({});
+      expect(validarLoja(novaLoja({ endereco: '', cep: '' }))).toEqual({});
+    });
+
+    it('aceita endereço de até 120 caracteres e rejeita 121', () => {
+      expect(validarLoja(novaLoja({ endereco: 'e'.repeat(120) }))).toEqual({});
+      const erros = validarLoja(novaLoja({ endereco: 'e'.repeat(121) }));
+      expect(Object.keys(erros)).toEqual(['endereco']);
+      expect(erros.endereco).toMatch(/no máximo 120/);
+    });
+
+    it.each(['1234567', '123456789', '12345-67', 'abcde-fgh'])(
+      'rejeita CEP fora do formato de 8 dígitos: %s',
+      (cep) => {
+        const erros = validarLoja(novaLoja({ cep }));
+        expect(Object.keys(erros)).toEqual(['cep']);
+      },
+    );
+
+    it('aceita CEP com hífen ou só números e grava com hífen', async () => {
+      expect(validarLoja(novaLoja({ cep: '01310-100' }))).toEqual({});
+      expect(validarLoja(novaLoja({ cep: '01310100' }))).toEqual({});
+      const loja = await criarLoja(
+        novaLoja({ cep: ' 01310100 ', endereco: '  Rua Ficticia, 1  ' }),
+      );
+      expect(loja).toMatchObject({ cep: '01310-100', endereco: 'Rua Ficticia, 1' });
+      expect((await obterLoja(loja.id))?.cep).toBe('01310-100');
+      const atual = await atualizarLoja(loja.id, novaLoja({ cep: '20000-000' }));
+      expect(atual.cep).toBe('20000-000');
+      expect(atual.endereco).toBeUndefined();
+    });
+
+    it('criarLoja rejeita CEP inválido com ErroValidacaoLoja', async () => {
+      await expect(criarLoja(novaLoja({ cep: '123' }))).rejects.toBeInstanceOf(ErroValidacaoLoja);
+    });
+  });
 });

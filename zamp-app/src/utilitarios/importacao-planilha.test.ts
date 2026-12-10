@@ -42,7 +42,7 @@ describe('cabeçalhos e lista branca', () => {
     expect(normalizarCabecalho('BKN / PLKN / STARN')).toBe('BKN/PLKN/STARN');
   });
 
-  it('classifica permitidas, em breve e ignoradas com categoria', () => {
+  it('classifica permitidas e ignoradas com categoria', () => {
     expect(classificarColuna('Inauguração')).toEqual({ tipo: 'permitida', coluna: 'inauguracao' });
     expect(classificarColuna('data de inauguração')).toEqual({
       tipo: 'permitida',
@@ -52,8 +52,8 @@ describe('cabeçalhos e lista branca', () => {
       tipo: 'permitida',
       coluna: 'data_chamado_sitef',
     });
-    expect(classificarColuna('CEP').tipo).toBe('em_breve');
-    expect(classificarColuna('Endereço').tipo).toBe('em_breve');
+    expect(classificarColuna('CEP')).toEqual({ tipo: 'permitida', coluna: 'cep' });
+    expect(classificarColuna('Endereço')).toEqual({ tipo: 'permitida', coluna: 'endereco' });
     const cat = (n: string) => {
       const c = classificarColuna(n);
       return c.tipo === 'ignorada' ? c.categoria : c.tipo;

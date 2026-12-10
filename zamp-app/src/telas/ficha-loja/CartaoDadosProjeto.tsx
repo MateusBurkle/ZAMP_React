@@ -1,4 +1,4 @@
-/** Dados do projeto: marca, número, cidade, UF, tipo, inauguração (com prazo) e montadora. */
+/** Dados do projeto: marca, número, cidade, UF, tipo, inauguração (com prazo), montadora, endereço e CEP. */
 
 import type { Loja } from '../../tipos/loja.ts';
 import { diasAte, formatarData } from '../implantacoes/implantacoes-utilitarios.ts';
@@ -51,6 +51,8 @@ export function CartaoDadosProjeto({ loja, hoje }: CartaoDadosProjetoProps) {
             <span className="ficha-nao-informado">{NAO_INFORMADO}</span>
           )}
         </Dado>
+        <Dado rotulo="Endereço">{valorOuNaoInformado(loja.endereco)}</Dado>
+        <Dado rotulo="CEP">{valorOuNaoInformado(loja.cep)}</Dado>
         <Dado rotulo="Montadora">
           {loja.montadora ? loja.montadora : <span className="ficha-nao-informado">—</span>}
         </Dado>

@@ -11,17 +11,17 @@ Histórico: `docs/historico_fase5.md` (detalhe e decisões da Fase 5, subfases c
 
 ## 🎯 Visão geral
 
-| Subfase       | Tela                                           | Status                                                                                |
-| ------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **2.1 e 2.6** | Biblioteca e Detalhe                           | ✅ Concluída (2.1; refeita na 2.6 em 05/12/2026)                                      |
-| **2.2 e 2.5** | Mapa de lojas e Implantações                   | ✅ Concluída (ajustes da 2.5 em 04/12/2026); validação manual pendente                |
-| **2.3**       | Início, Sistemas e Mapa visual                 | 🟡 Início e Sistemas validados em 04/12/2026; Mapa visual ADIADO                      |
-| **2.4**       | Demandas e Guia de uso                         | 🟡 Implementada em 04/12/2026; validação manual pendente                              |
-| **2.6b**      | Novo procedimento (`/cadastro`)                | 🟡 Implementada em 05/12/2026; validação manual pendente; T6 depende de back-end      |
-| **2.7**       | Vídeos pelo OneDrive                           | ❌ Adiada (junto com o back-end)                                                      |
-| **2.8**       | Dados e papéis e Gravações                     | ✅ Concluídas em 07/12/2026 (Dados igual ao protótipo); validação manual pendente     |
-| **2.9**       | Login                                          | ❌ Pendente (aguarda back-end/Supabase)                                               |
-| **5**         | Novas funcionalidades operacionais (5.1 a 5.9) | 🟡 Em andamento (5.1, 5.2, 5.4 a 5.7 e 5.8a feitas; 5.3 adiada; 5.8b e 5.9 pendentes) |
+| Subfase       | Tela                                           | Status                                                                              |
+| ------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **2.1 e 2.6** | Biblioteca e Detalhe                           | ✅ Concluída (2.1; refeita na 2.6 em 05/12/2026)                                    |
+| **2.2 e 2.5** | Mapa de lojas e Implantações                   | ✅ Concluída (ajustes da 2.5 em 04/12/2026); validação manual pendente              |
+| **2.3**       | Início, Sistemas e Mapa visual                 | 🟡 Início e Sistemas validados em 04/12/2026; Mapa visual ADIADO                    |
+| **2.4**       | Demandas e Guia de uso                         | 🟡 Implementada em 04/12/2026; validação manual pendente                            |
+| **2.6b**      | Novo procedimento (`/cadastro`)                | 🟡 Implementada em 05/12/2026; validação manual pendente; T6 depende de back-end    |
+| **2.7**       | Vídeos pelo OneDrive                           | ❌ Adiada (junto com o back-end)                                                    |
+| **2.8**       | Dados e papéis e Gravações                     | ✅ Concluídas em 07/12/2026 (Dados igual ao protótipo); validação manual pendente   |
+| **2.9**       | Login                                          | ❌ Pendente (aguarda back-end/Supabase)                                             |
+| **5**         | Novas funcionalidades operacionais (5.1 a 5.9) | 🟡 Em andamento (5.1, 5.2, 5.4 a 5.7, 5.8a e 5.8b feitas; 5.3 adiada; 5.9 pendente) |
 
 Versão anterior da tabela em `docs/historico_fase4.md`.
 
@@ -30,8 +30,8 @@ Versão anterior da tabela em `docs/historico_fase4.md`.
 ## ▶️ Onde parei / como continuar
 
 - **Data:** 10/12/2026. **Branch de trabalho:** `feature/fase5-novas-telas`. Fase 5: 5.1 Ficha da loja, 5.2 Checklist de abertura (validada pelo usuário em 10/12/2026), 5.4 Agenda de fornecedores, 5.5 "Hoje e amanhã", 5.6 Regras de prazo, 5.7 Alertas no Mapa e 5.8a Importação de planilha (tela `/importar`, leitura de `.xlsx` no navegador) concluídas; a tela da 5.8a foi validada pelo usuário em 10/12/2026 e ficou igual ao Figma. A 5.7 teve duas remodelagens (5.7b nova disposição e 5.7c ajustes: mapa azul, vermelho e marrom por filtro, linha "Brasil todo", ordenação, mapa maior), todas validadas pelo usuário em 09/12/2026. 5.3 Painel HORSE ⏸ adiada por decisão do usuário. A Fase 4 está concluída e enviada.
-- **Próximo passo:** 5.8b (ENDEREÇO e CEP), 5.9 Entrega da loja, ou retomar a 5.3 quando houver as informações (itens exigidos por marca para a HORSE ficar "pronta para envio" e prazo de envio).
-- **Suíte (10/12/2026):** 80 arquivos, 1177 testes ok, 4 ignorados; tsc, eslint, prettier e build ok.
+- **Próximo passo:** validar a 5.8b; depois 5.9 Entrega da loja, corrigir o bug de edição de loja pelo Mapa (ver "Ajustes em telas existentes") ou retomar a 5.3 quando houver as informações (itens exigidos por marca para a HORSE ficar "pronta para envio" e prazo de envio).
+- **Suíte (10/12/2026):** 81 arquivos, 1196 testes ok, 4 ignorados; tsc, eslint, prettier e build ok.
 - **Fase 4 (redesign e padronização de ícones, só no conteúdo das páginas; nunca no menu lateral, na barra superior, no nome do sistema nem no layout):** concluída para Mapa de lojas, Implantações, Demandas, Biblioteca e Início, e contraste das insígnias de sistema, tudo validado pelo visual-validator (1440 a 390, claro e escuro). O que mudou em cada tela, as decisões aprovadas e as medições estão em `docs/historico_fase4.md`.
 - **Padrão visual aprovado:** ícones de traço 1,8px (`componentes/Icone.tsx`, tamanhos 16/18/20 via prop `tamanho`), um ícone por conceito, caixa de ícone de 36px com fundo suave e ícone de 20px, cabeçalho com eyebrow sem quadrado de ícone, KPIs clicáveis como filtro (`src/estilos/indicadores.css`), alvos de 44px só ≤700px ou em toque, cores de insígnia em `src/estilos/global.css` (o `css/style.css` não é movido nem alterado, decisão do usuário).
 - **Fluxo de trabalho:** ver "Fluxo obrigatório de cada funcionalidade" abaixo. Próximo assunto combinado: protocolo HORSE, que o usuário vai explicar.
@@ -62,22 +62,22 @@ Versão anterior da tabela em `docs/historico_fase4.md`.
 
 **Origem:** reunião de 03/12/2026 e planilha da operação. **Registrada em:** 08/12/2026. Dependências aprovadas pelo usuário em 08/12/2026 (✔). Decisões, links do Figma, rotas e código de cada item concluído: `docs/historico_fase5.md`.
 
-| Id  | Prioridade | Item                                                                                                                               | Dependência | Status                                                                                           |
-| --- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
-| 5.1 | Alta       | **Ficha da loja** (`/lojas/:id`; sem item no menu, acesso por link do Mapa e de Implantações)                                      | nenhuma     | ✅ Concluída e aprovada em 08/12/2026                                                            |
-| 5.2 | Alta       | **Checklist de abertura** (`/lojas/:id/checklist`)                                                                                 | 5.1 ✔       | ✅ Implementada em 08/12/2026 e validada pelo usuário (10/12/2026)                               |
-| 5.3 | Alta       | **Painel HORSE** (tela nova)                                                                                                       | 5.2         | ⏸ Adiada por decisão do usuário (09/12/2026), até ele ter mais informações                       |
-| 5.4 | Alta       | **Agenda de fornecedores** (`/agenda-fornecedores`)                                                                                | 5.1 ✔       | ✅ Implementada em 09/12/2026                                                                    |
-| 5.5 | Média      | **"Hoje e amanhã" no Início:** inaugurações, agendamentos e prazos vencendo                                                        | 5.1 e 5.4 ✔ | ✅ Implementada em 09/12/2026                                                                    |
-| 5.6 | Média      | **Regras de prazo por fornecedor** (`/regras-prazo`), calculadas pela data de inauguração e editáveis                              | 5.1 e 5.4 ✔ | ✅ Implementada e validada pelo usuário em 09/12/2026                                            |
-| 5.7 | Média      | **Alertas no Mapa:** pendências por estado, clicáveis, com loja e chamado (inclui 5.7b nova disposição e 5.7c ajustes)             | 5.1 ✔       | ✅ Implementada e validada pelo usuário em 09/12/2026                                            |
-| 5.8 | Média      | **Importação de planilha:** só colunas necessárias; ignora abas ocultas, credenciais e valores financeiros; prévia antes de gravar | 5.1 ✔       | 🟡 5.8a (importação) feita e validada pelo usuário em 10/12/2026; 5.8b (ENDEREÇO e CEP) pendente |
-| 5.9 | Baixa      | **Entrega da loja:** links das evidências, checklist dos parceiros e quem validou (exemplos com papel ou função, sem nomes reais)  | 5.1 e 5.2 ✔ | ⏳ Pendente                                                                                      |
+| Id  | Prioridade | Item                                                                                                                               | Dependência | Status                                                                                                                   |
+| --- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 5.1 | Alta       | **Ficha da loja** (`/lojas/:id`; sem item no menu, acesso por link do Mapa e de Implantações)                                      | nenhuma     | ✅ Concluída e aprovada em 08/12/2026                                                                                    |
+| 5.2 | Alta       | **Checklist de abertura** (`/lojas/:id/checklist`)                                                                                 | 5.1 ✔       | ✅ Implementada em 08/12/2026 e validada pelo usuário (10/12/2026)                                                       |
+| 5.3 | Alta       | **Painel HORSE** (tela nova)                                                                                                       | 5.2         | ⏸ Adiada por decisão do usuário (09/12/2026), até ele ter mais informações                                               |
+| 5.4 | Alta       | **Agenda de fornecedores** (`/agenda-fornecedores`)                                                                                | 5.1 ✔       | ✅ Implementada em 09/12/2026                                                                                            |
+| 5.5 | Média      | **"Hoje e amanhã" no Início:** inaugurações, agendamentos e prazos vencendo                                                        | 5.1 e 5.4 ✔ | ✅ Implementada em 09/12/2026                                                                                            |
+| 5.6 | Média      | **Regras de prazo por fornecedor** (`/regras-prazo`), calculadas pela data de inauguração e editáveis                              | 5.1 e 5.4 ✔ | ✅ Implementada e validada pelo usuário em 09/12/2026                                                                    |
+| 5.7 | Média      | **Alertas no Mapa:** pendências por estado, clicáveis, com loja e chamado (inclui 5.7b nova disposição e 5.7c ajustes)             | 5.1 ✔       | ✅ Implementada e validada pelo usuário em 09/12/2026                                                                    |
+| 5.8 | Média      | **Importação de planilha:** só colunas necessárias; ignora abas ocultas, credenciais e valores financeiros; prévia antes de gravar | 5.1 ✔       | 🟡 5.8a (importação) feita e validada pelo usuário em 10/12/2026; 5.8b (ENDEREÇO e CEP) feita, validação manual pendente |
+| 5.9 | Baixa      | **Entrega da loja:** links das evidências, checklist dos parceiros e quem validou (exemplos com papel ou função, sem nomes reais)  | 5.1 e 5.2 ✔ | ⏳ Pendente                                                                                                              |
 
 ### O que falta em cada item pendente
 
 - **5.3 Painel HORSE:** não há página no Figma. Para retomar, definir os itens do checklist que cada marca exige para a HORSE ficar "pronta para envio" e o prazo de envio. Escopo: lojas por situação (aguardando dados, pronta para envio, enviada); mostra o que falta em cada loja e o prazo de envio; considera o documento de cada marca, conforme os procedimentos.
-- **5.8b ENDEREÇO e CEP (pendente):** são essenciais e a planilha traz as duas colunas, mas o cadastro e a ficha da loja não têm esses campos. Fazer por último: (1) modelar no Figma os campos Endereço e CEP no cadastro de loja e na ficha; (2) incluir em `Loja`, no cadastro, na ficha e nos serviços; (3) tirar o selo "em breve" e passar a importar as duas colunas (o leitor já as reconhece). Decisões, colunas lidas, regras de mapeamento e notas da 5.8a (importação feita): `docs/historico_fase5.md`.
+- **5.8b ENDEREÇO e CEP (feita em 10/12/2026, validação manual do usuário PENDENTE):** `endereco` (até 120 caracteres) e `cep` (00000-000) opcionais em `Loja`, no cadastro e na edição do Mapa, no cartão "Dados do projeto" da ficha ("Não informado" quando vazios) e na importação (colunas lidas, diferença "atual → novo", regra de só preencher vazio). CEP fora do formato na importação: a linha entra com aviso e o CEP é ignorado; endereço acima de 120 é cortado com aviso. Feita sem Figma, pelo padrão dos campos existentes; se não ficar parecida, aplicar o plano B. O conceito "em breve" foi removido da importação.
 - **5.9:** sem modelagem; seguir o "Fluxo obrigatório" abaixo.
 
 ### Fluxo obrigatório de cada funcionalidade (revisado em 10/12/2026)
@@ -123,6 +123,7 @@ Em 08/12/2026, o usuário decidiu que estas 8 decisões serão vistas depois. Ne
 Somente anotados; não executar sem ordem do usuário.
 
 - **Mapa de lojas:** tipo de projeto no cadastro, aviso de loja duplicada e acesso à ficha.
+- **BUG conhecido (achado em 10/12/2026):** editar uma loja pelo formulário do Mapa (`FormularioLoja`) apaga `numero` e `tipo_projeto`, porque o formulário não tem esses campos e `atualizarLoja` substitui a loja inteira. O diálogo "Editar dados" da ficha preserva os campos. Corrigir (preservar os campos ausentes ou incluí-los no formulário) antes de usar a importação em dados reais.
 - **Implantações:** acesso à ficha, unificação com o checklist e confirmação manual de loja inaugurada.
 - **Demandas:** permitir vincular um cartão a uma loja.
 - **Busca (Ctrl K):** encontrar loja por número ou chamado.

@@ -31,6 +31,7 @@ const CABECALHO = [
   'DVR',
   'CAPEX',
   'ENDEREÇO',
+  'CEP',
 ];
 
 const SENSIVEIS = {
@@ -38,7 +39,6 @@ const SENSIVEIS = {
   CNPJ: 'CNPJ-FICTICIO-000111',
   DVR: 'senha-ficticia-xyz',
   CAPEX: 'R$ 987.654,32 FICTICIO',
-  ENDEREÇO: 'Rua Ficticia 123',
 };
 
 function linha(valores: Record<string, ValorFicticio>): ValorFicticio[] {
@@ -54,6 +54,8 @@ const NOVA_A = linha({
   MARCA: 'BKB',
   INAUGURAÇÃO: '2027-03-15',
   PROJETO: 'ABERTURAS',
+  ENDEREÇO: 'Rua Ficticia Alfa, 123',
+  CEP: '01310-100',
 });
 const NOVA_B = linha({
   LOJA: 'Loja Ficticia Beta',
@@ -63,6 +65,7 @@ const NOVA_B = linha({
   MARCA: 'SBUX',
   INAUGURAÇÃO: '2027-04-01',
   PROJETO: 'REFM',
+  CEP: '12345',
 });
 const COM_ERRO = linha({
   LOJA: 'Loja Ficticia Gama',
@@ -206,7 +209,8 @@ describe('Importar planilha: aba e prévia', () => {
     const reconhecidas = screen.getByRole('list', { name: 'Colunas reconhecidas' });
     expect(within(reconhecidas).getByText('Marca')).toBeInTheDocument();
     expect(within(reconhecidas).getByText('Endereço')).toBeInTheDocument();
-    expect(within(reconhecidas).getAllByText('em breve')).toHaveLength(1);
+    expect(within(reconhecidas).getByText('CEP')).toBeInTheDocument();
+    expect(within(reconhecidas).queryByText('em breve')).not.toBeInTheDocument();
 
     const ignoradas = screen.getByRole('list', { name: 'Colunas ignoradas' });
     expect(within(ignoradas).getByText('DVR')).toBeInTheDocument();
@@ -251,6 +255,26 @@ describe('Importar planilha: aba e prévia', () => {
     expect(screen.getAllByText('será trocado').length).toBeGreaterThan(0);
     // Só as linhas com troca têm a caixa
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+  });
+
+  it('endereço e CEP: diferença "atual → novo" na linha Atualizar e aviso de CEP inválido sem bloquear', async () => {
+    await criarLoja({
+      nome: 'Nome Antigo',
+      uf: 'SP',
+      cidade: 'Cidade Alfa',
+      situacao: 'implantacao',
+      marca: 'BKB',
+      numero: '101',
+      endereco: 'Rua Antiga, 1',
+    });
+    const user = renderizar();
+    await ateAPrevia(user);
+    expect(screen.getByText('Rua Antiga, 1')).toBeInTheDocument();
+    expect(screen.getByText('Rua Ficticia Alfa, 123')).toBeInTheDocument();
+    expect(screen.getByText('01310-100')).toBeInTheDocument();
+    // A linha da loja B entra com aviso (não é erro): continuam 2 novas/atualizar e 1 erro de UF
+    expect(screen.getByText('CEP inválido, não importado')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Com erro: 1/ })).toBeInTheDocument();
   });
 
   it('com 0 linhas válidas o botão fica desabilitado', async () => {

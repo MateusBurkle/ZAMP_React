@@ -128,6 +128,26 @@ describe('FichaLoja: estados', () => {
   });
 });
 
+describe('FichaLoja: endereço e CEP', () => {
+  it('mostra endereço e CEP da loja, como linhas de dado', async () => {
+    await abrirPronta('loja-001');
+    const dados = cartao('Dados do projeto');
+    const linha = (rotulo: string) => within(dados).getByText(rotulo).closest('.ficha-dado');
+    expect(linha('Endereço')).toHaveTextContent('Rua Exemplo, 100 - Centro');
+    expect(linha('CEP')).toHaveTextContent('01000-000');
+  });
+
+  it('loja sem endereço e CEP mostra "Não informado" nas duas linhas', async () => {
+    await abrirPronta('loja-003');
+    const dados = cartao('Dados do projeto');
+    for (const rotulo of ['Endereço', 'CEP']) {
+      expect(within(dados).getByText(rotulo).closest('.ficha-dado')).toHaveTextContent(
+        'Não informado',
+      );
+    }
+  });
+});
+
 describe('FichaLoja: resumo do checklist', () => {
   it('mostra contagens, próximos itens em aberto e o link "Ver checklist completo"', async () => {
     await abrirPronta();

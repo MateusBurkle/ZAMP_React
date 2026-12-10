@@ -50,8 +50,6 @@ const SENSIVEIS = {
   DVR: 'senha-ficticia-xyz',
   CAPEX: 'R$ 987.654,32 FICTICIO',
   HORSE: 'cavalo-ficticio',
-  ENDEREÇO: 'Rua Ficticia 123',
-  CEP: '99999-999',
 };
 
 function linha(valores: Record<string, ValorFicticio>): ValorFicticio[] {
@@ -76,6 +74,8 @@ const LOJA_A = linha({
   CELULAR: 'NÃO NECESSÁRIO',
   NOTEBOOK: 'SC0020002',
   'Data Chamado E-MAIL': '05/12/2026',
+  ENDEREÇO: '  Rua   Ficticia Alfa, 123 ',
+  CEP: '01310100',
 });
 
 const LOJA_B = linha({
@@ -87,6 +87,8 @@ const LOJA_B = linha({
   INAUGURAÇÃO: '2026-11-20',
   PROJETO: 'REFM',
   'INAUGURADA?': '✔',
+  ENDEREÇO: 'Avenida Ficticia Beta, 45',
+  CEP: '1234',
 });
 
 let arquivo: Uint8Array;
@@ -120,7 +122,8 @@ describe('importacao-servico: leitura do .xlsx', () => {
     const p = await lerAba(arquivo, 'DADOS FICTICIOS');
     expect(p.linhaCabecalho).toBe(2);
     expect(p.linhas).toHaveLength(2);
-    expect(p.colunasEmBreve).toEqual(['ENDEREÇO', 'CEP']);
+    expect(p.colunasLidas).toEqual(expect.arrayContaining(['endereco', 'cep']));
+    expect(p.linhas[0]?.celulas.endereco).toBe('  Rua   Ficticia Alfa, 123 ');
     const ignoradas = Object.fromEntries(p.colunasIgnoradas.map((c) => [c.nome, c.categoria]));
     expect(ignoradas).toEqual({
       'GERENTE REGIONAL': 'dados_pessoais',
@@ -145,6 +148,94 @@ describe('importacao-servico: leitura do .xlsx', () => {
     expect(JSON.stringify(previa)).not.toContain('9999-ID-FICT');
     const lojas = JSON.stringify(await listarLojas());
     for (const valor of Object.values(SENSIVEIS)) expect(lojas).not.toContain(valor);
+  });
+});
+
+describe('importacao-servico: ENDEREÇO e CEP', () => {
+  it('lê ENDEREÇO e CEP: aparam o texto e formatam o CEP; loja nova grava os dois', async () => {
+    const previa = await gerarPrevia(await lerAba(arquivo, 'DADOS FICTICIOS'), HOJE);
+    expect(previa.linhas[0]?.dados).toMatchObject({
+      endereco: 'Rua Ficticia Alfa, 123',
+      cep: '01310-100',
+    });
+    expect(previa.linhas[0]?.avisos).toEqual([]);
+    await gravarImportacao(previa, { hoje: HOJE });
+    const alfa = (await listarLojas()).find((l) => l.numero === '101');
+    expect(alfa).toMatchObject({ endereco: 'Rua Ficticia Alfa, 123', cep: '01310-100' });
+  });
+
+  it('CEP inválido: a linha entra com aviso e o CEP é ignorado (não vira erro)', async () => {
+    const previa = await gerarPrevia(await lerAba(arquivo, 'DADOS FICTICIOS'), HOJE);
+    const beta = previa.linhas[1];
+    expect(previa.totais.erros).toBe(0);
+    expect(beta?.status).toBe('nova');
+    expect(beta?.avisos).toEqual(['CEP inválido, não importado']);
+    expect(beta?.dados?.cep).toBeUndefined();
+    expect(beta?.dados?.endereco).toBe('Avenida Ficticia Beta, 45');
+    await gravarImportacao(previa, { hoje: HOJE });
+    const lojaBeta = (await listarLojas()).find((l) => l.numero === '0202');
+    expect(lojaBeta?.cep).toBeUndefined();
+    expect(lojaBeta?.endereco).toBe('Avenida Ficticia Beta, 45');
+  });
+
+  it('endereço com mais de 120 caracteres é cortado em 120, com aviso', async () => {
+    const longo = 'Rua Ficticia '.repeat(15);
+    const arq = construirXlsxFicticio([
+      {
+        nome: 'DADOS FICTICIOS',
+        linhas: [
+          CABECALHO,
+          linha({
+            LOJA: 'Loja Ficticia Longa',
+            CIDADE: 'Cidade Alfa',
+            UF: 'SP',
+            'BKN/PLKN/STARN': 777,
+            MARCA: 'BKB',
+            ENDEREÇO: longo,
+          }),
+        ],
+      },
+    ]);
+    const previa = await gerarPrevia(await lerAba(arq, 'DADOS FICTICIOS'), HOJE);
+    const l = previa.linhas[0];
+    expect(l?.status).toBe('nova');
+    expect(l?.dados?.endereco?.length).toBeLessThanOrEqual(120);
+    expect(l?.dados?.endereco).toBe(longo.replace(/\s+/g, ' ').slice(0, 120).trim());
+    expect(l?.avisos).toEqual(['Endereço cortado em 120 caracteres']);
+  });
+
+  it('Atualizar: preenche CEP vazio, não troca endereço preenchido sem Sobrescrever', async () => {
+    const existente = await criarLoja({
+      nome: 'Loja Ficticia Alfa',
+      uf: 'SP',
+      cidade: 'Cidade Alfa',
+      situacao: 'implantacao',
+      marca: 'BKB',
+      numero: '101',
+      endereco: 'Rua Antiga, 1',
+    });
+    const lida = await lerAba(arquivo, 'DADOS FICTICIOS');
+    const previa = await gerarPrevia(lida, HOJE);
+    const linhaA = previa.linhas[0];
+    const dif = Object.fromEntries(linhaA?.diferencas.map((d) => [d.campo, d]) ?? []);
+    expect(dif.endereco).toMatchObject({
+      atual: 'Rua Antiga, 1',
+      novo: 'Rua Ficticia Alfa, 123',
+      estado: 'sera_trocado',
+    });
+    expect(dif.cep).toMatchObject({ atual: null, novo: '01310-100', estado: 'sera_preenchido' });
+    expect(linhaA?.temTroca).toBe(true);
+
+    await gravarImportacao(previa, { hoje: HOJE });
+    let loja = (await listarLojas()).find((l) => l.id === existente.id);
+    expect(loja).toMatchObject({ endereco: 'Rua Antiga, 1', cep: '01310-100' });
+
+    await gravarImportacao(await gerarPrevia(lida, HOJE), {
+      hoje: HOJE,
+      sobrescrever: { [linhaA?.numeroLinha ?? 0]: true },
+    });
+    loja = (await listarLojas()).find((l) => l.id === existente.id);
+    expect(loja).toMatchObject({ endereco: 'Rua Ficticia Alfa, 123', cep: '01310-100' });
   });
 });
 

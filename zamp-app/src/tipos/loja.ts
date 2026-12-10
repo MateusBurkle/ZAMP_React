@@ -41,6 +41,10 @@ export interface Loja {
   numero?: string;
   /** Tipo de projeto da ficha da loja. Opcional em lojas antigas. */
   tipo_projeto?: TipoProjeto;
+  /** Endereço (texto livre, até 120 caracteres). Opcional. */
+  endereco?: string;
+  /** CEP com hífen (00000-000). Opcional. */
+  cep?: string;
 }
 
 export interface PendenciaImplantacao {
