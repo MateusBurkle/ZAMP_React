@@ -105,6 +105,7 @@ describe('FichaLoja: estados', () => {
       'Procedimentos relacionados',
       'Checklist de abertura',
       'Fornecedores',
+      'Entrega da loja',
     ]);
   });
 

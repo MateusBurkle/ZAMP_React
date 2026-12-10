@@ -1,0 +1,297 @@
+/*
+ * Estilos da Entrega da loja (/lojas/:id/entrega). Reaproveita os da ficha da loja
+ * (ficha-loja.css e ficha-loja-dialogos.css) e o controle de situação do checklist (.ck-situacao);
+ * aqui só o que é próprio da tela. Só desktop (1440), nos temas claro e escuro.
+ */
+
+.ent-kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ---------- Situação geral (cabeçalho) ---------- */
+
+.ent-situacao-geral {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espaco-2);
+  flex: none;
+}
+
+.ent-situacao-geral__rotulo {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.ent-chip-grande {
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.ent-chip-situacao {
+  align-self: flex-start;
+}
+
+/* ---------- Avisos (âmbar e informativo) ---------- */
+
+.ent-aviso,
+.ent-dica {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3);
+  border-radius: var(--raio-medio);
+  font-size: 13px;
+}
+
+.ent-aviso {
+  background: var(--ck-ambar-fundo);
+  color: color-mix(in srgb, var(--warning) var(--ficha-teor-texto, 100%), #000);
+}
+
+[data-mode='dark'] .ent-aviso {
+  color: var(--warning);
+}
+
+.ent-dica {
+  background: color-mix(in srgb, var(--ficha-info) 14%, transparent);
+  color: var(--cor-texto);
+}
+
+.ent-dica .icone,
+.ent-aviso .icone {
+  flex: none;
+  margin-top: 1px;
+}
+
+.ent-dica .icone {
+  color: var(--ficha-info);
+}
+
+/* ---------- Estado vazio das evidências ---------- */
+
+.ent-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-6) var(--espaco-4);
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-medio);
+  text-align: center;
+}
+
+.ent-vazio .ficha-botao {
+  margin-top: var(--espaco-2);
+}
+
+/* ---------- Tabelas ---------- */
+
+.ent-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ent-tabela th,
+.ent-tabela td {
+  padding: var(--espaco-3) var(--espaco-2) var(--espaco-3) 0;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--cor-linha);
+}
+
+.ent-tabela thead th {
+  padding-top: 0;
+  padding-bottom: var(--espaco-2);
+  font-size: 12px;
+  font-weight: var(--peso-texto);
+  color: var(--cor-texto-secundario);
+}
+
+.ent-tabela tbody tr:last-child th,
+.ent-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ent-tabela tbody th.ent-col-titulo {
+  font-weight: var(--peso-texto-destaque);
+  overflow-wrap: anywhere;
+}
+
+.ent-tabela--evidencias th:nth-child(2) {
+  width: 168px;
+}
+
+.ent-tabela--evidencias th:nth-child(3) {
+  width: 96px;
+}
+
+.ent-tabela--evidencias th:nth-child(4) {
+  width: 104px;
+}
+
+.ent-tabela--parceiros th:nth-child(2) {
+  width: 200px;
+}
+
+.ent-tabela--parceiros th:nth-child(3) {
+  width: 150px;
+}
+
+.ent-col-data {
+  white-space: nowrap;
+}
+
+.ent-col-data--suave {
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.ent-col-acoes {
+  text-align: right;
+}
+
+.ent-evidencia__titulo,
+.ent-parceiro__funcao {
+  display: block;
+}
+
+.ent-parceiro__funcao {
+  font-size: 13px;
+  font-weight: var(--peso-texto);
+  color: var(--cor-texto-secundario);
+}
+
+.ent-evidencia__link {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: var(--peso-texto);
+  color: var(--cor-primaria);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.ent-evidencia__link:hover {
+  text-decoration: underline;
+}
+
+.ent-tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--cor-suave);
+  font-size: 12px;
+  font-weight: var(--peso-texto-destaque);
+  white-space: nowrap;
+}
+
+.ent-acoes {
+  display: inline-flex;
+  gap: var(--espaco-2);
+}
+
+.ent-botao-acao {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-primaria);
+}
+
+.ent-botao-acao.ficha-botao-icone--perigo {
+  color: var(--danger);
+}
+
+/* ---------- Progresso dos parceiros ---------- */
+
+.ent-progresso {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-size: 14px;
+  font-weight: var(--peso-texto-destaque);
+}
+
+.ent-progresso__barra {
+  display: block;
+  width: 120px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--cor-suave);
+}
+
+.ent-progresso__preenchido {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--success);
+}
+
+.ent-progresso__texto {
+  white-space: nowrap;
+}
+
+/* ---------- Validação ---------- */
+
+.ent-validacao__texto {
+  margin: 0;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.ent-validacao__form {
+  gap: var(--espaco-4);
+}
+
+.ent-botao-validar {
+  width: 100%;
+  justify-content: center;
+}
+
+.ent-botao-validar:disabled {
+  border-color: transparent;
+  background: var(--cor-suave);
+  color: var(--cor-texto-secundario);
+  opacity: 1;
+}
+
+.ent-papeis__titulo {
+  margin: 0;
+  font-size: 12px;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-texto-secundario);
+}
+
+.ent-papeis__lista {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+/* ---------- Select com seta própria ---------- */
+
+.ent-selecao {
+  position: relative;
+  display: block;
+}
+
+.ent-selecao .ficha-controle {
+  padding-right: 40px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.ent-selecao__seta {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  margin-top: -9px;
+  color: var(--cor-texto-secundario);
+  pointer-events: none;
+}

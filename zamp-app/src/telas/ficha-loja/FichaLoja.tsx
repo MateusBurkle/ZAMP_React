@@ -15,12 +15,14 @@ import { Link, useLocation, useParams } from 'react-router';
 import Icone from '../../componentes/Icone.tsx';
 import { listarChamadosDaLoja } from '../../servicos/chamados-servico.ts';
 import { obterChecklistDaLoja } from '../../servicos/checklist-servico.ts';
+import { obterResumoEntrega } from '../../servicos/entrega-servico.ts';
 import {
   obterFornecedoresDaLoja,
   obterProcedimentosDaLoja,
 } from '../../servicos/ficha-exemplos-servico.ts';
 import { listarLojas, obterLoja } from '../../servicos/lojas-servico.ts';
 import type { Chamado } from '../../tipos/chamado.ts';
+import type { ResumoEntrega } from '../../tipos/entrega.ts';
 import type {
   FornecedorDaLoja,
   ItemChecklist,
@@ -32,6 +34,7 @@ import { lerDestaqueFicha, lerVoltarAoMapa } from '../../utilitarios/alertas-reg
 import CabecalhoFicha from './CabecalhoFicha.tsx';
 import CartaoChamados from './CartaoChamados.tsx';
 import CartaoChecklist from './CartaoChecklist.tsx';
+import CartaoEntrega from './CartaoEntrega.tsx';
 import CartaoDadosProjeto from './CartaoDadosProjeto.tsx';
 import CartaoFornecedores from './CartaoFornecedores.tsx';
 import CartaoProcedimentos from './CartaoProcedimentos.tsx';
@@ -51,6 +54,7 @@ interface DadosFicha {
   checklist: ItemChecklist[];
   fornecedores: FornecedorDaLoja[];
   procedimentos: ProcedimentoRelacionado[];
+  entrega: ResumoEntrega;
 }
 
 type Carga =
@@ -64,15 +68,16 @@ type DialogoAberto =
 async function carregar(id: string): Promise<DadosFicha | null> {
   const loja = await obterLoja(id);
   if (!loja) return null;
-  const [lojas, chamados, checklist, fornecedores, procedimentos] = await Promise.all([
+  const [lojas, chamados, checklist, fornecedores, procedimentos, entrega] = await Promise.all([
     listarLojas(),
     listarChamadosDaLoja(id),
     obterChecklistDaLoja(id),
     obterFornecedoresDaLoja(id),
     obterProcedimentosDaLoja(id),
+    obterResumoEntrega(id),
   ]);
   const marcas = Array.from(new Set(lojas.map((l) => l.marca).filter((m): m is string => !!m)));
-  return { loja, marcas, chamados, checklist, fornecedores, procedimentos };
+  return { loja, marcas, chamados, checklist, fornecedores, procedimentos, entrega };
 }
 
 function FichaLojaConteudo({ id }: { id: string }) {
@@ -145,7 +150,7 @@ function FichaLojaConteudo({ id }: { id: string }) {
     );
   }
 
-  const { loja, marcas, chamados, checklist, fornecedores, procedimentos } = carga.dados;
+  const { loja, marcas, chamados, checklist, fornecedores, procedimentos, entrega } = carga.dados;
   const titulo = tituloDaLoja(loja);
 
   return (
@@ -184,6 +189,7 @@ function FichaLojaConteudo({ id }: { id: string }) {
             origem={origem}
             emDestaque={destaque === 'prazos'}
           />
+          <CartaoEntrega lojaId={loja.id} origem={origem} resumo={entrega} />
         </div>
       </div>
 

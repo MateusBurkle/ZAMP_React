@@ -170,3 +170,21 @@ describe('rota /lojas/:id/checklist (Checklist de abertura)', () => {
     ).toBeVisible();
   });
 });
+
+describe('rota /lojas/:id/entrega (Entrega da loja)', () => {
+  it('abre a entrega dentro do layout e não destaca item do menu', async () => {
+    window.localStorage.clear();
+    renderAt('/lojas/loja-003/entrega');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Loja Vila Nova' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 2, name: 'Evidências' })).toBeVisible();
+    expect(getMenu()).toBeInTheDocument();
+    expect(getActiveLinks()).toHaveLength(0);
+  });
+
+  it('id inexistente mostra "Loja não encontrada"', async () => {
+    renderAt('/lojas/nao-existe/entrega');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Loja não encontrada' }),
+    ).toBeVisible();
+  });
+});
