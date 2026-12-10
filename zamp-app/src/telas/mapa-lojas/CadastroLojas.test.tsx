@@ -8,7 +8,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listarLojas } from '../../servicos/lojas-servico.ts';
+import { criarLoja, listarLojas } from '../../servicos/lojas-servico.ts';
 import MapaLojas from './MapaLojas.tsx';
 
 // Sem estado na URL a tela mostra o Brasil todo (nenhum estado selecionado).
@@ -297,6 +297,70 @@ describe('Mapa de lojas: cadastro e edição', () => {
     const depois = await lojaSalva('Loja Centro Histórico');
     expect(depois).toMatchObject({ id: antes?.id, situacao: 'pausada', codigo: 'LJ-001' });
     expect(await listarLojas()).toHaveLength(27);
+  });
+
+  it('editar pelo Mapa preserva numero, tipo_projeto e demais campos fora do formulário', async () => {
+    const criada = await criarLoja({
+      nome: 'Loja Preservada',
+      uf: 'AC',
+      cidade: 'Rio Branco',
+      situacao: 'ativa',
+      marca: 'Marca Ficticia',
+      montadora: 'Montadora Ficticia',
+      numero: '123',
+      tipo_projeto: 'reforma',
+      endereco: 'Rua Ficticia, 10',
+      cep: '69900-100',
+      observacao: 'Observação ficticia',
+    });
+    const { user } = await renderizar();
+    await user.click(
+      await within(painel()).findByRole('button', { name: 'Editar Loja Preservada' }),
+    );
+    const nome = screen.getByLabelText('Nome da loja');
+    await user.clear(nome);
+    await user.type(nome, 'Loja Preservada 2');
+    await user.click(screen.getByRole('button', { name: 'Salvar loja' }));
+    await screen.findByText('Loja "Loja Preservada 2" atualizada.');
+
+    const depois = (await listarLojas()).find((l) => l.id === criada.id);
+    expect(depois).toMatchObject({
+      nome: 'Loja Preservada 2',
+      numero: '123',
+      tipo_projeto: 'reforma',
+      marca: 'Marca Ficticia',
+      montadora: 'Montadora Ficticia',
+      endereco: 'Rua Ficticia, 10',
+      cep: '69900-100',
+      observacao: 'Observação ficticia',
+    });
+  });
+
+  it('editar pelo Mapa ainda permite limpar observação, endereço e CEP', async () => {
+    const criada = await criarLoja({
+      nome: 'Loja Limpeza',
+      uf: 'AC',
+      cidade: 'Rio Branco',
+      situacao: 'ativa',
+      numero: '77',
+      tipo_projeto: 'abertura',
+      endereco: 'Rua Ficticia, 20',
+      cep: '69900-100',
+      observacao: 'Texto ficticio',
+    });
+    const { user } = await renderizar();
+    await user.click(await within(painel()).findByRole('button', { name: 'Editar Loja Limpeza' }));
+    await user.clear(screen.getByLabelText('Endereço (opcional)'));
+    await user.clear(screen.getByLabelText('CEP (opcional)'));
+    await user.clear(screen.getByLabelText(/Observa/));
+    await user.click(screen.getByRole('button', { name: 'Salvar loja' }));
+    await screen.findByText('Loja "Loja Limpeza" atualizada.');
+
+    const depois = (await listarLojas()).find((l) => l.id === criada.id);
+    expect(depois?.endereco).toBeUndefined();
+    expect(depois?.cep).toBeUndefined();
+    expect(depois?.observacao).toBeUndefined();
+    expect(depois).toMatchObject({ numero: '77', tipo_projeto: 'abertura' });
   });
 
   it('"Cancelar" fecha sem gravar e devolve o foco', async () => {

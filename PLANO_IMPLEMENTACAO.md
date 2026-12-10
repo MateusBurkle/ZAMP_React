@@ -30,8 +30,8 @@ Versão anterior da tabela em `docs/historico_fase4.md`.
 ## ▶️ Onde parei / como continuar
 
 - **Data:** 10/12/2026. **Branch de trabalho:** `feature/fase5-novas-telas`. Fase 5: 5.1 Ficha da loja, 5.2 Checklist de abertura (validada pelo usuário em 10/12/2026), 5.4 Agenda de fornecedores, 5.5 "Hoje e amanhã", 5.6 Regras de prazo, 5.7 Alertas no Mapa e 5.8a Importação de planilha (tela `/importar`, leitura de `.xlsx` no navegador) concluídas; a tela da 5.8a foi validada pelo usuário em 10/12/2026 e ficou igual ao Figma. A 5.7 teve duas remodelagens (5.7b nova disposição e 5.7c ajustes: mapa azul, vermelho e marrom por filtro, linha "Brasil todo", ordenação, mapa maior), todas validadas pelo usuário em 09/12/2026. 5.3 Painel HORSE ⏸ adiada por decisão do usuário. A Fase 4 está concluída e enviada.
-- **Próximo passo:** validar a 5.8b; depois 5.9 Entrega da loja, corrigir o bug de edição de loja pelo Mapa (ver "Ajustes em telas existentes") ou retomar a 5.3 quando houver as informações (itens exigidos por marca para a HORSE ficar "pronta para envio" e prazo de envio).
-- **Suíte (10/12/2026):** 81 arquivos, 1196 testes ok, 4 ignorados; tsc, eslint, prettier e build ok.
+- **Próximo passo:** validar a 5.8b; depois 5.9 Entrega da loja ou retomar a 5.3 quando houver as informações (itens exigidos por marca para a HORSE ficar "pronta para envio" e prazo de envio).
+- **Suíte (10/12/2026):** 81 arquivos, 1198 testes ok, 4 ignorados; tsc, eslint, prettier e build ok.
 - **Fase 4 (redesign e padronização de ícones, só no conteúdo das páginas; nunca no menu lateral, na barra superior, no nome do sistema nem no layout):** concluída para Mapa de lojas, Implantações, Demandas, Biblioteca e Início, e contraste das insígnias de sistema, tudo validado pelo visual-validator (1440 a 390, claro e escuro). O que mudou em cada tela, as decisões aprovadas e as medições estão em `docs/historico_fase4.md`.
 - **Padrão visual aprovado:** ícones de traço 1,8px (`componentes/Icone.tsx`, tamanhos 16/18/20 via prop `tamanho`), um ícone por conceito, caixa de ícone de 36px com fundo suave e ícone de 20px, cabeçalho com eyebrow sem quadrado de ícone, KPIs clicáveis como filtro (`src/estilos/indicadores.css`), alvos de 44px só ≤700px ou em toque, cores de insígnia em `src/estilos/global.css` (o `css/style.css` não é movido nem alterado, decisão do usuário).
 - **Fluxo de trabalho:** ver "Fluxo obrigatório de cada funcionalidade" abaixo. Próximo assunto combinado: protocolo HORSE, que o usuário vai explicar.
@@ -123,7 +123,7 @@ Em 08/12/2026, o usuário decidiu que estas 8 decisões serão vistas depois. Ne
 Somente anotados; não executar sem ordem do usuário.
 
 - **Mapa de lojas:** tipo de projeto no cadastro, aviso de loja duplicada e acesso à ficha.
-- **BUG conhecido (achado em 10/12/2026):** editar uma loja pelo formulário do Mapa (`FormularioLoja`) apaga `numero` e `tipo_projeto`, porque o formulário não tem esses campos e `atualizarLoja` substitui a loja inteira. O diálogo "Editar dados" da ficha preserva os campos. Corrigir (preservar os campos ausentes ou incluí-los no formulário) antes de usar a importação em dados reais.
+- **Bug da edição de loja pelo Mapa (achado e corrigido em 10/12/2026):** o formulário do Mapa apagava `numero` e `tipo_projeto` ao editar, porque `atualizarLoja` substitui a loja inteira. `FormularioLoja.tsx` agora preserva os campos que não controla (`preservarCamposNaoEditados`); limpar campos controlados continua funcionando. Regra: todo chamador de `atualizarLoja` deve enviar a loja completa (ficha e importação já fazem). 2 testes novos.
 - **Implantações:** acesso à ficha, unificação com o checklist e confirmação manual de loja inaugurada.
 - **Demandas:** permitir vincular um cartão a uma loja.
 - **Busca (Ctrl K):** encontrar loja por número ou chamado.

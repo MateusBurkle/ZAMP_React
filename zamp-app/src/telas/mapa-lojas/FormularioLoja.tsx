@@ -130,6 +130,20 @@ function paraDadosLoja(c: CamposLoja): DadosLoja {
   return dados;
 }
 
+/**
+ * Na edição, copia para os dados os campos da loja que o formulário não controla
+ * (ex.: numero, tipo_projeto), pois atualizarLoja substitui a loja inteira.
+ * Campos que o formulário controla seguem só o que foi digitado (vazio = removido).
+ */
+function preservarCamposNaoEditados(loja: Loja, dados: DadosLoja): DadosLoja {
+  const controlados = new Set<string>(ORDEM_CAMPOS);
+  const preservados: Record<string, unknown> = {};
+  for (const [chave, valor] of Object.entries(loja)) {
+    if (chave !== 'id' && !controlados.has(chave)) preservados[chave] = valor;
+  }
+  return { ...preservados, ...dados } as DadosLoja;
+}
+
 /** Valores já usados num campo, sem repetição, para sugestões (datalist). */
 function valoresUsados(lojas: readonly Loja[], campo: 'cliente' | 'marca' | 'montadora') {
   const valores = lojas.map((l) => l[campo]?.trim()).filter((v): v is string => Boolean(v));
@@ -233,7 +247,9 @@ export function FormularioLoja({
 
     setSalvando(true);
     try {
-      const salva = editando ? await atualizarLoja(loja.id, dados) : await criarLoja(dados);
+      const salva = editando
+        ? await atualizarLoja(loja.id, preservarCamposNaoEditados(loja, dados))
+        : await criarLoja(dados);
       onSalvar(salva);
     } catch (erro) {
       setSalvando(false);
