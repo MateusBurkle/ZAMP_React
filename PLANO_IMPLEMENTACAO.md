@@ -231,10 +231,7 @@ Agentes envolvidos: orquestrador, designer-figma, visual-validator e frontend (`
 Em 08/12/2026, o usuário decidiu que estas 8 decisões serão vistas depois. Nenhuma foi assumida; todas continuam abertas e não bloqueiam o registro da fase.
 
 - [ ] Prazo da e-Deploy: D-1 (reunião), D-3 (procedimento) ou D-9 (planilha).
-- [ ] Som (VTT) em Popeyes e Subway: a reunião diz que é padrão, o procedimento diz que não têm.
 - [ ] Validade dos prazos do cronograma da planilha.
-- [ ] Papel da Netlogic: fornecedor de sistema e/ou montadora.
-- [ ] Checklist e situações da Subway.
 - [ ] Menu das telas novas: a regra da Fase 4 impede alterar o menu lateral.
 - [ ] Relação entre as pendências atuais de Implantações e o novo checklist.
 - [ ] Ferramentas do Figma: o agente `designer-figma` passa a ter as ferramentas do Figma declaradas (decisão do usuário em 08/12/2026); os demais agentes seguem sem elas.
