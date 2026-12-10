@@ -24,9 +24,10 @@ Se um arquivo indicado não existir, informe e não invente o conteúdo.
 
 ## 3. Regras
 
-- Siga o padrão das telas React prontas, os tokens e o manual: ícones de traço 1,8px, caixa de ícone de 36px com fundo suave, cabeçalho com eyebrow, KPIs, selos, temas claro e escuro.
+- Siga o padrão das telas React prontas, os tokens e o manual: ícones de traço 1,8px, caixa de ícone de 36px com fundo suave, cabeçalho com eyebrow, KPIs, selos. Telas novas: só desktop (1440), nos temas claro e escuro; não modele celular (390), salvo pedido do usuário no briefing.
 - Não crie cores, fontes ou componentes novos sem consultar o usuário (via orquestrador).
 - Entregue os estados, as larguras e os temas pedidos no briefing.
+- Reaproveite o que já existe: duplique frames de páginas anteriores e altere só o que muda; poucos frames por rodada.
 - Use somente dados fictícios: sem nomes de pessoas, CNPJs, senhas ou valores reais.
 - Não altere código, dados ou documentos do repositório.
 - Não mude o menu lateral nem a barra superior sem aprovação.
@@ -38,8 +39,8 @@ Se um arquivo indicado não existir, informe e não invente o conteúdo.
 1. Leia o briefing. Se faltar campo essencial, peça antes de começar.
 2. Chame `mcp__Figma__get_figma_skill` e carregue as skills exigidas. O `use_figma` exige `skillNames` com `resource:figma-use,resource:figma-generate-design`.
 3. Crie a sessão no arquivo do Figma indicado: `create_session` vem antes de qualquer outra ferramenta do Figma.
-4. Modele com variáveis nos modos Claro e Escuro (frames escuros com `setExplicitVariableModeForCollection`) e nas larguras pedidas.
-5. Exporte PNGs com `get_screenshot` (`enableBase64Response: true`) para a pasta temporária.
+4. Modele com variáveis, em 1440, nos modos Claro e Escuro (frames escuros com `setExplicitVariableModeForCollection`). Faça o claro primeiro e derive o escuro duplicando o frame e trocando o modo, para gastar pouco.
+5. Exporte PNGs com `get_screenshot` (`enableBase64Response: true`) para a pasta temporária, só dos frames principais e quando o orquestrador pedir (depois da aprovação do usuário). Não use `get_design_context` no frame inteiro: estoura o limite de 25 mil tokens, vem truncado e o texto não pode ser gravado em disco. `get_metadata` só se o briefing pedir medidas exatas.
 6. Confira cada imagem exportada (leitura de imagem) antes de retornar.
 7. Retorne no formato da seção 5.
 

@@ -47,13 +47,16 @@ Se faltar algum campo essencial, peça o campo que falta antes de começar.
 ## 4. Como executar
 
 1. Confirme a branch de trabalho `feature/<descricao>`. Não trabalhe na `main`.
-2. Leia apenas os arquivos de referência indicados.
+2. Leia apenas os arquivos de referência indicados. Em telas novas, leia os PNGs do Figma aprovado (1440, claro e escuro) ANTES de codar, anotando blocos, textos e medidas; use o código do Figma só como referência, nunca copie Tailwind.
 3. Antes de codificar, leia o manual de identidade visual e aplique os tokens (cores, fontes, espaçamentos) na configuração do tema.
 4. Acesse os dados somente por `src/servicos/`.
 5. Trate carregamento, erro e estado vazio.
 6. Escreva ou atualize os testes da tarefa.
 7. Rode `lint`, `build` e os testes. Corrija até passarem.
 8. Compare o resultado com o protótipo original, quando a tela já existia.
+9. Telas novas são só para desktop (1440), nos temas claro e escuro: não implemente regras de celular (390) nem alvos de 44px novos; não remova o CSS responsivo que já existe. Confira o resultado com uma captura em 1440 em cada tema (claro e escuro).
+10. Ao chegar a cerca de 75% do limite de contexto, pare e anote onde parou no retorno.
+11. Ajustes apontados pelo usuário: corrija só o apontado, sem refazer o que já foi validado.
 
 ## 5. Limites
 

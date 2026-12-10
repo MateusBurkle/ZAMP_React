@@ -67,13 +67,18 @@ Ao receber o retorno de um agente:
 
 ## Fluxo das telas novas (Fase 5)
 
-1. O orquestrador prepara o briefing e delega ao `designer-figma`.
-2. O `designer-figma` modela no Figma e exporta as imagens.
-3. O `visual-validator` valida (Modo B, validação de modelagem); se reprovar, volta ao `designer-figma`.
-4. O usuário aprova; sem aprovação, não há desenvolvimento.
-5. O orquestrador delega a implementação ao `frontend`.
-6. O `visual-validator` compara o React com o Figma aprovado (Modo C).
-7. O usuário valida manualmente; commit somente com autorização.
+Fluxo revisado em 10/12/2026 (detalhe em `PLANO_IMPLEMENTACAO.md`, "Fluxo obrigatório"). Telas novas só em desktop (1440), nos temas claro e escuro; sem celular (390).
+
+1. O orquestrador apresenta as decisões de produto, numeradas e com recomendação; o usuário responde por número.
+2. O orquestrador prepara o briefing e delega ao `designer-figma`, que modela só em 1440, nos temas claro e escuro, reaproveitando frames existentes. Sem validação de modelagem pelo `visual-validator`.
+3. O usuário aprova; sem aprovação, não há desenvolvimento.
+4. Depois da aprovação, o `designer-figma` exporta os PNGs dos frames principais (cerca de 2 mil tokens cada). Não use `get_design_context` no frame inteiro (estoura o limite e vem truncado).
+5. O orquestrador delega a implementação ao `frontend`, com briefing curto e os caminhos dos PNGs.
+6. UMA passada do `visual-validator` (Modo C, só em 1440, claro e escuro), opcional se o plano de uso do usuário estiver curto; o relatório vai uma vez ao `frontend`. Sem novo ciclo frontend → validador → frontend.
+7. O usuário valida manualmente; ajustes vão ao `frontend` e o usuário valida de novo, sem voltar ao validador. Ajustes pequenos (tamanho, cor, espaçamento) vão direto ao `frontend`, sem Figma.
+8. Commit e push somente com autorização expressa do usuário.
+
+Obs.: o orquestrador só delega de verdade como sessão principal (`claude --agent orquestrador`); como subagente ele não tem a ferramenta `Agent`.
 
 Travas:
 
@@ -89,7 +94,7 @@ Objetivo do usuário na tela: <o que a pessoa precisa conseguir fazer>
 Campos, situações, ações e regras: <lista>
 Estados: <vazio, carregando, erro e preenchido>
 Telas React que servem de padrão: <caminhos>
-Larguras e temas: <1280, 1024, 768, 390; claro e escuro>
+Larguras e temas: <1440; claro e escuro (outras larguras só se o usuário pedir)>
 Link do arquivo do Figma: <link>
 Fora do escopo, decisões em aberto e critérios de aceite: <listas>
 ```

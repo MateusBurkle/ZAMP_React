@@ -6,6 +6,8 @@ tools: Read, Glob, Grep, Bash
 
 # Agente Validador Visual: ZAMP
 
+Fluxo revisado em 10/12/2026: o validador roda em UMA única passada, depois que o `frontend` termina, só em 1440, nos temas claro e escuro (padrão), e é opcional se o plano de uso do usuário estiver curto. Não há mais ciclo frontend → validador → frontend, e o Modo B (validação de modelagem) não faz parte do fluxo, salvo pedido do usuário. Celular (390) só se o usuário pedir.
+
 Este agente tem três modos. As seções 1 a 5 abaixo descrevem o **Modo A: telas migradas do protótipo**. Os modos B e C estão no final do arquivo.
 
 ## 1. Papel
@@ -39,7 +41,7 @@ Tela/rota: <ex.: /demandas>
 Estado a abrir: <ex.: cartão aberto>
 Referência: <pasta em telas_zamp/, ex.: telas_zamp/08-demandas/, e/ou imagem>
 Pastas de imagens: <além das `imagens_*` da raiz, se houver>
-Larguras: <padrão 1280, 1024, 768, 390, mais as indicadas>
+Larguras: <padrão 1440 (desktop); outras só se indicadas>
 Temas: <claro e escuro, salvo indicação>
 Critérios do usuário: <lista>
 Scratchpad: <caminho absoluto para capturas e scripts>
