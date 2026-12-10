@@ -17,6 +17,7 @@ import ImportarPlanilha from '../telas/importar-planilha/ImportarPlanilha.tsx';
 import Inicio from '../telas/inicio/Inicio.tsx';
 import MapaLojas from '../telas/mapa-lojas/MapaLojas.tsx';
 import PaginaNaoEncontrada from '../telas/nao-encontrada/PaginaNaoEncontrada.tsx';
+import Relatorio from '../telas/relatorio/Relatorio.tsx';
 import RegrasPrazo from '../telas/regras-prazo/RegrasPrazo.tsx';
 import Sistemas from '../telas/sistemas/Sistemas.tsx';
 import LayoutPrincipal from './LayoutPrincipal.tsx';
@@ -40,6 +41,7 @@ export const routes: RouteObject[] = [
       { path: 'lojas/:id', element: <FichaLoja /> },
       { path: 'lojas/:id/checklist', element: <Checklist /> },
       { path: 'lojas/:id/entrega', element: <EntregaLoja /> },
+      { path: 'relatorio', element: <Relatorio /> },
       { path: 'regras-prazo', element: <RegrasPrazo /> },
       { path: 'sistemas', element: <Sistemas /> },
       { path: 'gravacoes', element: <Gravacoes /> },

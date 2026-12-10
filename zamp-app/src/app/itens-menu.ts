@@ -21,6 +21,7 @@ export const menuItems: readonly ItemMenu[] = [
   { path: '/demandas', label: 'Demandas', icon: 'task' },
   { path: '/mapa', label: 'Mapa', icon: 'map' },
   { path: '/implantacoes', label: 'Implantações', icon: 'rocket' },
+  { path: '/relatorio', label: 'Relatório', icon: 'relatorio' },
 ];
 
 // Rota do item "Ajuda", no rodapé do menu.
@@ -37,6 +38,7 @@ const sectionTitles: Record<string, string> = {
   '/demandas': 'Demandas',
   '/mapa': 'Mapa de lojas',
   '/implantacoes': 'Implantações',
+  '/relatorio': 'Relatório',
   '/ajuda': 'Guia de uso',
 };
 

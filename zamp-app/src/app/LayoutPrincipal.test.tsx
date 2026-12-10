@@ -42,7 +42,7 @@ describe('LayoutPrincipal: marca e menu', () => {
       within(menu)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Início', 'Biblioteca', 'Demandas', 'Mapa', 'Implantações']);
+    ).toEqual(['Início', 'Biblioteca', 'Demandas', 'Mapa', 'Implantações', 'Relatório']);
 
     const aside = screen.getByRole('complementary', { name: 'Seções do Caderno' });
     // Fora do menu principal, a lateral só tem a marca e o rodapé: Buscar, Ajuda e Tema.

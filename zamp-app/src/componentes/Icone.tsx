@@ -445,6 +445,20 @@ const paths = {
       <path d="M8.5 2h7M7 16h10" />
     </>
   ),
+  relatorio: (
+    <>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M14 3v4h4" />
+      <path d="M9.5 17v-3M12 17v-5.5M14.5 17v-2" />
+    </>
+  ),
+  impressora: (
+    <>
+      <path d="M7 9V3.5h10V9" />
+      <path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" />
+      <rect x="7" y="14" width="10" height="6.5" rx="1" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type NomeIcone = keyof typeof paths;

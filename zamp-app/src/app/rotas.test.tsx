@@ -29,6 +29,7 @@ const cases: [path: string, title: string, activeItem: string | null, crumb: str
   ['/demandas', 'Demandas', 'Demandas', '/ Demandas'],
   ['/mapa', 'Mapa de lojas', 'Mapa', '/ Mapa de lojas'],
   ['/implantacoes', 'Implantações', 'Implantações', '/ Implantações'],
+  ['/relatorio', 'Relatório', 'Relatório', '/ Relatório'],
   // Fora do menu, mas no grupo da Biblioteca do protótipo.
   ['/sistemas', 'Sistemas', 'Biblioteca', '/ Biblioteca / Sistemas'],
   ['/gravacoes', 'Gravações', 'Biblioteca', '/ Biblioteca / Gravações'],
