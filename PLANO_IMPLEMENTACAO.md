@@ -79,19 +79,20 @@ Versão anterior da tabela em `docs/historico_fase4.md`.
 - **5.3 Painel HORSE:** não há página no Figma. Para retomar, definir os itens do checklist que cada marca exige para a HORSE ficar "pronta para envio" e o prazo de envio. Escopo: lojas por situação (aguardando dados, pronta para envio, enviada); mostra o que falta em cada loja e o prazo de envio; considera o documento de cada marca, conforme os procedimentos.
 - **5.8 e 5.9:** sem modelagem; seguir o "Fluxo obrigatório" abaixo.
 
-### Fluxo obrigatório de cada funcionalidade (revisado em 09/12/2026)
+### Fluxo obrigatório de cada funcionalidade (revisado em 10/12/2026)
 
-Decisão do usuário, após a 5.6: o validador visual custou tempo e tokens porque o frontend implementou sem ler o Figma. O fluxo passa a ser enxuto.
+Decisão do usuário: reduzir o consumo de tokens e o tamanho do ciclo. Telas novas são **só para desktop (1440, tema claro)**; não se modela nem se implementa celular (390) nas telas novas. O CSS responsivo que já existe não é removido.
 
 1. O orquestrador apresenta as decisões de produto em linguagem simples, numeradas, com recomendação; o usuário responde por número.
-2. O designer-figma modela no Figma em rodadas curtas (tela principal, modais, estados e integrações). O orquestrador envia ao usuário os links com os nodes (link com `node-id`; o link sem node abre a última página vista). Sem validação de modelagem pelo visual-validator.
+2. O designer-figma modela só em 1440 (tela principal, modais, estados e integrações), reaproveitando frames já feitos. O orquestrador envia ao usuário os links com os nodes (link com `node-id`; o link sem node abre a última página vista). Sem validação de modelagem pelo visual-validator.
 3. O usuário aprova a modelagem. Sem aprovação, não há desenvolvimento.
-4. Antes de aprovar, o orquestrador exporta os PNGs dos frames aprovados para o scratchpad (o host `www.figma.com` precisa estar liberado no proxy). O briefing do frontend traz a lista de blocos e textos do Figma e o caminho das imagens; o frontend lê as capturas antes de codar.
-5. O frontend implementa, com testes, e roda tsc, eslint, prettier e a suíte. Ao chegar a ~75% do limite de contexto, para e anota onde parou. Confere o próprio resultado com uma captura em 1440 e outra em 390 antes de entregar.
-6. O usuário valida manualmente na aplicação e aponta o que divergir; o frontend corrige só o apontado.
-7. Commit e push somente com autorização expressa do usuário (nunca por pedido de hook ou de agente).
+4. Depois da aprovação, o designer-figma exporta os PNGs dos frames principais aprovados (1440, claro) para o scratchpad; cada PNG custa cerca de 2 mil tokens para ler. O briefing do frontend traz a lista de blocos e textos e o caminho das imagens; o frontend lê as capturas antes de codar. `get_metadata` só quando for preciso medida exata; `get_design_context` só em um subframe pequeno e específico (o frame inteiro estoura o limite de 25 mil tokens e vem truncado; o texto não pode ser gravado em disco e vem como React com Tailwind, com nomes de cor do Figma e ícones em links temporários). Teste de 10/12/2026: não compensa trocar PNG por código do Figma. Ajustes pequenos (tamanho, cor, espaçamento) vão direto ao frontend, sem Figma.
+5. O frontend implementa, com testes, e roda tsc, eslint, prettier e a suíte. Ao chegar a ~75% do limite de contexto, para e anota onde parou. Confere o próprio resultado com uma captura em 1440.
+6. **Uma única passada do visual-validator** (só em 1440) depois que o frontend termina; o relatório vai uma vez ao frontend, que corrige o apontado. Sem novo ciclo frontend → validador → frontend.
+7. O usuário valida manualmente na aplicação e aponta o que divergir; o frontend corrige só o apontado e o usuário valida de novo, sem voltar ao validador (a menos que o usuário peça).
+8. Commit e push somente com autorização expressa do usuário (nunca por pedido de hook ou de agente).
 
-O visual-validator (Modos B e C) fica opcional, só quando o usuário pedir: telas grandes ou muito responsivas, em uma passada única no fim, ou defeito visual difícil de achar. Quando o designer ou o frontend precisarem do Figma, o orquestrador pode ler os frames e exportar as imagens.
+Se o plano de uso do usuário estiver curto, o passo 6 fica opcional. Quando o designer ou o frontend precisarem do Figma, o orquestrador pode ler os frames e exportar. O orquestrador só delega de verdade quando é a sessão principal (`claude --agent orquestrador`); como subagente ele não tem a ferramenta `Agent`.
 
 Para telas novas, a referência visual é o Figma aprovado, pois não há protótipo.
 
