@@ -145,8 +145,8 @@ Saída: handoff/5.3f-inicio-horse/
 | Subfase | Modelagem | Aprovada | Código | Validador | Validada |
 | ------- | --------- | -------- | ------ | --------- | -------- |
 | 5.3a | feita (Codex) | sim, 11/12/2026 | em andamento | no fim da 5.3 | no fim da 5.3 |
-| 5.3b | pendente | não | não | não | não |
-| 5.3c | pendente | não | não | não | não |
-| 5.3d | pendente | não | não | não | não |
-| 5.3e | pendente | não | não | não | não |
-| 5.3f | pendente | não | não | não | não |
+| 5.3b | feita (Codex) | sim, 11/12/2026 | em andamento | no fim da 5.3 | no fim da 5.3 |
+| 5.3c | feita (Codex) | sim, 11/12/2026 | em andamento | no fim da 5.3 | no fim da 5.3 |
+| 5.3d | feita (Codex) | sim, 11/12/2026 | em andamento | no fim da 5.3 | no fim da 5.3 |
+| 5.3e | feita (Codex) | sim, 11/12/2026 | em andamento | no fim da 5.3 | no fim da 5.3 |
+| 5.3f | feita (Codex) | sim, 11/12/2026 | em andamento | no fim da 5.3 | no fim da 5.3 |
