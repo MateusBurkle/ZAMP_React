@@ -89,11 +89,11 @@ Versão anterior da tabela em `docs/historico_fase4.md`.
 Decisão do usuário: reduzir o consumo de tokens e o tamanho do ciclo. Telas novas são **só para desktop (1440), nos temas claro e escuro**; não se modela nem se implementa celular (390) nas telas novas. O CSS responsivo que já existe não é removido.
 
 1. O orquestrador apresenta as decisões de produto em linguagem simples, numeradas, com recomendação; o usuário responde por número.
-2. O designer-figma modela só em 1440 (tela principal, modais, estados e integrações), reaproveitando frames já feitos. O orquestrador envia ao usuário os links com os nodes (link com `node-id`; o link sem node abre a última página vista). Sem validação de modelagem pelo visual-validator.
+2. O designer-figma (**no Codex**, entrega em `handoff/<tela>/`) modela só em 1440 (tela principal, modais, estados e integrações), reaproveitando frames já feitos. O orquestrador envia ao usuário os links com os nodes (link com `node-id`; o link sem node abre a última página vista). Sem validação de modelagem pelo visual-validator.
 3. O usuário aprova a modelagem. Sem aprovação, não há desenvolvimento.
-4. Depois da aprovação, o designer-figma exporta os PNGs dos frames principais aprovados (1440, claro e escuro) para o scratchpad; cada PNG custa cerca de 2 mil tokens para ler. O briefing do frontend traz a lista de blocos e textos e o caminho das imagens; o frontend lê as capturas antes de codar. `get_metadata` só quando for preciso medida exata; `get_design_context` só em um subframe pequeno e específico (o frame inteiro estoura o limite de 25 mil tokens e vem truncado; o texto não pode ser gravado em disco e vem como React com Tailwind, com nomes de cor do Figma e ícones em links temporários). Teste de 10/12/2026: não compensa trocar PNG por código do Figma. Ajustes pequenos (tamanho, cor, espaçamento) vão direto ao frontend, sem Figma.
+4. Depois da aprovação, o designer-figma (Codex) exporta os PNGs dos frames principais aprovados (1440, claro e escuro) para `handoff/<tela>/png/`; cada PNG custa cerca de 2 mil tokens para ler. O briefing do frontend traz a lista de blocos e textos e o caminho das imagens; o frontend lê as capturas antes de codar. `get_metadata` só quando for preciso medida exata; `get_design_context` só em um subframe pequeno e específico (o frame inteiro estoura o limite de 25 mil tokens e vem truncado; o texto não pode ser gravado em disco e vem como React com Tailwind, com nomes de cor do Figma e ícones em links temporários). Teste de 10/12/2026: não compensa trocar PNG por código do Figma. Ajustes pequenos (tamanho, cor, espaçamento) vão direto ao frontend, sem Figma.
 5. O frontend implementa, com testes, e roda tsc, eslint, prettier e a suíte. Ao chegar a ~75% do limite de contexto, para e anota onde parou. Confere o próprio resultado com uma captura em 1440.
-6. **Uma única passada do visual-validator** (só em 1440) depois que o frontend termina; o relatório vai uma vez ao frontend, que corrige o apontado. Sem novo ciclo frontend → validador → frontend.
+6. **Uma única passada do visual-validator** (**no Codex**, relatório em `handoff/<tela>/validacao.md`; só em 1440) depois que o frontend termina; o relatório vai uma vez ao frontend, que corrige o apontado. Sem novo ciclo frontend → validador → frontend.
 7. O usuário valida manualmente na aplicação e aponta o que divergir; o frontend corrige só o apontado e o usuário valida de novo, sem voltar ao validador (a menos que o usuário peça).
 8. Commit e push somente com autorização expressa do usuário (nunca por pedido de hook ou de agente).
 
@@ -103,7 +103,7 @@ Para telas novas, a referência visual é o Figma aprovado, pois não há protó
 
 **Plano B (decisão do usuário, 10/12/2026):** o fluxo acima foi aprovado depois que a tela da 5.8a (feita a partir dos PNGs do Figma, sem o validador) ficou igual ao Figma na validação manual. Se, na validação de uma tela, o resultado NÃO ficar parecido com o Figma, voltar ao ciclo antigo: o frontend implementa lendo os PNGs, o visual-validator (Modo C) mede e aponta as divergências, o frontend corrige e o validador reconfere, repetindo até aprovar; só então o usuário valida. As decisões de só desktop (1440) e claro e escuro continuam valendo. O teste de `get_design_context` lido pelo próprio frontend ainda NÃO foi feito (o subagente não recebeu as ferramentas do Figma em 10/12/2026, porque as definições dos agentes só carregam no início da sessão); só vale numa sessão nova.
 
-Agentes envolvidos: orquestrador, designer-figma, visual-validator e frontend (`.claude/agents/designer-figma.md`).
+Agentes envolvidos: orquestrador e frontend (Claude, `.claude/agents/`); designer-figma e visual-validator (Codex, `.codex/agents/`). Regras de convivência entre as duas IAs (nenhuma altera a pasta da outra; só o Claude escreve código; entregas do Codex só em `handoff/`): `docs/colaboracao_claude_codex.md`.
 
 ### Fora do escopo
 
@@ -187,4 +187,5 @@ Padrões de código, pastas, nomes e Git: `docs/diretrizes_desenvolvimento.md`.
 - **Histórico da fase 4, das sessões de 07/12/2026 e da limpeza do plano:** `docs/historico_fase4.md`
 - **Histórico do plano (arquivo morto):** `docs/historico_plano.md`
 - **Decisões de arquitetura:** `docs/decisoes/`
+- **Colaboração Claude e Codex:** `docs/colaboracao_claude_codex.md`
 - **Histórico da fase 5 (decisões, Figma, divergências e pendências de baixa prioridade, movidos do plano):** `docs/historico_fase5.md`

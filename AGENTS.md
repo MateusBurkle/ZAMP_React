@@ -14,3 +14,7 @@ Quando o usuário pedir um agente pelo nome, delegue ao perfil correspondente. S
 Quando o usuário solicitar uma cadeia de agentes, encaminhe o briefing devolvido pelo orquestrador ao especialista indicado. A sessão principal coordena esse encaminhamento, inclusive quando subagentes não podem delegar. Respeite a etapa solicitada e a aprovação do usuário antes de implementar uma nova modelagem.
 
 Siga `docs/diretrizes_desenvolvimento.md` e `PLANO_IMPLEMENTACAO.md`. Os perfis do Claude continuam em `.claude/agents/`.
+
+## Convivência com o Claude
+
+Neste projeto, só o Claude escreve código (`zamp-app/` e demais arquivos). Os agentes `designer-figma` e `visual-validator` gravam suas entregas somente em `handoff/<tela>/`. Nenhum agente do Codex altera `.claude/`. Veja `docs/colaboracao_claude_codex.md`.

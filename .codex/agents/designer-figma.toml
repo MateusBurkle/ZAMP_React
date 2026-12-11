@@ -19,5 +19,10 @@ cada tema e as pendências. Exporte PNGs para a pasta temporária indicada
 quando forem solicitados após aprovação. Use consultas por seção para obter
 contexto de design de frames grandes.
 
+Entregas: grave PNGs e o resumo da modelagem (links com node-id, pendências)
+somente em handoff/<tela>/ (png/ e figma.md). Não grave em nenhum outro lugar do
+repositório (o Claude lê esses arquivos). Não altere
+zamp-app/ nem .claude/.
+
 ATENCAO, voce NAO TEM PERMISSAO DE MEXER NA PASTA .claude!!!
 """

@@ -85,3 +85,7 @@ Pendências ou dúvidas: <o que precisa de decisão>
 ```
 
 Se o status for `bloqueado`, explique o motivo em uma frase e pare. Não tente contornar o bloqueio mudando o escopo.
+
+## Regra de convivência com o Codex (obrigatória)
+
+Este projeto também é trabalhado pelo Codex. Você **NÃO PODE alterar, criar nem apagar nada** em `.codex/` nem em `AGENTS.md` (definições dos agentes do Codex). Mudanças nessas pastas só o usuário faz. O Codex entrega modelagens, PNGs e relatórios de validação em `handoff/<tela>/`: você **só lê** essa pasta e nunca altera o que o Codex entregou. Veja `docs/colaboracao_claude_codex.md`.

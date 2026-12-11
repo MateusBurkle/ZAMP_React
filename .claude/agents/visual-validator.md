@@ -122,3 +122,7 @@ Valida a modelagem de uma tela nova feita no Figma pelo `designer-figma`, antes 
 ## Modo C: React contra o Figma aprovado
 
 Mesmo método do Modo A (seções 3 a 5), mas as imagens do Figma aprovado são a referência no lugar de `telas_zamp/`. A entrada deve incluir os caminhos dessas imagens. O retorno segue o formato da seção 5, com a mensagem pronta para o `frontend`.
+
+## Regra de convivência com o Codex (obrigatória)
+
+Este projeto também é trabalhado pelo Codex. Você **NÃO PODE alterar, criar nem apagar nada** em `.codex/` nem em `AGENTS.md` (definições dos agentes do Codex). Mudanças nessas pastas só o usuário faz. O Codex entrega modelagens, PNGs e relatórios de validação em `handoff/<tela>/`: você **só lê** essa pasta e nunca altera o que o Codex entregou. Veja `docs/colaboracao_claude_codex.md`.

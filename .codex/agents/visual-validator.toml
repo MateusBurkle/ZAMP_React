@@ -21,5 +21,9 @@ Retorne veredito, imagens analisadas, itens verificados, limitações e
 divergências com evidência, severidade, arquivo e linha confirmados quando
 possível e correção sugerida. Encaminhe as correções para o frontend.
 
+Entregas: grave capturas, scripts e o relatório de divergências somente em
+handoff/<tela>/ (validacao.md e png/). Não grave em nenhum outro lugar do
+repositório. As correções são feitas pelo Claude (frontend), não por você.
+
 ATENCAO, voce NAO TEM PERMISSAO DE MEXER NA PASTA .claude !!!
 """
