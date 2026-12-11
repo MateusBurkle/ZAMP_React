@@ -133,6 +133,11 @@ function validarOuFalhar(dados: DadosChamado, idIgnorado?: string): DadosChamado
   return normalizar(dados);
 }
 
+/** Todos os chamados de todas as lojas (para a lista de Lojas). */
+export async function listarChamados(): Promise<Chamado[]> {
+  return lerChamados();
+}
+
 /** Chamados da loja, por data e depois por número. */
 export async function listarChamadosDaLoja(lojaId: string): Promise<Chamado[]> {
   return lerChamados()
