@@ -20,7 +20,7 @@ interface CartaoHorseProps {
 
 export function CartaoHorse({ lojaId, origem, resumo }: CartaoHorseProps) {
   return (
-    <CartaoFicha id="ficha-horse" icone="clipboard-check" tom="roxo" titulo="HORSE">
+    <CartaoFicha id="ficha-horse" icone="horse" tom="roxo" titulo="HORSE">
       <dl className="ficha-horse__linhas">
         <div>
           <dt>Situação</dt>

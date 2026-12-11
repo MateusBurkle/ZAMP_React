@@ -9,6 +9,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as servico from '../../servicos/hoje-amanha-servico.ts';
+import type { ItemHoje } from '../../utilitarios/hoje-amanha-regras.ts';
 import CartaoHojeAmanha from './CartaoHojeAmanha.tsx';
 
 vi.mock('../../servicos/hoje-amanha-servico.ts', async (importOriginal) => {
@@ -335,5 +336,113 @@ describe('CartaoHojeAmanha: cartão estreito (abas)', () => {
     await user.click(screen.getByRole('tab', { name: /^Amanhã/ }));
     await user.click(screen.getByRole('tab', { name: /^Hoje/ }));
     expect(within(painel()).getAllByRole('listitem')).toHaveLength(5);
+  });
+});
+
+describe('CartaoHojeAmanha: avisos de HORSE (5.3f)', () => {
+  const horse = (extra: Partial<ItemHoje> = {}): ItemHoje => ({
+    id: 'horse:loja-h1',
+    tipo: 'horse',
+    data: '2026-12-09',
+    lojaId: 'loja-h1',
+    lojaNome: 'Loja Vila das Palmeiras',
+    lojaCodigo: 'BK 0421',
+    detalheBase: 'Envio à e-Deploy',
+    selo: 'vence_em_breve',
+    concluido: false,
+    vencido: false,
+    ...extra,
+  });
+
+  async function abrirComHorse(extras: ItemHoje[] = [horse()]) {
+    const original = await vi
+      .importActual<typeof import('../../servicos/hoje-amanha-servico.ts')>(
+        '../../servicos/hoje-amanha-servico.ts',
+      )
+      .then((m) => m.carregarItensHojeAmanha(HOJE));
+    vi.mocked(servico.carregarItensHojeAmanha).mockResolvedValueOnce({
+      itens: [...original.itens, ...extras],
+    });
+    return abrir();
+  }
+
+  it('mostra a linha em Amanhã e o filtro HORSE entre Prazos e Em atraso, sem somar em Todos', async () => {
+    await abrirComHorse();
+    const nomes = within(screen.getByRole('group', { name: 'Filtrar por tipo' }))
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(nomes).toEqual([
+      'Todos9',
+      'Inaugurações1',
+      'Agendamentos6',
+      'Prazos1',
+      'HORSE1',
+      'Em atraso1',
+    ]);
+    const amanha = screen.getByRole('region', { name: 'Amanhã' });
+    expect(within(amanha).getByText('2 itens')).toBeInTheDocument();
+    expect(within(amanha).getByText('Loja Vila das Palmeiras')).toBeInTheDocument();
+    expect(within(amanha).getByText('BK 0421')).toBeInTheDocument();
+    expect(
+      within(amanha).getByText('Envio à e-Deploy · prazo amanhã, 09/12/2026'),
+    ).toBeInTheDocument();
+    expect(within(amanha).getByText('Vence em breve')).toBeInTheDocument();
+    expect(
+      within(amanha).getByRole('link', {
+        name: 'Abrir HORSE: Loja Vila das Palmeiras, prazo de envio',
+      }),
+    ).toHaveAttribute('href', '/lojas/loja-h1/horse');
+  });
+
+  it('entra também no filtro Prazos', async () => {
+    const user = await abrirComHorse();
+    await user.click(tile(/^Prazos/));
+    expect(
+      within(screen.getByRole('region', { name: 'Amanhã' })).getByText('Loja Vila das Palmeiras'),
+    ).toBeInTheDocument();
+  });
+
+  it('filtro HORSE: só os avisos, sem Em atraso; acionar de novo volta a Todos', async () => {
+    const user = await abrirComHorse();
+    await user.click(tile(/^HORSE/));
+    expect(tile(/^HORSE/)).toHaveAttribute('aria-pressed', 'true');
+    expect(tile(/^Todos/)).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('region', { name: 'Em atraso' })).not.toBeInTheDocument();
+    expect(tile(/^Em atraso/)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Hoje' })).getByText('Nada previsto para hoje.'),
+    ).toBeInTheDocument();
+    const amanha = screen.getByRole('region', { name: 'Amanhã' });
+    expect(within(amanha).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(amanha).getByText('Loja Vila das Palmeiras')).toBeInTheDocument();
+    await user.click(tile(/^HORSE/));
+    expect(tile(/^Todos/)).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('region', { name: 'Em atraso' })).toBeInTheDocument();
+  });
+
+  it('HORSE vencida entra em Em atraso com os dias de atraso e não conta no filtro HORSE', async () => {
+    await abrirComHorse([
+      horse({
+        id: 'horse:loja-h2',
+        lojaId: 'loja-h2',
+        data: '2026-12-05',
+        selo: 'vencido',
+        vencido: true,
+      }),
+    ]);
+    const atraso = screen.getByRole('region', { name: 'Em atraso' });
+    expect(within(atraso).getByText('2')).toBeInTheDocument();
+    expect(
+      within(atraso).getByText('Envio à e-Deploy · prazo original 05/12/2026'),
+    ).toBeInTheDocument();
+    expect(within(atraso).getByText('3 dias de atraso')).toBeInTheDocument();
+    expect(tile(/^HORSE\s*0$/)).toBeInTheDocument();
+  });
+
+  it('sem avisos: o filtro HORSE existe com 0 e mostra o vazio', async () => {
+    const user = await abrir();
+    expect(tile(/^HORSE\s*0$/)).toBeInTheDocument();
+    await user.click(tile(/^HORSE/));
+    expect(screen.getByText('Nada previsto para hoje e amanhã')).toBeInTheDocument();
   });
 });

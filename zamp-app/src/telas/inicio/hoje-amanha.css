@@ -277,7 +277,8 @@
 }
 
 @container hoje (min-width: 540px) {
-  .hoje-tiles--5 {
+  .hoje-tiles--5,
+  .hoje-tiles--6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .hoje-tiles--5 > .hoje-tile:last-child {
@@ -291,6 +292,15 @@
   }
   .hoje-tiles--4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .hoje-tiles--6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--espaco-2);
+  }
+  /* Seis filtros em uma linha: espaço interno menor para o rótulo "Agendamentos" não quebrar */
+  .hoje-tiles--6 > .hoje-tile {
+    gap: var(--espaco-2);
+    padding: 10px;
   }
 }
 

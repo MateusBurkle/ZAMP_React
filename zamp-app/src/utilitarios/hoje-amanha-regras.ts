@@ -14,12 +14,14 @@ import { ETAPAS_IMPLANTACAO, SITUACOES_IMPLANTACAO, type Loja } from '../tipos/l
 import { rotuloDia, somarDias } from './agenda-regras.ts';
 import { diasEntre, isoParaTexto, statusDoPrazo } from './checklist-regras.ts';
 import { ehDataIsoValida } from './data-iso.ts';
+import { codigoDaLoja } from './horse-regras.ts';
+import type { LinhaPainelHorse } from './horse-painel-regras.ts';
 import { prazoCalculadoDaLoja } from './prazo-regras.ts';
 
 /** Itens exibidos por dia (ou por grupo) antes do "Ver todos". */
 export const LIMITE_ITENS_POR_GRUPO = 5;
 
-export type TipoItemHoje = 'inauguracao' | 'agendamento' | 'prazo';
+export type TipoItemHoje = 'inauguracao' | 'agendamento' | 'prazo' | 'horse';
 
 export type SeloItemHoje =
   'inauguracao' | 'agendado' | 'concluido' | 'vencido' | 'vence_em_breve' | 'no_prazo';
@@ -51,6 +53,11 @@ export interface EntradaItens {
    * Ausente = só os prazos digitados.
    */
   regras?: Pick<EstadoRegras, 'globais' | 'porLoja' | 'cronogramas'>;
+  /**
+   * Linhas do Painel HORSE (5.3f), já com elegibilidade, situação e prazo de envio calculados pelas
+   * regras da HORSE. Ausente = sem avisos de HORSE.
+   */
+  horse?: readonly LinhaPainelHorse[];
 }
 
 function rotuloDe<T extends string>(lista: ReadonlyArray<readonly [T, string]>, valor?: string) {
@@ -161,6 +168,31 @@ export function montarItensHoje(entrada: EntradaItens, hoje: string): ItemHoje[]
       });
     }
   }
+
+  // HORSE: prazo de envio e-Deploy de HORSEs ainda não enviadas (Burger King e Subway). Starbucks
+  // (Netlogic), loja sem inauguração e HORSE enviada não têm aviso.
+  for (const l of entrada.horse ?? []) {
+    if (l.destino !== 'e-deploy' || l.situacao === 'enviada') continue;
+    if (!l.prazo || !ehDataIsoValida(l.prazo)) continue;
+    const vencido = l.estadoPrazo === 'vencido';
+    const codigo = codigoDaLoja({ marca: l.marca, numero: l.numero });
+    itens.push({
+      id: `horse:${l.id}`,
+      tipo: 'horse',
+      data: l.prazo,
+      lojaId: l.id,
+      lojaNome: l.nome,
+      ...(codigo ? { lojaCodigo: codigo } : {}),
+      detalheBase: 'Envio à e-Deploy',
+      selo: vencido
+        ? 'vencido'
+        : l.estadoPrazo === 'vence_em_breve'
+          ? 'vence_em_breve'
+          : 'no_prazo',
+      concluido: false,
+      vencido,
+    });
+  }
   return itens;
 }
 
@@ -184,7 +216,7 @@ export function rotuloSelo(item: ItemHoje, hoje: string): string {
 
 /** Linha de detalhe: prazos ganham o complemento "prazo ..." (ou "prazo original ..." em atraso). */
 export function detalheDoItem(item: ItemHoje, hoje: string, emAtraso = false): string {
-  if (item.tipo !== 'prazo') return item.detalheBase;
+  if (item.tipo !== 'prazo' && item.tipo !== 'horse') return item.detalheBase;
   const dataTexto = isoParaTexto(item.data);
   if (emAtraso) return `${item.detalheBase} · prazo original ${dataTexto}`;
   if (item.data === hoje) return `${item.detalheBase} · prazo hoje, ${dataTexto}`;
@@ -196,6 +228,7 @@ export function detalheDoItem(item: ItemHoje, hoje: string, emAtraso = false): s
 export function rotuloTipo(item: ItemHoje): string {
   if (item.tipo === 'inauguracao') return 'Inauguração';
   if (item.tipo === 'agendamento') return 'Agendamento';
+  if (item.tipo === 'horse') return item.vencido ? 'HORSE vencida' : 'HORSE';
   return item.vencido ? 'Prazo vencido' : 'Prazo';
 }
 
@@ -213,8 +246,15 @@ export interface LinkItem {
 export function linkDoItem(item: ItemHoje): LinkItem {
   const id = encodeURIComponent(item.lojaId);
   if (item.tipo === 'inauguracao') return { rotulo: 'Abrir ficha', para: `/lojas/${id}` };
+  if (item.tipo === 'horse') return { rotulo: 'Abrir HORSE', para: `/lojas/${id}/horse` };
   if (item.tipo === 'prazo') return { rotulo: 'Abrir checklist', para: `/lojas/${id}/checklist` };
   return { rotulo: 'Abrir agenda', para: `/agenda-fornecedores?data=${item.data}` };
+}
+
+/** Nome acessível do link: "Abrir HORSE: <loja>, prazo de envio" ou "<ação>: <loja>, <detalhe>". */
+export function nomeAcessivelDoLink(item: ItemHoje): string {
+  const { rotulo } = linkDoItem(item);
+  return `${rotulo}: ${item.lojaNome}, ${item.tipo === 'horse' ? 'prazo de envio' : item.detalheBase}`;
 }
 
 // ---------- Período ----------
@@ -338,10 +378,13 @@ export function diasDeAtraso(item: ItemHoje, hoje: string): number {
   return item.vencido ? Math.max(0, diasEntre(item.data, hoje)) : 0;
 }
 
-/** Prazos vencidos (pendentes ou solicitados), do mais atrasado ao menos; empate por loja. */
+/**
+ * Prazos vencidos (pendentes ou solicitados) e HORSEs não enviadas com prazo de envio vencido, do
+ * mais atrasado ao menos; empate por loja.
+ */
 export function itensEmAtraso(itens: readonly ItemHoje[]): ItemHoje[] {
   return itens
-    .filter((i) => i.tipo === 'prazo' && i.vencido && !i.concluido)
+    .filter((i) => (i.tipo === 'prazo' || i.tipo === 'horse') && i.vencido && !i.concluido)
     .sort((a, b) => a.data.localeCompare(b.data) || a.lojaNome.localeCompare(b.lojaNome, 'pt-BR'));
 }
 
@@ -351,7 +394,10 @@ export interface ResumoHoje {
   todos: number;
   inauguracoes: number;
   agendamentos: number;
+  /** Prazos de checklist e avisos de HORSE (a HORSE é um subconjunto de Prazos) */
   prazos: number;
+  /** Só os avisos de HORSE do período (subconjunto de Prazos; não soma em Todos) */
+  horse: number;
   atraso: number;
 }
 
@@ -370,7 +416,8 @@ export function resumirItens(
     todos: doPeriodo.length + atraso,
     inauguracoes: conta('inauguracao'),
     agendamentos: conta('agendamento'),
-    prazos: conta('prazo'),
+    prazos: conta('prazo') + conta('horse'),
+    horse: conta('horse'),
     atraso,
   };
 }
@@ -379,12 +426,18 @@ export function resumirItens(
 export function filtrarPorTipo(itens: readonly ItemHoje[], filtro: FiltroTipoHoje): ItemHoje[] {
   if (filtro === 'todos') return [...itens];
   if (filtro === 'atraso') return [];
+  if (filtro === 'prazo') return itens.filter((i) => i.tipo === 'prazo' || i.tipo === 'horse');
   return itens.filter((i) => i.tipo === filtro);
 }
 
 // ---------- Ordenação, grupos e limite ----------
 
-const ORDEM_TIPO: Record<TipoItemHoje, number> = { inauguracao: 1, agendamento: 2, prazo: 3 };
+const ORDEM_TIPO: Record<TipoItemHoje, number> = {
+  inauguracao: 1,
+  agendamento: 2,
+  prazo: 3,
+  horse: 3,
+};
 
 function posicaoNoDia(i: ItemHoje): number {
   return i.vencido && !i.concluido ? 0 : ORDEM_TIPO[i.tipo];

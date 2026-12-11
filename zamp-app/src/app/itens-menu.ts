@@ -30,6 +30,8 @@ export const menuItems: readonly ItemMenu[] = [
     icon: 'calendar-days',
     relatedPaths: ['/regras-prazo'],
   },
+  // HORSE: Painel em /horse. A HORSE de uma loja (/lojas/:id/horse) mantém Lojas ativo.
+  { path: '/horse', label: 'HORSE', icon: 'horse' },
   { path: '/relatorio', label: 'Relatório', icon: 'relatorio' },
 ];
 

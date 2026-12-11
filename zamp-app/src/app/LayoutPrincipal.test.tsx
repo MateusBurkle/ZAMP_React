@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Icone from '../componentes/Icone.tsx';
 import { routes } from './rotas.tsx';
 
 function renderLayout(path = '/') {
@@ -34,6 +35,15 @@ describe('LayoutPrincipal: marca e menu', () => {
     expect(within(brand).getByText('Caderno Técnico Operacional')).toBeInTheDocument();
   });
 
+  it('o item HORSE abre /horse com o ícone da cabeça de cavalo', async () => {
+    renderLayout();
+    const menu = await screen.findByRole('navigation', { name: 'Menu principal' });
+    const link = within(menu).getByRole('link', { name: 'HORSE' });
+    expect(link).toHaveAttribute('href', '/horse');
+    const { container } = render(<Icone name="horse" />);
+    expect(link.querySelector('svg')?.innerHTML).toBe(container.querySelector('svg')?.innerHTML);
+  });
+
   it('tem exatamente os itens do protótipo, na ordem', async () => {
     renderLayout();
 
@@ -50,6 +60,7 @@ describe('LayoutPrincipal: marca e menu', () => {
       'Implantações',
       'Lojas',
       'Agenda',
+      'HORSE',
       'Relatório',
     ]);
 

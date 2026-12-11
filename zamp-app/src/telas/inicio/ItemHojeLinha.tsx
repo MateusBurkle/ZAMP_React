@@ -9,6 +9,7 @@ import Icone, { type NomeIcone } from '../../componentes/Icone.tsx';
 import {
   detalheDoItem,
   linkDoItem,
+  nomeAcessivelDoLink,
   rotuloSelo,
   rotuloTipo,
   textoAtraso,
@@ -25,6 +26,7 @@ interface ItemHojeLinhaProps {
 
 function iconeDo(item: ItemHoje): { nome: NomeIcone; tom: string } {
   if (item.vencido && !item.concluido) return { nome: 'alert-circle', tom: 'perigo' };
+  if (item.tipo === 'horse') return { nome: 'horse', tom: 'aviso' };
   if (item.tipo === 'inauguracao') return { nome: 'store', tom: 'primaria' };
   if (item.tipo === 'agendamento') return { nome: 'calendar', tom: 'info' };
   return { nome: 'clock', tom: 'aviso' };
@@ -60,11 +62,7 @@ export function ItemHojeLinha({ item, hoje, emAtraso = false }: ItemHojeLinhaPro
           <i aria-hidden="true" />
           {rotuloSelo(item, hoje)}
         </span>
-        <Link
-          to={link.para}
-          className="hoje-link"
-          aria-label={`${link.rotulo}: ${item.lojaNome}, ${item.detalheBase}`}
-        >
+        <Link to={link.para} className="hoje-link" aria-label={nomeAcessivelDoLink(item)}>
           {link.rotulo}
           <Icone name="arrow-right" tamanho={16} />
         </Link>
