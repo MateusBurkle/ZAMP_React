@@ -1,0 +1,459 @@
+/*
+ * Estilos da HORSE da loja (/lojas/:id/horse). Reaproveita os da ficha da loja (ficha-loja.css e
+ * ficha-loja-dialogos.css); aqui só o que é próprio da tela. Referência: Figma aprovado em
+ * 11/12/2026 (5.3a). Só desktop (1440), nos temas claro e escuro, por tokens.
+ */
+
+/* ---------- Selos de situação e de estado ---------- */
+
+.hs-selo {
+  --selo: var(--cor-texto-secundario);
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--selo) 14%, transparent);
+  color: color-mix(in srgb, var(--selo) var(--ficha-teor-texto, 100%), #000);
+  font-size: 12px;
+  font-weight: var(--peso-texto-destaque);
+  white-space: nowrap;
+}
+
+[data-mode='dark'] .hs-selo {
+  color: var(--selo);
+}
+
+.hs-selo--aguardando,
+.hs-selo--pendente {
+  --selo: var(--warning);
+}
+
+.hs-selo--pronta,
+.hs-selo--conferido {
+  --selo: var(--success);
+}
+
+.hs-selo--enviada {
+  --selo: var(--ficha-info);
+}
+
+.hs-selo--neutro {
+  --selo: var(--cor-texto-secundario);
+}
+
+/* ---------- Botões ---------- */
+
+.hs-botao-neutro {
+  border-color: var(--cor-borda);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+}
+
+[data-mode='dark'] .hs-botao-neutro {
+  background: transparent;
+}
+
+.hs-botao-neutro:hover:not(:disabled) {
+  box-shadow: 0 0 0 1px var(--cor-borda);
+}
+
+.hs-botao-pequeno {
+  min-height: 36px;
+  padding: 0 var(--espaco-4);
+  font-size: 13px;
+}
+
+/* ---------- Textos ---------- */
+
+.hs-texto {
+  margin: 0;
+}
+
+.hs-texto--suave {
+  color: var(--cor-texto-secundario);
+}
+
+.hs-texto--pequeno {
+  font-size: 12px;
+}
+
+/* ---------- Resumo ---------- */
+
+.hs-resumo {
+  gap: var(--espaco-3);
+  padding-block: var(--espaco-4);
+}
+
+.hs-resumo__grade {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr 1.4fr 0.95fr 160px;
+  gap: var(--espaco-4);
+  margin: 0;
+}
+
+.hs-resumo__dado {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hs-resumo__dado dt {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.hs-resumo__dado dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--peso-titulo);
+  overflow-wrap: anywhere;
+}
+
+.hs-resumo__dado dd.hs-resumo__apoio {
+  font-size: 12px;
+  font-weight: var(--peso-texto);
+  color: var(--cor-texto-secundario);
+}
+
+.hs-resumo__dado--situacao dd {
+  margin-top: 2px;
+}
+
+.hs-resumo__rodape {
+  margin: 0;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-linha);
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+}
+
+/* ---------- O que falta ---------- */
+
+.hs-falta--completo {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--cor-cartao));
+}
+
+.hs-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hs-atalho {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-primaria);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+  cursor: pointer;
+}
+
+.hs-atalho:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Padrões aplicados ---------- */
+
+.hs-padroes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-4);
+  margin: 0;
+}
+
+.hs-starbucks {
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-linha);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.hs-padroes__dado {
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hs-padroes__dado dt {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.hs-padroes__dado dd {
+  margin: 0;
+  font-weight: var(--peso-titulo);
+}
+
+/* ---------- Blocos ---------- */
+
+.hs-blocos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-4);
+  align-items: start;
+}
+
+.hs-bloco {
+  gap: var(--espaco-3);
+}
+
+.hs-linhas {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hs-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 14px 0;
+  border-top: 1px solid var(--cor-linha);
+}
+
+.hs-linha:first-child {
+  border-top: 0;
+  padding-top: var(--espaco-1);
+}
+
+.hs-linha:last-child {
+  padding-bottom: var(--espaco-1);
+}
+
+.hs-linha__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hs-linha__rotulo {
+  font-weight: var(--peso-texto-destaque);
+  overflow-wrap: anywhere;
+}
+
+.hs-linha__apoio {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.hs-linha__link {
+  margin-right: var(--espaco-4);
+  font-size: 13px;
+  font-weight: var(--peso-texto);
+}
+
+.hs-separacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  font-size: 13px;
+}
+
+.hs-separacao .ficha-link {
+  font-weight: var(--peso-texto);
+}
+
+.hs-opcionais {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-linha);
+}
+
+.hs-opcionais__dado {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hs-opcionais__dado dt {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.hs-opcionais__dado dd {
+  margin: 0;
+  font-weight: var(--peso-texto-destaque);
+  overflow-wrap: anywhere;
+}
+
+.hs-regras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-1);
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+}
+
+.hs-regras p {
+  margin: 0;
+}
+
+/* Avisos informativos (azul) */
+.hs-aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-3);
+  border-radius: var(--raio-medio);
+  background: color-mix(in srgb, var(--ficha-info) 14%, transparent);
+  color: var(--cor-texto);
+  font-size: 13px;
+}
+
+.hs-aviso .icone {
+  flex: none;
+  color: var(--ficha-info);
+}
+
+/* ---------- Caixa de conferência ---------- */
+
+.hs-caixa {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--ficha-borda-campo);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hs-caixa:checked {
+  border-color: var(--cor-primaria);
+}
+
+.hs-caixa:checked::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border-bottom: 2px solid var(--cor-primaria);
+  border-left: 2px solid var(--cor-primaria);
+  transform: rotate(-45deg);
+}
+
+.hs-caixa:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Diálogos (portal fora de .hs-tela) ---------- */
+
+.hs-dialogo .ficha-controle {
+  border-color: var(--cor-campo);
+}
+
+.hs-dialogo .ficha-controle[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.hs-dialogo .ficha-dialogo__subtitulo {
+  font-size: 14px;
+}
+
+.hs-dialogo--estreito {
+  max-width: 560px;
+}
+
+.hs-campo-data {
+  max-width: 230px;
+}
+
+.hs-busca {
+  position: relative;
+  display: block;
+}
+
+.hs-busca__icone {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  display: grid;
+  margin-top: -9px;
+  color: var(--cor-texto-secundario);
+  pointer-events: none;
+}
+
+.hs-busca__campo {
+  padding-left: 40px;
+}
+
+.hs-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.hs-resultado {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-suave);
+  cursor: pointer;
+}
+
+.hs-resultado--ativo {
+  border-color: var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 12%, transparent);
+}
+
+.hs-resultado:focus-within {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.hs-radio {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--cor-primaria);
+}
+
+.hs-resultado__texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hs-resultado__nome {
+  font-weight: var(--peso-texto-destaque);
+}
+
+.hs-resultado__apoio {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}

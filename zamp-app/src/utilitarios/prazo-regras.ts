@@ -18,6 +18,12 @@ export const CHAVE_EDEPLOY = 'e-deploy';
 export const CHAVE_VALIDADE = 'validade-cronograma';
 export const PREFIXO_FORNECEDOR = 'fornecedor:';
 
+/**
+ * Prazo padrão de envio da HORSE (e-Deploy): 9 dias úteis antes da inauguração (D-9), decidido em
+ * 11/12/2026. Vale quando a regra e-Deploy das Regras de prazo não está definida.
+ */
+export const PRAZO_PADRAO_HORSE_DIAS = 9;
+
 export const MENSAGEM_DIAS_VAZIO = 'Informe o número de dias.';
 export const mensagemDiasInvalido = (minimo: number) =>
   `Informe um número inteiro, a partir de ${minimo}.`;

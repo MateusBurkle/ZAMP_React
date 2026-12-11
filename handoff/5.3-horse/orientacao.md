@@ -29,6 +29,8 @@ Nenhuma IA altera a pasta da outra (`.claude/`, `.codex/`, `AGENTS.md`).
 
 Ordem: 5.3a, 5.3b, 5.3c, 5.3d, 5.3e, 5.3f.
 
+**Decisão do usuário (11/12/2026), para economizar tokens:** os passos 7 a 9 (passada do `visual-validator`, correções e validação manual) são feitos **uma única vez, no fim de todas as subfases (depois da 5.3f)**, e não por subfase. Durante o desenvolvimento, o frontend segue rodando só as verificações próprias (tsc, eslint, prettier, suíte, build e captura em 1440). A modelagem e a aprovação continuam por subfase, antes do código de cada uma.
+
 ## 3. Decisões aprovadas (11/12/2026)
 
 1. HORSE vale para Burger King e Subway (e-Deploy). Starbucks entra no painel sem prazo e-Deploy (HORSE própria, enviada à Netlogic). Conflito conhecido: `PROC-ZT-HORSE-BK` manda ignorar o bloco BK Office e o treinamento diz que Subway usa StorePulse3S; o usuário decidiu seguir o documento HORSE recebido.
@@ -142,7 +144,7 @@ Saída: handoff/5.3f-inicio-horse/
 
 | Subfase | Modelagem | Aprovada | Código | Validador | Validada |
 | ------- | --------- | -------- | ------ | --------- | -------- |
-| 5.3a | pendente | não | não | não | não |
+| 5.3a | feita (Codex) | sim, 11/12/2026 | em andamento | no fim da 5.3 | no fim da 5.3 |
 | 5.3b | pendente | não | não | não | não |
 | 5.3c | pendente | não | não | não | não |
 | 5.3d | pendente | não | não | não | não |

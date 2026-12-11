@@ -45,6 +45,14 @@ export interface Loja {
   endereco?: string;
   /** CEP com hífen (00000-000). Opcional. */
   cep?: string;
+  /** Campos opcionais da HORSE (5.3a): nunca barram a HORSE. */
+  razao_social?: string;
+  nome_fantasia?: string;
+  /** CNPJ com máscara (00.000.000/0000-00); só aceita 14 dígitos quando preenchido. */
+  cnpj?: string;
+  inscricao_estadual?: string;
+  /** Divisão da loja (base da regra de formação do acesso ao BK Office). */
+  divisao?: string;
 }
 
 export interface PendenciaImplantacao {

@@ -29,6 +29,7 @@ import { gravarJson, lerJson } from './armazenamento-local.ts';
 import { excluirChamadosDaLoja } from './chamados-servico.ts';
 import { excluirChecklistDaLoja } from './checklist-servico.ts';
 import { excluirEntregaDaLoja } from './entrega-servico.ts';
+import { excluirHorseDaLoja } from './horse-servico.ts';
 import { excluirRegrasDaLoja } from './regras-prazo-servico.ts';
 import lojasData from '../dados/lojas.json';
 import pendenciasData from '../dados/implantacao_pendencias.json';
@@ -81,7 +82,23 @@ export const LIMITES_LOJA = {
   montadora: 80,
   numero: 20,
   endereco: 120,
+  razao_social: 120,
+  nome_fantasia: 120,
+  inscricao_estadual: 20,
+  divisao: 20,
 } as const;
+
+/** Campos opcionais da HORSE, editados no diálogo "Editar campos opcionais" (5.3a). */
+export const CAMPOS_OPCIONAIS_HORSE = [
+  'razao_social',
+  'nome_fantasia',
+  'cnpj',
+  'inscricao_estadual',
+  'divisao',
+] as const;
+
+export type CampoOpcionalHorse = (typeof CAMPOS_OPCIONAIS_HORSE)[number];
+export type OpcionaisHorse = Partial<Record<CampoOpcionalHorse, string>>;
 
 export const LIMITES_PENDENCIA = {
   titulo: 120,
@@ -171,6 +188,10 @@ const CAMPOS_TEXTO_OPCIONAIS = [
   'numero',
   'tipo_projeto',
   'endereco',
+  'razao_social',
+  'nome_fantasia',
+  'inscricao_estadual',
+  'divisao',
 ] as const;
 
 function aparar(v: unknown): string {
@@ -192,10 +213,20 @@ function normalizarLoja(dados: DadosLoja): DadosLoja {
   // CEP só com números vira 00000-000; se não tiver 8 dígitos, segue como digitado (a validação recusa).
   const cep = aparar(dados.cep);
   if (cep) normal.cep = formatarCep(cep) ?? cep;
+  // CNPJ com 14 números ganha a máscara; fora disso segue como digitado (a validação recusa).
+  const cnpj = aparar(dados.cnpj);
+  if (cnpj) normal.cnpj = formatarCnpj(cnpj) ?? cnpj;
   if (dados.escalada !== undefined && dados.escalada !== null) {
     normal.escalada = dados.escalada;
   }
   return normal as unknown as DadosLoja;
+}
+
+/** Formata 14 números como 00.000.000/0000-00 (aceita pontuação); outro tamanho devolve null. */
+export function formatarCnpj(texto: string): string | null {
+  const n = texto.replace(/\D/g, '');
+  if (n.length !== 14) return null;
+  return `${n.slice(0, 2)}.${n.slice(2, 5)}.${n.slice(5, 8)}/${n.slice(8, 12)}-${n.slice(12)}`;
 }
 
 function ehValorDe(lista: ReadonlyArray<Rotulo<string>>, valor: string): boolean {
@@ -235,6 +266,10 @@ export function validarLoja(dados: DadosLoja): ErrosValidacaoLoja {
     'montadora',
     'numero',
     'endereco',
+    'razao_social',
+    'nome_fantasia',
+    'inscricao_estadual',
+    'divisao',
   ] as const) {
     const valor = d[campo];
     const limite = LIMITES_LOJA[campo];
@@ -243,6 +278,9 @@ export function validarLoja(dados: DadosLoja): ErrosValidacaoLoja {
 
   if (d.cep !== undefined && !/^\d{5}-\d{3}$/.test(d.cep)) {
     erros.cep = 'Use um CEP com 8 números (00000-000).';
+  }
+  if (d.cnpj !== undefined && formatarCnpj(d.cnpj) === null) {
+    erros.cnpj = 'Use um CNPJ com 14 números.';
   }
   if (d.etapa !== undefined && !ehValorDe(ETAPAS_IMPLANTACAO, d.etapa)) {
     erros.etapa = 'Etapa inválida.';
@@ -361,7 +399,36 @@ export async function atualizarLoja(id: string, dados: DadosLoja): Promise<Loja>
   return { ...loja };
 }
 
-/** Exclui a loja, as pendências, o checklist, os chamados e a entrega dela. Id inexistente não faz nada. */
+/**
+ * Grava só os campos opcionais da HORSE (5.3a), mantendo os demais dados da loja. Campo vazio é
+ * removido. Rejeita se a loja não existir ou com ErroValidacaoLoja (limites e CNPJ de 14 números).
+ */
+export async function atualizarCamposOpcionais(
+  id: string,
+  opcionais: OpcionaisHorse,
+): Promise<Loja> {
+  const lojas = lerLojas();
+  const indice = lojas.findIndex((l) => l.id === id);
+  const atual = lojas[indice];
+  if (!atual) throw new Error('Loja não encontrada.');
+  const { id: _id, ...dados } = atual;
+  void _id;
+  const novo: Record<string, unknown> = Object.fromEntries(
+    Object.entries(dados).filter(
+      ([chave]) => !(CAMPOS_OPCIONAIS_HORSE as readonly string[]).includes(chave),
+    ),
+  );
+  for (const campo of CAMPOS_OPCIONAIS_HORSE) {
+    const valor = opcionais[campo]?.trim();
+    if (valor) novo[campo] = valor;
+  }
+  const loja: Loja = { id, ...validarOuFalhar(novo as unknown as DadosLoja) };
+  lojas[indice] = loja;
+  gravar(CHAVE_LOJAS, lojas);
+  return { ...loja };
+}
+
+/** Exclui a loja, as pendências, o checklist, os chamados e a entrega e a HORSE dela. Id inexistente não faz nada. */
 export async function excluirLoja(id: string): Promise<void> {
   const lojas = lerLojas();
   if (!lojas.some((l) => l.id === id)) return;
@@ -374,6 +441,7 @@ export async function excluirLoja(id: string): Promise<void> {
   excluirChecklistDaLoja(id);
   excluirEntregaDaLoja(id);
   excluirRegrasDaLoja(id);
+  excluirHorseDaLoja(id);
   gravar(
     CHAVE_LOJAS,
     lojas.filter((l) => l.id !== id),

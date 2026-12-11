@@ -12,6 +12,7 @@ import Entrar from '../telas/entrar/Entrar.tsx';
 import FichaLoja from '../telas/ficha-loja/FichaLoja.tsx';
 import DetalheGravacao from '../telas/gravacoes/DetalheGravacao.tsx';
 import Gravacoes from '../telas/gravacoes/Gravacoes.tsx';
+import HorseLoja from '../telas/horse-loja/HorseLoja.tsx';
 import Implantacoes from '../telas/implantacoes/Implantacoes.tsx';
 import ImportarPlanilha from '../telas/importar-planilha/ImportarPlanilha.tsx';
 import Inicio from '../telas/inicio/Inicio.tsx';
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
       { path: 'lojas/:id', element: <FichaLoja /> },
       { path: 'lojas/:id/checklist', element: <Checklist /> },
       { path: 'lojas/:id/entrega', element: <EntregaLoja /> },
+      { path: 'lojas/:id/horse', element: <HorseLoja /> },
       { path: 'relatorio', element: <Relatorio /> },
       { path: 'regras-prazo', element: <RegrasPrazo /> },
       { path: 'sistemas', element: <Sistemas /> },
