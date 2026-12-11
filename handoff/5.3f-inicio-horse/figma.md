@@ -1,6 +1,6 @@
 # 5.3f · Início (HORSE)
 
-Modelagem para aprovação em desktop de 1440 px, nos temas claro e escuro. [Página 5.3f no Figma](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=371-2)
+Revisão final aprovada e exportada em desktop de 1440 px, nos temas claro e escuro. Use as cópias da seção **Revisão do ícone e do menu lateral HORSE** e os PNGs finais para implementação. [Página 5.3f no Figma](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=371-2)
 
 | Entrega | Claro | Escuro |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Modelagem para aprovação em desktop de 1440 px, nos temas claro e escuro. [Pá
 
 ## Filtro HORSE
 
-- O filtro usa um ícone de envio de 18 px em caixa de 36 px e a contagem dos avisos HORSE dentro de Hoje e Amanhã. A linha de aviso mantém o relógio de prazo. A contagem representa um subconjunto de **Prazos**. Ela não soma um item extra em **Todos**.
+- Na versão inicial, o filtro usava um ícone de envio de 18 px e a linha usava o relógio de prazo. A revisão final aplica o ícone HORSE aos dois. A contagem mostra os avisos HORSE dentro de Hoje e Amanhã. A contagem representa um subconjunto de **Prazos**. Ela não soma um item extra em **Todos**.
 - Quando **HORSE** está selecionado, o cartão mostra só esses avisos. A seção **Em atraso** sai da área de resultados e os filtros permanecem disponíveis. No exemplo, **Hoje** mostra “Nada previsto para hoje” e **Amanhã** mostra só a HORSE da Loja Vila das Palmeiras.
 - A seleção segue o contorno interno de 2 px e `aria-pressed` dos filtros atuais. O exemplo mostra foco por teclado com contorno externo de 2 px e afastamento de 2 px. Acionar o filtro selecionado volta para **Todos**, como os demais.
 
@@ -27,10 +27,6 @@ Modelagem para aprovação em desktop de 1440 px, nos temas claro e escuro. [Pá
 - **Claro** e **Escuro** reutilizam a linha de prazo da 5.5 nos respectivos modos da coleção **ZAMP cores**, com a mesma hierarquia, relógio e selo âmbar.
 - A base integral em [claro](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=318-143) e [escuro](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=332-2) vem do Início 5.12 aprovado. Os demais blocos e o Acesso rápido estão preservados. Os frames seguem o enquadramento de conteúdo da 5.12. Menu lateral e barra superior ficam fora do recorte, sem mudança de navegação.
 - Referências: `handoff/5.3-horse/orientacao.md`, plano 5.3f, identidade Faiston, `Inicio.tsx`, `CartaoHojeAmanha.tsx`, `ItemHojeLinha.tsx`, `hoje-amanha-regras.ts`, [Hoje e amanhã 5.5](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=93-2) e [Regras de prazo HORSE 5.3d](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=360-2).
-
-## Pendência
-
-- Aprovação da modelagem antes de exportar os PNGs para `handoff/5.3f-inicio-horse/png/`.
 
 ## Revisão do ícone e do menu lateral HORSE
 
@@ -50,4 +46,18 @@ A revisão está em [Ícone e navegação no Figma](https://www.figma.com/design
 - A ordem proposta é **Início, Biblioteca, Demandas, Mapa, Implantações, Lojas, Agenda, HORSE, Relatório**. **HORSE** abre `/horse` e fica ativo nessa rota. Em `/lojas/:id/horse`, **Lojas** fica ativo e **HORSE** aparece disponível no menu.
 - O item ativo usa o gradiente existente e ícone branco. Hover usa fundo suave e texto de maior contraste. Foco usa contorno de 2 px com afastamento de 2 px na cor de foco do tema.
 - A cabeça de cavalo identifica a linha e o filtro HORSE no cartão **Hoje e amanhã**, e o cartão HORSE da Ficha. O KPI **Prazos** mantém o relógio e as outras ações conservam seus ícones funcionais.
-- Os quadros desta revisão são cópias para aprovação. Os quadros anteriores, listados acima, permanecem como registro da versão anterior. A exportação da revisão aguarda aprovação.
+- As cópias desta revisão foram aprovadas e prevalecem sobre os quadros anteriores. Os originais permanecem como registro da versão anterior.
+
+## PNGs finais aprovados
+
+Os 15 PNGs foram exportados em escala 1×. [Prancha do ícone HORSE](png/icone-horse.png) (1440 × 320 px).
+
+| Referência | Dimensões | Claro | Escuro |
+| --- | --- | --- | --- |
+| Painel HORSE | 1440 × 900 px | [PNG claro](png/painel-horse-claro.png) | [PNG escuro](png/painel-horse-escuro.png) |
+| HORSE da loja | 1440 × 1982 px | [PNG claro](png/horse-da-loja-claro.png) | [PNG escuro](png/horse-da-loja-escuro.png) |
+| Ficha da loja | 1440 × 2139 px | [PNG claro](png/ficha-da-loja-claro.png) | [PNG escuro](png/ficha-da-loja-escuro.png) |
+| Estados do menu | 1440 × 250 px | [PNG claro](png/menu-estados-claro.png) | [PNG escuro](png/menu-estados-escuro.png) |
+| Início completo | 1440 × 2705 px | [PNG claro](png/inicio-completo-claro.png) | [PNG escuro](png/inicio-completo-escuro.png) |
+| Hoje e amanhã | 1440 × 991 px | [PNG claro](png/hoje-e-amanha-claro.png) | [PNG escuro](png/hoje-e-amanha-escuro.png) |
+| Filtro HORSE selecionado | 1440 × 464 px | [PNG claro](png/filtro-horse-selecionado-claro.png) | [PNG escuro](png/filtro-horse-selecionado-escuro.png) |
