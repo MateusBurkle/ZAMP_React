@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DadosRelatorio } from '../tipos/relatorio.ts';
 import type { Loja } from '../tipos/loja.ts';
 import type { Alerta } from './alertas-regras.ts';
+import type { LinhaPainelHorse } from './horse-painel-regras.ts';
 import {
   estaNoPeriodo,
   montarEstadoMarca,
@@ -100,6 +101,7 @@ function dados(): DadosRelatorio {
         situacao: 'concluido',
       },
     ],
+    horse: [],
     entregas: {
       '1': {
         evidencias: [
@@ -216,5 +218,76 @@ describe('apoio', () => {
     const t = montarEstadoMarca(ufs.map((uf, i) => loja(String(i), { uf })));
     expect(t.linhas.at(-1)?.uf).toBe('Demais (3 UF)');
     expect(t.total).toBe(10);
+  });
+});
+
+describe('HORSE por situação (5.3e)', () => {
+  const linhaHorse = (
+    id: string,
+    situacao: LinhaPainelHorse['situacao'],
+    marca: LinhaPainelHorse['marca'] = 'Burger King',
+  ): LinhaPainelHorse => ({
+    id,
+    marca,
+    numero: id,
+    nome: `Loja ${id}`,
+    uf: 'SP',
+    situacao,
+    destino: marca === 'Starbucks' ? 'netlogic' : 'e-deploy',
+    faltam: 0,
+    prazo: null,
+    estadoPrazo: 'sem_prazo',
+    atrasada: false,
+  });
+  const comHorse = (): DadosRelatorio => ({
+    ...dados(),
+    lojas: [
+      loja('1', { marca: 'Burger King', situacao: 'implantacao' }),
+      loja('2', { marca: 'Subway', situacao: 'implantacao' }),
+      loja('3', { marca: 'Starbucks', situacao: 'implantacao' }),
+      loja('4', { marca: 'Popeyes', situacao: 'implantacao' }),
+      loja('5', { marca: 'Burger King', situacao: 'ativa' }),
+    ],
+    horse: [
+      linhaHorse('1', 'aguardando'),
+      linhaHorse('2', 'enviada', 'Subway'),
+      linhaHorse('3', 'aguardando', 'Starbucks'),
+    ],
+  });
+
+  it('geral: conta as linhas do painel por situação, sem depender do período', () => {
+    const d = comHorse();
+    d.horse.push(linhaHorse('6', 'pronta'));
+    const esperado = { aguardando: 2, pronta: 1, enviada: 1 };
+    expect(montarRelatorio(d, filtro).resumo.horse).toEqual({ contagens: esperado });
+    // período sem nenhum item com data: a HORSE continua a de hoje
+    const outroPeriodo = { de: '2020-01-01', ate: '2020-01-31', escopo: 'geral' as const };
+    expect(montarRelatorio(d, outroPeriodo).resumo.horse.contagens).toEqual(esperado);
+  });
+
+  it('por loja: 1 na situação da loja e 0 nas outras', () => {
+    const d = comHorse();
+    const r = (lojaId: string) =>
+      montarRelatorio(d, { ...filtro, escopo: 'loja', lojaId }).resumo.horse;
+    expect(r('1').contagens).toEqual({ aguardando: 1, pronta: 0, enviada: 0 });
+    expect(r('2').contagens).toEqual({ aguardando: 0, pronta: 0, enviada: 1 });
+  });
+
+  it('Starbucks fica em Aguardando dados', () => {
+    const d = comHorse();
+    expect(
+      montarRelatorio(d, { ...filtro, escopo: 'loja', lojaId: '3' }).resumo.horse.contagens,
+    ).toEqual({ aguardando: 1, pronta: 0, enviada: 0 });
+  });
+
+  it('por loja: marca fora do painel mostra "Sem HORSE para esta marca"', () => {
+    const h = montarRelatorio(comHorse(), { ...filtro, escopo: 'loja', lojaId: '4' }).resumo.horse;
+    expect(h).toEqual({ contagens: null, semHorse: 'Sem HORSE para esta marca' });
+  });
+
+  it('por loja: marca elegível mas fora do painel não mostra zeros enganosos', () => {
+    const h = montarRelatorio(comHorse(), { ...filtro, escopo: 'loja', lojaId: '5' }).resumo.horse;
+    expect(h.contagens).toBeNull();
+    expect(h.semHorse).toBe('Sem HORSE em andamento para esta loja');
   });
 });

@@ -85,7 +85,39 @@ export function BlocoResumo({ r }: { r: Relatorio }) {
           </li>
         ))}
       </ul>
+      <HorsePorSituacao horse={r.resumo.horse} />
     </Bloco>
+  );
+}
+
+/** HORSE por situação (5.3e): informativo, situação atual; rótulo e valor legíveis sem a cor. */
+function HorsePorSituacao({ horse }: { horse: Relatorio['resumo']['horse'] }) {
+  const c = horse.contagens;
+  const itens = c
+    ? [
+        { rotulo: 'Aguardando dados', valor: c.aguardando, tom: 'aguardando' },
+        { rotulo: 'Pronta para envio', valor: c.pronta, tom: 'pronta' },
+        { rotulo: 'Enviada', valor: c.enviada, tom: 'enviada' },
+      ]
+    : [];
+  return (
+    <section className="rel-horse" aria-labelledby="rel-horse-titulo" data-bloco="horse">
+      <h5 id="rel-horse-titulo" className="rel-horse__titulo">
+        HORSE por situação
+      </h5>
+      {c ? (
+        <ul className="rel-horse__metricas">
+          {itens.map((i) => (
+            <li key={i.rotulo} className="rel-horse__metrica">
+              <span className="rel-horse__rotulo">{i.rotulo}</span>
+              <strong className={`rel-horse__valor rel-horse__valor--${i.tom}`}>{i.valor}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rel-horse__vazio">{horse.semHorse}</p>
+      )}
+    </section>
   );
 }
 

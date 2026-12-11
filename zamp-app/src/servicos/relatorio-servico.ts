@@ -18,6 +18,7 @@ import { listarAgendamentos } from './agenda-servico.ts';
 import { listarChamadosDaLoja } from './chamados-servico.ts';
 import { obterChecklistDaLoja } from './checklist-servico.ts';
 import { obterEntregaDaLoja } from './entrega-servico.ts';
+import { carregarPainelHorse } from './horse-painel-servico.ts';
 import { listarLojas, listarPendencias } from './lojas-servico.ts';
 import { obterEstadoRegras } from './regras-prazo-servico.ts';
 
@@ -25,11 +26,12 @@ import { obterEstadoRegras } from './regras-prazo-servico.ts';
 export async function carregarDadosRelatorio(
   hoje: string = hojeISOLocal(),
 ): Promise<DadosRelatorio> {
-  const [lojas, pendencias, agendamentos, regras] = await Promise.all([
+  const [lojas, pendencias, agendamentos, regras, horse] = await Promise.all([
     listarLojas(),
     listarPendencias(),
     listarAgendamentos(),
     obterEstadoRegras(),
+    carregarPainelHorse(hoje),
   ]);
   const porLoja = await Promise.all(
     lojas.map(
@@ -56,6 +58,7 @@ export async function carregarDadosRelatorio(
     agendamentos,
     checklists,
     entregas,
+    horse,
     alertas: montarAlertas({ lojas, pendencias, checklists, agendamentos, chamados, regras }, hoje),
   };
 }

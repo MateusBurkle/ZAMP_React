@@ -29,7 +29,9 @@ describe('Relatório', () => {
     expect(screen.getByRole('textbox', { name: 'De' })).toHaveValue('10/11/2026');
     expect(screen.getByRole('textbox', { name: 'Até' })).toHaveValue('10/12/2026');
     expect(screen.getByText('Padrão: últimos 30 dias')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent('A situação das lojas é a de hoje');
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'A situação das lojas e da HORSE é a de hoje',
+    );
     const folha = screen.getByLabelText('Folha do relatório');
     expect(within(folha).getByText(RODAPE_FAISTON)).toBeInTheDocument();
     expect(within(folha).getByText('Gerado em').nextSibling).toHaveTextContent('10/12/2026');
@@ -125,5 +127,25 @@ describe('Relatório', () => {
     expect(screen.queryByRole('heading', { name: /Situação por estado e marca/ })).toBeNull();
     expect(screen.getByRole('heading', { name: /Pendências e alertas/ })).toHaveTextContent('2');
     expect(screen.getByRole('button', { name: /Imprimir/ })).toBeEnabled();
+  });
+
+  it('mostra o bloco HORSE por situação no resumo, depois das marcas e antes de Desenvolvimento', async () => {
+    await abrir();
+    const folha = screen.getByLabelText('Folha do relatório');
+    const bloco = within(folha).getByRole('region', { name: 'HORSE por situação' });
+    const rotulos = within(bloco)
+      .getAllByRole('listitem')
+      .map((li) => li.firstElementChild?.textContent);
+    expect(rotulos).toEqual(['Aguardando dados', 'Pronta para envio', 'Enviada']);
+    expect(within(bloco).queryAllByRole('link')).toHaveLength(0);
+    expect(within(bloco).queryAllByRole('button')).toHaveLength(0);
+    const resumo = within(folha).getByRole('heading', { name: /Resumo executivo/ }).parentElement;
+    expect(resumo).toContainElement(bloco);
+    const marcas = within(folha).getByText('Lojas por marca');
+    const dev = within(folha).getByRole('heading', { name: 'Desenvolvimento' });
+    expect(marcas.compareDocumentPosition(bloco) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(bloco.compareDocumentPosition(dev) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // dentro da folha de impressão (a folha inteira é o que vai para o papel)
+    expect(folha).toContainElement(bloco);
   });
 });

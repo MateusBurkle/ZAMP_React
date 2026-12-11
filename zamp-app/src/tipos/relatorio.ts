@@ -12,6 +12,7 @@ import type { EntregaDaLoja, PapelValidacao } from './entrega.ts';
 import type { ItemChecklist } from './ficha-loja.ts';
 import type { Loja } from './loja.ts';
 import type { Alerta } from '../utilitarios/alertas-regras.ts';
+import type { LinhaPainelHorse } from '../utilitarios/horse-painel-regras.ts';
 
 export type EscopoRelatorio = 'geral' | 'loja';
 
@@ -35,6 +36,8 @@ export interface DadosRelatorio {
   chamados: Chamado[];
   agendamentos: Agendamento[];
   entregas: Record<string, EntregaDaLoja>;
+  /** Linhas do Painel HORSE (mesma regra e mesma situação do painel; situação atual) */
+  horse: LinhaPainelHorse[];
 }
 
 export type TomCartao = 'normal' | 'vencido' | 'breve';
@@ -117,6 +120,16 @@ export interface LinhaInauguracao {
   diasAtraso?: number;
 }
 
+/**
+ * HORSE por situação (5.3e): situação ATUAL, sem filtro de período. `contagens` é null quando a
+ * loja do escopo "Por loja" não está no Painel HORSE; `semHorse` traz o motivo.
+ */
+export interface ResumoHorse {
+  contagens: { aguardando: number; pronta: number; enviada: number } | null;
+  /** Texto exibido no lugar das contagens (só quando `contagens` é null) */
+  semHorse?: string;
+}
+
 export interface Relatorio {
   geradoEm: string;
   de: string;
@@ -134,6 +147,7 @@ export interface Relatorio {
     estadosComVencidos: number;
     tituloMarcas: string;
     marcas: BarraMarca[];
+    horse: ResumoHorse;
   };
   /** Ausente no escopo "Por loja" */
   estadoMarca: SituacaoPorEstadoMarca | null;

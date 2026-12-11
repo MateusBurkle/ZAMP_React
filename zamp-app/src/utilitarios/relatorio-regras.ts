@@ -3,7 +3,7 @@
  * Sem acesso a armazenamento nem a React. "Hoje" e as datas chegam por parâmetro.
  *
  * Duas regras de produto (decisão de 10/12/2026):
- * - A situação das lojas (totais, marcas, estados, entrega, em implantação) é a de HOJE; o
+ * - A situação das lojas (totais, marcas, estados, entrega, em implantação, HORSE) é a de HOJE; o
  *   filtro De/Até vale só para itens que têm data (prazos de pendências e alertas, itens do
  *   checklist, chamados, agenda, inaugurações, evidências e validações).
  * - Itens sem data (pendência crítica sem prazo) ficam de fora do período, porque não há data
@@ -25,6 +25,7 @@ import type {
   LinhaValidacao,
   LinhaVisita,
   Relatorio,
+  ResumoHorse,
   SituacaoPorEstadoMarca,
 } from '../tipos/relatorio.ts';
 import { somarDias, textoQuantidade } from './agenda-regras.ts';
@@ -37,6 +38,7 @@ import {
 } from './checklist-regras.ts';
 import { ehDataIsoValida } from './data-iso.ts';
 import { calcularSituacao, ROTULO_SITUACAO_ENTREGA } from './entrega-regras.ts';
+import { contarPainelHorse, marcaDoPainel } from './horse-painel-regras.ts';
 
 /** Quantidade de linhas de "Pendências e alertas" mostradas na tela antes de "Ver todas". */
 export const LINHAS_PENDENCIAS_NA_TELA = 10;
@@ -47,7 +49,7 @@ export const MAXIMO_ESTADOS_NA_TABELA = 7;
 export const SEM_MARCA = 'Sem marca';
 
 export const AVISO_PERIODO =
-  'A situação das lojas é a de hoje; o filtro vale para itens com data (prazos, chamados, agenda, inaugurações, evidências, validações).';
+  'A situação das lojas e da HORSE é a de hoje; o filtro vale para itens com data (prazos, chamados, agenda, inaugurações, evidências, validações).';
 
 export const RODAPE_FAISTON =
   'Faiston · IS Tech Serviços, Soluções e Gerenciamento Ltda. · CNPJ 04.416.977/0001-45 · Barueri/SP · faiston.com';
@@ -164,6 +166,7 @@ function montarResumo(
   todasAsLojas: readonly Loja[],
   alertasPeriodo: readonly Alerta[],
   geral: boolean,
+  horse: ResumoHorse,
 ) {
   const vencidos = alertasPeriodo.filter((a) => a.nivel === 'vencido');
   const breves = alertasPeriodo.length - vencidos.length;
@@ -211,6 +214,7 @@ function montarResumo(
       estadosComVencidos,
       tituloMarcas: 'Lojas por marca',
       marcas: contarPorMarca(todasAsLojas),
+      horse,
     };
   }
   const loja = escopoLojas[0];
@@ -238,7 +242,31 @@ function montarResumo(
     estadosComVencidos,
     tituloMarcas: 'Marca da loja',
     marcas: contarPorMarca(escopoLojas),
+    horse,
   };
+}
+
+const TEXTO_SEM_HORSE_MARCA = 'Sem HORSE para esta marca';
+const TEXTO_SEM_HORSE_LOJA = 'Sem HORSE em andamento para esta loja';
+
+/**
+ * HORSE por situação: situação atual, sem filtro de período. Geral = linhas do Painel HORSE
+ * (mesma regra e mesma situação do painel, via contarPainelHorse). Por loja = a linha da loja.
+ */
+function montarHorse(dados: DadosRelatorio, geral: boolean, loja: Loja | undefined): ResumoHorse {
+  if (geral) {
+    const c = contarPainelHorse(dados.horse);
+    return { contagens: { aguardando: c.aguardando, pronta: c.pronta, enviada: c.enviada } };
+  }
+  const linha = loja ? dados.horse.filter((l) => l.id === loja.id) : [];
+  if (linha.length === 0) {
+    return {
+      contagens: null,
+      semHorse: marcaDoPainel(loja?.marca) ? TEXTO_SEM_HORSE_LOJA : TEXTO_SEM_HORSE_MARCA,
+    };
+  }
+  const c = contarPainelHorse(linha);
+  return { contagens: { aguardando: c.aguardando, pronta: c.pronta, enviada: c.enviada } };
 }
 
 function montarPendencias(
@@ -484,7 +512,13 @@ export function montarRelatorio(dados: DadosRelatorio, filtro: FiltroRelatorio):
     escopoTexto: loja ? `${rotuloDaLoja(loja)} (${loja.uf})` : 'Geral',
     subtitulo: loja ? `Por loja · ${rotuloDaLoja(loja)}` : 'Geral · todas as lojas',
     periodoVazio: !temItensComData,
-    resumo: montarResumo(escopoLojas, dados.lojas, alertasPeriodo, geral),
+    resumo: montarResumo(
+      escopoLojas,
+      dados.lojas,
+      alertasPeriodo,
+      geral,
+      montarHorse(dados, geral, loja),
+    ),
     estadoMarca: geral ? montarEstadoMarca(escopoLojas) : null,
     pendencias: montarPendencias(alertasPeriodo, nomes),
     checklist,

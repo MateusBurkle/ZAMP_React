@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { contarPainelHorse } from '../utilitarios/horse-painel-regras.ts';
 import { adicionarEvidencia } from './entrega-servico.ts';
+import { carregarPainelHorse } from './horse-painel-servico.ts';
 import { carregarDadosRelatorio, gerarRelatorio } from './relatorio-servico.ts';
 
 const HOJE = '2026-12-10';
@@ -43,5 +45,33 @@ describe('relatorio-servico', () => {
       'http',
     ])
       expect(texto).not.toContain(proibido);
+  });
+
+  it('HORSE do relatório geral é igual à do Painel HORSE', async () => {
+    const painel = await carregarPainelHorse(HOJE);
+    const c = contarPainelHorse(painel);
+    const r = await gerarRelatorio({ de: '2026-11-10', ate: HOJE, escopo: 'geral' }, HOJE);
+    expect(r.resumo.horse.contagens).toEqual({
+      aguardando: c.aguardando,
+      pronta: c.pronta,
+      enviada: c.enviada,
+    });
+    expect(c.aguardando + c.pronta + c.enviada).toBe(painel.length);
+    // Starbucks (Netlogic) nunca passa de Aguardando dados
+    for (const l of painel.filter((x) => x.marca === 'Starbucks'))
+      expect(l.situacao).toBe('aguardando');
+  });
+
+  it('HORSE por loja segue a linha da loja no painel', async () => {
+    const painel = await carregarPainelHorse(HOJE);
+    for (const linha of painel.slice(0, 3)) {
+      const r = await gerarRelatorio(
+        { de: '2026-11-10', ate: HOJE, escopo: 'loja', lojaId: linha.id },
+        HOJE,
+      );
+      const c = r.resumo.horse.contagens;
+      expect(c?.[linha.situacao]).toBe(1);
+      expect((c?.aguardando ?? 0) + (c?.pronta ?? 0) + (c?.enviada ?? 0)).toBe(1);
+    }
   });
 });
