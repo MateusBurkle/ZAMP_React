@@ -47,7 +47,20 @@ describe('abas Agenda e Regras de prazo', () => {
       }),
     );
     expect(router.state.location.pathname).toBe('/regras-prazo');
-    expect(router.state.location.state).toMatchObject({ lojaId: 'loja-003', origem: 'mapa' });
+    expect(router.state.location.state).toMatchObject({
+      lojaId: 'loja-003',
+      origem: 'mapa',
+      de: 'agenda',
+    });
+  });
+
+  it('o cabeçalho da Agenda não repete o link Regras de prazo; só a aba leva às regras', async () => {
+    renderAt({ pathname: '/agenda-fornecedores', state: { lojaId: 'loja-003', origem: 'mapa' } });
+    await screen.findByRole('heading', { level: 1, name: 'Agenda de fornecedores' });
+    const links = screen.getAllByRole('link', { name: 'Regras de prazo' });
+    expect(links).toHaveLength(1);
+    expect(links[0]?.closest('nav')).toBe(screen.getByRole('navigation', { name: 'Agenda' }));
+    expect(screen.getByRole('link', { name: 'Voltar para a ficha da loja' })).toBeInTheDocument();
   });
 
   it('as outras telas não mostram as abas', async () => {
