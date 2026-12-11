@@ -1,4 +1,4 @@
-# Handoff 5.3: Painel HORSE
+# Orientação 5.3: Painel HORSE (Claude para o Codex)
 
 Criado em 11/12/2026. Fonte da verdade do escopo: `PLANO_IMPLEMENTACAO.md` (item 5.3). Este arquivo organiza o trabalho entre quem modela e quem codifica.
 
@@ -10,7 +10,7 @@ Criado em 11/12/2026. Fonte da verdade do escopo: `PLANO_IMPLEMENTACAO.md` (item
 | **Frontend** | Implementa só o que o usuário aprovou, com testes; roda tsc, eslint, prettier e a suíte | Não decide produto nem modela |
 | **Usuário** | Aprova a modelagem de cada subfase, valida na aplicação e autoriza commit e push | n/a |
 
-Sem aprovação da modelagem, não há código. Commit e push só com autorização expressa do usuário. Detalhes do fluxo: seção "Fluxo obrigatório" do plano. Formato da entrega do Codex (link do Figma com node-id, PNGs): a confirmar com o usuário.
+Sem aprovação da modelagem, não há código. Commit e push só com autorização expressa do usuário. Detalhes do fluxo: seção "Fluxo obrigatório" do plano. Entrega do Codex, por subfase, conforme `handoff/LEIA-ME.md`: `handoff/5.3-horse/figma.md` (link do Figma com node-id de cada frame e pendências), `handoff/5.3-horse/png/` (1440, claro e escuro, só depois da aprovação) e `handoff/5.3-horse/validacao.md` (relatório do visual-validator). O Claude só lê essas entregas; este arquivo de orientação é a exceção, escrito a pedido do usuário em 11/12/2026.
 
 ## 2. O que é a HORSE
 
@@ -100,7 +100,6 @@ Guardar valores de senha, SID Token, CSC e certificado; gerar o arquivo da HORSE
 ## 7. Pendências para o usuário
 
 - Prazo D-9 como valor padrão no cartão ou digitado na tela.
-- Formato de entrega da modelagem pelo Codex.
 - Responsável pelos campos da HORSE Starbucks (Netlogic), ainda indefinido nos procedimentos.
 
 ## 8. Andamento
