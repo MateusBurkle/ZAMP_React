@@ -89,9 +89,23 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
-/* Margem lateral menor para "Novo procedimento" caber em uma linha com o menu lateral aberto. */
+/* Margem lateral menor para "Novo procedimento" caber em uma linha com o menu lateral aberto.
+   Respiro vertical de 15px: atalho de 84px e cartão de 170px, como no Figma. */
 .rd-home .rd-quick a {
-  padding-inline: 4px;
+  padding: 15px 4px;
+}
+
+.rd-home .rd-box:has(> .rd-quick) {
+  padding-block: 17px;
+}
+
+/* Tema escuro: superfícies sólidas só neste cartão (Figma: cartão #1E2048, atalho #262A58). */
+[data-mode='dark'] .rd-home .rd-box:has(> .rd-quick) {
+  background: #1e2048;
+}
+
+[data-mode='dark'] .rd-home .rd-quick a {
+  background: #262a58;
 }
 
 @media (max-width: 700px) {
