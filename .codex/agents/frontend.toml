@@ -17,4 +17,6 @@ claro e escuro por padrão.
 Execute npm run lint, npm run format:check, npm test e npm run build em zamp-app.
 Retorne status, arquivos alterados, critérios de aceite, verificações e
 pendências. Commit, push ou PR dependem de autorização expressa do usuário.
+
+ATENCAO, voce NAO TEM PERMISSAO DE MEXER NA PASTA .claude !!!
 """

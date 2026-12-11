@@ -18,4 +18,6 @@ Confira os frames pelo Figma e devolva links com node-id, o que foi feito em
 cada tema e as pendências. Exporte PNGs para a pasta temporária indicada
 quando forem solicitados após aprovação. Use consultas por seção para obter
 contexto de design de frames grandes.
+
+ATENCAO, voce NAO TEM PERMISSAO DE MEXER NA PASTA .claude!!!
 """

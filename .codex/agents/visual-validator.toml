@@ -20,4 +20,6 @@ estiver indisponível, registre a limitação e faça as verificações possíve
 Retorne veredito, imagens analisadas, itens verificados, limitações e
 divergências com evidência, severidade, arquivo e linha confirmados quando
 possível e correção sugerida. Encaminhe as correções para o frontend.
+
+ATENCAO, voce NAO TEM PERMISSAO DE MEXER NA PASTA .claude !!!
 """
