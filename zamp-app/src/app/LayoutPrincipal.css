@@ -485,6 +485,11 @@
   color: var(--cor-primaria);
 }
 
+[data-mode='dark'] .abas-agenda__aba--ativa,
+[data-mode='dark'] .abas-agenda__aba--ativa:hover {
+  background: #2f2d6b;
+}
+
 .abas-agenda__aba:focus-visible {
   outline: 2px solid var(--cor-foco);
   outline-offset: 2px;
