@@ -32,7 +32,7 @@ Ordem: 5.3a, 5.3b, 5.3c, 5.3d, 5.3e, 5.3f.
 ## 3. Decisões aprovadas (11/12/2026)
 
 1. HORSE vale para Burger King e Subway (e-Deploy). Starbucks entra no painel sem prazo e-Deploy (HORSE própria, enviada à Netlogic). Conflito conhecido: `PROC-ZT-HORSE-BK` manda ignorar o bloco BK Office e o treinamento diz que Subway usa StorePulse3S; o usuário decidiu seguir o documento HORSE recebido.
-2. Prazo de envio = prazo e-Deploy das Regras de prazo, **D-9** (9 dias úteis antes da inauguração). Cartão renomeado "Prazo de envio da HORSE (e-Deploy)". Pendente: 9 como valor padrão ou digitado na tela (não assumir padrão).
+2. Prazo de envio = prazo e-Deploy das Regras de prazo, **D-9** (9 dias úteis antes da inauguração). Cartão renomeado "Prazo de envio da HORSE (e-Deploy)". **Decidido em 11/12/2026: 9 dias úteis é o valor padrão** do cartão (editável na tela, com "Restaurar padrão"); hoje o e-Deploy nasce sem valor, e isso muda.
 3. Campos opcionais, que não barram a HORSE: razão social, nome fantasia, CNPJ, inscrição estadual, divisão da loja.
 4. Credenciais e fiscal (usuário e senha BK Office, SID Token, CSC, certificado): o ZAMP guarda só "conferido", nunca o valor. Usuário e senha aparecem só como regra de formação: "pos" + divisão e "@l" + divisão.
 5. Situações: Aguardando dados, Pronta para envio, Enviada (esta por marcação manual com data e "Reabrir").
@@ -104,7 +104,7 @@ Agente: designer-figma
 Tela: ajuste em Regras de prazo (aba dentro da Agenda, conforme a 5.11)
 Objetivo: renomear o prazo e-Deploy como prazo de envio da HORSE.
 Destino no Figma: página "5.3d Regras de prazo (HORSE)"; reaproveitar a página da 5.6
-Estados e ações: cartão "Prazo de envio da HORSE (e-Deploy)", texto de que vale para Burger King e Subway, D-9 como exemplo, estados com e sem valor definido.
+Estados e ações: cartão "Prazo de envio da HORSE (e-Deploy)", texto de que vale para Burger King e Subway, valor padrão 9 dias úteis (D-9), editável, com ação para restaurar o padrão; estados padrão e ajustado.
 Referências: zamp-app/src/telas/regras-prazo/
 Saída: handoff/5.3d-regras-prazo/
 ```
@@ -135,7 +135,6 @@ Saída: handoff/5.3f-inicio-horse/
 
 ## 6. Pendências para o usuário
 
-- Prazo D-9 como valor padrão ou digitado na tela.
 - Responsável pelos campos da HORSE Starbucks (Netlogic), indefinido nos procedimentos.
 - Resíduo possível da página "5.3 Painel HORSE" no Figma, de uma tentativa anterior do agente do Claude: não vale como modelagem; o Codex deve ignorá-la ou removê-la.
 
