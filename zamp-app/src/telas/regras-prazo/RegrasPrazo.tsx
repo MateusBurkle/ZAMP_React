@@ -1,12 +1,12 @@
 /**
  * Tela: Regras de prazo por fornecedor
  * Rota: /regras-prazo (sem item no menu; links na ficha da loja e na agenda de fornecedores).
- * Referência: Figma aprovado, página "5.6 Regras de prazo"
+ * Referência: Figma aprovado, páginas "5.6 Regras de prazo" e "5.3d Regras de prazo (HORSE)"
  * (https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp).
  *
  * Abre em modo global (regras padrão). Vinda da ficha/agenda, abre com a loja selecionada
  * (seletor na "Prévia dos prazos", ao fim; ajustes valem só para ela). Ordem: aviso, banners,
- * KPIs, cartões e-Deploy e Validade, tabela de regras e prévia. Prazo = inauguração menos N dias
+ * KPIs, cartões Prazo de envio da HORSE (e-Deploy; padrão D-9) e Validade, tabela de regras e prévia. Prazo = inauguração menos N dias
  * úteis (calendário nacional). Estados: carregando, erro (Tentar novamente), vazio e preenchido.
  */
 
@@ -79,7 +79,7 @@ type Dialogo =
   | { tipo: 'restaurar'; linha: LinhaPrevia }
   | { tipo: 'recalcular' };
 
-const TITULO_EDEPLOY = 'Prazo e-Deploy';
+const TITULO_EDEPLOY = 'Prazo de envio da HORSE (e-Deploy)';
 const TITULO_VALIDADE = 'Validade do cronograma';
 
 async function carregar(lojaId: string): Promise<Dados> {
@@ -256,12 +256,14 @@ function RegrasPrazoConteudo() {
     padrao: estado.globais[d.chave],
   }));
   const eDeploy = resolver(CHAVE_EDEPLOY);
+  // Valor global vigente (sem ajuste de loja): padrão D-9 ou o global gravado
+  const eDeployGlobal = resolverRegra(estado, CHAVE_EDEPLOY);
   const validade = resolver(CHAVE_VALIDADE);
 
   // Indicadores
   const semPrazo = linhas.filter((l) => l.regra.dias === undefined).length;
+  // O prazo de envio da HORSE nunca é indefinido (padrão D-9): não entra em "Sem prazo"
   const partesSemPrazo = [
-    ...(eDeploy.dias === undefined ? ['e-Deploy'] : []),
     ...(validade.dias === undefined ? ['validade'] : []),
     ...(semPrazo > 0 ? [`${semPrazo} ${semPrazo === 1 ? 'regra' : 'regras'}`] : []),
   ];
@@ -309,7 +311,7 @@ function RegrasPrazoConteudo() {
   const desatualizado = Boolean(loja && prazos?.desatualizado);
   const chaveBanner = (tipo: string) => `${tipo}:${lojaId}`;
 
-  // Prévia dos prazos: regras definidas por data (e-Deploy sempre, mesmo sem valor)
+  // Prévia dos prazos: regras definidas por data (a da HORSE sempre, pois tem padrão D-9)
   const linhasPrevia: LinhaPrevia[] = [
     ...definicoes
       .filter((d) => resolver(d.chave).dias !== undefined)
@@ -322,6 +324,7 @@ function RegrasPrazoConteudo() {
         ...r,
         dias: resolver(r.chave).dias,
         calculado: dataDe(r.chave),
+        seloOrigem: r.chave === CHAVE_EDEPLOY ? eDeploy.origem : undefined,
         manual: manual?.data,
         restauravel: manual?.restauravel,
       };
@@ -370,18 +373,16 @@ function RegrasPrazoConteudo() {
 
       <div className="rp-especiais">
         <CartaoEspecial
-          icone="calendar"
+          icone="send"
           titulo={TITULO_EDEPLOY}
-          subtitulo="Dias úteis antes da inauguração"
+          subtitulo="Vale para Burger King e Subway. O prazo é contado em dias úteis antes da inauguração."
+          nota="Starbucks segue o fluxo Netlogic, sem esse prazo."
           regra={eDeploy}
           sufixo="dias úteis"
+          formatoD
+          padraoGlobal={eDeployGlobal.dias}
           rotuloDefinir="Definir prazo"
           rotuloEditar="Editar prazo"
-          aviso={
-            eDeploy.dias === undefined
-              ? 'Enquanto não definido, o prazo não é calculado.'
-              : undefined
-          }
           extra={
             loja && eDeploy.dias !== undefined && dataEDeploy ? (
               <p className="rp-previa-texto">
@@ -462,6 +463,7 @@ function RegrasPrazoConteudo() {
           area={dialogo.area}
           dias={resolver(dialogo.regra.chave).dias}
           origem={resolver(dialogo.regra.chave).origem}
+          padraoVigente={dialogo.regra.chave === CHAVE_EDEPLOY ? eDeployGlobal.dias : undefined}
           loja={
             loja ? { id: loja.id, titulo: tituloLoja, inauguracao: loja.inauguracao } : undefined
           }

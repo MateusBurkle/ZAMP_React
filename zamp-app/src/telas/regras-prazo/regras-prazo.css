@@ -285,6 +285,20 @@
   color: var(--cor-texto-secundario);
 }
 
+.rp-especial__origem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-1);
+}
+
+.rp-especial__global {
+  font-family: var(--fonte-texto);
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
 .rp-especial__titulos .ck-selo {
   margin-top: var(--espaco-1);
 }
@@ -840,6 +854,24 @@ tbody + tbody .rp-grupo th {
 
 .rp-restaurar-padrao {
   margin-right: auto;
+}
+
+.rp-padrao-vigente {
+  margin: 0 auto 0 0;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.rp-restaurar-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.rp-restaurar-linha .rp-restaurar-padrao {
+  margin-right: 0;
+  margin-left: auto;
 }
 
 .rp-bloco-data {

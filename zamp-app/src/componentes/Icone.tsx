@@ -287,6 +287,12 @@ const paths = {
   'chevron-left': <path d="m15 6-6 6 6 6" />,
   'chevron-right': <path d="m9 6 6 6-6 6" />,
   'chevron-down': <path d="m6 9 6 6 6-6" />,
+  send: (
+    <>
+      <path d="M21 3 10 14" />
+      <path d="M21 3 14.5 21l-4-7-7-4z" />
+    </>
+  ),
   pencil: (
     <>
       <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />

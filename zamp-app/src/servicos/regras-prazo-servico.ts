@@ -2,8 +2,9 @@
  * Serviço das regras de prazo por fornecedor (5.6; leitura e escrita, assíncrono)
  *
  * Fase atual: gravação no navegador (chave versionada zamp.regras-prazo.v1). A carga inicial
- * (src/dados/regras_prazo.json) vem VAZIA: nenhuma regra tem valor padrão ("Não definido") até o
- * usuário definir. Guarda as regras padrão, os ajustes por loja e o cronograma de cada loja (a
+ * (src/dados/regras_prazo.json) vem VAZIA: as regras ficam "Não definido" até o usuário definir,
+ * exceto o prazo de envio da HORSE (chave interna e-deploy), cujo global vigente é D-9
+ * (PRAZO_PADRAO_HORSE_DIAS, aplicado em resolverRegra). Guarda as regras padrão, os ajustes por loja e o cronograma de cada loja (a
  * inauguração usada no cálculo e a data do cálculo, base da validade).
  * Fase de back-end: só a implementação deste módulo muda; as telas usam as funções exportadas.
  *
@@ -110,7 +111,10 @@ export async function definirRegra(
   return estado;
 }
 
-/** Remove a regra padrão (volta a "Não definido") ou, com `lojaId`, o ajuste da loja. */
+/**
+ * Remove a regra padrão (volta a "Não definido"; no prazo da HORSE, ao padrão D-9) ou, com
+ * `lojaId`, o ajuste da loja.
+ */
 async function limparRegra(chave: string, lojaId?: string): Promise<EstadoRegras> {
   if (lojaId) return restaurarPadrao(lojaId, chave);
   const estado = ler();
@@ -220,5 +224,5 @@ export function prazoDaChave(prazos: PrazosDaLoja, chave: string): PrazoCalculad
   return { ...regra, data };
 }
 
-/** Prazo e-Deploy da loja (dias úteis antes da inauguração), se definido. */
+/** Prazo de envio da HORSE (e-Deploy) da loja: regra vigente (ajuste, global ou D-9) e data. */
 export const prazoEDeploy = (prazos: PrazosDaLoja) => prazoDaChave(prazos, CHAVE_EDEPLOY);

@@ -20,7 +20,8 @@ export const PREFIXO_FORNECEDOR = 'fornecedor:';
 
 /**
  * Prazo padrão de envio da HORSE (e-Deploy): 9 dias úteis antes da inauguração (D-9), decidido em
- * 11/12/2026. Vale quando a regra e-Deploy das Regras de prazo não está definida.
+ * 11/12/2026. É o valor global vigente quando não há regra e-Deploy gravada (única fonte do padrão:
+ * resolverRegra); esvaziar o campo global volta a ele.
  */
 export const PRAZO_PADRAO_HORSE_DIAS = 9;
 
@@ -186,8 +187,10 @@ export function contarRecalculo(
 }
 
 /**
- * Dias de uma regra: ajuste da loja, senão padrão global, senão indefinida. A validade do
- * cronograma é global (vale para todas as lojas): ajustes antigos por loja ficam guardados, mas ignorados.
+ * Dias de uma regra: ajuste da loja, senão padrão global, senão indefinida. A regra e-Deploy
+ * (prazo de envio da HORSE) nunca é indefinida: sem valor gravado, vale PRAZO_PADRAO_HORSE_DIAS.
+ * A validade do cronograma é global (vale para todas as lojas): ajustes antigos por loja ficam
+ * guardados, mas ignorados.
  */
 export function resolverRegra(
   estado: Pick<EstadoRegras, 'globais' | 'porLoja'>,
@@ -197,7 +200,9 @@ export function resolverRegra(
   const daLoja = lojaId && chave !== CHAVE_VALIDADE ? estado.porLoja[lojaId]?.[chave] : undefined;
   if (daLoja !== undefined) return { dias: daLoja, origem: 'loja' };
   const global = estado.globais[chave];
-  return global !== undefined ? { dias: global, origem: 'padrao' } : { origem: 'indefinida' };
+  if (global !== undefined) return { dias: global, origem: 'padrao' };
+  if (chave === CHAVE_EDEPLOY) return { dias: PRAZO_PADRAO_HORSE_DIAS, origem: 'padrao' };
+  return { origem: 'indefinida' };
 }
 
 /**

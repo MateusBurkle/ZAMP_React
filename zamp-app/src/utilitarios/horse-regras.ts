@@ -16,12 +16,7 @@
 import type { EstadoRegras } from '../tipos/regras-prazo.ts';
 import type { BlocoHorse, DestinoHorse, SituacaoHorse } from '../tipos/horse.ts';
 import { ehDataIsoValida } from './data-iso.ts';
-import {
-  CHAVE_EDEPLOY,
-  PRAZO_PADRAO_HORSE_DIAS,
-  calcularPrazo,
-  resolverRegra,
-} from './prazo-regras.ts';
+import { CHAVE_EDEPLOY, calcularPrazo, resolverRegra } from './prazo-regras.ts';
 
 export interface ItemHorse {
   id: string;
@@ -148,15 +143,13 @@ export const arredondaPorUf = (uf: string): boolean =>
 export interface PrazoEnvioHorse {
   /** Data (AAAA-MM-DD); null = sem prazo (sem inauguração ou destino sem prazo e-Deploy) */
   data: string | null;
-  /** Dias úteis antes da inauguração (regra e-Deploy ou padrão D-9) */
+  /** Dias úteis antes da inauguração (regra vigente e-Deploy: ajuste da loja, global ou padrão D-9) */
   dias: number;
-  /** A regra e-Deploy das Regras de prazo está definida (senão vale o padrão D-9) */
-  regraDefinida: boolean;
 }
 
 /**
  * Prazo de envio = inauguração (do cronograma gravado, se houver, senão a atual) menos N dias
- * úteis; N = regra e-Deploy das Regras de prazo, se definida, senão o padrão D-9. Só há prazo
+ * úteis; N = regra vigente e-Deploy das Regras de prazo (padrão D-9). Só há prazo
  * quando a loja tem inauguração atual e o destino é e-Deploy.
  */
 export function calcularPrazoEnvio(
@@ -166,11 +159,10 @@ export function calcularPrazoEnvio(
   destino: DestinoHorse,
 ): PrazoEnvioHorse {
   const regra = resolverRegra(estado, CHAVE_EDEPLOY, lojaId);
-  const dias = regra.dias ?? PRAZO_PADRAO_HORSE_DIAS;
-  const regraDefinida = regra.dias !== undefined;
-  if (destino !== 'e-deploy' || !inauguracao) return { data: null, dias, regraDefinida };
+  const dias = regra.dias ?? 0; // e-Deploy nunca é indefinida (ver resolverRegra)
+  if (destino !== 'e-deploy' || !inauguracao) return { data: null, dias };
   const base = estado.cronogramas[lojaId]?.inauguracao ?? inauguracao;
-  return { data: calcularPrazo(base, dias), dias, regraDefinida };
+  return { data: calcularPrazo(base, dias), dias };
 }
 
 /* ---------- avaliação (situação calculada) ---------- */

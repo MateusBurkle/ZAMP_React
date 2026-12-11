@@ -119,7 +119,13 @@ interface CartaoEspecialProps {
   titulo: string;
   /** Subtítulo do cabeçalho ("Dias úteis antes da inauguração") */
   subtitulo: string;
+  /** Observação logo abaixo do subtítulo (ex.: Starbucks segue o fluxo Netlogic) */
+  nota?: string;
   regra: RegraResolvida;
+  /** Mostra "dias úteis · D-N" ao lado do valor e o selo "Padrão" quando vale o global */
+  formatoD?: boolean;
+  /** Global vigente, mostrado ao lado quando a regra está ajustada nesta loja */
+  padraoGlobal?: number;
   /** Sufixo do valor definido ("dias úteis", "dias corridos") */
   sufixo: string;
   /** Rótulo do botão quando não há valor ("Definir prazo" / "Definir validade") */
@@ -137,12 +143,15 @@ interface CartaoEspecialProps {
   onRevisar?: () => void;
 }
 
-/** Cartão de uma regra sem valor padrão (Prazo e-Deploy e Validade do cronograma). */
+/** Cartão de regra especial (Prazo de envio da HORSE, com padrão D-9, e Validade do cronograma). */
 export function CartaoEspecial({
   icone,
   titulo,
   subtitulo,
+  nota,
   regra,
+  formatoD,
+  padraoGlobal,
   sufixo,
   rotuloDefinir,
   rotuloEditar,
@@ -153,6 +162,19 @@ export function CartaoEspecial({
   onRevisar,
 }: CartaoEspecialProps) {
   const indefinida = regra.dias === undefined;
+  const origemSelo =
+    regra.origem === 'loja' ? (
+      <span className="rp-especial__origem">
+        <Selo tom="roxo" icone="pencil">
+          Ajustada nesta loja
+        </Selo>
+        {formatoD && padraoGlobal !== undefined && (
+          <span className="rp-especial__global">Padrão para as lojas: D-{padraoGlobal}</span>
+        )}
+      </span>
+    ) : (
+      formatoD && !indefinida && <Selo tom="roxo">Padrão</Selo>
+    );
   const rotuloEdicao = indefinida ? rotuloDefinir : rotuloEditar;
   return (
     <section className="rp-especial" aria-label={titulo}>
@@ -162,15 +184,20 @@ export function CartaoEspecial({
         </span>
         <div className="rp-especial__titulos">
           <h2 className="rp-especial__titulo">{titulo}</h2>
-          <p className="rp-especial__subtitulo">{subtitulo}</p>
-          {regra.origem === 'loja' && (
-            <Selo tom="roxo" icone="pencil">
-              Ajustada nesta loja
-            </Selo>
-          )}
+          {!formatoD && <p className="rp-especial__subtitulo">{subtitulo}</p>}
+          {!formatoD && origemSelo}
         </div>
       </div>
       <div className="rp-especial__corpo">
+        {formatoD && (
+          <>
+            <p className="rp-especial__subtitulo">
+              {subtitulo}
+              {nota ? ` ${nota}` : ''}
+            </p>
+            {origemSelo}
+          </>
+        )}
         <p className="rp-valor-grande">
           <b
             className={
@@ -181,7 +208,7 @@ export function CartaoEspecial({
           >
             {indefinida ? 'Não definido' : regra.dias}
           </b>
-          {!indefinida && <span>{sufixo}</span>}
+          {!indefinida && <span>{formatoD ? `${sufixo} · D-${regra.dias}` : sufixo}</span>}
         </p>
         {aviso && (
           <p className="rp-faixa-aviso">

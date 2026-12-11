@@ -7,6 +7,7 @@ import {
   obterEstadoRegras,
   obterPrazosDaLoja,
   prazoDaChave,
+  prazoEDeploy,
   recalcularCronograma,
   restaurarPadrao,
 } from './regras-prazo-servico.ts';
@@ -92,5 +93,32 @@ describe('regras de prazo (serviço)', () => {
     const e = await obterEstadoRegras();
     expect(e.porLoja).toEqual({});
     expect(e.cronogramas).toEqual({});
+  });
+
+  it('prazo de envio da HORSE (e-deploy): padrão D-9, ajuste local D-7 e global editado prevalece', async () => {
+    // 22/01/2027: 11/01/2027 em D-9 e 13/01/2027 em D-7 (exemplo aprovado)
+    let p = await obterPrazosDaLoja('loja-1', '2027-01-22', '2026-12-08');
+    expect(prazoEDeploy(p)).toEqual({ dias: 9, origem: 'padrao', data: '2027-01-11' });
+    expect((await obterEstadoRegras()).globais).toEqual({});
+
+    await definirRegra('e-deploy', '7', 'loja-1');
+    p = await obterPrazosDaLoja('loja-1', '2027-01-22', '2026-12-08');
+    expect(prazoEDeploy(p)).toEqual({ dias: 7, origem: 'loja', data: '2027-01-13' });
+
+    // Global editado: ao restaurar, o global vigente (não o 9) volta a valer
+    await definirRegra('e-deploy', '12');
+    await restaurarPadrao('loja-1', 'e-deploy');
+    p = await obterPrazosDaLoja('loja-1', '2027-01-22', '2026-12-08');
+    expect(prazoEDeploy(p)).toMatchObject({ dias: 12, origem: 'padrao' });
+    expect((await obterEstadoRegras()).porLoja).toEqual({});
+
+    // Esvaziar o global volta ao padrão D-9; o mínimo continua 0
+    await definirRegra('e-deploy', '');
+    p = await obterPrazosDaLoja('loja-1', '2027-01-22', '2026-12-08');
+    expect(prazoEDeploy(p)).toMatchObject({ dias: 9, origem: 'padrao' });
+    await definirRegra('e-deploy', '0');
+    p = await obterPrazosDaLoja('loja-1', '2027-01-22', '2026-12-08');
+    expect(prazoEDeploy(p)).toMatchObject({ dias: 0, data: '2027-01-22' });
+    await expect(definirRegra('e-deploy', '-1')).rejects.toBeInstanceOf(ErroValidacaoRegras);
   });
 });

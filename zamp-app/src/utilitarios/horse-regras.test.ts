@@ -107,11 +107,7 @@ describe('prazo de envio', () => {
   it('padrão D-9 quando a regra e-Deploy não está definida', () => {
     expect(PRAZO_PADRAO_HORSE_DIAS).toBe(9);
     const p = calcularPrazoEnvio(SEM_REGRAS, 'l1', '2026-12-18', 'e-deploy');
-    expect(p).toEqual({
-      data: subtrairDiasUteis('2026-12-18', 9),
-      dias: 9,
-      regraDefinida: false,
-    });
+    expect(p).toEqual({ data: subtrairDiasUteis('2026-12-18', 9), dias: 9 });
     // 18/12/2026 menos 9 dias úteis = 07/12/2026
     expect(p.data).toBe('2026-12-07');
   });
@@ -121,7 +117,6 @@ describe('prazo de envio', () => {
     expect(calcularPrazoEnvio(global, 'l1', '2026-12-18', 'e-deploy')).toMatchObject({
       data: '2026-12-11',
       dias: 5,
-      regraDefinida: true,
     });
     const loja = { ...global, porLoja: { l1: { 'e-deploy': 2 } } };
     expect(calcularPrazoEnvio(loja, 'l1', '2026-12-18', 'e-deploy').dias).toBe(2);

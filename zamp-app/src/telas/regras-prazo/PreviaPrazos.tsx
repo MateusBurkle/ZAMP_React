@@ -29,6 +29,8 @@ export interface LinhaPrevia {
   manual?: string;
   /** Há como restaurar o prazo calculado (item do checklist com prazo manual) */
   restauravel?: boolean;
+  /** Prazo de envio da HORSE: a Situação mostra a origem da regra (Padrão ou Ajustada nesta loja) */
+  seloOrigem?: 'padrao' | 'loja' | 'indefinida';
 }
 
 interface PreviaPrazosProps {
@@ -46,6 +48,14 @@ function Situacao({ linha, hoje }: { linha: LinhaPrevia; hoje: string }) {
     return (
       <Selo tom="roxo" icone="pencil">
         Ajustado manualmente
+      </Selo>
+    );
+  }
+  if (linha.seloOrigem === 'padrao') return <Selo tom="roxo">Padrão</Selo>;
+  if (linha.seloOrigem === 'loja') {
+    return (
+      <Selo tom="roxo" icone="pencil">
+        Ajustada nesta loja
       </Selo>
     );
   }

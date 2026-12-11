@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   calcularPrazo,
+  CHAVE_EDEPLOY,
+  PRAZO_PADRAO_HORSE_DIAS,
   chaveFornecedor,
   contarRecalculo,
   cronogramaDesatualizado,
@@ -8,6 +10,7 @@ import {
   ehFeriadoNacional,
   feriadosNacionais,
   pascoa,
+  resolverRegra,
   situacaoDaPrevia,
   subtrairDiasUteis,
   textoRegra,
@@ -116,5 +119,23 @@ describe('contagem do recálculo', () => {
       preserva: 1,
     });
     expect(contarRecalculo([], new Set())).toEqual({ atualiza: 0, preserva: 0 });
+  });
+});
+
+describe('regra do prazo de envio da HORSE (e-deploy)', () => {
+  const vazio = { globais: {}, porLoja: {} };
+
+  it('sem regra gravada vale o padrão D-9; as demais chaves continuam indefinidas', () => {
+    expect(PRAZO_PADRAO_HORSE_DIAS).toBe(9);
+    expect(resolverRegra(vazio, CHAVE_EDEPLOY, 'l1')).toEqual({ dias: 9, origem: 'padrao' });
+    expect(resolverRegra(vazio, 'ip', 'l1')).toEqual({ origem: 'indefinida' });
+    expect(resolverRegra(vazio, 'validade-cronograma')).toEqual({ origem: 'indefinida' });
+  });
+
+  it('global gravado prevalece sobre o padrão e o ajuste da loja prevalece sobre o global', () => {
+    const estado = { globais: { 'e-deploy': 5 }, porLoja: { l1: { 'e-deploy': 0 } } };
+    expect(resolverRegra(estado, CHAVE_EDEPLOY)).toEqual({ dias: 5, origem: 'padrao' });
+    expect(resolverRegra(estado, CHAVE_EDEPLOY, 'l1')).toEqual({ dias: 0, origem: 'loja' });
+    expect(resolverRegra(estado, CHAVE_EDEPLOY, 'l2')).toEqual({ dias: 5, origem: 'padrao' });
   });
 });
