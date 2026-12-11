@@ -7,6 +7,7 @@ Modelagem de desktop em 1440 px aprovada e exportada. [Página 5.12 no Figma](ht
 | Acesso rápido · Hover e foco pelo teclado · claro | [318:2](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=318-2) |
 | Acesso rápido · Hover e foco pelo teclado · escuro | [318:841](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=318-841) |
 | Início completo · contexto em claro | [318:143](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=318-143) |
+| Início completo · contexto em escuro | [332:2](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=332-2) |
 
 ## Ordem e destinos
 
@@ -22,7 +23,7 @@ Modelagem de desktop em 1440 px aprovada e exportada. [Página 5.12 no Figma](ht
 
 - Os sete atalhos formam uma linha no frame de referência. Cada bloco mantém o rótulo centralizado e usa um ícone de 20 px com traço de 1,8 px. A caixa de 36 px no cabeçalho foi reaproveitada.
 - Cada link usa o próprio rótulo visível como nome acessível.
-- Demandas, Gravações e Sistemas saíram de Acesso rápido. Biblioteca ocupa o último atalho e Relatório segue acessível pelo menu lateral. O frame de contexto preserva os demais blocos do Início, inclusive Hoje e amanhã.
+- Demandas, Gravações e Sistemas saíram de Acesso rápido. Biblioteca ocupa o último atalho e Relatório segue acessível pelo menu lateral. Os frames de contexto preservam os demais blocos do Início, inclusive Hoje e amanhã.
 
 ## Temas
 
@@ -44,3 +45,4 @@ Exportações em escala 1×.
 | Acesso rápido · claro | 1440 × 418 px | [PNG](png/acesso-rapido-claro.png) |
 | Acesso rápido · escuro | 1440 × 418 px | [PNG](png/acesso-rapido-escuro.png) |
 | Início completo · claro | 1440 × 2705 px | [PNG](png/inicio-completo-claro.png) |
+| Início completo · escuro | 1440 × 2705 px | [PNG](png/inicio-completo-escuro.png) |
