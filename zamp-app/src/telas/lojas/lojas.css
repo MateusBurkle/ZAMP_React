@@ -7,15 +7,37 @@
   gap: var(--espaco-4);
 }
 
+/* Primeira dobra (V1): só em Lojas o conteúdo sobe junto à barra superior, como no Figma. O recuo
+   global de .layout__pagina continua igual nas demais telas. */
+.layout__pagina:has(> .lj-tela) {
+  padding-top: 0;
+}
+
+/* Tema escuro (V3): superfícies planas do Figma aprovado, só em Lojas. Tokens globais intactos. */
+[data-mode='dark'] body:has(.lj-tela) {
+  background: #090a1d;
+}
+
+[data-mode='dark'] .lj-tela {
+  --cor-cartao: #1e2048;
+  --cor-suave: #262a58;
+  --cor-vidro: #1e2048;
+  --rd-glass: #1e2048;
+}
+
+[data-mode='dark'] .lj-tela .rd-kpi.rd-kpi-filtro[aria-pressed='true'] {
+  background: #2f2d6b;
+}
+
 /* ---------- Cabeçalho ---------- */
 
 .lj-cabecalho h1 {
   margin: 0;
-  font: 700 2.25rem/1.15 var(--fonte-titulo);
+  font: 700 2.25rem/1.1 var(--fonte-titulo);
 }
 
 .lj-eyebrow {
-  margin: 0 0 var(--espaco-2);
+  margin: 0 0 var(--espaco-1);
   font: 500 11px/1.4 var(--fonte-texto);
   letter-spacing: 0;
   text-transform: uppercase;
@@ -54,10 +76,6 @@
   margin: 2px 0 0;
   font: 700 1.75rem/1.2 var(--fonte-texto);
   letter-spacing: 0;
-}
-
-.lj-kpi__icone {
-  --tom: var(--cor-primaria);
 }
 
 .ficha-tom--neutro {

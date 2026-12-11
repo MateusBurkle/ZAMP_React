@@ -125,6 +125,21 @@
   color: var(--warning);
 }
 
+/* Tema escuro (V3): superfícies planas do Figma aprovado, só em Regras de prazo. Tokens globais intactos. */
+[data-mode='dark'] .ck-tela:has(> .rp-info) {
+  --cor-cartao: #1e2048;
+  --cor-vidro: #1e2048;
+  --rd-glass: #1e2048;
+}
+
+[data-mode='dark'] .rp-info {
+  background: #1d2f55;
+}
+
+[data-mode='dark'] .rp-banner {
+  background: #3d3217;
+}
+
 /* ---------- Caixa informativa ---------- */
 
 .rp-info {

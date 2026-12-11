@@ -25,6 +25,19 @@
   }
 }
 
+/* Tema escuro (V3): superfícies planas do Figma aprovado 5.11, só na Agenda. Tokens globais
+   intactos. O fundo da página fica em LayoutPrincipal.css (abas da Agenda). */
+[data-mode='dark'] .ag-tela {
+  --cor-cartao: #1e2048;
+  --cor-suave: #262a58;
+  --cor-vidro: #1e2048;
+  --rd-glass: #1e2048;
+}
+
+[data-mode='dark'] .ag-tela .rd-kpi.rd-kpi-filtro[aria-pressed='true'] {
+  background: #2f2d6b;
+}
+
 /* ---------- KPIs (botões de filtro) ---------- */
 
 .ag-kpis .rd-kpi-filtro {

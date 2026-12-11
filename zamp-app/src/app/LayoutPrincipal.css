@@ -436,7 +436,17 @@
 
 /* ---- abas "Agenda" e "Regras de prazo" (5.11) ----
    Ficam acima do conteúdo da tela, dentro de .layout__pagina. */
+/* Posição (V2): as abas sobem junto à barra superior, como no Figma. Só nas telas da Agenda. */
+.layout__pagina:has(> .layout__abas) {
+  padding-top: 0;
+}
+
+[data-mode='dark'] body:has(.abas-agenda) {
+  background: #090a1d;
+}
+
 .layout__abas {
+  margin-top: -6px;
   margin-bottom: var(--espaco-5);
   border-bottom: 1px solid var(--cor-linha);
 }
@@ -473,6 +483,11 @@
   border-bottom-color: var(--cor-primaria);
   background: color-mix(in srgb, var(--cor-primaria) 10%, transparent);
   color: var(--cor-primaria);
+}
+
+[data-mode='dark'] .abas-agenda__aba--ativa,
+[data-mode='dark'] .abas-agenda__aba--ativa:hover {
+  background: #2f2d6b;
 }
 
 .abas-agenda__aba:focus-visible {
