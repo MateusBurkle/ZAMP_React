@@ -79,6 +79,11 @@ export async function obterRegistroHorse(lojaId: string): Promise<RegistroHorse>
   return limparRegistro(ler()[lojaId]);
 }
 
+/** Registros gravados (só lojas com algum dado de HORSE), por id da loja. Leitura do painel (5.3b). */
+export async function listarRegistrosHorse(): Promise<Record<string, RegistroHorse>> {
+  return ler();
+}
+
 /** Confere ou desconfere um item com caixa própria. Rejeita item desconhecido ou HORSE enviada. */
 export async function definirConferencia(
   lojaId: string,

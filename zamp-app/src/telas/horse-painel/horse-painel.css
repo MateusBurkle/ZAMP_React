@@ -1,0 +1,227 @@
+/*
+ * Painel HORSE (5.3b), desktop 1440, temas claro e escuro. Reaproveita os blocos da tela Lojas
+ * (lojas.css: cabeçalho, filtros, lista, tabela, botões) e os tokens de src/estilos/tokens.css.
+ */
+
+.hp-tela .rd-kpi.hp-kpi {
+  min-height: 102px;
+  padding: 0 var(--espaco-4);
+}
+
+[data-mode='dark'] .hp-tela .rd-kpi.rd-kpi-filtro[aria-pressed='true'] {
+  background: #2f2d6b;
+}
+
+/* ---------- KPIs e filtros ---------- */
+
+.hp-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+:root,
+[data-mode='light'] {
+  --hp-ambar-fundo: #fdf3dc;
+}
+
+[data-mode='dark'] {
+  --hp-ambar-fundo: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+.hp-tom--ambar {
+  --tom: var(--warning);
+}
+.hp-tom--verde {
+  --tom: var(--success);
+}
+.hp-tom--azul {
+  --tom: var(--ficha-info);
+}
+.hp-tom--perigo {
+  --tom: var(--danger);
+}
+
+.hp-kpi__apoio {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.hp-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 244px 240px;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-cartao);
+  box-shadow: var(--rd-sh);
+}
+
+[data-mode='dark'] .hp-filtros {
+  box-shadow: none;
+}
+
+.hp-filtros .ficha-controle {
+  min-height: 42px;
+  border-color: var(--cor-campo);
+  border-width: 1px;
+}
+
+.hp-filtros-ativos {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.hp-chips {
+  display: inline-flex;
+  gap: var(--espaco-2);
+}
+
+.hp-chip {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--cor-primaria) 12%, transparent);
+  color: var(--ficha-primaria-sobre-suave, var(--cor-primaria));
+  font-size: 12px;
+  font-weight: var(--peso-texto-destaque);
+}
+
+.hp-limpar {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ficha-primaria-sobre-suave, var(--cor-primaria));
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+  cursor: pointer;
+}
+
+.hp-limpar:hover {
+  text-decoration: underline;
+}
+
+.hp-limpar:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+/* ---------- Tabela ---------- */
+
+.hp-tabela {
+  min-width: 900px;
+}
+
+.hp-col-marca {
+  width: 100px;
+}
+.hp-col-numero {
+  width: 64px;
+}
+.hp-col-nome {
+  width: 150px;
+}
+.hp-col-uf {
+  width: 40px;
+}
+.hp-col-inauguracao {
+  width: 96px;
+}
+.hp-col-situacao {
+  width: 140px;
+}
+.hp-col-itens {
+  width: 116px;
+}
+.hp-col-prazo {
+  width: 170px;
+}
+
+.hp-tabela tbody td {
+  height: 55px;
+}
+
+.hp-th-acao {
+  text-align: center !important;
+}
+
+.hp-td-acao {
+  text-align: center;
+}
+
+.hp-marca {
+  color: var(--cor-texto);
+}
+
+.hp-uf {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.hp-situacao--aguardando {
+  --selo: var(--warning);
+}
+.hp-situacao--pronta {
+  --selo: var(--success);
+}
+.hp-situacao--enviada {
+  --selo: var(--ficha-info);
+}
+
+.hp-itens {
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+.hp-itens--faltam {
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-texto);
+}
+
+.hp-prazo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 4px 0;
+}
+
+.hp-selo {
+  --selo: var(--danger);
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--selo) 13%, transparent);
+  color: color-mix(in srgb, var(--selo) var(--ficha-teor-texto, 100%), #000);
+  font-size: 12px;
+  font-weight: var(--peso-texto-destaque);
+  white-space: nowrap;
+}
+
+.hp-selo--breve {
+  --selo: var(--warning);
+  background: var(--hp-ambar-fundo);
+}
+
+.hp-defina {
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+  color: color-mix(in srgb, var(--warning) var(--ficha-teor-texto, 100%), #000);
+}
+
+.hp-destino {
+  display: flex;
+  flex-direction: column;
+}
+
+.hp-destino b {
+  font-size: 13px;
+}
+
+.hp-destino span {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}

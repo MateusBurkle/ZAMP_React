@@ -38,6 +38,8 @@ const cases: [path: string, title: string, activeItem: string | null, crumb: str
   ['/gravacoes', 'Gravações', 'Biblioteca', '/ Biblioteca / Gravações'],
   ['/dados', 'Por onde a informação passa', 'Biblioteca', '/ Biblioteca / Dados e papéis'],
   ['/cadastro', 'Como você quer começar?', 'Biblioteca', '/ Biblioteca / Procedimentos'],
+  // Painel HORSE: rota de acesso direto, sem item no menu.
+  ['/horse', 'Painel HORSE', null, null],
   // Ajuda fica no rodapé do menu, sem destaque de item ativo.
   ['/ajuda', 'Como usar a ferramenta', null, '/ Guia de uso'],
 ];
