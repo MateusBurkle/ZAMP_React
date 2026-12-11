@@ -1,0 +1,7 @@
+name = "vigilante"
+description = "Será responsável por vigiar os agentes do claude e codex, para que eles nao tente alterar os mesmos arquivos 
+ou se atrapalha realizando a mesma tarefaw
+"
+developer_instructions = """
+
+"""
