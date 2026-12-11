@@ -346,24 +346,25 @@ describe('Tela Início', () => {
     });
   });
 
-  it('deve exibir a seção "Acesso rápido" com 5 ícones', async () => {
+  it('deve exibir a seção "Acesso rápido" com 7 atalhos', async () => {
     const { container } = renderizar();
 
     await waitFor(() => {
       expect(screen.getByText('Acesso rápido')).toBeInTheDocument();
 
-      // Verificar 5 links: Novo procedimento, Demandas, Gravações, Mapa de lojas, Sistemas
       const quickLinks = container.querySelectorAll('.quick-link');
-      expect(quickLinks.length).toBe(5);
+      expect(quickLinks.length).toBe(7);
     });
   });
 
   it.each([
     ['Novo procedimento', '/cadastro'],
-    ['Demandas', '/demandas'],
-    ['Gravações', '/gravacoes'],
+    ['Lojas', '/lojas'],
+    ['Agenda', '/agenda-fornecedores'],
     ['Mapa de lojas', '/mapa'],
-    ['Sistemas', '/sistemas'],
+    ['Implantações', '/implantacoes'],
+    ['Importar lojas', '/importar'],
+    ['Biblioteca', '/biblioteca'],
   ])('acesso rápido "%s" aponta e navega para %s', async (nome, destino) => {
     const { container } = renderizar();
     const secao = await waitFor(() => {
@@ -375,6 +376,30 @@ describe('Tela Início', () => {
     expect(link).toHaveAttribute('href', destino);
     await userEvent.click(link);
     expect(screen.getByTestId('local-atual')).toHaveTextContent(destino);
+  });
+
+  it('acesso rápido não traz Demandas, Gravações e Sistemas nem contadores', async () => {
+    const { container } = renderizar();
+    const secao = await waitFor(() => {
+      const el = container.querySelector('.rd-quick') as HTMLElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+    ['Demandas', 'Gravações', 'Sistemas'].forEach((nome) => {
+      expect(within(secao).queryByRole('link', { name: nome })).toBeNull();
+    });
+    const nomes = Array.from(secao.querySelectorAll('.quick-link')).map((a) => a.textContent);
+    expect(nomes).toEqual([
+      'Novo procedimento',
+      'Lojas',
+      'Agenda',
+      'Mapa de lojas',
+      'Implantações',
+      'Importar lojas',
+      'Biblioteca',
+    ]);
+    expect(secao.querySelectorAll('.badge, .contador, .insignia, [data-contador]').length).toBe(0);
+    expect(secao.textContent).not.toMatch(/\d/);
   });
 
   it.each([

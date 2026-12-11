@@ -84,6 +84,40 @@
   color: var(--primary);
 }
 
+/* Sete atalhos em uma única linha. */
+.rd-home .rd-quick {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* Margem lateral menor para "Novo procedimento" caber em uma linha com o menu lateral aberto.
+   Respiro vertical de 15px: atalho de 84px e cartão de 170px, como no Figma. */
+.rd-home .rd-quick a {
+  padding: 15px 4px;
+}
+
+.rd-home .rd-box:has(> .rd-quick) {
+  padding-block: 17px;
+}
+
+/* Tema escuro: superfícies sólidas só neste cartão (Figma: cartão #1E2048, atalho #262A58). */
+[data-mode='dark'] .rd-home .rd-box:has(> .rd-quick) {
+  background: #1e2048;
+}
+
+[data-mode='dark'] .rd-home .rd-quick a {
+  background: #262a58;
+}
+
+@media (max-width: 700px) {
+  .rd-home .rd-quick {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+
+  .rd-home .rd-quick a {
+    padding-inline: 10px;
+  }
+}
+
 /* KPIs em cartão de coluna (ícone, rótulo, valor, apoio), como em Demandas e Implantações. */
 .rd-home .rd-kpis {
   grid-template-columns: repeat(4, minmax(0, 1fr));

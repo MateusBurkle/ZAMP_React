@@ -9,12 +9,14 @@ import { listarPassosPasseio } from '../servicos/passeio-servico.ts';
 import type { ItemBusca } from '../utilitarios/busca-global.ts';
 import { applyTheme, getInitialTheme, type Tema } from '../utilitarios/tema.ts';
 import {
+  ehRotaDaAgenda,
   getSectionTitle,
   helpPath,
   isFocusRoute,
   isMenuItemActive,
   menuItems,
 } from './itens-menu.ts';
+import AbasAgenda from './AbasAgenda.tsx';
 import { PasseioContext } from './passeio-contexto.ts';
 import SecoesBiblioteca from './SecoesBiblioteca.tsx';
 import { getSecaoBibliotecaAtual } from './secoes-biblioteca.ts';
@@ -60,6 +62,8 @@ function LayoutPrincipal() {
   const sectionTitle = getSectionTitle(pathname);
   // Barra "Seções da Biblioteca" (rdSub): só nas quatro telas do grupo e fora do modo foco.
   const secaoBiblioteca = isFocus ? null : getSecaoBibliotecaAtual(pathname);
+  // Abas "Agenda" e "Regras de prazo" no topo das duas telas da área Agenda.
+  const mostrarAbasAgenda = !isFocus && ehRotaDaAgenda(pathname);
   const isDark = theme === 'dark';
 
   useEffect(() => {
@@ -234,6 +238,11 @@ function LayoutPrincipal() {
                 {secaoBiblioteca && (
                   <div className="layout__secoes">
                     <SecoesBiblioteca atual={secaoBiblioteca} pathname={pathname} />
+                  </div>
+                )}
+                {mostrarAbasAgenda && (
+                  <div className="layout__abas">
+                    <AbasAgenda pathname={pathname} />
                   </div>
                 )}
                 <Outlet />

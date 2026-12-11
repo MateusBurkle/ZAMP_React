@@ -551,21 +551,29 @@ export function Inicio() {
             <Icone name="arquivo" tamanho={20} />
             <span>Novo procedimento</span>
           </Link>
-          <Link to="/demandas" className="quick-link">
-            <Icone name="kanban" tamanho={20} />
-            <span>Demandas</span>
+          <Link to="/lojas" className="quick-link">
+            <Icone name="store" tamanho={20} />
+            <span>Lojas</span>
           </Link>
-          <Link to="/gravacoes" className="quick-link">
-            <Icone name="video" tamanho={20} />
-            <span>Gravações</span>
+          <Link to="/agenda-fornecedores" className="quick-link">
+            <Icone name="calendar-days" tamanho={20} />
+            <span>Agenda</span>
           </Link>
           <Link to="/mapa" className="quick-link">
             <Icone name="map" tamanho={20} />
             <span>Mapa de lojas</span>
           </Link>
-          <Link to="/sistemas" className="quick-link">
-            <Icone name="sys" tamanho={20} />
-            <span>Sistemas</span>
+          <Link to="/implantacoes" className="quick-link">
+            <Icone name="rocket" tamanho={20} />
+            <span>Implantações</span>
+          </Link>
+          <Link to="/importar" className="quick-link">
+            <Icone name="table" tamanho={20} />
+            <span>Importar lojas</span>
+          </Link>
+          <Link to="/biblioteca" className="quick-link">
+            <Icone name="book" tamanho={20} />
+            <span>Biblioteca</span>
           </Link>
         </div>
       </section>

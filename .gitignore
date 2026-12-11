@@ -11,3 +11,8 @@ desktop.ini
 # Dependências e builds (quando o projeto React for criado)
 node_modules/
 dist/
+
+# Entrega entre Claude e Codex (só o LEIA-ME entra no Git)
+handoff/*
+!handoff/LEIA-ME.md
+!handoff/.gitkeep

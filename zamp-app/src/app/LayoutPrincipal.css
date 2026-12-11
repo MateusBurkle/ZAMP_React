@@ -427,3 +427,70 @@
   padding: 0;
   margin-bottom: 1.1rem;
 }
+
+/* ---- foco visível no menu (5.11): contorno de 2px com afastamento de 2px ---- */
+.menu__item:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+/* ---- abas "Agenda" e "Regras de prazo" (5.11) ----
+   Ficam acima do conteúdo da tela, dentro de .layout__pagina. */
+/* Posição (V2): as abas sobem junto à barra superior, como no Figma. Só nas telas da Agenda. */
+.layout__pagina:has(> .layout__abas) {
+  padding-top: 0;
+}
+
+[data-mode='dark'] body:has(.abas-agenda) {
+  background: #090a1d;
+}
+
+.layout__abas {
+  margin-top: -6px;
+  margin-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--cor-linha);
+}
+
+.abas-agenda {
+  display: flex;
+  gap: 12px;
+}
+
+.abas-agenda__aba {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 26px;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0;
+  margin-bottom: -1px;
+  color: var(--cor-texto-secundario);
+  font: 500 14px var(--fonte-texto);
+  text-decoration: none;
+  transition:
+    background var(--transicao-rapida),
+    color var(--transicao-rapida);
+}
+
+.abas-agenda__aba:hover {
+  background: var(--cor-suave);
+  color: var(--cor-texto);
+}
+
+.abas-agenda__aba--ativa,
+.abas-agenda__aba--ativa:hover {
+  border-bottom-color: var(--cor-primaria);
+  background: color-mix(in srgb, var(--cor-primaria) 10%, transparent);
+  color: var(--cor-primaria);
+}
+
+[data-mode='dark'] .abas-agenda__aba--ativa,
+[data-mode='dark'] .abas-agenda__aba--ativa:hover {
+  background: #2f2d6b;
+}
+
+.abas-agenda__aba:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+}

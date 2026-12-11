@@ -20,7 +20,19 @@ import Implantacoes from './Implantacoes.tsx';
 import * as lojasServico from '../../servicos/lojas-servico.ts';
 import type { Loja, PendenciaImplantacao } from '../../tipos/loja.ts';
 
-vi.mock('../../servicos/lojas-servico.ts');
+// Automock do serviço, mantendo a validação real (o formulário de pendência depende dela)
+vi.mock('../../servicos/lojas-servico.ts', async (importarOriginal) => {
+  const original = await importarOriginal<typeof import('../../servicos/lojas-servico.ts')>();
+  return {
+    ...Object.fromEntries(
+      Object.entries(original).map(([k, v]) => [
+        k,
+        typeof v === 'function' && /^[a-z]/.test(k) ? vi.fn() : v,
+      ]),
+    ),
+    validarPendencia: original.validarPendencia,
+  };
+});
 
 // A tela tem um link para o Mapa de lojas: precisa de um roteador.
 const render = (ui: React.ReactElement) => renderizarBase(<MemoryRouter>{ui}</MemoryRouter>);
@@ -75,6 +87,15 @@ const pendenciasFixture: PendenciaImplantacao[] = [
     pos_inauguracao: true,
   },
 ];
+
+// Abre o painel de pendências da Loja Vila Nova e devolve a seção do painel
+async function abrirPainelDaLoja(user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> {
+  await screen.findByRole('heading', { level: 1, name: 'Implantações' });
+  const botao = screen.getAllByRole('button', { name: /Loja Vila Nova/i })[0];
+  if (!botao) throw new Error('Botão da Loja Vila Nova não encontrado');
+  await user.click(botao);
+  return screen.findByRole('region', { name: 'Pendências da loja' });
+}
 
 describe('Implantacoes - Testes de Integração', () => {
   beforeEach(() => {
@@ -223,38 +244,44 @@ describe('Implantacoes - Testes de Integração', () => {
     );
   });
 
-  it.skip('[Teste 2] deve exibir botões de criação de pendência após selecionar loja', async () => {
+  it('[Teste 2] deve exibir o formulário de criação de pendência após selecionar loja e criar', async () => {
     vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
     vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
+    vi.mocked(lojasServico.criarPendencia).mockResolvedValue({
+      id: 'pend-nova',
+      loja_id: 'loja-003',
+      titulo: 'Contratar vigilância',
+      categoria: 'documentacao',
+      prazo: null,
+      critica: false,
+      concluida: false,
+      pos_inauguracao: false,
+    });
+    const user = userEvent.setup();
 
     render(<Implantacoes />);
+    const painel = await abrirPainelDaLoja(user);
 
-    await screen.findByText('Implantações');
+    // Sem loja o painel não tem formulário; com loja, campo e botão "Adicionar"
+    const campo = within(painel).getByRole('textbox', { name: 'Nova pendência' });
+    const botaoAdicionar = within(painel).getByRole('button', { name: 'Adicionar' });
 
-    // Selecionar loja
-    const user = userEvent.setup();
-    const botoesLojaVilaNova = screen.getAllByRole('button', { name: /Loja Vila Nova/i });
-    if (botoesLojaVilaNova.length === 0) {
-      throw new Error('Nenhum botão encontrado para Loja Vila Nova');
-    }
-    const botaoClique = botoesLojaVilaNova[0];
-    if (!botaoClique) {
-      throw new Error('Botão não encontrado');
-    }
-    await user.click(botaoClique);
+    // Título vazio não cria
+    await user.click(botaoAdicionar);
+    expect(lojasServico.criarPendencia).not.toHaveBeenCalled();
 
-    // Aguardar que pendências apareçam (indicador que painel está pronto)
-    await waitFor(
-      () => {
-        // Procurar por "Pendências" no painel
-        expect(screen.getByText(/pendências/i)).toBeInTheDocument();
-      },
-      { timeout: 5000 },
+    await user.type(campo, 'Contratar vigilância');
+    await user.click(botaoAdicionar);
+
+    await waitFor(() =>
+      expect(lojasServico.criarPendencia).toHaveBeenCalledWith(
+        'loja-003',
+        expect.objectContaining({ titulo: 'Contratar vigilância', concluida: false }),
+      ),
     );
-
-    // Verificar que há um formulário de nova pendência (input)
-    const inputs = screen.queryAllByPlaceholderText(/enviar/i);
-    expect(inputs.length >= 0).toBeTruthy();
+    // Campo limpo e lista recarregada depois de criar
+    await waitFor(() => expect(campo).toHaveValue(''));
+    expect(lojasServico.listarPendencias).toHaveBeenCalledTimes(2);
   });
 
   it('[Teste 3] deve renderizar todas as categorias de pendências', async () => {
@@ -291,118 +318,114 @@ describe('Implantacoes - Testes de Integração', () => {
     );
   });
 
-  it.skip('[Teste 4] deve ter botões de editar para pendências', async () => {
+  it('[Teste 4] deve ter botões de editar para pendências e salvar a edição', async () => {
     vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
     vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
+    vi.mocked(lojasServico.atualizarPendencia).mockResolvedValue({
+      ...pendenciasFixture[0],
+      titulo: 'Enviar planta baixa revisada',
+    } as PendenciaImplantacao);
+    const user = userEvent.setup();
 
     render(<Implantacoes />);
+    const painel = await abrirPainelDaLoja(user);
 
-    await screen.findByText('Implantações');
+    // Um botão de editar por pendência
+    expect(within(painel).getAllByRole('button', { name: /^Editar pendência/ })).toHaveLength(2);
 
-    // Selecionar loja
-    const user = userEvent.setup();
-    const botoesLojaVilaNova = screen.getAllByRole('button', { name: /Loja Vila Nova/i });
-    if (botoesLojaVilaNova.length === 0) {
-      throw new Error('Nenhum botão encontrado para Loja Vila Nova');
-    }
-    const botaoClique = botoesLojaVilaNova[0];
-    if (!botaoClique) {
-      throw new Error('Botão não encontrado');
-    }
-    await user.click(botaoClique);
-
-    await waitFor(
-      () => {
-        expect(screen.getByText(/pendências/i)).toBeInTheDocument();
-      },
-      { timeout: 5000 },
+    await user.click(
+      within(painel).getByRole('button', { name: 'Editar pendência Enviar planta baixa aprovada' }),
     );
 
-    // Verificar que há formulário de nova pendência
-    expect(screen.getByPlaceholderText(/enviar/i)).toBeInTheDocument();
+    const dialogo = await screen.findByRole('dialog');
+    const titulo = within(dialogo).getByRole('textbox', { name: /título/i });
+    expect(titulo).toHaveValue('Enviar planta baixa aprovada');
+
+    await user.clear(titulo);
+    await user.type(titulo, 'Enviar planta baixa revisada');
+    await user.click(within(dialogo).getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() =>
+      expect(lojasServico.atualizarPendencia).toHaveBeenCalledWith(
+        'pend-001',
+        expect.objectContaining({ titulo: 'Enviar planta baixa revisada' }),
+      ),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it.skip('[Teste 5] deve ter botões de excluir para pendências', async () => {
+  it('[Teste 5] deve ter botões de excluir para pendências e exigir confirmação', async () => {
     vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
     vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
     vi.mocked(lojasServico.excluirPendencia).mockResolvedValue(undefined);
+    const user = userEvent.setup();
 
     render(<Implantacoes />);
+    const painel = await abrirPainelDaLoja(user);
 
-    await screen.findByText('Implantações');
+    expect(within(painel).getAllByRole('button', { name: /^Excluir pendência/ })).toHaveLength(2);
 
-    // Selecionar loja
-    const user = userEvent.setup();
-    const botoesLojaVilaNova = screen.getAllByRole('button', { name: /Loja Vila Nova/i });
-    if (botoesLojaVilaNova.length === 0) {
-      throw new Error('Nenhum botão encontrado para Loja Vila Nova');
-    }
-    const botaoClique = botoesLojaVilaNova[0];
-    if (!botaoClique) {
-      throw new Error('Botão não encontrado');
-    }
-    await user.click(botaoClique);
-
-    await waitFor(
-      () => {
-        expect(screen.getByText(/pendências/i)).toBeInTheDocument();
-      },
-      { timeout: 5000 },
+    // Cancelar não exclui
+    await user.click(
+      within(painel).getByRole('button', {
+        name: 'Excluir pendência Enviar planta baixa aprovada',
+      }),
     );
+    let alerta = await screen.findByRole('alertdialog');
+    expect(within(alerta).getByText(/Enviar planta baixa aprovada/)).toBeInTheDocument();
+    await user.click(within(alerta).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(lojasServico.excluirPendencia).not.toHaveBeenCalled();
 
-    // Verificar que o painel está renderizado com pendências
-    expect(screen.getByText(/pendências/i)).toBeInTheDocument();
+    // Confirmar exclui e recarrega a lista
+    await user.click(
+      within(painel).getByRole('button', {
+        name: 'Excluir pendência Enviar planta baixa aprovada',
+      }),
+    );
+    alerta = await screen.findByRole('alertdialog');
+    await user.click(within(alerta).getByRole('button', { name: /Excluir/ }));
+
+    await waitFor(() => expect(lojasServico.excluirPendencia).toHaveBeenCalledWith('pend-001'));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(lojasServico.listarPendencias).toHaveBeenCalledTimes(2);
   });
 
-  it.skip('[Teste 6] deve marcar/desmarcar pendência como concluída via checkbox', async () => {
+  it('[Teste 6] deve marcar/desmarcar pendência como concluída via checkbox', async () => {
+    // Lista com estado: concluir/reabrir alteram o que listarPendencias devolve
+    let estado = pendenciasFixture.map((p) => ({ ...p }));
     vi.mocked(lojasServico.listarLojas).mockResolvedValue(lojasFixture);
-    vi.mocked(lojasServico.listarPendencias).mockResolvedValue(pendenciasFixture);
-    vi.mocked(lojasServico.concluirPendencia).mockResolvedValue(undefined);
-    vi.mocked(lojasServico.reabrirPendencia).mockResolvedValue(undefined);
+    vi.mocked(lojasServico.listarPendencias).mockImplementation(async () =>
+      estado.map((p) => ({ ...p })),
+    );
+    vi.mocked(lojasServico.concluirPendencia).mockImplementation(async (id) => {
+      estado = estado.map((p) => (p.id === id ? { ...p, concluida: true } : p));
+    });
+    vi.mocked(lojasServico.reabrirPendencia).mockImplementation(async (id) => {
+      estado = estado.map((p) => (p.id === id ? { ...p, concluida: false } : p));
+    });
+    const user = userEvent.setup();
 
     render(<Implantacoes />);
+    const painel = await abrirPainelDaLoja(user);
+    const nome = 'Marcar como concluída: Enviar planta baixa aprovada';
 
-    await screen.findByText('Implantações');
+    expect(within(painel).getByRole('checkbox', { name: nome })).not.toBeChecked();
 
-    // Selecionar loja
-    const user = userEvent.setup();
-    const botoesLojaVilaNova = screen.getAllByRole('button', { name: /Loja Vila Nova/i });
-    if (botoesLojaVilaNova.length === 0) {
-      throw new Error('Nenhum botão encontrado para Loja Vila Nova');
-    }
-    const botaoClique = botoesLojaVilaNova[0];
-    if (!botaoClique) {
-      throw new Error('Botão não encontrado');
-    }
-    await user.click(botaoClique);
+    // Marcar conclui
+    await user.click(within(painel).getByRole('checkbox', { name: nome }));
+    await waitFor(() => expect(lojasServico.concluirPendencia).toHaveBeenCalledWith('pend-001'));
+    // A lista é reordenada (concluídas por último): busca de novo o elemento
+    await waitFor(() => expect(within(painel).getByRole('checkbox', { name: nome })).toBeChecked());
+    expect(within(painel).getByText('1 em aberto')).toBeInTheDocument();
 
-    await waitFor(
-      () => {
-        expect(screen.getByText(/pendências/i)).toBeInTheDocument();
-      },
-      { timeout: 5000 },
+    // Desmarcar reabre
+    await user.click(within(painel).getByRole('checkbox', { name: nome }));
+    await waitFor(() => expect(lojasServico.reabrirPendencia).toHaveBeenCalledWith('pend-001'));
+    await waitFor(() =>
+      expect(within(painel).getByRole('checkbox', { name: nome })).not.toBeChecked(),
     );
-
-    // Procurar por checkboxes de pendência
-    const checkboxes = screen.queryAllByRole('checkbox');
-    if (checkboxes.length > 0) {
-      const primeiroCheckbox = checkboxes[0];
-      if (!primeiroCheckbox) {
-        return; // Sem checkbox, pula o teste
-      }
-
-      // Marcar como concluída
-      await user.click(primeiroCheckbox);
-      await waitFor(() => {
-        expect(primeiroCheckbox).toBeChecked();
-      });
-
-      // Desmarcar (reabrir)
-      await user.click(primeiroCheckbox);
-      await waitFor(() => {
-        expect(primeiroCheckbox).not.toBeChecked();
-      });
-    }
+    expect(within(painel).getByText('2 em aberto')).toBeInTheDocument();
   });
 
   it('[Teste 7] deve filtrar lojas por marca em tempo real', async () => {

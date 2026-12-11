@@ -21,6 +21,15 @@ export const menuItems: readonly ItemMenu[] = [
   { path: '/demandas', label: 'Demandas', icon: 'task' },
   { path: '/mapa', label: 'Mapa', icon: 'map' },
   { path: '/implantacoes', label: 'Implantações', icon: 'rocket' },
+  // Lojas: lista em /lojas; ficha, checklist e entrega (/lojas/:id...) mantêm o item ativo.
+  { path: '/lojas', label: 'Lojas', icon: 'store', relatedPaths: ['/lojas'] },
+  // Agenda: fica ativa também nas regras de prazo (segunda aba da mesma área).
+  {
+    path: '/agenda-fornecedores',
+    label: 'Agenda',
+    icon: 'calendar-days',
+    relatedPaths: ['/regras-prazo'],
+  },
   { path: '/relatorio', label: 'Relatório', icon: 'relatorio' },
 ];
 
@@ -38,6 +47,9 @@ const sectionTitles: Record<string, string> = {
   '/demandas': 'Demandas',
   '/mapa': 'Mapa de lojas',
   '/implantacoes': 'Implantações',
+  '/lojas': 'Lojas',
+  '/agenda-fornecedores': 'Agenda',
+  '/regras-prazo': 'Agenda',
   '/relatorio': 'Relatório',
   '/ajuda': 'Guia de uso',
 };
@@ -67,6 +79,12 @@ export function isMenuItemActive(item: ItemMenu, rota: string): boolean {
   if (item.path === '/') return pathname === '/';
   if (pathname === item.path) return true;
   return item.relatedPaths?.some((p) => casaCaminho(pathname, p)) ?? false;
+}
+
+// Telas da área Agenda, que mostram as abas "Agenda" e "Regras de prazo".
+export function ehRotaDaAgenda(rota: string): boolean {
+  const pathname = semBarraFinal(rota);
+  return pathname === '/agenda-fornecedores' || pathname === '/regras-prazo';
 }
 
 // /biblioteca/:id abre o procedimento em "modo foco": menu estreito e sem cabeçalho.

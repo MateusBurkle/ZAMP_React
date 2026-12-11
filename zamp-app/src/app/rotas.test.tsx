@@ -29,6 +29,9 @@ const cases: [path: string, title: string, activeItem: string | null, crumb: str
   ['/demandas', 'Demandas', 'Demandas', '/ Demandas'],
   ['/mapa', 'Mapa de lojas', 'Mapa', '/ Mapa de lojas'],
   ['/implantacoes', 'Implantações', 'Implantações', '/ Implantações'],
+  ['/lojas', 'Lojas', 'Lojas', '/ Lojas'],
+  ['/agenda-fornecedores', 'Agenda de fornecedores', 'Agenda', '/ Agenda'],
+  ['/regras-prazo', 'Regras de prazo', 'Agenda', '/ Agenda'],
   ['/relatorio', 'Relatório', 'Relatório', '/ Relatório'],
   // Fora do menu, mas no grupo da Biblioteca do protótipo.
   ['/sistemas', 'Sistemas', 'Biblioteca', '/ Biblioteca / Sistemas'],
@@ -55,7 +58,8 @@ describe('rotas do layout principal', () => {
         expect(activeLinks).toHaveLength(0);
       }
 
-      const header = screen.getByRole('banner');
+      // A tela pode ter o próprio <header>; o da barra superior é o primeiro.
+      const header = screen.getAllByRole('banner')[0] as HTMLElement;
       expect(within(header).getByText('Fidax · Caderno Técnico Operacional')).toBeInTheDocument();
       if (crumb) {
         expect(within(header).getByText(crumb)).toBeInTheDocument();
@@ -138,12 +142,12 @@ describe('rota inexistente', () => {
 });
 
 describe('rota /lojas/:id (Ficha da loja)', () => {
-  it('abre a ficha dentro do layout e não destaca item do menu', async () => {
+  it('abre a ficha dentro do layout e destaca o item Lojas do menu', async () => {
     window.localStorage.clear();
     renderAt('/lojas/loja-003');
     expect(await screen.findByRole('heading', { level: 1, name: 'Loja Vila Nova' })).toBeVisible();
     expect(getMenu()).toBeInTheDocument();
-    expect(getActiveLinks()).toHaveLength(0);
+    expect(getActiveLinks().map((l) => l.textContent)).toEqual(['Lojas']);
   });
 
   it('id inexistente mostra "Loja não encontrada"', async () => {
@@ -155,13 +159,13 @@ describe('rota /lojas/:id (Ficha da loja)', () => {
 });
 
 describe('rota /lojas/:id/checklist (Checklist de abertura)', () => {
-  it('abre o checklist dentro do layout e não destaca item do menu', async () => {
+  it('abre o checklist dentro do layout e destaca o item Lojas do menu', async () => {
     window.localStorage.clear();
     renderAt('/lojas/loja-003/checklist');
     expect(await screen.findByRole('heading', { level: 1, name: 'Loja Vila Nova' })).toBeVisible();
     expect(screen.getByRole('heading', { level: 2, name: 'Itens do checklist' })).toBeVisible();
     expect(getMenu()).toBeInTheDocument();
-    expect(getActiveLinks()).toHaveLength(0);
+    expect(getActiveLinks().map((l) => l.textContent)).toEqual(['Lojas']);
   });
 
   it('id inexistente mostra "Loja não encontrada"', async () => {
@@ -173,13 +177,13 @@ describe('rota /lojas/:id/checklist (Checklist de abertura)', () => {
 });
 
 describe('rota /lojas/:id/entrega (Entrega da loja)', () => {
-  it('abre a entrega dentro do layout e não destaca item do menu', async () => {
+  it('abre a entrega dentro do layout e destaca o item Lojas do menu', async () => {
     window.localStorage.clear();
     renderAt('/lojas/loja-003/entrega');
     expect(await screen.findByRole('heading', { level: 1, name: 'Loja Vila Nova' })).toBeVisible();
     expect(screen.getByRole('heading', { level: 2, name: 'Evidências' })).toBeVisible();
     expect(getMenu()).toBeInTheDocument();
-    expect(getActiveLinks()).toHaveLength(0);
+    expect(getActiveLinks().map((l) => l.textContent)).toEqual(['Lojas']);
   });
 
   it('id inexistente mostra "Loja não encontrada"', async () => {

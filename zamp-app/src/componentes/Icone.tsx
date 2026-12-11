@@ -452,6 +452,7 @@ const paths = {
       <path d="M9.5 17v-3M12 17v-5.5M14.5 17v-2" />
     </>
   ),
+  pause: <path d="M9 5v14M15 5v14" />,
   impressora: (
     <>
       <path d="M7 9V3.5h10V9" />

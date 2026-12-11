@@ -15,6 +15,7 @@ import Gravacoes from '../telas/gravacoes/Gravacoes.tsx';
 import Implantacoes from '../telas/implantacoes/Implantacoes.tsx';
 import ImportarPlanilha from '../telas/importar-planilha/ImportarPlanilha.tsx';
 import Inicio from '../telas/inicio/Inicio.tsx';
+import Lojas from '../telas/lojas/Lojas.tsx';
 import MapaLojas from '../telas/mapa-lojas/MapaLojas.tsx';
 import PaginaNaoEncontrada from '../telas/nao-encontrada/PaginaNaoEncontrada.tsx';
 import Relatorio from '../telas/relatorio/Relatorio.tsx';
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
       { path: 'mapa', element: <MapaLojas /> },
       { path: 'importar', element: <ImportarPlanilha /> },
       { path: 'implantacoes', element: <Implantacoes /> },
+      { path: 'lojas', element: <Lojas /> },
       { path: 'lojas/:id', element: <FichaLoja /> },
       { path: 'lojas/:id/checklist', element: <Checklist /> },
       { path: 'lojas/:id/entrega', element: <EntregaLoja /> },

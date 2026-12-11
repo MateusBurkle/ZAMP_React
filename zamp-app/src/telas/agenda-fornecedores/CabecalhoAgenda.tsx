@@ -48,14 +48,6 @@ export const CabecalhoAgenda = forwardRef<HTMLButtonElement, CabecalhoAgendaProp
             </p>
           </div>
           <div className="ag-cabecalho-acoes">
-            <Link
-              to="/regras-prazo"
-              state={{ lojaId: origem.lojaId, origem: origem.origemFicha, de: 'agenda' }}
-              className="ficha-botao ficha-botao--secundario"
-            >
-              <Icone name="calendar" tamanho={18} />
-              Regras de prazo
-            </Link>
             <button
               ref={ref}
               type="button"
