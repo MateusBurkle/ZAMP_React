@@ -879,3 +879,67 @@
   border-color: var(--cor-primaria);
   box-shadow: 0 0 0 2px var(--cor-primaria);
 }
+
+/* ---------- Dados opcionais (5.3c) ---------- */
+
+.ficha-opcionais {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-linha);
+}
+
+.ficha-opcionais__titulo {
+  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: var(--peso-texto-destaque);
+}
+
+/* ---------- Cartão HORSE (5.3c) ---------- */
+
+.ficha-horse__linhas {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.ficha-horse__linhas > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  border-bottom: 1px solid var(--cor-linha);
+}
+
+.ficha-horse__linhas > div:last-child {
+  border-bottom: 0;
+}
+
+.ficha-horse__linhas dt {
+  font-size: 14px;
+  color: var(--cor-texto-secundario);
+}
+
+.ficha-horse__linhas dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ficha-horse__prazo {
+  font-weight: var(--peso-texto-destaque);
+}
+
+.ficha-selo--horse-aguardando {
+  --selo: var(--warning);
+}
+.ficha-selo--horse-pronta {
+  --selo: var(--success);
+}
+.ficha-selo--horse-enviada {
+  --selo: var(--ficha-info);
+}

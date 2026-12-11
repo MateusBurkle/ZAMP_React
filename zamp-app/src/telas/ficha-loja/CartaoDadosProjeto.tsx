@@ -1,4 +1,4 @@
-/** Dados do projeto: marca, número, cidade, UF, tipo, inauguração (com prazo), montadora, endereço e CEP. */
+/** Dados do projeto: marca, número, cidade, UF, tipo, inauguração (com prazo), montadora, endereço, CEP e o grupo Dados opcionais. */
 
 import type { Loja } from '../../tipos/loja.ts';
 import { diasAte, formatarData } from '../implantacoes/implantacoes-utilitarios.ts';
@@ -57,6 +57,18 @@ export function CartaoDadosProjeto({ loja, hoje }: CartaoDadosProjetoProps) {
           {loja.montadora ? loja.montadora : <span className="ficha-nao-informado">—</span>}
         </Dado>
       </dl>
+      <section className="ficha-opcionais" aria-labelledby="ficha-opcionais-titulo">
+        <h3 id="ficha-opcionais-titulo" className="ficha-opcionais__titulo">
+          Dados opcionais
+        </h3>
+        <dl className="ficha-dados__grade">
+          <Dado rotulo="Razão social">{valorOuNaoInformado(loja.razao_social)}</Dado>
+          <Dado rotulo="Nome fantasia">{valorOuNaoInformado(loja.nome_fantasia)}</Dado>
+          <Dado rotulo="CNPJ">{valorOuNaoInformado(loja.cnpj)}</Dado>
+          <Dado rotulo="Inscrição estadual">{valorOuNaoInformado(loja.inscricao_estadual)}</Dado>
+          <Dado rotulo="Divisão da loja">{valorOuNaoInformado(loja.divisao)}</Dado>
+        </dl>
+      </section>
     </CartaoFicha>
   );
 }

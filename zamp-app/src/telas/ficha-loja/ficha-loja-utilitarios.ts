@@ -2,7 +2,12 @@
  * Funções puras da ficha da loja: título, textos de prazo e validação do formulário de dados.
  */
 
-import { validarLoja, ErroValidacaoLoja } from '../../servicos/lojas-servico.ts';
+import {
+  CAMPOS_OPCIONAIS_HORSE,
+  validarLoja,
+  ErroValidacaoLoja,
+  type CampoOpcionalHorse,
+} from '../../servicos/lojas-servico.ts';
 import type { DadosLoja } from '../../servicos/lojas-servico.ts';
 import type { ItemChecklist } from '../../tipos/ficha-loja.ts';
 import { TIPOS_PROJETO, type Loja, type TipoProjeto } from '../../tipos/loja.ts';
@@ -38,7 +43,7 @@ export function valorKpiInauguracao(dias: number | null): string {
   return `${n} ${n === 1 ? 'dia' : 'dias'}`;
 }
 
-export interface CamposFormularioLoja {
+export interface CamposFormularioLoja extends Record<CampoOpcionalHorse, string> {
   marca: string;
   numero: string;
   cidade: string;
@@ -60,6 +65,7 @@ const CAMPOS: readonly ChaveCampoLoja[] = [
   'tipo_projeto',
   'inauguracao',
   'montadora',
+  ...CAMPOS_OPCIONAIS_HORSE,
 ];
 
 /** Monta os dados completos da loja a partir dos campos da ficha (mantém os demais campos). */
@@ -79,7 +85,19 @@ export function montarDadosLoja(loja: Loja, c: CamposFormularioLoja): DadosLoja 
   const montadora = c.montadora.trim();
   if (montadora) dados.montadora = montadora;
   else delete dados.montadora;
-  return dados;
+  const opcionais: Partial<Record<CampoOpcionalHorse, string>> = {};
+  for (const campo of CAMPOS_OPCIONAIS_HORSE) {
+    const valor = c[campo].trim();
+    if (valor) opcionais[campo] = valor;
+  }
+  return {
+    ...(Object.fromEntries(
+      Object.entries(dados).filter(
+        ([k]) => !(CAMPOS_OPCIONAIS_HORSE as readonly string[]).includes(k),
+      ),
+    ) as DadosLoja),
+    ...opcionais,
+  };
 }
 
 /** Valida os campos da ficha (obrigatórios) e depois as regras do serviço (limites e valores). */

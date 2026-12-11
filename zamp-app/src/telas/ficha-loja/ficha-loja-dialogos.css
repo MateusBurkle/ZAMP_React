@@ -167,3 +167,20 @@
     flex: 1;
   }
 }
+
+.ficha-form__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.ficha-form__grupo-titulo {
+  padding: 0;
+  font-size: 13px;
+  font-weight: var(--peso-texto-destaque);
+  color: var(--cor-texto-secundario);
+}

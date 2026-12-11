@@ -103,6 +103,7 @@ describe('FichaLoja: estados', () => {
       'Dados do projeto',
       'Chamados',
       'Procedimentos relacionados',
+      'HORSE',
       'Checklist de abertura',
       'Fornecedores',
       'Entrega da loja',
@@ -429,6 +430,47 @@ describe('FichaLoja: Editar dados', () => {
       codigo: 'LJ-003',
     });
     expect(screen.getByRole('button', { name: 'Editar dados' })).toHaveFocus();
+  });
+
+  it('Dados opcionais: mostra, salva (CNPJ com máscara) e aparecem na ficha', async () => {
+    const { user, dialogo } = await abrirEdicao();
+    expect(within(dialogo).getByText('Dados opcionais')).toBeInTheDocument();
+    await user.selectOptions(within(dialogo).getByLabelText(/^Marca/), 'Marca Aurora');
+    await user.type(within(dialogo).getByLabelText(/Número da loja/), '8');
+    await user.selectOptions(within(dialogo).getByLabelText(/Tipo de projeto/), 'Reforma');
+    await user.type(within(dialogo).getByLabelText('Razão social'), 'Exemplo Ltda');
+    await user.type(within(dialogo).getByLabelText('Nome fantasia'), 'Exemplo');
+    await user.type(within(dialogo).getByLabelText('CNPJ'), '11222333000181');
+    await user.type(within(dialogo).getByLabelText('Inscrição estadual'), '123456');
+    await user.type(within(dialogo).getByLabelText('Divisão'), '7');
+    await user.click(within(dialogo).getByRole('button', { name: 'Salvar dados' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    const salva = await obterLoja('loja-003');
+    expect(salva).toMatchObject({
+      razao_social: 'Exemplo Ltda',
+      nome_fantasia: 'Exemplo',
+      cnpj: '11.222.333/0001-81',
+      inscricao_estadual: '123456',
+      divisao: '7',
+    });
+    const opcionais = within(cartao('Dados do projeto'));
+    expect(opcionais.getByText('Exemplo Ltda')).toBeInTheDocument();
+    expect(opcionais.getByText('11.222.333/0001-81')).toBeInTheDocument();
+  });
+
+  it('CNPJ inválido mostra erro e não salva; vazio é permitido', async () => {
+    const { user, dialogo } = await abrirEdicao();
+    await user.selectOptions(within(dialogo).getByLabelText(/^Marca/), 'Marca Aurora');
+    await user.type(within(dialogo).getByLabelText(/Número da loja/), '8');
+    await user.selectOptions(within(dialogo).getByLabelText(/Tipo de projeto/), 'Reforma');
+    await user.type(within(dialogo).getByLabelText('CNPJ'), '123');
+    await user.click(within(dialogo).getByRole('button', { name: 'Salvar dados' }));
+    expect(await within(dialogo).findByText('Use um CNPJ com 14 números.')).toBeVisible();
+    expect((await obterLoja('loja-003'))?.cnpj).toBeUndefined();
+    await user.clear(within(dialogo).getByLabelText('CNPJ'));
+    await user.click(within(dialogo).getByRole('button', { name: 'Salvar dados' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect((await obterLoja('loja-003'))?.cnpj).toBeUndefined();
   });
 
   it('montadora é opcional: pode ser apagada', async () => {

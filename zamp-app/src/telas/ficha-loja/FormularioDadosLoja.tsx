@@ -5,7 +5,12 @@
  */
 
 import { useId, useState } from 'react';
-import { atualizarLoja, LIMITES_LOJA } from '../../servicos/lojas-servico.ts';
+import {
+  atualizarLoja,
+  CAMPOS_OPCIONAIS_HORSE,
+  LIMITES_LOJA,
+  type CampoOpcionalHorse,
+} from '../../servicos/lojas-servico.ts';
 import { TIPOS_PROJETO, UFS_BRASIL, type Loja } from '../../tipos/loja.ts';
 import CampoFicha from './CampoFicha.tsx';
 import ModalFicha from './ModalFicha.tsx';
@@ -28,6 +33,14 @@ interface FormularioDadosLojaProps {
   onCancelar: () => void;
 }
 
+const ROTULOS_OPCIONAIS: Record<CampoOpcionalHorse, string> = {
+  razao_social: 'Razão social',
+  nome_fantasia: 'Nome fantasia',
+  cnpj: 'CNPJ',
+  inscricao_estadual: 'Inscrição estadual',
+  divisao: 'Divisão',
+};
+
 export function FormularioDadosLoja({
   loja,
   marcas,
@@ -43,6 +56,11 @@ export function FormularioDadosLoja({
     tipo_projeto: loja.tipo_projeto ?? '',
     inauguracao: loja.inauguracao ?? '',
     montadora: loja.montadora ?? '',
+    razao_social: loja.razao_social ?? '',
+    nome_fantasia: loja.nome_fantasia ?? '',
+    cnpj: loja.cnpj ?? '',
+    inscricao_estadual: loja.inscricao_estadual ?? '',
+    divisao: loja.divisao ?? '',
   });
   const [erros, setErros] = useState<ErrosFormularioLoja>({});
   const [erroGeral, setErroGeral] = useState('');
@@ -220,6 +238,30 @@ export function FormularioDadosLoja({
             )}
           </CampoFicha>
         </div>
+
+        <fieldset className="ficha-form__grupo">
+          <legend className="ficha-form__grupo-titulo">Dados opcionais</legend>
+          <div className="ficha-form__grade">
+            {CAMPOS_OPCIONAIS_HORSE.map((c) => (
+              <CampoFicha key={c} id={idCampo(c)} rotulo={ROTULOS_OPCIONAIS[c]} erro={erros[c]}>
+                {(attrs) => (
+                  <input
+                    {...attrs}
+                    className="ficha-controle"
+                    type="text"
+                    autoComplete="off"
+                    inputMode={c === 'cnpj' ? 'numeric' : undefined}
+                    placeholder="Não informado"
+                    value={campos[c]}
+                    maxLength={c === 'cnpj' ? 18 : LIMITES_LOJA[c]}
+                    disabled={salvando}
+                    onChange={(e) => alterar(c, e.target.value)}
+                  />
+                )}
+              </CampoFicha>
+            ))}
+          </div>
+        </fieldset>
 
         <p className="ficha-legenda">
           <span className="ficha-obrigatorio" aria-hidden="true">

@@ -20,7 +20,9 @@ import {
   obterFornecedoresDaLoja,
   obterProcedimentosDaLoja,
 } from '../../servicos/ficha-exemplos-servico.ts';
+import { obterRegistroHorse } from '../../servicos/horse-servico.ts';
 import { listarLojas, obterLoja } from '../../servicos/lojas-servico.ts';
+import { obterEstadoRegras } from '../../servicos/regras-prazo-servico.ts';
 import type { Chamado } from '../../tipos/chamado.ts';
 import type { ResumoEntrega } from '../../tipos/entrega.ts';
 import type {
@@ -35,6 +37,7 @@ import CabecalhoFicha from './CabecalhoFicha.tsx';
 import CartaoChamados from './CartaoChamados.tsx';
 import CartaoChecklist from './CartaoChecklist.tsx';
 import CartaoEntrega from './CartaoEntrega.tsx';
+import CartaoHorse from './CartaoHorse.tsx';
 import CartaoDadosProjeto from './CartaoDadosProjeto.tsx';
 import CartaoFornecedores from './CartaoFornecedores.tsx';
 import CartaoProcedimentos from './CartaoProcedimentos.tsx';
@@ -43,6 +46,7 @@ import EsqueletoFicha from './EsqueletoFicha.tsx';
 import FormularioChamado from './FormularioChamado.tsx';
 import FormularioDadosLoja from './FormularioDadosLoja.tsx';
 import KpisFicha from './KpisFicha.tsx';
+import { montarResumoHorse, type ResumoHorseFicha } from './ficha-horse-resumo.ts';
 import { DESTINO_VOLTAR, lerOrigem, tituloDaLoja } from './ficha-loja-utilitarios.ts';
 import './ficha-loja.css';
 import './ficha-loja-dialogos.css';
@@ -55,6 +59,7 @@ interface DadosFicha {
   fornecedores: FornecedorDaLoja[];
   procedimentos: ProcedimentoRelacionado[];
   entrega: ResumoEntrega;
+  horse: ResumoHorseFicha;
 }
 
 type Carga =
@@ -68,16 +73,26 @@ type DialogoAberto =
 async function carregar(id: string): Promise<DadosFicha | null> {
   const loja = await obterLoja(id);
   if (!loja) return null;
-  const [lojas, chamados, checklist, fornecedores, procedimentos, entrega] = await Promise.all([
-    listarLojas(),
-    listarChamadosDaLoja(id),
-    obterChecklistDaLoja(id),
-    obterFornecedoresDaLoja(id),
-    obterProcedimentosDaLoja(id),
-    obterResumoEntrega(id),
-  ]);
+  const [lojas, chamados, checklist, fornecedores, procedimentos, entrega, registro, regras] =
+    await Promise.all([
+      listarLojas(),
+      listarChamadosDaLoja(id),
+      obterChecklistDaLoja(id),
+      obterFornecedoresDaLoja(id),
+      obterProcedimentosDaLoja(id),
+      obterResumoEntrega(id),
+      obterRegistroHorse(id),
+      obterEstadoRegras(),
+    ]);
   const marcas = Array.from(new Set(lojas.map((l) => l.marca).filter((m): m is string => !!m)));
-  return { loja, marcas, chamados, checklist, fornecedores, procedimentos, entrega };
+  const horse = montarResumoHorse({
+    loja,
+    registro,
+    checklist,
+    regras,
+    idsLojas: new Set(lojas.map((l) => l.id)),
+  });
+  return { loja, marcas, chamados, checklist, fornecedores, procedimentos, entrega, horse };
 }
 
 function FichaLojaConteudo({ id }: { id: string }) {
@@ -150,7 +165,8 @@ function FichaLojaConteudo({ id }: { id: string }) {
     );
   }
 
-  const { loja, marcas, chamados, checklist, fornecedores, procedimentos, entrega } = carga.dados;
+  const { loja, marcas, chamados, checklist, fornecedores, procedimentos, entrega, horse } =
+    carga.dados;
   const titulo = tituloDaLoja(loja);
 
   return (
@@ -182,6 +198,7 @@ function FichaLojaConteudo({ id }: { id: string }) {
           <CartaoProcedimentos procedimentos={procedimentos} />
         </div>
         <div className="ficha-coluna">
+          <CartaoHorse lojaId={loja.id} origem={origem} resumo={horse} />
           <CartaoChecklist lojaId={loja.id} origem={origem} itens={checklist} hoje={hoje} />
           <CartaoFornecedores
             fornecedores={fornecedores}
