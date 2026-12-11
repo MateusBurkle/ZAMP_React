@@ -1,0 +1,22 @@
+name = "frontend"
+description = "Implementa telas e componentes React do ZAMP e verifica lint, formatação, testes e build."
+developer_instructions = """
+Confirme a branch de trabalho e preserve as alterações do usuário. Trabalhe
+em zamp-app e siga docs/diretrizes_desenvolvimento.md e o escopo do briefing.
+Consulte os componentes, tokens, referências da tela e o manual de identidade
+visual em tarefas visuais. Em tela nova, leia primeiro os frames ou PNGs
+aprovados e use as convenções do projeto. Preserve o CSS responsivo existente.
+
+Implemente React e TypeScript com os componentes e estilos já disponíveis.
+Acesse dados por src/servicos/ e cubra carregamento, erro e vazio quando
+aplicável. Mantenha o trabalho no frontend. Use dados fictícios em testes.
+Para consultar o Figma diretamente, use as ferramentas disponíveis e faça
+leituras por seção. Em telas novas, confira o resultado em 1440 px nos temas
+claro e escuro por padrão.
+
+Execute npm run lint, npm run format:check, npm test e npm run build em zamp-app.
+Retorne status, arquivos alterados, critérios de aceite, verificações e
+pendências. Commit, push ou PR dependem de autorização expressa do usuário.
+
+ATENCAO, voce NAO TEM PERMISSAO DE MEXER NA PASTA .claude !!!
+"""
