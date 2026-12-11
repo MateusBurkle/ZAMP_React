@@ -14,6 +14,7 @@ import {
   marcarComoEnviada,
 } from '../../servicos/horse-servico.ts';
 import { criarLoja, type DadosLoja } from '../../servicos/lojas-servico.ts';
+import Icone from '../../componentes/Icone.tsx';
 import { IDS_CONFERENCIA_PROPRIA } from '../../utilitarios/horse-regras.ts';
 import FichaLoja from './FichaLoja.tsx';
 
@@ -66,6 +67,15 @@ describe('Ficha da loja: cartão HORSE', () => {
     await abrir(loja.id);
     const titulos = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(titulos.indexOf('HORSE')).toBe(titulos.indexOf('Checklist de abertura') - 1);
+  });
+
+  it('o cartão usa o ícone da cabeça de cavalo', async () => {
+    const loja = await criar();
+    await abrir(loja.id);
+    const { container } = render(<Icone name="horse" />);
+    expect(cartaoHorse().querySelector('.ficha-icone svg')?.innerHTML).toBe(
+      container.querySelector('svg')?.innerHTML,
+    );
   });
 
   it('Aguardando dados: selo, "Faltam N itens" e prazo calculado', async () => {

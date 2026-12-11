@@ -287,6 +287,14 @@ const paths = {
   'chevron-left': <path d="m15 6-6 6 6 6" />,
   'chevron-right': <path d="m9 6 6 6-6 6" />,
   'chevron-down': <path d="m6 9 6 6 6-6" />,
+  // Cabeça de cavalo em perfil (HORSE, 5.3f): traço 1,8, sem preenchimento, grade 24x24.
+  horse: (
+    <>
+      <path d="M11 3.6 9.1 7 6.4 8.2 2.7 12.8 4 15.5l2.4-.6 2.7-2.5-1.8 8.2h13.2C20.5 14 18.5 8 14 5.7z" />
+      <path d="M13.2 6.4c.2 3.6 4.2 6.1 4.7 14.2" />
+      <path d="M8.6 9.7h.01M5.9 12.5h.01" />
+    </>
+  ),
   send: (
     <>
       <path d="M21 3 10 14" />

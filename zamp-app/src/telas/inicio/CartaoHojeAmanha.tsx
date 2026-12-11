@@ -320,6 +320,7 @@ export function CartaoHojeAmanha({ obterHoje = hojeISOLocal }: CartaoHojeAmanhaP
       valor: resumo.agendamentos,
     },
     { filtro: 'prazo', icone: 'clock', tom: 'aviso', rotulo: 'Prazos', valor: resumo.prazos },
+    { filtro: 'horse', icone: 'horse', tom: 'aviso', rotulo: 'HORSE', valor: resumo.horse },
   ];
   if (padrao && resumo.atraso > 0) {
     tiles.push({

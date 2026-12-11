@@ -6,7 +6,7 @@ function ativos(rota: string): string[] {
 }
 
 describe('itens-menu: ordem e rotas', () => {
-  it('segue a ordem aprovada, com Lojas e Agenda antes de Relatório', () => {
+  it('segue a ordem aprovada, com HORSE entre Agenda e Relatório', () => {
     expect(menuItems.map((i) => [i.label, i.path])).toEqual([
       ['Início', '/'],
       ['Biblioteca', '/biblioteca'],
@@ -15,6 +15,7 @@ describe('itens-menu: ordem e rotas', () => {
       ['Implantações', '/implantacoes'],
       ['Lojas', '/lojas'],
       ['Agenda', '/agenda-fornecedores'],
+      ['HORSE', '/horse'],
       ['Relatório', '/relatorio'],
     ]);
   });
@@ -28,6 +29,8 @@ describe('itens-menu: ordem e rotas', () => {
     ['/agenda-fornecedores', 'Agenda'],
     ['/regras-prazo', 'Agenda'],
     ['/mapa', 'Mapa'],
+    ['/horse', 'HORSE'],
+    ['/lojas/loja-001/horse', 'Lojas'],
   ])('%s deixa só "%s" ativo', (rota, item) => {
     expect(ativos(rota)).toEqual([item]);
   });

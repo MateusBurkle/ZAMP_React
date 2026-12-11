@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Agendamento } from '../tipos/agenda.ts';
 import type { ItemChecklist } from '../tipos/ficha-loja.ts';
 import type { Loja } from '../tipos/loja.ts';
+import type { LinhaPainelHorse } from './horse-painel-regras.ts';
 import {
   agruparPorDia,
   agruparPorMes,
@@ -12,6 +13,8 @@ import {
   itensEmAtraso,
   limitarItens,
   linkDoItem,
+  nomeAcessivelDoLink,
+  rotuloTipo,
   moverPeriodo,
   montarItensHoje,
   noIntervalo,
@@ -280,7 +283,14 @@ describe('atraso e resumo', () => {
     const doPeriodo = todos.filter((i) => noIntervalo(i, { inicio: HOJE, fim: '2026-12-09' }));
     const atrasados = itensEmAtraso(todos);
     const r = resumirItens(doPeriodo, atrasados, true);
-    expect(r).toEqual({ todos: 5, inauguracoes: 1, agendamentos: 2, prazos: 1, atraso: 1 });
+    expect(r).toEqual({
+      todos: 5,
+      inauguracoes: 1,
+      agendamentos: 2,
+      prazos: 1,
+      horse: 0,
+      atraso: 1,
+    });
   });
 
   it('resumo fora do padrão: sem tile de atraso; os vencidos do período contam em Prazos', () => {
@@ -349,5 +359,74 @@ describe('ordenação, grupos e limite', () => {
     expect(resumoDoGrupo(1, 0)).toBe('1 item');
     expect(resumoDoGrupo(1, 1)).toBe('1 item · 1 concluído');
     expect(resumoDoGrupo(8, 3)).toBe('8 itens · 3 concluídos');
+  });
+});
+
+describe('avisos de HORSE (5.3f)', () => {
+  const linha = (extra: Partial<LinhaPainelHorse> = {}): LinhaPainelHorse => ({
+    id: 'h1',
+    marca: 'Burger King',
+    numero: '0421',
+    nome: 'Loja Vila das Palmeiras',
+    uf: 'SP',
+    inauguracao: '2026-12-22',
+    situacao: 'aguardando',
+    destino: 'e-deploy',
+    faltam: 3,
+    prazo: '2026-12-09',
+    estadoPrazo: 'vence_em_breve',
+    atrasada: false,
+    ...extra,
+  });
+  const monta = (linhas: LinhaPainelHorse[]) =>
+    montarItensHoje({ lojas: [], agendamentos: [], checklists: {}, horse: linhas }, HOJE);
+
+  it('monta o aviso com código da loja, selo e link para a HORSE da loja', () => {
+    const [item] = monta([linha()]);
+    expect(item).toMatchObject({
+      id: 'horse:h1',
+      tipo: 'horse',
+      data: '2026-12-09',
+      lojaCodigo: 'BK 0421',
+      selo: 'vence_em_breve',
+      vencido: false,
+    });
+    if (!item) throw new Error('sem item');
+    expect(rotuloSelo(item, HOJE)).toBe('Vence em breve');
+    expect(rotuloTipo(item)).toBe('HORSE');
+    expect(detalheDoItem(item, HOJE)).toBe('Envio à e-Deploy · prazo amanhã, 09/12/2026');
+    expect(linkDoItem(item)).toEqual({ rotulo: 'Abrir HORSE', para: '/lojas/h1/horse' });
+    expect(nomeAcessivelDoLink(item)).toBe('Abrir HORSE: Loja Vila das Palmeiras, prazo de envio');
+  });
+
+  it('não gera aviso para enviada, Netlogic ou loja sem prazo', () => {
+    expect(
+      monta([
+        linha({ situacao: 'enviada', estadoPrazo: 'enviada' }),
+        linha({ id: 'h2', destino: 'netlogic', prazo: null, estadoPrazo: 'sem_prazo' }),
+        linha({ id: 'h3', prazo: null, estadoPrazo: 'sem_inauguracao' }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('é subconjunto de Prazos: entra em Prazos e no filtro HORSE, sem somar em Todos', () => {
+    const itens = monta([linha(), linha({ id: 'h2', nome: 'Outra', prazo: HOJE })]);
+    const r = resumirItens(itens, [], true);
+    expect(r).toMatchObject({ todos: 2, prazos: 2, horse: 2 });
+    expect(filtrarPorTipo(itens, 'horse')).toHaveLength(2);
+    expect(filtrarPorTipo(itens, 'prazo')).toHaveLength(2);
+    expect(filtrarPorTipo(itens, 'inauguracao')).toEqual([]);
+  });
+
+  it('HORSE vencida segue a lógica do Em atraso, com dias de atraso e "prazo original"', () => {
+    const itens = monta([linha({ prazo: '2026-12-04', estadoPrazo: 'vencido', atrasada: true })]);
+    const atrasados = itensEmAtraso(itens);
+    expect(atrasados.map((i) => i.id)).toEqual(['horse:h1']);
+    const [item] = atrasados;
+    if (!item) throw new Error('sem item');
+    expect(item.selo).toBe('vencido');
+    expect(rotuloTipo(item)).toBe('HORSE vencida');
+    expect(diasDeAtraso(item, HOJE)).toBe(4);
+    expect(detalheDoItem(item, HOJE, true)).toBe('Envio à e-Deploy · prazo original 04/12/2026');
   });
 });
