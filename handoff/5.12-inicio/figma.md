@@ -9,6 +9,12 @@ Modelagem de desktop em 1440 px aprovada e exportada. [Página 5.12 no Figma](ht
 | Início completo · contexto em claro | [318:143](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=318-143) |
 | Início completo · contexto em escuro | [332:2](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=332-2) |
 
+## Escopo aprovado para implementação
+
+- Retirar todos os contadores e insígnias numéricas do Acesso rápido nos dois temas, inclusive de Lojas, Agenda, Mapa de lojas e Implantações. Cada link usa o próprio rótulo visível como nome acessível.
+- Substituir **Relatório** por **Biblioteca** no sétimo atalho do Acesso rápido. Biblioteca abre `/biblioteca` com o ícone `book`. Relatório permanece acessível pelo menu lateral.
+- As amostras de hover e foco pelo teclado pertencem aos recortes de revisão do Figma. No Início, cada atalho aparece uma vez.
+
 ## Ordem e destinos
 
 | Ordem | Atalho | Rota | Ícone de `Icone.tsx` |
@@ -22,8 +28,7 @@ Modelagem de desktop em 1440 px aprovada e exportada. [Página 5.12 no Figma](ht
 | 7 | Biblioteca | `/biblioteca` | `book` |
 
 - Os sete atalhos formam uma linha no frame de referência. Cada bloco mantém o rótulo centralizado e usa um ícone de 20 px com traço de 1,8 px. A caixa de 36 px no cabeçalho foi reaproveitada.
-- Cada link usa o próprio rótulo visível como nome acessível.
-- Demandas, Gravações e Sistemas saíram de Acesso rápido. Biblioteca ocupa o último atalho e Relatório segue acessível pelo menu lateral. Os frames de contexto preservam os demais blocos do Início, inclusive Hoje e amanhã.
+- Demandas, Gravações e Sistemas saíram de Acesso rápido. Os frames de contexto preservam os demais blocos do Início, inclusive Hoje e amanhã.
 
 ## Temas
 
@@ -34,7 +39,7 @@ Modelagem de desktop em 1440 px aprovada e exportada. [Página 5.12 no Figma](ht
 ## Referências
 
 - Foram reaproveitados os frames 5.5 do Início [claro](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=107-2) e [escuro](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=107-568), com o cartão [Hoje e amanhã](https://www.figma.com/design/Ozq6NPbloa7QPlptjHrqGp/Document?node-id=156-4).
-- Referências de projeto consultadas: `AGENTS.md`, fluxo obrigatório de `PLANO_IMPLEMENTACAO.md`, `docs/colaboracao_claude_codex.md`, manual de identidade Faiston, `tokens.css` e Acesso rápido de `Inicio.tsx`. O plano consultado não traz uma seção 5.12. As definições desta entrega seguem o briefing.
+- Referências de projeto consultadas: `AGENTS.md`, fluxo obrigatório de `PLANO_IMPLEMENTACAO.md`, `docs/colaboracao_claude_codex.md`, manual de identidade Faiston, `tokens.css` e Acesso rápido de `Inicio.tsx`. As definições desta entrega seguem o escopo aprovado nesta página.
 
 ## PNGs aprovados
 
